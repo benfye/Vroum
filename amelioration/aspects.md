@@ -1,0 +1,35 @@
+# aspects.md
+Type : outil de décision achat-revente (Python, SQLite, page statique) · référence : grille de `experts/achat-revente-youngtimer.md` · cible : 7 · vagues : 1 (6 fils en cours le 10/12/2026)
+
+Carte tenue par le chef de projet. Une ligne = un aspect = une ou plusieurs tâches GitHub. Zones exclusives : deux tâches prises en même temps ne partagent pas de fichier.
+
+| Aspect | Expert (sous-agent) | Actuel | Visé | Priorité | Zone exclusive | Tâches | État |
+|---|---|---|---|---|---|---|---|
+| Une seule chaîne de calcul | dev-python | non mesuré | 7 | 1 | site/build.py, vroum_lib/score.py, config.py | #4 | en cours |
+| Coût rendu en France | expert-import | non mesuré | 7 | 1 | docs/baremes-import.md, `DEFAUT` | #5 | en cours |
+| Revente estimée vs réelle | expert-cote | non mesuré | 7 | 1 | data/ventes/ | #6, #21 | en cours |
+| Fiches modèles et repères | inspecteur-risque | non mesuré | 7 | 2 | data/modeles.json | #7 | en cours |
+| Tests et CI | dev-python | 5 (9 tests) | 7 | 2 | tests/, workflow tests | #8 | en cours |
+| Sources Espagne | expert-sourcing | non mesuré | 7 | 2 | extract.py (ES), fixtures/es | #9 | en cours |
+| Sources FR/UK (marque-page) | expert-sourcing | non mesuré | 7 | 2 | marque-page.js, extract.py (FR/UK) | #10 | à faire (Jerem) |
+| Collecte eBay | expert-sourcing | non mesuré | 7 | 2 | ebay.py | #11 | à faire (fye : clés) |
+| Doublons | dev-python | non mesuré | 7 | 2 | db.py, importers.py | #12 | à faire |
+| Historique officiel (MOT) | inspecteur-risque | non mesuré | 7 | 2 | mot.py | #13 | à faire (fye : inscription) |
+| Signaux d'alerte | inspecteur-risque | non mesuré | 7 | 2 | signaux.py, tests/test_signaux.py | #14 | à faire (Jerem) |
+| Tableau de bord | expert-ux | non mesuré | 7 | 2 | web/index.html, ajouter.html | #15 | à faire |
+| Page « Meilleures offres » | expert-ux | 6-7 (journal V3) | 7 | 2 | site/page.html | #16 | après #4 |
+| Publication privée | expert-ux | sans objet | — | 3 | docs/publication.md | #17 | décision fye |
+| Sécurité, données | dev-python | non mesuré | 7 | 2 | server.py | #18 | à faire |
+| Processus d'achat | expert-import | non mesuré | 7 | 2 | docs/processus-achat.md | #19 | à faire (Jerem) |
+| Marge réelle (achats suivis) | dev-python | non mesuré | 7 | 2 | db.py (table achats) | #20 | après #12 |
+| Documentation, prise en main | dev-python | non mesuré | 7 | 3 | README.md | #22 | à faire (Jerem) |
+| Suivi d'équipe | chef de projet | — | — | 3 | commentaires | #23, #24 | en place |
+
+## Oublis trouvés (date, aspect, preuve)
+- 10/12/2026, publication et accès téléphone : rien ne dit où la page est consultée → #17.
+- 10/12/2026, boucle achat réel : aucune donnée de vraie marge → #20.
+
+## Cohérence (conflits, arbitrage)
+- `vroum_lib/config.py` : #4 d'abord, puis #5 change les valeurs.
+- `vroum_lib/db.py` : #12 avant #20.
+- `site/page.html` : #16 après #4.
