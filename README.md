@@ -6,9 +6,9 @@ Pour chaque annonce, l'outil calcule :
 - le **coût rendu en France** : prix, transport, taxes d'import, carte grise (et attestation FFVE), adaptation des phares si volant à droite, provision de remise en état ;
 - la **revente estimée** : médiane des annonces comparables (même modèle, même version, conduite à gauche), moins la négociation, ajustée du kilométrage ;
 - la **marge estimée**, un **score d'opportunité** (0-100) et un **score de risque** (0-100) ;
-- un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter ;
+- un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter, ou À estimer quand la revente ne peut pas être calculée ;
 - les **signaux d'alerte** (arnaque, épave, papiers, compteur, rouille, modification, prix trop beau…) et les **points rassurants** (factures, première main, CT récent…) ;
-- la **fiche fiabilité** du modèle (36 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
+- la **fiche fiabilité** du modèle (37 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
 
 ## Installation (5 minutes)
 Il faut seulement Python 3.9 ou plus (python.org). Aucune autre installation.
@@ -18,7 +18,7 @@ cd vroum
 copy config.example.json config.json      (Mac/Linux : cp config.example.json config.json)
 python vroum.py serve
 ```
-Puis ouvre http://127.0.0.1:8765 dans ton navigateur.
+Puis ouvre http://127.0.0.1:8765 dans ton navigateur. Le serveur occupe ce terminal : ouvre-en un second pour les autres commandes. Si `python` n'est pas reconnu (Mac, Linux), écris `python3`.
 
 Essai avec des annonces d'exemple (fictives) : `python vroum.py import exemples/annonces_exemple.csv`
 
@@ -64,20 +64,25 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 | Contrôle technique | 80 € pour une voiture venant du Royaume-Uni | Le MOT anglais n'est pas accepté ; un contrôle fait dans l'UE l'est. Prix libre, non vérifié. |
 | Sources | en commentaire dans `vroum_lib/config.py` | Chaque frais y a sa source officielle et sa date, ou la mention « non vérifié ». |
 | decote_conduite_droite | 25 % | Hypothèse : un volant à droite se revend moins bien en France. |
-| decote_negociation | 8 % | Prix affiché → prix réellement payé. |
-| Voiture modifiée | −25 % à la revente | Les collectionneurs veulent l'origine. |
-| provision_eur | par modèle (1 500 à 6 000 €) | Augmentée si l'annonce parle de rouille (+1 000), d'accident (+1 000), de joint de culasse (+1 500), de voiture non roulante (+3 000). |
-| comparables_min | 4 | En dessous, la revente vient du repère calé sur les ventes réelles (`data/ventes/`, médiane des ventes conclues du modèle) et la confiance est faible (score d'opportunité plafonné à 70). |
+| decote_negociation | 0,92 (soit −8 %) | Prix affiché → prix réellement payé. Attention : c'est un multiplicateur (écris `0.92`, pas `0.08`), alors que `decote_conduite_droite` s'écrit `0.25`. |
+| prix_min_eur | 1 500 € | Une annonce moins chère est ignorée à l'import. |
+| frais_homologation_eur | 250 € | Certificat de conformité pour un import de moins de 30 ans (non vérifié, prix fixé par le constructeur). |
+| adaptation_conduite_droite_eur | 300 € | Phares et compteur d'un volant à droite (non vérifié). |
+| Voiture modifiée | −25 % à la revente | Les collectionneurs veulent l'origine. Valeur écrite dans `vroum_lib/score.py`, pas dans `config.json`. |
+| provision_eur | par modèle (1 500 à 6 000 €) | Augmentée si l'annonce parle de rouille (+1 000), d'accident (+1 000), de joint de culasse (+1 500), de voiture non roulante (+3 000), d'un contrôle technique défavorable (+600), ou si le MOT relève de la rouille (+1 000). |
+| comparables_min | 4 | En dessous, la revente vient du repère calé sur les ventes réelles (`data/ventes/`, médiane des ventes conclues du modèle) et la confiance est faible : score d'opportunité plafonné à 70, et à 59 si le repère est « fragile » (moins de 5 ventes, ventes britanniques ou versions mélangées), donc jamais « À creuser » sur ce seul repère. |
 
-Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possible.
+Toutes les clés sont dans `config.example.json` ; `vroum_lib/config.py` donne pour chacune sa valeur par défaut et sa source. Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possible ; sinon l'outil prend sans le dire le taux de la configuration.
 
 ## Fichiers
-- `vroum.py` : les commandes (`ebay`, `import`, `score`, `top`, `mot`, `serve`, `modeles`).
-- `data/modeles.json` : les 36 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
-- `vroum_lib/` : extraction, signaux, score, eBay, MOT, serveur local.
+- `vroum.py` : les commandes (`ebay`, `quotidien`, `import`, `score`, `top`, `mot`, `serve`, `modeles`) ; `python vroum.py --help` les décrit.
+- `data/modeles.json` : les 37 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
+- `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
+- `data/ventes/` : 276 ventes conclues qui calent la revente (`README.md` du dossier pour la méthode et les limites).
+- `docs/baremes-import.md` : d'où vient chaque frais d'import (source officielle et date, ou « non vérifié »).
 - `web/` : tableau de bord, marque-page.
 - `vroum.db` : ta base (SQLite, créée au premier lancement). Export CSV depuis le tableau de bord.
-- `tests/` : `python -m unittest tests/test_vroum.py`.
+- `tests/` : `python -m unittest discover -s tests` (toute la suite, environ 1 seconde, sans réseau).
 
 ## Limites honnêtes
 - La marge est une estimation : elle s'améliore avec le nombre d'annonces en base (plus de comparables).
@@ -99,6 +104,26 @@ python3 site/build.py              # taux GBP du jour (BCE), comme vroum.py
 python3 site/build.py --hors-ligne # taux de la configuration
 ```
 
-Repères de prix en France (exemplaire sain, volant à gauche) et sources : champ `repere_fr` des fiches de `data/modeles.json`. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
+Repères de prix en France (exemplaire sain, volant à gauche), dans cet ordre : repère calculé sur les ventes conclues de `data/ventes/` s'il n'est pas fragile, sinon champ `repere_fr` de la fiche (`data/modeles.json`, prix français relevé à la main, avec sa source), sinon repère de ventes fragile. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
 
 Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
+
+### Onglet « Acheteurs »
+`python3 site/build.py && python3 site/acheteurs.py` ajoute l'onglet « Acheteurs » à `site/index.html` : des demandes publiques de recherche de l'année (`site/acheteurs.jsonl`, un lien vers le post, jamais de nom ni de coordonnées) rapprochées des voitures de `site/data.json`. Sans ce second script, l'onglet reste caché.
+
+### Publication
+`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
+
+## Travailler sur le projet (toi ou ton Claude)
+| Tu cherches | Va voir |
+|---|---|
+| Les règles du projet : ton, autonomie, axes de qualité, règles du métier | `CLAUDE.md` |
+| Le plan du dépôt et la mise en route d'une machine | `PROJET.md` |
+| Qui fait quoi, comment prendre une tâche, la fusion automatique | `COORDINATION.md` |
+| Où en est chaque aspect et sa tâche GitHub | `amelioration/aspects.md` (carte du chef de projet ; l'état à jour est dans les tâches GitHub) |
+| Ce qui a été essayé, ce qui a raté, les règles qui en sortent | `amelioration/journal.md`, `coffre/regles/` |
+| Les meilleures affaires de la semaine | `outputs/top-hebdo/` |
+| Les annonces passées au crible des risques | `coffre/resultats/risques/` |
+| Les options et prix de rapatriement (Royaume-Uni, Espagne) | `docs/logistique/` |
+
+Avant de dire qu'un changement est fini : `python -m unittest discover -s tests`. `tests/test_doc.py` vérifie que ce README cite bien les commandes, les modules et le nombre de fiches qui existent : s'il échoue, corrige le README, pas le test.
