@@ -1,5 +1,6 @@
 import importlib.util
 import json
+from datetime import date
 import os
 import re
 import sys
@@ -8,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, extract, mot, offres, quotidien, score, signaux  # noqa: E402
+from vroum_lib import db, extract, mot, offres, quotidien, score, signaux, ventes  # noqa: E402
 from vroum_lib.config import DEFAUT, charger_config, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
@@ -103,8 +104,127 @@ class Chaine(unittest.TestCase):
         detail = json.loads(r["detail_cout"])
         self.assertIn("5,5", detail["note_taxes"])  # plus de 30 ans en 2026 : régime collection
         self.assertEqual(detail["adaptation_conduite_droite"], 300)
+        # 9 CV par défaut, plus de 10 ans : 9 x 60 / 2 + 13,76 = 284 ; FFVE véhicule importé 90
+        self.assertEqual((detail["immatriculation"], detail["homologation"]), (284, 90))
+        self.assertEqual(detail["controle_technique"], 80)  # MOT anglais non accepté
+
+    def test_frais_import_sources_officielles(self):
+        conf = json.loads(json.dumps(DEFAUT))
+        self.assertEqual(score.frais_carte_grise(7, 30, conf), 224)   # 7 x 60 / 2 + 13,76
+        self.assertEqual(score.frais_carte_grise(7, 9, conf), 434)    # moins de 10 ans : plein tarif
+        conf["tarif_cheval_fiscal_eur"] = 54.95                       # Île-de-France 2026
+        self.assertEqual(score.frais_carte_grise(7, 30, conf), 206)
+        conf["frais_immatriculation_eur"] = 350                       # forfait manuel prioritaire
+        self.assertEqual(score.frais_carte_grise(7, 30, conf), 350)
+        with open(os.path.join(os.path.dirname(__file__), "..", "config.example.json"), encoding="utf-8") as f:
+            exemple = json.load(f)
+        for cle, valeur in DEFAUT.items():  # une seule valeur par constante
+            if cle not in ("ebay", "dvsa"):
+                self.assertEqual(exemple.get(cle), valeur, cle)
+
+    def _cout(self, **kw):
+        a = {"prix_eur": 10000, "_alertes": [], **kw}
+        return score.cout_rendu(a, {"provision_eur": 0}, json.loads(json.dumps(DEFAUT)))
+
+    def test_import_espagne(self):
+        total, d = self._cout(prix_eur=8000, pays="ES", annee=date.today().year - 31)
+        self.assertNotIn("taxes_import", d)          # Union européenne : pas de douane
+        self.assertNotIn("controle_technique", d)    # contrôle fait dans l'UE accepté
+        self.assertEqual((d["immatriculation"], d["homologation"]), (284, 90))
+        self.assertEqual(total, 8000 + 900 + 284 + 90)
+
+    def test_import_uk_plus_de_30_ans(self):
+        total, d = self._cout(pays="GB", annee=date.today().year - 31)
+        self.assertEqual(d["taxes_import"], round(11200 * 0.055))  # 616, droits exonérés
+        self.assertNotIn("attention", d["note_taxes"])
+        self.assertEqual(total, 10000 + 1200 + 616 + 284 + 90 + 80)
+
+    def test_import_uk_moins_de_30_ans(self):
+        total, d = self._cout(pays="GB", annee=date.today().year - 20, cv=10)
+        self.assertEqual(d["taxes_import"], round(11200 * 0.10 + 11200 * 1.10 * 0.20))  # 10 % puis 20 % : 3 584
+        self.assertIn("10 % de droits + 20 % de TVA", d["note_taxes"])
+        self.assertEqual(d["immatriculation"], 314)  # 10 x 60 / 2 + 13,76
+        self.assertEqual(total, 10000 + 1200 + 3584 + 314 + 250 + 80)  # 250 : certificat de conformité
+
+    def test_import_uk_cas_limites(self):
+        an = date.today().year
+        _, d = self._cout(pays="GB", annee=an - 30)  # 30 ans dans l'année : taux collection, avec alerte
+        self.assertEqual(d["taxes_import"], 616)
+        self.assertIn("attention", d["note_taxes"])
+        _, d = self._cout(pays="GB", annee=an - 35, _alertes=[{"code": "modifiee"}])
+        self.assertEqual(d["taxes_import"], 3584)    # modifiée : plus de taux collection
+        self.assertEqual(d["homologation"], 250)     # ni d'attestation FFVE
+        _, d = self._cout(pays="GB", annee=2016)
+        self.assertIn("malus", d["note_malus"])      # 2015 ou après : malus possible, signalé
+        self.assertEqual(d["immatriculation"], 284)  # 10 ans tout juste : demi-tarif
 
 
+def _vente(prix, pays="FR", conduite="gauche", version="base", devise="EUR", date="2025-05-01", atypique=False):
+    return {"modele_id": "m", "version_cle": version, "prix": prix, "devise": devise, "pays": pays,
+            "conduite": conduite, "date_vente": date, "atypique": atypique}
+
+
+class VentesReelles(unittest.TestCase):
+    FICHE = {"id": "m", "versions": [{"cle": "sport", "bonus": 0.5}, {"cle": "course", "bonus": 4.0}]}
+
+    def test_mediane_france_d_abord(self):
+        v = [_vente(8000), _vente(9000), _vente(10000), _vente(3000, pays="GB", conduite="droite", devise="GBP")]
+        r = ventes.repere(self.FICHE, v, CONF)
+        self.assertEqual((r["valeur"], r["n"], r["niveau"], r["melange"]), (9000, 3, "France", False))
+
+    def test_conduite_a_droite_ramenee_a_gauche(self):
+        # 6 000 £ à droite = 6 000 × 1,17 / (1 − 0,25) = 9 360 € à gauche
+        v = [_vente(6000, pays="GB", conduite="droite", devise="GBP")] * 3
+        r = ventes.repere(self.FICHE, v, CONF)
+        self.assertEqual((r["valeur"], r["niveau"]), (9360, "dont Royaume-Uni"))
+
+    def test_ecartees_du_calcul(self):
+        v = [_vente(8000), _vente(9000), _vente(50000, atypique=True), _vente(9500, date="2021-06-01"), _vente(9000, devise="USD")]
+        self.assertIsNone(ventes.repere(self.FICHE, v, CONF))  # 2 ventes utiles seulement : pas de repère
+
+    def test_version_propre_et_melange(self):
+        v = [_vente(15000, version="sport")] * 3 + [_vente(90000, version="course")] * 2
+        r = ventes.repere(self.FICHE, v, CONF)
+        self.assertEqual((r["valeur"], r["melange"]), (10000, True))  # 15 000 / 1,5 ; « course » jamais mélangée
+        self.assertEqual(r["versions"]["sport"]["valeur"], 15000)
+        fiche = dict(self.FICHE, prix_repere=r)
+        self.assertEqual(ventes.valeur_repere(fiche, "sport")[0], 15000)   # ventes de la version
+        self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 50000)  # base × écart de version
+
+    def test_revente_depuis_les_ventes(self):
+        fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
+        valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
+        self.assertEqual(valeur, 8280)  # 9 000 × 0,92 : la décote de négociation reste appliquée
+        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France) · " + ventes.FRAGILE + ")")
+
+    def test_repere_fragile_jamais_a_creuser(self):
+        def verdict(n_ventes):
+            conf = dict(CONF, base=os.path.join(tempfile.mkdtemp(), "t.db"))
+            con = db.connecter(conf["base"])
+            fiche = {"id": "m", "nom": "M", "motifs": ["zzmodele"], "annees": [1985, 2005], "versions": [], "demande": 3, "provision_eur": 0}
+            fiche["prix_repere"] = ventes.repere(fiche, [_vente(20000)] * n_ventes, CONF)
+            a = normaliser_annonce({"url": "https://x.invalid/1", "titre": "zzmodele 1994 150000 km", "prix": 9000, "pays": "FR",
+                                    "description": "1994, 150 000 km, factures, bel état d'origine " * 3}, [fiche], conf)
+            db.enregistrer(con, a)
+            score.evaluer_tout(con, [fiche], conf)
+            r = db.lignes(con)[0]
+            con.close()
+            return r["score_opportunite"], r["verdict"], fiche["prix_repere"]["fragile"]
+        self.assertEqual(verdict(3), (59, "neutre", True))      # 3 ventes : plafonné sous le seuil « à creuser »
+        self.assertEqual(verdict(5), (70, "a-creuser", False))  # 5 ventes françaises : plafond habituel des repères
+
+    def test_fichier_des_ventes(self):
+        lignes = ventes.charger_ventes()
+        self.assertGreaterEqual(len(lignes), 250)
+        cles = {f["id"]: {"base"} | {v["cle"] for v in f["versions"]} for f in FICHES}
+        for v in lignes:
+            self.assertIn(v["version_cle"], cles[v["modele_id"]], v["url"])
+            self.assertTrue(v["url"].startswith("http") and "leboncoin" not in v["url"], v["url"])
+            self.assertRegex(v["date_vente"], r"^20\d\d(-\d\d){0,2}$")
+            self.assertIn(v["type"], ("enchere", "annonce_vendue"))
+            self.assertIn(v["verifie"], ("page", "extrait"))
+            self.assertGreater(v["prix"], 0)
+        self.assertGreaterEqual(sum(1 for f in FICHES if f["prix_repere"]), 27)
 class Site(unittest.TestCase):
     """Le site « Meilleures offres » passe par vroum_lib : mêmes chiffres, une seule source."""
     GB = {"id": "x1", "url": "https://exemple.test/x1", "titre": "1995 Honda Prelude S", "spec": "2300cc · 88,500 miles · Manual · RHD",
@@ -151,7 +271,8 @@ class Site(unittest.TestCase):
         fiche = next(f for f in FICHES if f["id"] == "honda-prelude")
         ailleurs = dict(CONF, marche_revente="GB")
         self.assertEqual(score.repere(fiche, None, CONF), (8500, fiche["repere_fr"]["note"]))
-        self.assertEqual(score.repere(fiche, None, ailleurs)[0], round(9033 * 1.17 * CONF["decote_negociation"]))
+        # hors de France : repère calé sur les ventes réelles (data/ventes/ventes.csv), moins la négociation
+        self.assertEqual(score.repere(fiche, None, ailleurs)[0], round(fiche["prix_repere"]["valeur"] * CONF["decote_negociation"]))
 
     def test_aucune_constante_en_dur_dans_build(self):
         with open(os.path.join(RACINE, "site", "build.py"), encoding="utf-8") as f:

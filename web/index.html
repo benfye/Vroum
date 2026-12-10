@@ -121,7 +121,7 @@ function liensVerif(a){const l=[];
   return l.map(x=>`<li>${x}</li>`).join("")}
 async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json()),f=fiches.find(x=>x.id===a.modele_id)||{};
   const al=a.alertes||[],pf=a.points_forts||[],d=a.detail_cout||{};const crit=al.filter(x=>x.gravite==="info"),vrai=al.filter(x=>x.gravite!=="info");
-  const lib={prix:"Prix",transport:"Transport",taxes_import:"Taxes d'import",immatriculation:"Carte grise",homologation:"FFVE ou certificat de conformité",adaptation_conduite_droite:"Adaptation phares/CT",provision_remise_en_etat:"Provision remise en état"};
+  const lib={prix:"Prix",transport:"Transport",taxes_import:"Taxes d'import",immatriculation:"Carte grise",homologation:"FFVE ou certificat de conformité",adaptation_conduite_droite:"Adaptation phares (volant à droite)",controle_technique:"Contrôle technique en France",provision_remise_en_etat:"Provision remise en état"};
   $("#panneau").innerHTML=`<button class="fermer" onclick="this.parentNode.style.display='none'">Fermer</button>
   <h2>${esc(a.titre)}</h2><p><span class="badge ${a.verdict}">${NOMS[a.verdict]||""}</span> <a href="${esc(urlSure(a.url))}" target="_blank" rel="noopener">Ouvrir l'annonce</a> · ${esc(f.nom||"modèle ?")}${a.version?" · "+esc(a.version):""}</p>
   <div class="grille"><div><span>Prix</span><b>${eur(a.prix_eur)}</b></div><div><span>Année</span><b>${a.annee||"–"}</b></div>
