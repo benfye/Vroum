@@ -50,7 +50,7 @@ def _etapes(pays, collection, droite, detail, conf):
               else ("Homologation", "Certificat de conformité européen (e-COC) à demander au constructeur. Sans lui, réception à titre isolé, bien plus chère.", homol))]
         if droite:
             e.append(("Adapter au volant à droite", "Phares réglés pour la conduite à droite, compteur en km si besoin.", detail["adaptation_conduite_droite"]))
-        e += [("Contrôle technique français", "Le contrôle anglais (MOT) n'est plus accepté depuis le Brexit.", None),
+        e += [("Contrôle technique français", "Le contrôle anglais (MOT) n'est plus accepté depuis le Brexit.", detail.get("controle_technique")),
               ("Carte grise", "Plaque provisoire WW, puis carte grise " + ("collection" if collection else "normale") + " sur le site de l'ANTS, 3 à 6 semaines.", carte)]
         return e
     return [("Acheter et récupérer les papiers", "Carte grise étrangère, facture, certificat de conformité si possible.", None),
@@ -59,7 +59,7 @@ def _etapes(pays, collection, droite, detail, conf):
             (("Attestation FFVE", "Pour la carte grise collection, 4 à 6 semaines.", homol) if collection
              else ("Homologation", "Certificat de conformité européen (e-COC).", homol)),
             *([("Adapter au volant à droite", "Phares réglés pour la conduite à droite, compteur en km si besoin.", detail["adaptation_conduite_droite"])] if droite else []),
-            ("Contrôle technique français", None, None),
+            ("Contrôle technique français", "Inutile si le contrôle fait dans l'Union européenne est encore valable.", detail.get("controle_technique")),
             ("Carte grise", "Sur le site de l'ANTS, 3 à 6 semaines.", carte)]
 
 
@@ -148,5 +148,5 @@ def evaluer(a, fiches, conf):
         reserve=score.champ(fiche, cle, "reserve") or [p["texte"] for p in fiche.get("problemes", [])][:3],
         connus=a.get("travaux_connus") or "L'annonce ne signale aucun travaux.", net=round(net),
         frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
-                   immat=detail["immatriculation"] + detail.get("homologation", 0) + detail.get("adaptation_conduite_droite", 0)),
+                   immat=detail["immatriculation"] + detail.get("homologation", 0) + detail.get("adaptation_conduite_droite", 0) + detail.get("controle_technique", 0)),
         etapes=[[t, d, round(c) if c else None] for t, d, c in E], imp=imp)
