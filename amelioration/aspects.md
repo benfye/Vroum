@@ -17,13 +17,18 @@ Carte tenue par le chef de projet. Une ligne = un aspect = une ou plusieurs tâc
 | Historique officiel (MOT) | inspecteur-risque | non mesuré | 7 | 2 | mot.py | #13 | à faire (fye : inscription) |
 | Signaux d'alerte | inspecteur-risque | non mesuré | 7 | 2 | signaux.py, tests/test_signaux.py | #14 | à faire (Jerem) |
 | Tableau de bord | expert-ux | non mesuré | 7 | 2 | web/index.html, ajouter.html | #15 | à faire |
-| Page « Meilleures offres » | expert-ux | 6-7 (journal V3) | 7 | 2 | site/page.html | #16 | après #4 |
-| Publication privée | expert-ux | sans objet | — | 3 | docs/publication.md | #17 | décision fye |
+| Page « Meilleures offres » et GitHub Pages | expert-ux | 6-7 (journal V3) | 7 | 2 | site/page.html, publication | #16 | en cours (après #4) |
+| Publication | expert-ux | sans objet | — | 3 | — | #17 | décidé : GitHub Pages (visible par qui a l'adresse) |
 | Sécurité, données | dev-python | non mesuré | 7 | 2 | server.py | #18 | à faire |
 | Processus d'achat | expert-import | non mesuré | 7 | 2 | docs/processus-achat.md | #19 | à faire (Jerem) |
 | Marge réelle (achats suivis) | dev-python | non mesuré | 7 | 2 | db.py (table achats) | #20 | après #12 |
 | Documentation, prise en main | dev-python | non mesuré | 7 | 3 | README.md | #22 | à faire (Jerem) |
 | Suivi d'équipe | chef de projet | — | — | 3 | commentaires | #23, #24 | en place |
+| Rôle : chasseur d'annonces | expert-sourcing | — | — | 1 | data/releves/ | #28 | permanent |
+| Rôle : détection des risques | inspecteur-risque | — | — | 1 | coffre/resultats/risques/ | #29 | permanent |
+| Rôle : top hebdo | expert-cote | — | — | 2 | outputs/top-hebdo/ | #30 | permanent |
+| Rôle : logistique de rapatriement | expert-import | — | — | 2 | docs/logistique/ | #31 | permanent |
+| Rôle : documentation et journal | chef de projet | — | — | 3 | amelioration/journal.md, coffre/ | #32 | permanent |
 
 ## Oublis trouvés (date, aspect, preuve)
 - 10/12/2026, publication et accès téléphone : rien ne dit où la page est consultée → #17.
