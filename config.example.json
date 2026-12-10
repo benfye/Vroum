@@ -14,6 +14,7 @@
   },
   "frais_immatriculation_eur": 350,
   "frais_ffve_eur": 75,
+  "frais_homologation_eur": 250,
   "adaptation_conduite_droite_eur": 300,
   "decote_conduite_droite": 0.25,
   "decote_negociation": 0.92,
