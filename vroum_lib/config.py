@@ -26,7 +26,9 @@ DEFAUT = {
     "prix_min_eur": 1500,
     "ebay": {"client_id": "", "client_secret": "", "marches": ["EBAY_FR", "EBAY_GB", "EBAY_ES"],
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
-             "max_par_recherche": 100, "details_max_par_lancement": 60},
+             "max_par_recherche": 100, "details_max_par_lancement": 60,
+             "jours_avant_inactive": 3, "purger_disparues": False},
+    "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
     "port": 8765,
 }
@@ -47,8 +49,14 @@ def charger_config(chemin=None):
     if os.path.exists(chemin):
         with open(chemin, encoding="utf-8") as f:
             _fusion(conf, json.load(f))
-    if not os.path.isabs(conf["base"]):
-        conf["base"] = os.path.join(RACINE, conf["base"])
+    # Les secrets et le chemin de la base peuvent venir de l'environnement (tâche programmée, sans config.json).
+    env = os.environ
+    conf["base"] = env.get("VROUM_BASE") or conf["base"]
+    conf["ebay"]["client_id"] = env.get("EBAY_CLIENT_ID") or conf["ebay"]["client_id"]
+    conf["ebay"]["client_secret"] = env.get("EBAY_CLIENT_SECRET") or conf["ebay"]["client_secret"]
+    for cle in ("base", "releves"):
+        if not os.path.isabs(conf[cle]):
+            conf[cle] = os.path.join(RACINE, conf[cle])
     return conf
 
 

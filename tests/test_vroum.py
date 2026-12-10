@@ -8,8 +8,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, extract, mot, offres, score, signaux  # noqa: E402
-from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
+from vroum_lib import db, extract, mot, offres, quotidien, score, signaux  # noqa: E402
+from vroum_lib.config import DEFAUT, charger_config, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -177,6 +177,66 @@ def _charger_build():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+class Quotidien(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.conf = json.loads(json.dumps(DEFAUT))
+        self.conf["releves"] = os.path.join(self.tmp.name, "releves")
+        os.makedirs(self.conf["releves"])
+        self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
+
+    def tearDown(self):
+        self.con.close()
+        self.tmp.cleanup()
+
+    def _releve(self, nom, lignes_csv):
+        with open(os.path.join(self.conf["releves"], nom), "w", encoding="utf-8") as f:
+            f.write("url,titre,prix,devise,pays,annee,km,description\n" + "\n".join(lignes_csv) + "\n")
+
+    def _faux_ebay(self, prix, erreurs=0):
+        def collecteur(con, fiches, conf, modeles, log):
+            a = normaliser_annonce({"url": "https://www.ebay.fr/itm/1", "source": "ebay", "pays": "FR", "prix": prix,
+                                    "devise": "EUR", "titre": "Honda Prelude 2.2 VTi 1994 150000 km"}, fiches, conf)
+            _, etat = db.enregistrer(con, a)
+            return {"vues": 1, "gardees": 1, "nouvelles": etat == "nouvelle", "baisses": etat == "baisse", "erreurs": erreurs}
+        return collecteur
+
+    def test_releve_importe_une_seule_fois_et_note(self):
+        self._releve("a.csv", ["https://x.invalid/1,Honda Prelude 2.2 VTi 1994,6900,EUR,FR,1994,168000,factures"])
+        b1 = quotidien.lancer(self.con, FICHES, self.conf, log=lambda *_: None)
+        self.assertEqual(b1["ebay_etat"][:11], "non branché")
+        self.assertEqual(len(b1["nouvelles"]), 1)
+        self.assertIsNotNone(b1["nouvelles"][0]["cout_rendu_eur"])  # notée avant d'être annoncée
+        self.assertIn("x.invalid/1", quotidien.rapport_md(b1, self.conf))
+        b2 = quotidien.lancer(self.con, FICHES, self.conf, log=lambda *_: None)
+        self.assertEqual((b2["releves"], b2["nouvelles"]), ([], []))
+
+    def test_baisse_de_prix_et_disparition(self):
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        calme = lambda *_: None  # noqa: E731
+        b = quotidien.lancer(self.con, FICHES, self.conf, calme, self._faux_ebay(7000))
+        self.assertEqual((len(b["nouvelles"]), b["ebay_etat"]), (1, "ok"))
+        b = quotidien.lancer(self.con, FICHES, self.conf, calme, self._faux_ebay(6500))
+        self.assertEqual(len(b["nouvelles"]), 0)
+        self.assertEqual([(a["prix"], avant) for a, avant in b["baisses"]], [(6500.0, 7000.0)])
+        self.assertIn("-7%", quotidien.rapport_md(b, self.conf))
+        # non revue depuis longtemps : inactive, sauf si une recherche a échoué ce jour-là
+        vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 1}  # noqa: E731
+        self.con.execute("UPDATE annonces SET derniere_vue='2000-01-01T00:00:00'")
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 0)
+        vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 0}  # noqa: E731
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 1)
+        self.assertEqual(self.con.execute("SELECT actif FROM annonces").fetchone()[0], 0)
+
+    def test_cles_depuis_environnement(self):
+        os.environ.update(EBAY_CLIENT_ID="id-env", EBAY_CLIENT_SECRET="secret-env", VROUM_BASE="/tmp/v.db")
+        try:
+            conf = charger_config(os.path.join(self.tmp.name, "absent.json"))
+        finally:
+            for k in ("EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "VROUM_BASE"):
+                del os.environ[k]
+        self.assertEqual((conf["ebay"]["client_id"], conf["ebay"]["client_secret"], conf["base"]), ("id-env", "secret-env", "/tmp/v.db"))
 
 
 if __name__ == "__main__":
