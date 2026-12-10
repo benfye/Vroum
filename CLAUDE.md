@@ -3,7 +3,7 @@
 Adapté du kit « amélioration continue » (dossier `Documents\Vroum` sur le PC de fye).
 
 ## Projet
-Vroum : trouver et noter des annonces de youngtimers en France, au Royaume-Uni et en Espagne, pour savoir en un coup d'œil lesquelles valent l'achat une fois la voiture rendue en France (coût total, marge à la revente, risque). fye décide en cas de doute.
+Vroum : trouver et noter des annonces de youngtimers en France, au Royaume-Uni et en Espagne, pour savoir en un coup d'œil lesquelles valent l'achat une fois la voiture rendue en France (coût total, marge à la revente, risque). Équipe : fye (`benfye`, directeur, décide en cas de doute) et Jerem (`Jerem6-tech`), chacun avec son Claude, coordonnés par `COORDINATION.md`.
 Python 3 pur, sans dépendance, SQLite. CLI + serveur local (`vroum.py`, `vroum_lib/`, `web/`) et page statique « Meilleures offres » (`site/build.py`).
 
 ## L'essentiel

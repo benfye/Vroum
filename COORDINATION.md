@@ -6,7 +6,7 @@ Plusieurs personnes travaillent ici en même temps, chacune avec son propre Clau
 | Personne | Login GitHub | Rôle |
 |---|---|---|
 | fye | `benfye` | Directeur, prioritaire |
-| (à venir) | (login GitHub) | Membre |
+| Jerem | `Jerem6-tech` | Membre |
 
 ## Le principe
 - **Une tâche = une issue.** Elle dit l'objectif, la zone touchée (fichiers, dossiers, fichiers Drive) et quand c'est fini.
