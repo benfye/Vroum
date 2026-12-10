@@ -50,7 +50,9 @@ def requete_modele(fiche):
 
 
 def rechercher(tok, marche, q, conf, limite=100):
-    params = {"q": q, "limit": str(min(200, limite)),
+    # sort=newlyListed : les annonces récentes d'abord ; sans tri, eBay classe par « Best Match » et une
+    # nouvelle annonce peut rester hors des `limite` premiers résultats (doc Browse API lue le 10/12/2026).
+    params = {"q": q, "limit": str(min(200, limite)), "sort": "newlyListed",
               "filter": f"price:[{conf['prix_min_eur']}..],priceCurrency:{DEVISE[marche]},itemLocationCountry:{PAYS[marche]},buyingOptions:{{FIXED_PRICE|AUCTION|BEST_OFFER|CLASSIFIED_AD}}"}
     cat = conf["ebay"].get("category_ids", {}).get(marche)
     if cat:
@@ -77,6 +79,8 @@ def collecter(con, fiches, conf, modeles=None, log=print):
     stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0}
     details_restants = conf["ebay"]["details_max_par_lancement"]
     connues = {r[0] for r in con.execute("SELECT url FROM annonces WHERE source='ebay'")}
+    deja_vues = set()  # une même annonce ressort sur plusieurs marchés eBay (même numéro, adresse différente)
+    stats["doublons"] = 0
     for fiche in fiches:
         if fiche["id"] == "autre":
             continue
@@ -92,6 +96,11 @@ def collecter(con, fiches, conf, modeles=None, log=print):
                 continue
             for it in items:
                 stats["vues"] += 1
+                numero = it.get("legacyItemId") or it.get("itemId")
+                if numero and numero in deja_vues:
+                    stats["doublons"] += 1
+                    continue
+                deja_vues.add(numero)
                 url = it.get("itemWebUrl", "").split("?")[0]
                 brut = {"url": url, "source": "ebay", "source_id": it.get("itemId"), "pays": PAYS[marche],
                         "titre": it.get("title"), "prix": (it.get("price") or {}).get("value"),

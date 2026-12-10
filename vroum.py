@@ -70,8 +70,7 @@ def main(argv=None):
             f.write(texte)
         print(texte)
         print(f"Rapport écrit : {chemin}")
-        if bilan["ebay_etat"].startswith("erreur"):
-            sys.exit(2)
+        sys.exit({"ok": 0, "partiel": 1, "echec": 2}[bilan["etat"]])
     elif args.cmd == "import":
         n, ignores = importer_csv(con, args.fichier, fiches, conf)
         print(f"{n} annonces importées, {len(ignores)} ignorées")
