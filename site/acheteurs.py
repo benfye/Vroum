@@ -53,7 +53,7 @@ def correspondances(dem, offres, taux=None):
         sur_place = o["pays"] == dem.get("pays")
         base = o.get("prix_eur", o["cout"]) if sur_place else o["cout"]
         ecart = None if bmax is None else bmax - base
-        res.append({"id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": base, "sur_place": sur_place,
+        res.append({"id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": base, "sur_place": sur_place, "url": o.get("url"),
                     "volant": o.get("volant"), "ecart": ecart,
                     "dans_budget": ecart is not None and ecart >= 0})
     res.sort(key=lambda r: (not r["dans_budget"], -(r["ecart"] if r["ecart"] is not None else -10**9), r["cout"]))
@@ -89,6 +89,35 @@ def _budget_txt(d):
     return t
 
 
+def pluriel(n, mot, pl=None):
+    return f"{n} {mot if n < 2 else (pl or mot + 's')}"
+
+
+def _ligne(r):
+    """Une voiture de la base : titre cliquable vers l'annonce du vendeur, bouton vers sa fiche,
+    pays en clair, écart à droite (seulement si l'acheteur a dit un budget)."""
+    e = html.escape
+    c = ""
+    if r["ecart"] is not None:
+        cl = "pos" if r["ecart"] >= 0 else "neg"
+        c = f'<span class="ac-e {cl}">{"+" if r["ecart"] >= 0 else "−"}{eur(abs(r["ecart"]))}</span>'
+    vol = " · volant à droite" if r.get("volant") == "droite" else ""
+    u = r.get("url") or ""
+    titre = (f'<a href="{e(u)}" target="_blank" rel="noopener noreferrer">{e(r["titre"])} ↗</a>'
+             if u.startswith("https://") else e(r["titre"]))
+    prix = "prix sur place" if r.get("sur_place") else "rendu en France"
+    return (f'<li><span class="ac-n">{titre}<small>{e(PAYS.get(r["pays"], r["pays"]))}{vol} · {prix} {eur(r["cout"])} · '
+            f'<button type="button" class="fiche-lien" data-offre="{e(r["id"])}">voir la fiche</button></small></span>{c}</li>')
+
+
+def resume(dems, offres):
+    """Ce que la page dit en une ligne : combien de demandes, combien servies par la base."""
+    servies = sum(1 for d in dems if any(r["dans_budget"] for r in correspondances(d, offres)))
+    verif = sum(1 for d in dems if d.get("verifie"))
+    return (f"{pluriel(len(dems), 'demande')}, dont {servies} avec au moins une voiture de ta base dans le budget. "
+            f"{verif} sur {len(dems)} vérifiées à la main.")
+
+
 def _carte(d, offres):
     e = html.escape
     quand = "/".join(reversed(d["date"].split("-")))
@@ -98,18 +127,18 @@ def _carte(d, offres):
     elif not m:
         bas = '<p class="note">Aucune voiture de ta base ne correspond pour l\'instant.</p>'
     else:
-        li = []
-        for r in m[:4]:
-            ec = ""
-            if r["ecart"] is not None:
-                cl = "pos" if r["ecart"] >= 0 else "neg"
-                ec = f'<span class="ec {cl}">{"+" if r["ecart"] >= 0 else "−"}{eur(abs(r["ecart"]))}</span>'
-            vol = " · volant à droite" if r.get("volant") == "droite" else ""
-            li.append(f'<li><a href="#o-{e(r["id"])}" data-offre="{e(r["id"])}">{e(r["titre"])}</a>{ec}'
-                      f'<small>{e(r["pays"])}{vol} · {"prix sur place" if r["sur_place"] else "rendu en France"} {eur(r["cout"])}</small></li>')
-        plus = f'<p class="note">+ {len(m) - 4} autre(s) dans ta base.</p>' if len(m) > 4 else ""
-        leg = '<p class="note">Chiffre = son budget max − prix de la voiture (sur place, ou rendue en France) : un plafond, pas un prix promis.</p>' if budget_eur(d) else ""
-        bas = f'<ul class="corresp">{"".join(li)}</ul>{plus}{leg}'
+        n = sum(r["dans_budget"] for r in m)
+        if not budget_eur(d):
+            ent = f"À proposer (budget non dit) : {pluriel(len(m), 'voiture')}"
+        elif n:
+            ent = f"{pluriel(n, 'voiture')} dans son budget"
+        else:
+            ent = "Aucune dans son budget : les plus proches"
+        bas = f'<div class="ent">{e(ent)}</div><ul class="corresp">{"".join(_ligne(r) for r in m[:4])}</ul>'
+        if len(m) > 4:
+            reste = len(m) - 4
+            bas += (f'<details><summary>Voir {pluriel(reste, "autre voiture", "autres voitures")}</summary>'
+                    f'<ul class="corresp">{"".join(_ligne(r) for r in m[4:])}</ul></details>')
     return (f'<article class="demande"><div class="quand">{e(quand)} · {e(PAYS.get(d["pays"], d["pays"]))} · {e(d["source"])}</div>'
             f'<h3>{e(d["titre"])}</h3><div class="bud">{e(_budget_txt(d))}</div>'
             f'<p>{e(d["detail"])}</p>{bas}'
@@ -127,7 +156,7 @@ def section(dems, offres):
     cartes = "".join(_carte(d, offres) for d in ordre(dems, offres))
     return (f'<section id="acheteurs" class="vue" hidden>'
             f'<div class="rubrique"><span class="num">{len(dems):02d}</span><h2>Ils cherchent</h2>'
-            f'<p>Demandes d\'achat publiques, avec les voitures de ta base qui leur correspondent.</p></div>'
+            f'<p>{html.escape(resume(dems, offres))} Chiffre vert ou rouge = son budget max − prix de la voiture (sur place, ou rendue en France) : un plafond, pas un prix promis.</p></div>'
             f'<div class="annonces">{cartes}</div><p class="mention">{html.escape(NOTE)}</p></section>')
 
 

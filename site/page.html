@@ -99,10 +99,13 @@ ul.points li{display:grid;grid-template-columns:18px minmax(0,1fr);font-size:15p
 .demande .bud{font:500 15px var(--mono)}
 .demande p{margin:6px 0 10px;font-size:15px}
 .corresp{list-style:none;padding:0;margin:8px 0 12px;border-top:1px dashed var(--trait)}
-.corresp li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px dashed var(--trait);font-size:15px}
-.corresp a{text-decoration:none;font-weight:700}.corresp a:hover{text-decoration:underline}
-.corresp small{grid-column:1/-1;font:12px var(--mono);color:var(--gris)}
-.corresp .ec{font:700 15px var(--mono);white-space:nowrap}
+.corresp li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed var(--trait);font-size:15px}
+.ac-n{flex:1;min-width:0}.ac-n a{text-decoration:none;font-weight:700}.ac-n a:hover{text-decoration:underline}
+.ac-n small{display:block;font:12px/1.6 var(--mono);color:var(--gris)}
+.fiche-lien{font:inherit;color:var(--encre);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.ac-e{font:700 15px var(--mono);white-space:nowrap}
+.ent{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin-top:10px}
+.demande details{margin-bottom:12px}.demande summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:36px}
 .demande .btn{width:100%}
 .mention{font-size:14px;color:var(--gris);border-top:1px solid var(--trait);padding-top:12px;margin-top:24px;max-width:70ch}
 
