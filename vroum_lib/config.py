@@ -96,9 +96,12 @@ def charger_config(chemin=None):
     return conf
 
 
-def charger_fiches():
+def charger_fiches(conf=None):
+    """Fiches modèles, avec leur repère de prix calculé depuis les ventes réelles (data/ventes/ventes.csv)."""
+    from . import ventes
     with open(os.path.join(RACINE, "data", "modeles.json"), encoding="utf-8") as f:
-        return json.load(f)["modeles"]
+        fiches = json.load(f)["modeles"]
+    return ventes.appliquer(fiches, conf or DEFAUT)
 
 
 def maj_taux_bce(conf):

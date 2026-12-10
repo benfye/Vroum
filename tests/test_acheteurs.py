@@ -45,6 +45,35 @@ class Acheteurs(unittest.TestCase):
         self.assertIn('id="acheteurs" hidden', out)
         self.assertIn("WTB &lt;MX5&gt;", out)  # texte des forums échappé
 
+    def test_ligne_lien_et_pays_en_clair(self):
+        offres = [dict(OFFRES[0], url="https://e.x/a"), dict(OFFRES[2], url="javascript:alert(1)")]
+        d = {"modeles": ["Mazda MX-5"], "budget": [None, 3500], "devise": "EUR"}
+        l = [A._ligne(r) for r in A.correspondances(d, offres, TAUX)]
+        self.assertIn('<a href="https://e.x/a"', l[0])  # titre cliquable vers l'annonce
+        self.assertIn("Royaume-Uni · volant à droite", l[0])
+        self.assertIn('class="ac-e pos">+500', l[0])
+        self.assertNotIn("<a ", l[1])  # lien qui n'est pas en https : pas de lien
+
+    def test_ligne_sans_budget_sans_chiffre(self):
+        r = A.correspondances({"modeles": ["Mercedes 190"], "budget": None}, OFFRES, TAUX)[0]
+        self.assertNotIn("ac-e", A._ligne(r))  # pas d'écart inventé, et la ligne garde sa mise en forme
+
+    def test_pluriel_et_reste_depliable(self):
+        self.assertEqual(A.pluriel(1, "voiture"), "1 voiture")
+        self.assertEqual(A.pluriel(6, "voiture"), "6 voitures")
+        offres = [dict(OFFRES[0], id=str(i)) for i in range(6)]
+        d = {"id": "z", "titre": "t", "source": "s", "url": "https://e.x/1", "pays": "GB", "date": "2026-01-02",
+             "modeles": ["Mazda MX-5"], "budget": None, "detail": "d", "verifie": "x"}
+        carte = A._carte(d, offres)
+        self.assertIn("<summary>Voir 2 autres voitures</summary>", carte)
+        self.assertEqual(carte.count("<li>"), 6)  # aucune voiture cachée pour de bon
+
+    def test_resume(self):
+        dems = [{"modeles": ["Mazda MX-5"], "budget": [None, 3500], "devise": "EUR", "verifie": "x"},
+                {"modeles": ["Mercedes 190"], "budget": None, "verifie": None}]
+        self.assertEqual(A.resume(dems, OFFRES),
+                         "2 demandes, dont 1 avec au moins une voiture de ta base dans le budget. 1 sur 2 vérifiées à la main.")
+
     def test_donnees_sans_coordonnees(self):
         import re
         for d in A.charger(os.path.join(os.path.dirname(A.__file__), "acheteurs.jsonl")):

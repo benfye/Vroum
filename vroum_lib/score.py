@@ -3,7 +3,7 @@ import json
 from datetime import date
 from statistics import median
 
-from . import signaux
+from . import signaux, ventes
 from .db import lignes
 
 
@@ -29,7 +29,7 @@ def valeur_marche(a, toutes, fiche, conf):
     """Valeur de revente estimée d'une voiture équivalente à conduite à gauche (EUR).
 
     Ordre : annonces comparables à gauche (même modèle et version) ; sinon même modèle
-    ajusté de l'écart de version ; sinon annonces UK ; sinon repère de la fiche.
+    ajusté de l'écart de version ; sinon annonces UK ; sinon repère calé sur les ventes réelles (vroum_lib/ventes.py).
     """
     mini = conf["comparables_min"]
     pairs = [b for b in toutes if b["id"] != a["id"] and b.get("modele_id") == a.get("modele_id")
@@ -67,24 +67,29 @@ def valeur_marche(a, toutes, fiche, conf):
 def repere(fiche, version, conf):
     """Repère de prix de la fiche : (valeur de revente en EUR, note de source) ou (None, None).
 
-    Seule source des repères, pour l'outil comme pour le site. Sur le marché français, `repere_fr`
-    (prix de revente réaliste d'un exemplaire sain à gauche, déjà prudent) passe avant `prix_repere`
-    (cote ou médiane d'enchères, à laquelle on retire la décote de négociation).
+    Seule source des repères, pour l'outil comme pour le site. Ordre sur le marché français :
+    1. `prix_repere` calé sur des ventes réelles et solide (vroum_lib/ventes.py : au moins 5 ventes en France
+       ou en Europe à conduite à gauche, version non mélangée) ;
+    2. `repere_fr` (prix de revente réaliste d'un exemplaire sain à gauche, déjà prudent) ;
+    3. `prix_repere` fragile (peu de ventes, ventes britanniques) : la note le dit et le verdict est bridé.
+    La décote de négociation est retirée de `prix_repere`, pas de `repere_fr`.
     `version` : clé de version ou None.
     """
     fiche = fiche or {}
     v = next((x for x in fiche.get("versions", []) if x["cle"] == version), None) or {}
     bonus = v.get("bonus", 0.0)
-    if conf["marche_revente"] == "FR":
+    rep = fiche.get("prix_repere")
+    brut, note = ventes.valeur_repere(fiche, version or "base")
+    valeur = en_eur(brut, rep.get("devise") or "EUR", conf) if brut else None
+    valeur = round(valeur * conf["decote_negociation"], 0) if valeur else None
+    solide = bool(valeur) and "fragile" in rep and ventes.FRAGILE not in note
+    if conf["marche_revente"] == "FR" and not solide:
         if v.get("repere_fr"):
             return round(v["repere_fr"]["valeur"]), v["repere_fr"]["note"]
         if fiche.get("repere_fr"):
             return round(fiche["repere_fr"]["valeur"] * (1 + bonus)), fiche["repere_fr"]["note"]
-    rep = fiche.get("prix_repere")
-    if rep:
-        valeur = en_eur(rep["valeur"], rep["devise"], conf)
-        if valeur:
-            return round(valeur * (1 + bonus) * conf["decote_negociation"], 0), rep["note"]
+    if valeur:
+        return valeur, note
     return None, None
 
 
@@ -196,6 +201,8 @@ def evaluer_tout(con, fiches, conf):
             opp = 50 + 120 * (marge / cout) + ((fiche or {}).get("demande", 3) - 3) * 5
             if base and base.startswith("repère"):
                 opp = min(opp, 70)  # estimation fragile : jamais « excellente » sans annonces comparables
+                if ventes.FRAGILE in base:
+                    opp = min(opp, 59)  # repère fragile : jamais « à creuser » sur ce seul repère
                 base += " · confiance faible, ajoute des annonces de ce modèle"
             opp = round(max(0, min(100, opp)))
         else:

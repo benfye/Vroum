@@ -35,12 +35,6 @@
    ],
    "demande": 4,
    "provision_eur": 2000,
-   "prix_repere": {
-    "valeur": 9033,
-    "devise": "GBP",
-    "note": "médiane des ventes aux enchères depuis 2020, toutes générations",
-    "source": "https://www.theclassicvaluer.com/cars/Honda/Prelude"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -119,7 +113,6 @@
    ],
    "demande": 4,
    "provision_eur": 1800,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -174,7 +167,6 @@
    ],
    "demande": 4,
    "provision_eur": 1800,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -226,7 +218,6 @@
    ],
    "demande": 5,
    "provision_eur": 2500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -266,7 +257,6 @@
    "versions": [],
    "demande": 5,
    "provision_eur": 6000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -360,12 +350,6 @@
    ],
    "demande": 5,
    "provision_eur": 2000,
-   "prix_repere": {
-    "valeur": 7500,
-    "devise": "EUR",
-    "note": "Europe, état 3 : 2.0 et 2.3 berlines 5 000 à 10 000 € ; 2.3-16 et 2.5-16 à partir de 30 000 € environ (médiane enchères 2.3-16 : 19 116 £)",
-    "source": "https://www.classic-trader.com/en/magazine/mercedes-benz-190-w201-buying-guide"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -456,12 +440,6 @@
    ],
    "demande": 4,
    "provision_eur": 2000,
-   "prix_repere": {
-    "valeur": 8747,
-    "devise": "GBP",
-    "note": "médiane enchères E 320 depuis 2020 ; 500 E : médiane 30 753 £",
-    "source": "https://www.theclassicvaluer.com/cars/Mercedes-Benz/(W124)-E-320"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -522,7 +500,6 @@
    "versions": [],
    "demande": 4,
    "provision_eur": 3500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -589,12 +566,6 @@
    ],
    "demande": 5,
    "provision_eur": 2500,
-   "prix_repere": {
-    "valeur": 12520,
-    "devise": "GBP",
-    "note": "médiane enchères 325i depuis 2020",
-    "source": "https://www.theclassicvaluer.com/cars/BMW/3-Series-(E30)-325i"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -676,7 +647,6 @@
    ],
    "demande": 3,
    "provision_eur": 2000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -731,7 +701,6 @@
    ],
    "demande": 3,
    "provision_eur": 2500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -828,12 +797,6 @@
    "versions": [],
    "demande": 4,
    "provision_eur": 1500,
-   "prix_repere": {
-    "valeur": 9126,
-    "devise": "GBP",
-    "note": "médiane enchères depuis 2020",
-    "source": "https://www.theclassicvaluer.com/cars/Mazda/MX-5-NA"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -902,7 +865,6 @@
    ],
    "demande": 5,
    "provision_eur": 5000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -952,7 +914,6 @@
    ],
    "demande": 4,
    "provision_eur": 2000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1066,7 +1027,6 @@
    ],
    "demande": 5,
    "provision_eur": 4000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -1116,7 +1076,6 @@
    ],
    "demande": 4,
    "provision_eur": 3500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1159,7 +1118,6 @@
    "versions": [],
    "demande": 3,
    "provision_eur": 2500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -1215,12 +1173,6 @@
    ],
    "demande": 5,
    "provision_eur": 2000,
-   "prix_repere": {
-    "valeur": 25000,
-    "devise": "EUR",
-    "note": "1.9 en bel état : 25 000 à 30 000 € selon l'état, le kilométrage et l'historique (estimation 2025)",
-    "source": "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -1278,7 +1230,6 @@
    ],
    "demande": 3,
    "provision_eur": 1500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1325,7 +1276,6 @@
    ],
    "demande": 3,
    "provision_eur": 1500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1373,12 +1323,6 @@
    ],
    "demande": 5,
    "provision_eur": 2000,
-   "prix_repere": {
-    "valeur": 25000,
-    "devise": "EUR",
-    "note": "Williams : fréquemment plus de 25 000 €",
-    "source": "https://www.capcar.fr/blog/youngtimers-gti-sportives"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -1425,12 +1369,6 @@
    "versions": [],
    "demande": 5,
    "provision_eur": 2500,
-   "prix_repere": {
-    "valeur": 20000,
-    "devise": "EUR",
-    "note": "15 000 à 30 000 € selon l'état",
-    "source": "https://www.capcar.fr/blog/youngtimers-gti-sportives"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -1489,7 +1427,6 @@
    ],
    "demande": 4,
    "provision_eur": 1800,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1543,7 +1480,6 @@
    ],
    "demande": 4,
    "provision_eur": 2500,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -1593,7 +1529,6 @@
    ],
    "demande": 4,
    "provision_eur": 3000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1636,7 +1571,6 @@
    ],
    "demande": 5,
    "provision_eur": 6000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -1687,7 +1621,6 @@
    ],
    "demande": 3,
    "provision_eur": 2000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -1738,7 +1671,6 @@
    ],
    "demande": 3,
    "provision_eur": 1800,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "important",
@@ -1791,7 +1723,6 @@
    ],
    "demande": 4,
    "provision_eur": 3000,
-   "prix_repere": null,
    "problemes": [
     {
      "gravite": "critique",
@@ -1837,12 +1768,6 @@
    ],
    "demande": 4,
    "provision_eur": 2500,
-   "prix_repere": {
-    "valeur": 19000,
-    "devise": "EUR",
-    "note": "GT Turbo : 18 000 à 20 000 € (estimation 2025)",
-    "source": "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer"
-   },
    "problemes": [
     {
      "gravite": "critique",
@@ -2075,7 +2000,6 @@
    "versions": [],
    "demande": 3,
    "provision_eur": 2000,
-   "prix_repere": null,
    "problemes": [],
    "rouille": [
     "bas de caisse",
