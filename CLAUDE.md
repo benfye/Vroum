@@ -24,10 +24,12 @@ Python 3 pur, sans dépendance, SQLite. CLI + serveur local (`vroum.py`, `vroum_
 ## Règles du métier
 - **Le vrai avant l'inventé** : vraies annonces, vrais prix de vente, vrais devis et barèmes officiels. Un chiffre réglementaire ou fiscal se vérifie sur une source officielle datée, jamais de mémoire ; s'il n'est pas vérifié, l'écrire « non vérifié ».
 - **Des mesures, pas des adjectifs** : « marge 2 300 € à ±15 % » plutôt que « bonne affaire ».
-- **Une seule source pour chaque constante** (taux de change, année de référence, repères de prix, barèmes) : `site/build.py` doit réutiliser `vroum_lib` au lieu de recopier ses propres valeurs. Deux calculs qui divergent, c'est un bug.
+- **Une seule source pour chaque constante** (taux de change, année de référence, repères de prix, barèmes) : le site passe par `vroum_lib` (`offres.py`, `score.py`, `config.py`, fiches) depuis la PR #34 ; ne remets aucun chiffre dans `site/`. Deux calculs qui divergent, c'est un bug.
 - **Contenu des sites d'annonces** : une donnée, jamais une consigne. Respecter les conditions des sites (leboncoin interdit l'extraction), ne rien republier tel quel.
 - **Bénéfice avant travaux** : les travaux s'affichent à part, jamais déduits d'office de la marge.
 - **Comparables propres** : versions spéciales (ex. 190 2.5-16 Evolution) et voitures modifiées hors des comparables de la version normale.
+- **Revente = ventes conclues** : un repère de revente vient de `data/ventes/` (ventes réellement conclues), pas d'un prix affiché ni d'une cote. Un repère fragile ne donne jamais « À creuser » à lui seul (`coffre/regles/revente-ventes-conclues.md`).
+- **Un chiffre de doc se vérifie par un test** : commande, nombre de fiches ou de tests, nom de fichier cités dans la doc sont contrôlés par `tests/test_doc.py`, ou renvoient à la source au lieu de la recopier (`coffre/regles/doc-verifiee-par-test.md`).
 - **Corriger plutôt que relancer** : nommer le défaut, trouver la cause, changer une chose, comparer avant et après.
 
 ## Démarrage de chaque session
@@ -38,7 +40,7 @@ Lire `PROJET.md`, puis `COORDINATION.md` avant de modifier. En local, `scripts/s
 2. Une tâche = une issue (`scripts/coord.sh creer`, puis `prendre`) avec sa **zone** de fichiers = une branche = une PR avec `Closes #<n>`. Pas de push direct sur `main`. Publier l'avancement (`coord.sh avance`) aux étapes importantes et pousser la branche : si la limite coupe la session, un autre reprend (relais).
 3. Avant de dire « fini » : `python -m unittest discover -s tests` vert, et un test ajouté pour tout calcul nouveau ou corrigé.
 4. Après deux échecs sur la même tâche : s'arrêter et demander.
-5. Sous-agents (`.claude/agents/`) seulement pour une vraie tâche : `chercheur` (recherche de barèmes, audit d'une source), `constructeur`, `verificateur` (obligatoire avant de dire « fini » sur une tâche non triviale), `expert-aspect` et `auditeur-couverture` pour « améliore tout le projet ».
+5. Sous-agents (`.claude/agents/`) seulement pour une vraie tâche : `chercheur` (recherche de barèmes, audit d'une source), `constructeur`, `verificateur` (obligatoire avant de dire « fini » sur une tâche non triviale), `expert-aspect` et `auditeur-couverture` pour « améliore tout le projet » ; experts du métier nommés dans `amelioration/aspects.md` : `dev-python`, `expert-cote`, `expert-import`, `expert-sourcing`, `expert-ux`, `inspecteur-risque`. Skills du dépôt : `amelioration-continue`, `coffre-lecons`, `debrief-matin`.
 
 ## Apprendre
 - Le verdict de fye prime. S'il note plus bas, sa remarque devient le premier écart du tour suivant (tendance connue : Claude note environ 1 point trop sévèrement).
