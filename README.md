@@ -37,6 +37,13 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 2. Copie l'App ID (client_id) et le Cert ID (client_secret) dans `config.json`, section `ebay`.
 3. `python vroum.py ebay` (ou `python vroum.py ebay --modele honda-prelude mercedes-190`). Tu peux le lancer chaque matin avec le planificateur de tâches de Windows ou cron.
 
+### La passe du jour
+`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/` (chacun une seule fois), interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md` avec les nouvelles annonces (verdict, marge, coût rendu, alertes) et les baisses de prix.
+- Les clés peuvent venir de l'environnement au lieu de `config.json` : `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, et `VROUM_BASE` pour le chemin de la base.
+- Sans clés eBay, la passe tourne quand même sur les relevés CSV et écrit « eBay : non branché ».
+- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive. La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public : `ebay.purger_disparues: true` les supprime de la base au lieu de les garder inactives.
+- `rapports/` n'est pas versionné (contenu d'annonces, à ne pas republier).
+
 ### Vérifier l'historique officiel d'une voiture
 - **Royaume-Uni** : l'historique MOT (contrôle technique anglais) donne le kilométrage à chaque contrôle, les défauts et la rouille relevés. Gratuit en ligne sur https://www.gov.uk/check-mot-history, ou automatique dans Vroum après inscription gratuite à l'API DVSA (https://documentation.history.mot.api.gov.uk/mot-history-api/register) : mets les identifiants reçus par e-mail dans `config.json`, section `dvsa`, puis bouton « Vérifier le MOT » sur l'annonce ou `python vroum.py mot AB12CDE --annonce 12`. Vroum signale un compteur qui recule, un kilométrage annoncé inférieur au dernier contrôle, la rouille récurrente et les défauts dangereux.
 - **France** : HistoVec (https://histovec.interieur.gouv.fr), avec le code que le vendeur te transmet : propriétaires, sinistres, gages, kilométrage relevé au CT.
