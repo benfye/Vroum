@@ -92,7 +92,8 @@ class Acheteurs(unittest.TestCase):
              "modeles": ["Mazda MX-5"], "budget": None, "detail": "d", "verifie": "x"}
         carte = A._carte(d, offres)
         self.assertIn("<summary>Voir 2 autres voitures</summary>", carte)
-        self.assertEqual(carte.count("<li>"), 6)  # aucune voiture cachée pour de bon
+        for i in range(6):  # aucune voiture cachée pour de bon : la première en vedette, les autres en liste
+            self.assertIn(f'data-offre="{i}"', carte)
 
     def test_resume(self):
         dems = [{"modeles": ["Mazda MX-5"], "budget": [None, 3500], "devise": "EUR", "verifie": "x"},

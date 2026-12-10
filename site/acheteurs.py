@@ -138,7 +138,8 @@ def correspondances(dem, offres, taux=None):
         ecart = None if bmax is None or not chiffrable else round(bmax * (1 - dec)) - base
         res.append({"chiffrable": chiffrable, "decote": dec if ecart is not None else 0,
                     "plafond": None if ecart is None else round(bmax * (1 - dec)), "travaux": o.get("travaux") or 0,
-                    "id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": base, "sur_place": sur_place, "url": o.get("url"),
+                    "id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": base, "photo": o.get("photo"),
+                    "annee": o.get("annee"), "km": o.get("km"), "sur_place": sur_place, "url": o.get("url"),
                     "volant": o.get("volant"), "ecart": ecart,
                     "dans_budget": ecart is not None and ecart >= 0,
                     "tient_avec_travaux": ecart is not None and ecart - (o.get("travaux") or 0) >= 0})
@@ -149,9 +150,10 @@ def correspondances(dem, offres, taux=None):
 def ordre(dems, offres):
     """Demandes avec des voitures dans leur budget d'abord, puis les plus récentes."""
     def cle(d):
-        n = sum(r["dans_budget"] for r in correspondances(d, offres))
+        m = correspondances(d, offres)
         j = _date(d.get("date"))
-        return (-n, -(j.toordinal() if j else 0))
+        # D'abord celles que ta base peut servir (dans le budget, puis au moins une piste), puis les plus récentes.
+        return (-sum(r["dans_budget"] for r in m), not m, -(j.toordinal() if j else 0))
     return sorted(dems, key=cle)
 
 
@@ -213,37 +215,76 @@ def resume(dems, offres):
             f"{verif} sur {len(dems)} vérifiées à la main.")
 
 
+def _ecart(r, grand=False):
+    if r["ecart"] is None:
+        return ""
+    cl = "neg" if r["ecart"] < 0 else "pos" if r.get("tient_avec_travaux", True) else "juste"
+    signe = "+" if r["ecart"] > 0 else "−" if r["ecart"] < 0 else ""
+    return f'<span class="ac-e {cl}{" grand" if grand else ""}">{signe}{eur(abs(r["ecart"]))}</span>'
+
+
+def _vedette(r):
+    """La voiture de la base qui colle le mieux : photo, prix chez l'acheteur, écart, liens."""
+    e = html.escape
+    img = (f'<img src="{e(r["photo"])}" alt="{e(r["titre"])}" loading="lazy">'
+           if (r.get("photo") or "").startswith("data:image/") else "")
+    spec = " · ".join(x for x in (str(r["annee"]) if r.get("annee") else "",
+                                  f'{round(r["km"] / 1000)} 000 km' if r.get("km") else "",
+                                  PAYS.get(r["pays"], r["pays"]),
+                                  "volant à droite" if r.get("volant") == "droite" else "") if x)
+    prix = ("sur place " if r.get("sur_place") else "rendue en France ") + eur(r["cout"])
+    if r.get("travaux"):
+        prix += f" + travaux estimés {eur(r['travaux'])}"
+    if not r.get("chiffrable", True):
+        prix += " · rendu chez lui non calculé"
+    u = r.get("url") or ""
+    lien = (f'<a class="btn" href="{e(u)}" target="_blank" rel="noopener noreferrer">Annonce du vendeur ↗</a>'
+            if u.startswith("https://") else "")
+    return (f'<div class="vedette"><button type="button" class="vphoto" data-offre="{e(r["id"])}" aria-label="Voir la fiche">{img}</button>'
+            f'<div class="vtexte"><h4>{e(r["titre"])}</h4><p class="spec">{e(spec)}</p>'
+            f'<p class="vprix">{e(prix)}</p>{_ecart(r, True)}</div>'
+            f'<div class="vactions">{lien}<button type="button" class="btn sec" data-offre="{e(r["id"])}">Voir la fiche</button></div></div>')
+
+
 def _carte(d, offres):
+    """Une demande = deux colonnes : ce qu'il cherche | ce que tu as de plus proche."""
     e = html.escape
     quand = "/".join(reversed(d["date"].split("-")))
     m = correspondances(d, offres)
     if d.get("special"):
-        bas = f'<p class="note">{e(d["special"])}.</p>'
+        droite = f'<p class="rien">{e(d["special"])}.</p>'
     elif not m:
-        bas = '<p class="note">Aucune voiture de ta base ne correspond pour l\'instant.</p>'
+        droite = '<p class="rien">Rien dans ta base pour lui en ce moment.</p>'
     else:
         n = sum(r["dans_budget"] for r in m)
         b = budget_eur(d)
         if not b:
-            ent = f"À proposer (budget non dit) : {pluriel(len(m), 'voiture')}"
+            ent = "Budget non dit : fais-lui une offre"
         elif not any(r["chiffrable"] for r in m):
-            ent = f"À proposer (rendu chez lui non calculé) : {pluriel(len(m), 'voiture')}"
+            ent = "Rendu chez lui non calculé"
         elif n:
             nt = sum(r["tient_avec_travaux"] for r in m)
             ent = f"{pluriel(n, 'voiture')} dans son budget" + ("" if nt == n else f" avant travaux, {nt} travaux compris")
             plafonds = sorted({r["plafond"] for r in m if r["dans_budget"]})
             ent += f" · à proposer {eur(plafonds[0])} au plus" + (f" ({eur(plafonds[-1])} volant à gauche)" if len(plafonds) > 1 else "")
         else:
-            ent = "Aucune dans son budget : les plus proches"
-        bas = f'<div class="ent">{e(ent)}</div><ul class="corresp">{"".join(_ligne(r) for r in m[:4])}</ul>'
-        if len(m) > 4:
-            reste = len(m) - 4
-            bas += (f'<details><summary>Voir {pluriel(reste, "autre voiture", "autres voitures")}</summary>'
-                    f'<ul class="corresp">{"".join(_ligne(r) for r in m[4:])}</ul></details>')
-    return (f'<article class="demande"><div class="quand">{e(quand)} · {e(PAYS.get(d["pays"], d["pays"]))} · {e(d["source"])}</div>'
-            f'<h3>{e(d["titre"])}</h3><div class="bud">{e(_budget_txt(d))}</div>'
-            f'<p>{e(d["detail"])}</p>{bas}'
-            f'<a class="btn sec" href="{e(d["url"])}" target="_blank" rel="noopener noreferrer">Lire la demande ↗</a></article>')
+            ent = "Aucune dans son budget : la plus proche"
+        droite = f'<div class="ent">{e(ent)}</div>{_vedette(m[0])}'
+        if len(m) > 1:
+            droite += f'<div class="autres"><span>Autres pistes</span><ul class="corresp">{"".join(_ligne(r) for r in m[1:4])}</ul>'
+            if len(m) > 4:
+                reste = len(m) - 4
+                droite += (f'<details><summary>Voir {pluriel(reste, "autre voiture", "autres voitures")}</summary>'
+                           f'<ul class="corresp">{"".join(_ligne(r) for r in m[4:])}</ul></details>')
+            droite += '</div>'
+    cherche = d.get("cherche") or d["titre"]
+    return (f'<article class="demande">'
+            f'<div class="veut"><div class="etiq">Il cherche</div><h3>{e(cherche)}</h3>'
+            f'<div class="bud">{e(_budget_txt(d))}</div><p>{e(d["detail"])}</p>'
+            f'<div class="quand">{e(quand)} · {e(PAYS.get(d["pays"], d["pays"]))} · {e(d["source"])}</div>'
+            f'<a class="btn sec" href="{e(d["url"])}" target="_blank" rel="noopener noreferrer">Lire sa demande ↗</a></div>'
+            f'<div class="fleche" aria-hidden="true">→</div>'
+            f'<div class="propose"><div class="etiq">Tu as</div>{droite}</div></article>')
 
 
 NOTE = ("Demandes publiques publiées en 2026 sur des forums (FR, UK, ES), consultées à la main. "
@@ -259,8 +300,12 @@ def section(dems, offres):
     dems = recentes(dems)
     cartes = "".join(_carte(d, offres) for d in ordre(dems, offres))
     return (f'<section id="acheteurs" class="vue" hidden>'
-            f'<div class="rubrique"><span class="num">{len(dems):02d}</span><h2>Ils cherchent</h2>'
-            f'<p>{html.escape(resume(dems, offres))} Chiffre = son budget max − prix de la voiture (sur place, ou rendue en France), avant travaux : un plafond, pas un prix promis. Vert quand il tient encore travaux compris, rouge quand il est dépassé. Volant à droite pour un acheteur en France ou en Espagne : budget compté {DEFAUT["decote_conduite_droite"] * 100:g} % plus bas, comme pour la revente.</p></div>'
+            f'<div class="rubrique"><span class="num">{len(dems):02d}</span><h2>Qui cherche quoi</h2>'
+            f'<p>{html.escape(resume(dems, offres))}</p></div>'
+            f'<p class="legende">Le chiffre = son budget max − prix de ta voiture chez lui, avant travaux. '
+            f'<b class="pos">Vert</b> : ça passe même avec les travaux. <b class="juste">Orange</b> : ça passe avant travaux. '
+            f'<b class="neg">Rouge</b> : trop cher pour lui. Volant à droite pour un acheteur en France ou en Espagne : '
+            f'budget compté {DEFAUT["decote_conduite_droite"] * 100:g} % plus bas.</p>'
             f'<div class="annonces">{cartes}</div><p class="mention">{html.escape(NOTE)}</p></section>')
 
 
