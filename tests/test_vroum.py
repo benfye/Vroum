@@ -141,16 +141,65 @@ class Espagne(unittest.TestCase):
                "https://www.coches.com/coches-segunda-mano/audi-a4-en-ourense.htm": "liste",
                "https://www.autocasion.com/coches-segunda-mano/bmw-serie-1-ocasion/116d-8-ref20399160": "fiche",
                "https://www.motor.es/segunda-mano/bmw/serie-4": "liste",
+               "https://www.coches.net/clasicos/": "liste",
+               "https://www.milanuncios.com/coches-clasicos/": "liste",
+               "https://www.coches.net.evil.fr/x-61234567-covo.aspx": None,
                "https://www.leboncoin.fr/ad/voitures/1": None}
         for url, attendu in cas.items():
             self.assertEqual(espagne.type_page(url), attendu, url)
 
     def test_prix_comptant(self):
         t = extract.normaliser
-        self.assertEqual(espagne.lire_prix(t("Financiado 19.790 € Contado 21.990 €")), 21990)
-        self.assertEqual(espagne.lire_prix(t("Precio de venta nuevo* 32.800 € Resérvalo por 99€ 6000 €")), 6000)
-        self.assertEqual(espagne.lire_prix(t("Antes 45.490 € ahora € 17.900")), 17900)
-        self.assertEqual(espagne.lire_prix(t("por 6.000 EUR en Torrent")), 6000)
+        cas = {"Financiado 19.790 € Contado 21.990 €": (21990, True),
+               "Precio de venta nuevo* 32.800 € Resérvalo por 99€ 6000 €": (6000, False),
+               "Antes 45.490 € ahora € 17.900": (17900, False),
+               "por 6.000 EUR en Torrent": (6000, False),
+               "Reserva online por 300 €\nPrecio 9.000 €": (9000, False),
+               "Gastados 3.000 € en facturas. Lo vendo por 7.500 €": (7500, False),
+               "9.900 € financiado\n10.900 €": (10900, False),
+               "24.500 € Financiado 22.900 €": (24500, False),
+               "7.500,00 €": (7500, False),
+               "Cuota de 199 €/mes. Precio 12.500€": (12500, False),
+               "Lo vendo por 3.500 euros negociables": (3500, False),
+               "Precio: 5.000": (5000, False),
+               "Motor 2.500 cc, 170 cv, 180.000 km": (None, False)}
+        for texte, attendu in cas.items():
+            self.assertEqual(espagne.lire_prix(t(texte)), attendu, texte)
+
+    def test_contado_prime_sur_donnees_cachees(self):
+        capture = {"url": "https://www.coches.net/honda-prelude-22-vtec-1994-en-madrid-61000001-covo.aspx", "titre": "Honda Prelude 2.2 VTEC",
+                   "texte": "Honda Prelude 2.2 VTEC\nPrecio al contado 10.900 €\nFinanciado 9.900 €\nAño 1994\nKilómetros 150.000 km",
+                   "jsonld": [json.dumps({"@type": "Car", "name": "Honda Prelude 2.2 VTEC", "offers": {"price": "9900", "priceCurrency": "EUR"}})]}
+        self.assertEqual(depuis_capture(capture, FICHES, CONF)["prix"], 10900)
+        capture["texte"] = "Honda Prelude 2.2 VTEC\nAño 1994\nKilómetros 150.000 km"
+        capture["jsonld"] = [json.dumps({"@type": "Car", "name": "Honda Prelude 2.2 VTEC", "offers": {"price": "10.900", "priceCurrency": "EUR"}})]
+        self.assertEqual(depuis_capture(capture, FICHES, CONF)["prix"], 10900)
+
+    def test_annee_km_texte_libre(self):
+        t = extract.normaliser
+        annees = {"Publicado el 03/2005. Honda Prelude 1994": 1994, "Taller desde 1990. Prelude de 1996": 1996,
+                  "Prelude del 94 en buen estado": 1994, "ITV hasta 2027, coche de 1991": 1991}
+        for texte, attendu in annees.items():
+            self.assertEqual(espagne.lire_annee(t(texte)), attendu, texte)
+        kms = {"Distribución cambiada a los 150.000 km. Tiene 172.000 km": 172000, "Motor nuevo con 20.000 km. 285.000 km de carrocería": 285000,
+               "180mil km": 180000, "180 mil km": 180000, "km reales 200.000": 200000, "185 000 km": 185000, "85.000 millas": 136794,
+               "1995 259.000 km Gasolina": 259000, "Garantía de 20.000 km. Marca 90.000 km": 90000}
+        for texte, attendu in kms.items():
+            self.assertEqual(espagne.lire_km(t(texte)), attendu, texte)
+
+    def test_alertes_espagne(self):
+        def codes(desc, **kw):
+            return {x["code"] for x in espagne.alertes({"titre": "Honda Prelude", "description": desc, **kw})}
+        self.assertIn("es-precinto", codes("Coche precintado por Hacienda"))
+        self.assertIn("es-pour-pieces", codes("Solo para despiece"))
+        self.assertIn("es-km-non-reels", codes("Los km no son reales, marcador parado"))
+        self.assertIn("es-baja", codes("Está dado de baja temporal"))
+        self.assertIn("es-importee", codes("Importado de Alemania en 2015"))
+        self.assertIn("es-historico", codes("Con matrícula histórica"))
+        self.assertIn("es-prix-ambigu", codes("9.900 €\n9.000 €"))
+        self.assertIn("es-ceuta-melilla", codes("", localisation="Melilla"))
+        self.assertEqual(codes("Coche en buen estado, 6.000 €"), {"es-informe-dgt"})
+        self.assertNotIn("es-precinto", codes("Sin precinto ni embargo"))
 
     def test_itv(self):
         t = extract.normaliser
@@ -159,10 +208,15 @@ class Espagne(unittest.TestCase):
         self.assertEqual(espagne.lire_itv(t("Se vende sin ITV"))["etat"], "absente")
         self.assertEqual(espagne.lire_itv(t("ITV recién pasada"))["etat"], "recente")
         self.assertIsNone(espagne.lire_itv(t("Coche en buen estado")))
+        for texte in ("no tiene la itv pasada", "le falta pasar la itv", "ITV vencida"):
+            self.assertEqual(espagne.lire_itv(t(texte))["etat"], "absente", texte)
+        self.assertEqual(espagne.lire_itv(t("Próxima ITV: 09/2027"))["echeance"], (2027, 9))
+        self.assertEqual(espagne.lire_itv(t("ITV hasta 12/26"))["echeance"], (2026, 12))
 
     def test_zones(self):
         cas = {"Barcelona": "nord-est", "Marbella (Málaga)": "sud", "ES-46183 l' Eliana": "nord-est", "Bilbao": "nord", "Madrid": "centre",
-               "Vigo": "nord-ouest", "Palma de Mallorca": "baleares", "Las Palmas": "canaries", "Torrent": None, "": None}
+               "Vigo": "nord-ouest", "Palma de Mallorca": "baleares", "Las Palmas": "canaries", "Torrent": "nord-est", "Palma": "baleares", "Jerez": "sud",
+               "28001 Madrid": "centre", "Getafe": "centre", "Bretagne": None, "": None}
         for lieu, zone in cas.items():
             self.assertEqual(espagne.zone_transport(lieu), zone, lieu)
 
@@ -177,8 +231,14 @@ class Espagne(unittest.TestCase):
         d = espagne.couts(dict(base, localisation="Sevilla", description="ITV hasta marzo de 2027"), CONF, 900, jour)
         self.assertEqual((d["transport"], d["controle_technique"]), (1075, 80))
         # province inconnue : forfait Espagne ; Canaries : TVA à l'importation
-        d = espagne.couts(dict(base, localisation="Torrent", description=""), CONF, 900, jour)
+        d = espagne.couts(dict(base, localisation="Villanueva", description=""), CONF, 900, jour)
         self.assertEqual((d["transport"], d["controle_technique"]), (900, 80))
+        # matrícula histórica : l'ITV n'est plus annuelle, on ne déduit pas son âge de l'échéance
+        d = espagne.couts(dict(base, localisation="Barcelona", description="Matrícula histórica, ITV hasta octubre de 2027"), CONF, 900, jour)
+        self.assertEqual(d["controle_technique"], 80)
+        # Ceuta et Melilla : forfait et message dédié, pas celui d'une zone inconnue
+        d = espagne.couts(dict(base, localisation="Melilla", description=""), CONF, 900, jour)
+        self.assertIn("Melilla", d["note_transport"])
         d = espagne.couts(dict(base, localisation="Las Palmas", description=""), CONF, 900, jour)
         self.assertEqual(d["taxes_import"], round((20000 + 2475) * 0.20))
 

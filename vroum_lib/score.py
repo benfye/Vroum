@@ -120,6 +120,8 @@ def evaluer_tout(con, fiches, conf):
         fiche = par_id.get(a.get("modele_id"))
         valeur, base = valeur_marche(a, toutes, fiche, conf)
         alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
+        if a.get("pays") == "ES":
+            alertes += espagne.alertes(a)
         verif = con.execute("SELECT alertes FROM verifications WHERE annonce_id=? ORDER BY id DESC LIMIT 1", (a["id"],)).fetchone()
         if verif:
             alertes += json.loads(verif[0] or "[]")

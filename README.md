@@ -51,6 +51,7 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 | espagne.controle_technique_fr_eur | 80 | Compté sauf si l'annonce prouve une ITV de moins de 6 mois (un contrôle fait dans l'UE de moins de 6 mois est accepté : service-public.gouv.fr F16539). Prix : médiane prix-ct.com, non officiel. |
 | espagne.informe_dgt_eur | 8,67 | Rapport complet DGT, taxe 4.1 de 2026 (sede.dgt.gob.es). La radiation pour export (baja) est gratuite après 15 ans d'immatriculation espagnole. |
 | espagne.canaries_tva_import | 20 % | Canaries hors territoire TVA de l'UE (douane.gouv.fr). Le taux collection de 5,5 % n'est pas vérifié pour cette provenance, donc pas appliqué. |
+| garder_captures | false | À `true`, chaque clic sur « + Vroum » est aussi enregistré dans `captures/` (hors dépôt) pour en faire une page de test. |
 | Taxes UK → France | 5,5 % si 30 ans ou plus et d'origine ; sinon 10 % de droits + 20 % de TVA | Statut collection : certificat 846A en douane + attestation FFVE (75 €). |
 | decote_conduite_droite | 25 % | Hypothèse : un volant à droite se revend moins bien en France. |
 | decote_negociation | 8 % | Prix affiché → prix réellement payé. |

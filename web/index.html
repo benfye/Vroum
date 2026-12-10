@@ -117,7 +117,7 @@ document.querySelectorAll(".filtres input,.filtres select").forEach(e=>e.oninput
 function liensVerif(a){const l=[];
   if(a.pays==="FR")l.push(`<a href="https://histovec.interieur.gouv.fr/" target="_blank" rel="noopener">HistoVec</a> : demande au vendeur son code de partage (historique officiel, sinistres, gages, kilométrage déclaré au CT)`);
   if(a.pays==="GB")l.push(`<a href="https://www.gov.uk/check-mot-history" target="_blank" rel="noopener">Historique MOT gratuit (gov.uk)</a> avec l'immatriculation, ou bouton ci-dessous si l'API DVSA est configurée`);
-  if(a.pays==="ES")l.push(`<a href="https://sede.dgt.gob.es/" target="_blank" rel="noopener">Informe de vehículo (DGT)</a> par immatriculation : propriétaires, ITV, kilométrage, charges (payant)`);
+  if(a.pays==="ES")l.push(`<a href="https://sede.dgt.gob.es/" target="_blank" rel="noopener">Informe de vehículo (DGT)</a> par immatriculation : rapport réduit gratuit (blocages), rapport complet à 8,67 € (propriétaires, ITV, kilométrage, charges) ; à demander au vendeur`);
   return l.map(x=>`<li>${x}</li>`).join("")}
 async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json()),f=fiches.find(x=>x.id===a.modele_id)||{};
   const al=a.alertes||[],pf=a.points_forts||[],d=a.detail_cout||{};const crit=al.filter(x=>x.gravite==="info"),vrai=al.filter(x=>x.gravite!=="info");
@@ -130,7 +130,7 @@ async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json
   <h3>Calcul de marge</h3><div class="grille">${Object.entries(d).filter(([k,v])=>typeof v==="number").map(([k,v])=>`<div><span>${lib[k]||k}</span><b>${eur(v)}</b></div>`).join("")}
    <div><span>= Coût rendu en France</span><b>${eur(a.cout_rendu_eur)}</b></div><div><span>Revente estimée</span><b>${eur(a.valeur_marche_eur)}</b></div>
    <div><span>Marge estimée</span><b class="${a.marge_eur>0?"pos":"neg"}">${eur(a.marge_eur)}</b></div></div>
-  <p class="doux">${esc(a.base_valeur||"")}${d.note_taxes?" · Taxes : "+esc(d.note_taxes):""}${d.note_revente?" · "+esc(d.note_revente):""}${d.note_transport?" · Transport : "+esc(d.note_transport):""}${d.note_ct?" · "+esc(d.note_ct):""}</p>
+  <p class="doux">${esc(a.base_valeur||"")}${d.note_taxes?" · Taxes : "+esc(d.note_taxes):""}${d.note_revente?" · "+esc(d.note_revente):""}${d.note_transport?" · Transport : "+esc(d.note_transport):""}${d.note_ct?" · "+esc(d.note_ct):""}${d.note_non_chiffre?" · "+esc(d.note_non_chiffre):""}</p>
   <h3>Signaux d'alerte (${vrai.length})</h3><ul class="al">${vrai.map(x=>`<li class="${x.gravite}"><b>${x.gravite}</b> · ${esc(x.message)}</li>`).join("")||"<li class='ok'>Aucun signal détecté dans le texte</li>"}</ul>
   <h3>Points rassurants</h3><ul class="al">${pf.map(x=>`<li class="ok">${esc(x.message)}</li>`).join("")||"<li>Aucun</li>"}</ul>
   <h3>À vérifier avant d'acheter</h3><ul class="al">${crit.map(x=>`<li class="fort">${esc(x.message.replace("À vérifier (point critique du modèle) : ",""))}</li>`).join("")}${(f.a_verifier||[]).map(x=>`<li>${esc(x)}</li>`).join("")}

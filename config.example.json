@@ -59,5 +59,6 @@
     "client_secret": "",
     "api_key": ""
   },
+  "garder_captures": false,
   "port": 8765
 }

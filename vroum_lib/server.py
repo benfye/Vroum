@@ -119,11 +119,14 @@ def creer_handler(conf, fiches):
                 corps = self._corps()
                 if u.path == "/api/capture" and conf.get("garder_captures"):
                     # garde ce que le marque-page a relevé, pour en faire une page de test (dossier captures/, hors dépôt)
-                    dossier = os.path.join(RACINE, "captures")
-                    os.makedirs(dossier, exist_ok=True)
-                    hote = re.sub(r"[^a-z0-9.]", "", urllib.parse.urlparse(corps.get("adresse") or corps.get("url") or "").netloc.lower()) or "inconnu"
-                    with open(os.path.join(dossier, f"{hote}_{int(time.time())}.json"), "w", encoding="utf-8") as f:
-                        json.dump(corps, f, ensure_ascii=False, indent=1)
+                    brut = json.dumps(corps, ensure_ascii=False, indent=1)
+                    if len(brut) <= 200000:
+                        dossier = os.path.join(RACINE, "captures")
+                        os.makedirs(dossier, exist_ok=True)
+                        hote = urllib.parse.urlparse(str(corps.get("adresse") or corps.get("url") or "")).netloc.lower()
+                        hote = re.sub(r"[^a-z0-9.]", "", hote)[:60] or "inconnu"
+                        with open(os.path.join(dossier, f"{hote}_{time.time_ns()}.json"), "w", encoding="utf-8") as f:
+                            f.write(brut)
                 if u.path in ("/api/capture", "/api/manuel"):
                     a = depuis_capture(corps, fiches, conf) if u.path == "/api/capture" else normaliser_annonce(corps, fiches, conf)
                     if corps.get("modele_id") and not a.get("modele_id"):
@@ -131,7 +134,7 @@ def creer_handler(conf, fiches):
                     ok, raison = garder(a, conf)
                     if not ok:
                         return self._envoyer(422, {"erreur": raison, "annonce": {k: a.get(k) for k in ("titre", "prix", "devise", "annee", "km")},
-                                                   "modeles": [{"id": f["id"], "nom": f["nom"]} for f in fiches]})
+                                                   "modeles": [{"id": f["id"], "nom": f["nom"]} for f in fiches] if raison == "modèle non reconnu" else None})
                     aid, etat = db.enregistrer(con, a)
                     score.evaluer_tout(con, fiches, conf)
                     r = _ligne_json(db.lignes(con, "id=?", (aid,))[0])
