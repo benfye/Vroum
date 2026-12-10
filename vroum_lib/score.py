@@ -3,7 +3,7 @@ import json
 from datetime import date
 from statistics import median
 
-from . import signaux
+from . import signaux, ventes
 from .db import lignes
 
 
@@ -29,7 +29,7 @@ def valeur_marche(a, toutes, fiche, conf):
     """Valeur de revente estimée d'une voiture équivalente à conduite à gauche (EUR).
 
     Ordre : annonces comparables à gauche (même modèle et version) ; sinon même modèle
-    ajusté de l'écart de version ; sinon annonces UK ; sinon repère de la fiche.
+    ajusté de l'écart de version ; sinon annonces UK ; sinon repère calé sur les ventes réelles (vroum_lib/ventes.py).
     """
     mini = conf["comparables_min"]
     pairs = [b for b in toutes if b["id"] != a["id"] and b.get("modele_id") == a.get("modele_id")
@@ -58,10 +58,10 @@ def valeur_marche(a, toutes, fiche, conf):
             r = a["km"] / median(kms)
             valeur *= max(0.85, min(1.15, 1 - 0.15 * (r - 1)))
         return round(valeur * conf["decote_negociation"], 0), base
-    rep = (fiche or {}).get("prix_repere")
-    if rep:
-        v = en_eur(rep["valeur"], rep["devise"], conf) * (1 + _bonus(fiche, cle))
-        return round(v * conf["decote_negociation"], 0), "repère de la fiche modèle (" + rep["note"] + ")"
+    v, note = ventes.valeur_repere(fiche, cle)
+    if v:
+        # Prix de ventes conclues : pas de décote de négociation, elle ne s'applique qu'aux prix affichés.
+        return float(v), "repère de ventes réelles (" + note + ")"
     return None, "pas assez de données : ajouter des annonces de ce modèle"
 
 

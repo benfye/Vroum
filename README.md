@@ -51,7 +51,7 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 | decote_negociation | 8 % | Prix affiché → prix réellement payé. |
 | Voiture modifiée | −25 % à la revente | Les collectionneurs veulent l'origine. |
 | provision_eur | par modèle (1 500 à 6 000 €) | Augmentée si l'annonce parle de rouille (+1 000), d'accident (+1 000), de joint de culasse (+1 500), de voiture non roulante (+3 000). |
-| comparables_min | 4 | En dessous, la revente vient du repère de la fiche modèle et la confiance est faible (score d'opportunité plafonné à 70). |
+| comparables_min | 4 | En dessous, la revente vient du repère calé sur les ventes réelles (`data/ventes/`, médiane des ventes conclues du modèle) et la confiance est faible (score d'opportunité plafonné à 70). |
 
 Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possible.
 

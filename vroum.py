@@ -47,7 +47,7 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     conf = maj_taux_bce(charger_config(args.config))
-    fiches = charger_fiches()
+    fiches = charger_fiches(conf)
     con = db.connecter(conf["base"])
 
     if args.cmd == "ebay":

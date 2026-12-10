@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, extract, mot, score, signaux  # noqa: E402
+from vroum_lib import db, extract, mot, score, signaux, ventes  # noqa: E402
 from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
@@ -100,6 +100,58 @@ class Chaine(unittest.TestCase):
         detail = json.loads(r["detail_cout"])
         self.assertIn("5,5", detail["note_taxes"])  # plus de 30 ans en 2026 : régime collection
         self.assertEqual(detail["adaptation_conduite_droite"], 300)
+
+
+def _vente(prix, pays="FR", conduite="gauche", version="base", devise="EUR", date="2025-05-01", atypique=False):
+    return {"modele_id": "m", "version_cle": version, "prix": prix, "devise": devise, "pays": pays,
+            "conduite": conduite, "date_vente": date, "atypique": atypique}
+
+
+class VentesReelles(unittest.TestCase):
+    FICHE = {"id": "m", "versions": [{"cle": "sport", "bonus": 0.5}, {"cle": "course", "bonus": 4.0}]}
+
+    def test_mediane_france_d_abord(self):
+        v = [_vente(8000), _vente(9000), _vente(10000), _vente(3000, pays="GB", conduite="droite", devise="GBP")]
+        r = ventes.repere(self.FICHE, v, CONF)
+        self.assertEqual((r["valeur"], r["n"], r["niveau"], r["melange"]), (9000, 3, "France", False))
+
+    def test_conduite_a_droite_ramenee_a_gauche(self):
+        # 6 000 £ à droite = 6 000 × 1,17 / (1 − 0,25) = 9 360 € à gauche
+        v = [_vente(6000, pays="GB", conduite="droite", devise="GBP")] * 3
+        r = ventes.repere(self.FICHE, v, CONF)
+        self.assertEqual((r["valeur"], r["niveau"]), (9360, "dont Royaume-Uni"))
+
+    def test_ecartees_du_calcul(self):
+        v = [_vente(8000), _vente(9000), _vente(50000, atypique=True), _vente(9500, date="2021-06-01"), _vente(9000, devise="USD")]
+        self.assertIsNone(ventes.repere(self.FICHE, v, CONF))  # 2 ventes utiles seulement : pas de repère
+
+    def test_version_propre_et_melange(self):
+        v = [_vente(15000, version="sport")] * 3 + [_vente(90000, version="course")] * 2
+        r = ventes.repere(self.FICHE, v, CONF)
+        self.assertEqual((r["valeur"], r["melange"]), (10000, True))  # 15 000 / 1,5 ; « course » jamais mélangée
+        self.assertEqual(r["versions"]["sport"]["valeur"], 15000)
+        fiche = dict(self.FICHE, prix_repere=r)
+        self.assertEqual(ventes.valeur_repere(fiche, "sport")[0], 15000)   # ventes de la version
+        self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 50000)  # base × écart de version
+
+    def test_revente_sans_decote_de_negociation(self):
+        fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
+        valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
+        self.assertEqual(valeur, 9000)
+        self.assertTrue(base.startswith("repère de ventes réelles"))
+
+    def test_fichier_des_ventes(self):
+        lignes = ventes.charger_ventes()
+        self.assertGreaterEqual(len(lignes), 250)
+        cles = {f["id"]: {"base"} | {v["cle"] for v in f["versions"]} for f in FICHES}
+        for v in lignes:
+            self.assertIn(v["version_cle"], cles[v["modele_id"]], v["url"])
+            self.assertTrue(v["url"].startswith("http") and "leboncoin" not in v["url"], v["url"])
+            self.assertRegex(v["date_vente"], r"^20\d\d(-\d\d){0,2}$")
+            self.assertIn(v["type"], ("enchere", "annonce_vendue"))
+            self.assertIn(v["verifie"], ("page", "extrait"))
+            self.assertGreater(v["prix"], 0)
+        self.assertGreaterEqual(sum(1 for f in FICHES if f["prix_repere"]), 27)
 
 
 if __name__ == "__main__":
