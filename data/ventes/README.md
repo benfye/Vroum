@@ -27,7 +27,7 @@ Ajouter une ligne à la main dans `ventes.csv` (une vente vue sur une page publi
 3. Médiane au niveau le plus proche de la France qui compte au moins 3 ventes : France à gauche, puis Europe à gauche, puis tout (dont Royaume-Uni).
 4. Une version qui a ses 3 ventes a son propre repère. Sinon : repère de base × (1 + écart de version de la fiche).
 5. Si la version de base n'a pas 3 ventes, le repère de base vient de toutes les versions ramenées à la base (« versions mélangées »), sauf celles à plus de +100 % (M3, Evolution, 500 E).
-6. Pas de décote de négociation sur ces repères : ce sont des prix conclus.
+6. La décote de négociation (`decote_negociation`, 0,92) reste appliquée à la revente tirée d'un repère, comme avant : marge prudente, à rediscuter puisque ce sont déjà des prix conclus.
 
 ## Repères au 10 décembre 2026
 Entre parenthèses : nombre de ventes dans la médiane. Écart = nouveau repère contre l'ancien repère codé en dur (converti à 1 £ = 1,17 €).

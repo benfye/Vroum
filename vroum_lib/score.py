@@ -60,8 +60,8 @@ def valeur_marche(a, toutes, fiche, conf):
         return round(valeur * conf["decote_negociation"], 0), base
     v, note = ventes.valeur_repere(fiche, cle)
     if v:
-        # Prix de ventes conclues : pas de décote de négociation, elle ne s'applique qu'aux prix affichés.
-        return float(v), "repère de ventes réelles (" + note + ")"
+        v = en_eur(v, (fiche["prix_repere"].get("devise") or "EUR"), conf)
+        return round(v * conf["decote_negociation"], 0), "repère de la fiche modèle (" + note + ")"
     return None, "pas assez de données : ajouter des annonces de ce modèle"
 
 

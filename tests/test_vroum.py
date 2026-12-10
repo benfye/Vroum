@@ -134,11 +134,11 @@ class VentesReelles(unittest.TestCase):
         self.assertEqual(ventes.valeur_repere(fiche, "sport")[0], 15000)   # ventes de la version
         self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 50000)  # base × écart de version
 
-    def test_revente_sans_decote_de_negociation(self):
+    def test_revente_depuis_les_ventes(self):
         fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
         valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
-        self.assertEqual(valeur, 9000)
-        self.assertTrue(base.startswith("repère de ventes réelles"))
+        self.assertEqual(valeur, 8280)  # 9 000 × 0,92 : la décote de négociation reste appliquée
+        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France))")
 
     def test_fichier_des_ventes(self):
         lignes = ventes.charger_ventes()

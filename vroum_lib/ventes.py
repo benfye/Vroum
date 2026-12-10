@@ -110,4 +110,4 @@ def valeur_repere(fiche, cle):
     if v:
         return v["valeur"], f"médiane de {v['n']} ventes réelles de cette version ({v['niveau']})"
     b = next((x["bonus"] for x in fiche.get("versions", []) if x["cle"] == cle), 0.0)
-    return round(rep["valeur"] * (1 + b)), rep["note"] + (" + écart de version estimé" if b else "")
+    return rep["valeur"] * (1 + b), rep["note"]
