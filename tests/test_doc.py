@@ -12,6 +12,7 @@ import unittest
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = ["README.md", "CLAUDE.md", "PROJET.md", "COORDINATION.md"]
+REGLES = sorted("coffre/regles/" + f for f in os.listdir(os.path.join(RACINE, "coffre", "regles")) if f.endswith(".md"))
 
 
 def lire(nom):
@@ -56,7 +57,7 @@ class DocEtCode(unittest.TestCase):
                     "amelioration/", "outputs/", "exemples/", "recherche/", ".github/", ".claude/")
         crees_plus_tard = ("amelioration/methodes/", "amelioration/retours/", "site/photos/",
                            "data/releves/", "outputs/")
-        for nom in DOCS:
+        for nom in DOCS + REGLES + ["amelioration/journal.md"]:
             for chemin in re.findall(r"`([A-Za-z0-9_./-]+)`", lire(nom)):
                 if not chemin.startswith(dossiers) or "<" in chemin or "*" in chemin:
                     continue
@@ -80,6 +81,23 @@ class DocEtCode(unittest.TestCase):
             attendu = str(conf[cle]).replace(".", ",") if isinstance(conf[cle], float) else "{:,} €".format(conf[cle]).replace(",", " ")
             self.assertEqual(attendu, texte, "config.example.json a changé pour " + cle)
             self.assertTrue(texte in ligne, "le README ne donne plus %s pour %s" % (texte, cle))
+
+    def test_nombres_du_readme(self):
+        import csv
+        readme = lire("README.md")
+        with open(os.path.join(RACINE, "data", "ventes", "ventes.csv"), encoding="utf-8") as f:
+            ventes = sum(1 for _ in csv.DictReader(f))
+        self.assertTrue("%d ventes conclues" % ventes in readme, "le README ne donne plus le bon nombre de ventes (%d)" % ventes)
+        sys.path.insert(0, RACINE)
+        from vroum_lib import offres
+        from vroum_lib.config import DEFAUT
+        plafond = "{:,} €".format(offres.PLAFOND_EUR).replace(",", " ")
+        self.assertTrue("à moins de " + plafond in readme, "le README ne donne plus le plafond du site (%s)" % plafond)
+        self.assertTrue("127.0.0.1:%d" % DEFAUT["port"] in readme, "le README ne donne plus le bon port")
+
+    def test_regles_du_journal_renvoient_a_un_fichier(self):
+        for chemin in re.findall(r"coffre/regles/[a-z0-9-]+\.md", lire("amelioration/journal.md")):
+            self.assertTrue(os.path.exists(os.path.join(RACINE, chemin)), "le journal cite %s, qui n'existe pas" % chemin)
 
 
 if __name__ == "__main__":
