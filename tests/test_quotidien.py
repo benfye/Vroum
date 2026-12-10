@@ -172,8 +172,26 @@ class CasLimites(unittest.TestCase):
             self.con.execute("INSERT INTO annonces (url, source, pays, modele_id, titre, derniere_vue, actif) VALUES (?,?,?,?,?,?,1)",
                              (f"https://x.invalid/{n}", src, "FR" if n == 1 else "GB", "honda-prelude", "Honda Prelude", "2000-01-01T00:00:00"))
         b = self._passe(lambda *_: {"vues": 100, "gardees": 0, "erreurs": 0, "satures": [("honda-prelude", "FR")]})
-        self.assertEqual((b["desactivees"], b["perimees"]), (1, 1))
-        self.assertEqual([r[0] for r in self.con.execute("SELECT actif FROM annonces ORDER BY id")], [1, 0, 0])
+        # l'annonce eBay hors recherche saturée, non revue depuis plus de 7 jours, est supprimée avec son historique
+        self.assertEqual((b["desactivees"], b["supprimees"], b["perimees"]), (0, 1, 1))
+        self.assertEqual([tuple(r) for r in self.con.execute("SELECT id, actif FROM annonces ORDER BY id")], [(1, 1), (3, 0)])
+
+    def test_ebay_inactive_a_3_jours_supprimee_a_7(self):
+        from datetime import datetime, timedelta
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        for n, jours in ((1, 1), (2, 4), (3, 8)):
+            vue = (datetime.now() - timedelta(days=jours)).isoformat(timespec="seconds")
+            self.con.execute("INSERT INTO annonces (url, source, pays, modele_id, titre, derniere_vue, actif) VALUES (?,?,?,?,?,?,1)",
+                             (f"https://x.invalid/{n}", "ebay", "FR", "honda-prelude", "Honda Prelude", vue))
+            self.con.execute("INSERT INTO historique_prix VALUES (?,?,?,?)", (n, vue, 5000, "EUR"))
+        rien = lambda *_: {"vues": 0, "gardees": 0, "erreurs": 0}  # noqa: E731
+        b = self._passe(rien)
+        self.assertEqual((b["desactivees"], b["supprimees"]), (1, 1))
+        self.assertEqual([tuple(r) for r in self.con.execute("SELECT id, actif FROM annonces ORDER BY id")], [(1, 1), (2, 0)])
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM historique_prix WHERE annonce_id=3").fetchone()[0], 0)
+        self.conf["ebay"]["purger_disparues"] = False  # réglage qui garde tout
+        self.con.execute("UPDATE annonces SET derniere_vue='2000-01-01T00:00:00'")
+        self.assertEqual(self._passe(rien)["supprimees"], 0)
 
     def test_doublons_probables_et_taux_de_bonnes_affaires(self):
         entete = "url,titre,prix,devise,pays,annee,km,description,localisation\n"

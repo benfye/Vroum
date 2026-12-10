@@ -8,7 +8,7 @@ Rôle #28, boucle A du skill `amelioration-continue` sur la passe quotidienne (`
 ## Ce qui bloque les axes sous 7
 - Couverture 5 : clés eBay de fye (#11), Espagne à 0 annonce (#9). Rien d'autre d'autorisé n'a d'API.
 - Justesse 6 : une même annonce sous deux écritures d'adresse (http, www, paramètres) compte deux fois → normalisation à faire dans `importers.py` (#40, #12).
-- Respect 6 : `ebay.purger_disparues` reste à `false` tant que fye n'a pas décidé (supprimer des données demande son accord).
+- Respect 6 → 7 (provisoire) : décision du 10/12/2026, déléguée par fye à un sous-agent Fable : annonce eBay disparue inactive à 3 jours, supprimée à 7 (`ebay.purger_disparues: true`). Risque accepté : moins de comparables, historique de prix perdu si suppression à tort. À revoir si la licence relue mot à mot dit autre chose. Non tranché : les § 9.5 et 8.1(d)(1) pourraient interdire d'utiliser des annonces eBay comme comparables de prix.
 
 ## Échecs
 2026-12-10 | 4 tests écrits par l'auteur donnaient une fausse impression de solidité : passe interrompue, panne réseau, CSV à point-virgule et note instable n'étaient pas couverts | à la place : faire essayer l'outil par un agent sans contexte avant d'annoncer une note

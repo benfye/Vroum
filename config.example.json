@@ -40,7 +40,8 @@
     "max_par_recherche": 100,
     "details_max_par_lancement": 60,
     "jours_avant_inactive": 3,
-    "purger_disparues": false
+    "purger_disparues": true,
+    "jours_avant_purge": 7
   },
   "dvsa": {
     "token_url": "",

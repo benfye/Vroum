@@ -44,7 +44,7 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 - **CSV** : séparateur virgule, colonne `url` obligatoire. Un fichier corrigé est repris tout seul à la passe suivante.
 - **Pour le tableau de bord** : table `passes` de la base (une ligne par passe : état, compteurs, `nouvelles_ids`, `actives_par_pays`, taux de bonnes affaires) et `quotidien.derniere_passe(con)`.
 - Les clés peuvent venir de l'environnement au lieu de `config.json` : `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, et `VROUM_BASE` pour le chemin de la base.
-- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive, sauf si la recherche de son modèle était tronquée. La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public : `ebay.purger_disparues: true` les supprime de la base au lieu de les garder inactives. Une annonce hors eBay non revue depuis 45 jours (`releves_jours_avant_inactive`) passe inactive.
+- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive ; après 7 jours (`ebay.jours_avant_purge`) elle est supprimée de la base avec son historique de prix, parce que la licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public. Le délai de 7 jours est un choix du projet. Rien ne disparaît si la recherche du modèle était tronquée ou en échec. Pour tout garder : `ebay.purger_disparues: false`. Une annonce hors eBay n'est jamais supprimée : non revue depuis 45 jours (`releves_jours_avant_inactive`), elle passe seulement inactive.
 - `rapports/` n'est pas versionné (contenu d'annonces, à ne pas republier).
 
 ### Vérifier l'historique officiel d'une voiture

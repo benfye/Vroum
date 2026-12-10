@@ -68,25 +68,30 @@ def importer_releves(con, fiches, conf, log=print):
 
 
 def desactiver_disparues(con, conf, satures=(), maintenant_dt=None):
-    """Annonces non revues depuis longtemps : inactives (annonces eBay supprimées si ebay.purger_disparues).
+    """Annonces eBay non revues : inactives après `jours_avant_inactive` jours, supprimées après `jours_avant_purge`.
 
-    eBay : N jours sans la revoir, sauf pour un (modèle, pays) dont la recherche a rempli sa limite : l'annonce
-    peut être encore en ligne, hors des résultats lus. La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026)
-    demande d'effacer un contenu qui n'est plus public.
-    Autres sources (CSV, marque-page) : inactives après `releves_jours_avant_inactive` jours (45 par défaut).
+    La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public :
+    `ebay.purger_disparues` (vrai par défaut, décision du 10/12/2026) supprime l'annonce et son historique de prix.
+    Le délai de 7 jours est un choix du projet, la licence n'en fixe pas. Une annonce n'est jamais déclarée disparue
+    si la recherche de son (modèle, pays) a rempli sa limite : elle peut être en ligne, hors des résultats lus.
+    Renvoie (désactivées, supprimées).
     """
     t = maintenant_dt or datetime.now()
-    limite = (t - timedelta(days=conf["ebay"]["jours_avant_inactive"])).isoformat(timespec="seconds")
-    ids = [r[0] for r in con.execute("SELECT id, modele_id, pays FROM annonces WHERE source='ebay' AND actif=1 AND derniere_vue < ?", (limite,))
-           if (r[1], r[2]) not in {tuple(x) for x in satures}]
-    for aid in ids:
-        if conf["ebay"].get("purger_disparues"):
-            for table, col in (("historique_prix", "annonce_id"), ("verifications", "annonce_id"), ("annonces", "id")):
-                con.execute(f"DELETE FROM {table} WHERE {col}=?", (aid,))
-        else:
-            con.execute("UPDATE annonces SET actif=0 WHERE id=?", (aid,))
+    satures = {tuple(x) for x in satures}
+
+    def anciennes(jours, condition):
+        limite = (t - timedelta(days=jours)).isoformat(timespec="seconds")
+        return [r[0] for r in con.execute(f"SELECT id, modele_id, pays FROM annonces WHERE source='ebay' AND {condition} "
+                                          "AND derniere_vue < ?", (limite,)) if (r[1], r[2]) not in satures]
+    supprimees = anciennes(conf["ebay"].get("jours_avant_purge", 7), "1=1") if conf["ebay"].get("purger_disparues") else []
+    for aid in supprimees:
+        for table, col in (("historique_prix", "annonce_id"), ("verifications", "annonce_id"), ("annonces", "id")):
+            con.execute(f"DELETE FROM {table} WHERE {col}=?", (aid,))
+    desactivees = anciennes(conf["ebay"]["jours_avant_inactive"], "actif=1")
+    for aid in desactivees:
+        con.execute("UPDATE annonces SET actif=0 WHERE id=?", (aid,))
     con.commit()
-    return len(ids)
+    return len(desactivees), len(supprimees)
 
 
 def desactiver_perimees(con, conf, maintenant_dt=None):
@@ -164,7 +169,7 @@ def lancer(con, fiches, conf, log=print, collecteur=None):
     passe_id = con.execute("INSERT INTO passes (debut, etat) VALUES (?, 'en-cours')", (debut,)).lastrowid
     con.commit()
     bilan = {"id": passe_id, "debut": debut, "releves": importer_releves(con, fiches, conf, log), "ebay": None,
-             "ebay_etat": "", "desactivees": 0, "etat": "ok", "interrompues": interrompues}
+             "ebay_etat": "", "desactivees": 0, "supprimees": 0, "etat": "ok", "interrompues": interrompues}
     if any("erreur" in r for r in bilan["releves"]):
         bilan["etat"] = "partiel"
     if conf["ebay"].get("client_id") and conf["ebay"].get("client_secret"):
@@ -175,7 +180,7 @@ def lancer(con, fiches, conf, log=print, collecteur=None):
             if err:
                 bilan["etat"] = "partiel"
             else:  # une recherche en échec ne doit pas faire passer des annonces pour disparues
-                bilan["desactivees"] = desactiver_disparues(con, conf, bilan["ebay"].get("satures", ()))
+                bilan["desactivees"], bilan["supprimees"] = desactiver_disparues(con, conf, bilan["ebay"].get("satures", ()))
         except Exception as e:  # eBay injoignable ou réponse inattendue : les relevés déjà importés sont quand même rapportés
             con.rollback()
             bilan["ebay_etat"], bilan["etat"] = f"erreur : {type(e).__name__} : {e}"[:300], "echec"
@@ -281,7 +286,8 @@ def rapport_md(bilan, conf):
                 L.append(f"- ! Relevé {r['nom']} : aucune annonce importée, vérifie son contenu")
     pays = ", ".join(f"{_pays(p)} {n}" for p, n in bilan.get("actives_par_pays", {}).items()) or "aucune"
     part = f"{bilan.get('a_creuser_actives', 0) / bilan['actives']:.0%}" if bilan["actives"] else "0 %"
-    L += [f"- En base : {bilan['actives']} annonces actives ({pays}), {bilan['desactivees']} annonces eBay disparues, "
+    L += [f"- En base : {bilan['actives']} annonces actives ({pays}), {bilan['desactivees']} annonces eBay disparues "
+          f"({bilan.get('supprimees', 0)} supprimées après 7 jours, comme le demande la licence eBay), "
           f"{bilan.get('perimees', 0)} annonces hors eBay périmées",
           f"- Taux de bonnes affaires : {bilan.get('a_creuser_actives', 0)} « À creuser » sur {bilan['actives']} annonces actives ({part})",
           f"- 1 £ = {conf['taux_change']['GBP']} €. Marge = revente estimée moins coût rendu en France, avant travaux imprévus.", ""]
