@@ -8,7 +8,7 @@ NOM="${NOM_PROJET:-le projet}"
 t() { if command -v timeout >/dev/null; then timeout 15 "$@"; else "$@"; fi; }
 
 echo "=== $NOM : mise en route de la session ==="
-echo "Lis PROJET.md (projet, dossiers, outils) puis COORDINATION.md (règles d'équipe) avant de modifier quoi que ce soit."
+echo "Règles : CLAUDE.md (déjà chargé). COORDINATION.md seulement en cas de conflit ou de relais, PROJET.md pour trouver un dossier."
 
 # --- Mise à jour automatique : skills, sous-agents et règles viennent de main ---
 if t git fetch -q origin main 2>/dev/null; then
@@ -51,10 +51,6 @@ Un non, ou ce n'est pas la bonne personne : ne modifie rien dans le dépôt et e
 PREMIERE
 fi
 
-agents=$(ls .claude/agents/*.md 2>/dev/null | xargs -r -n1 basename | sed 's/\.md$//' | paste -sd, - | sed 's/,/, /g')
-nb_skills=$(ls -d .claude/skills/*/ 2>/dev/null | wc -l)
-echo "Sous-agents du projet : ${agents:-aucun}. Skills du projet : $nb_skills (Claude voit déjà leur liste)."
-
 echo "--- Contrôle du dépôt ---"
 t scripts/controle.sh --local 2>/dev/null || true
 
@@ -78,7 +74,15 @@ if [ -n "$login" ]; then
   fi
 fi
 
-echo "--- Tâches ouvertes (avancement de chacun : scripts/coord.sh etat) ---"
-taches=$(t scripts/coord.sh liste 2>/dev/null) && echo "${taches:-Aucune.}" ||
+# --- Tâches : les tiennes en une ligne chacune, les autres en nombre (liste complète : scripts/coord.sh liste) ---
+echo "--- Tâches ouvertes ---"
+if ouvertes=$(t gh api "repos/${COORD_REPO:-}/issues?state=open&per_page=100" 2>/dev/null); then
+  jq -r --arg m "$login" '
+    map(select(.pull_request | not)) as $t
+    | ($t | map(select([.assignees[].login] | index($m))) | sort_by(.number) | .[] | "#\(.number)  \(.title)"),
+      "À toi : \($t | map(select([.assignees[].login] | index($m))) | length). Libres : \($t | map(select((.assignees | length) == 0)) | length). Prises par d'"'"'autres : \($t | map(select((.assignees | length) > 0 and ([.assignees[].login] | index($m) | not))) | length). Détail : scripts/coord.sh liste ; avancement : scripts/coord.sh etat."
+  ' <<<"$ouvertes"
+else
   echo "Lecture impossible pour l'instant. Lance scripts/coord.sh liste avant de commencer."
+fi
 exit 0

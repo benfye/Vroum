@@ -3,7 +3,7 @@
 Ce qui a fait monter la qualité : **devenir l'expert du domaine avant de produire**, chercher là où les praticiens parlent (forums, talks), et **analyser les références image par image** au lieu de les regarder une fois.
 
 ## 1. Endosser un rôle d'expert (une fiche par domaine)
-Avant toute production dans un domaine (son, UI, code, texte, vidéo, données…), ouvrir ou créer `amelioration/experts/<domaine>.md` (modèle : `skill/amelioration-continue/modeles/fiche-expert.md`) :
+Avant toute production dans un domaine (son, UI, code, texte, vidéo, données…), ouvrir ou créer `amelioration/experts/<domaine>.md` (gabarit : étape 2 de `.claude/skills/amelioration-continue/SKILL.md`) :
 - **Rôle** : « tu es <métier précis> ; ton objectif : <effet sur l'utilisateur> ».
 - **Ce qu'il regarde en premier** : 5 points, dans l'ordre.
 - **Mesures** : des chiffres vérifiables (ms, px, LUFS, Ko, %, temps de chargement…).

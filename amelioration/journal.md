@@ -53,5 +53,5 @@ Mesurer ce que l'utilisateur voit (score.repere), pas un calcul intermédiaire :
 <!-- date | avant /14 | après /14 | passes utiles | résultat au test | astuce -->
 
 ## Décisions
-<!-- date | question | options en conflit | décision du sous-agent Fable et raisons (sources) | issue -->
+<!-- Rubrique close le 10/12/2026 (fye) : chaque décision et sa raison vont dans l'issue GitHub concernée, plus ici. -->
 2026-12-10 | CT français pour une voiture achetée en Espagne | conflit entre PR 27 (jamais de CT, contrôle UE accepté) et PR 46 (CT sauf ITV de moins de 6 mois) | décision de l'expert import : CT de 80 € compté par défaut ; exonéré seulement si l'ITV a 4 mois ou moins à la date de l'annonce (le contrôle doit avoir moins de 6 mois au dépôt de la carte grise : service-public F34300 ; reconnaissance UE : F16539). Seuil de 4 mois = hypothèse prudente (achat + transport + quitus) | #5, #9

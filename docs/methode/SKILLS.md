@@ -39,9 +39,9 @@ Ils sont spécifiques au jeu, mais leur **forme** se réutilise :
 |---|---|---|
 | `chercheur` | haiku | recherche longue, lecture seule, renvoie un résumé |
 | `constructeur` | haiku | exécute une étape d'un plan déjà écrit |
-| `verificateur` | haiku | relit un travail fini contre l'objectif ; obligatoire avant de dire « fini » |
-| `expert-aspect` | sonnet | prend un aspect du projet et fait la boucle dessus en autonomie |
-| `auditeur-couverture` | sonnet | cherche les aspects oubliés avant et après chaque vague |
+| `verificateur` | haiku | relit un travail fini contre l'objectif avant de dire « fini » (tâche non triviale) |
+
+`expert-aspect` et `auditeur-couverture` (vagues d'agents sur tout le projet) ont été retirés de Vroum le 10/12/2026 : un chantier à la fois, pour économiser les tokens.
 
 ## 5. Écartés (et pourquoi)
 - Packs « tout-en-un » de 70+ skills : doublons, contexte chargé pour rien.

@@ -1,4 +1,4 @@
-# PROJET.md : fichier commun (à lire par chaque session au démarrage)
+# PROJET.md : plan du dépôt (à ouvrir pour trouver un dossier, pas à chaque session)
 
 ## Le projet
 - **Objectif en une phrase** : trouver les youngtimers en vente en France, au Royaume-Uni et en Espagne qui laissent une vraie marge une fois rendus en France, et écarter les annonces douteuses.
