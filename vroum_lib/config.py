@@ -11,6 +11,8 @@ DEFAUT = {
     "marche_revente": "FR",
     "taux_change": {"EUR": 1.0, "GBP": 1.17},
     "taux_auto_bce": True,
+    # --- Coût rendu en France : chaque frais a sa source et sa date (vérifié le 10/12/2026) ---
+    # Transport : devis de marché, pas de barème officiel. NON VÉRIFIÉ, à remplacer par tes devis.
     "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "autre": 1500},
     # Espagne : sources et niveau de confiance de chaque chiffre dans vroum_lib/espagne.py (SOURCES)
     "espagne": {
@@ -20,20 +22,56 @@ DEFAUT = {
         "informe_dgt_eur": 8.67,
         "canaries_tva_import": 0.20,
     },
-    "frais_immatriculation_eur": 350,
-    "frais_ffve_eur": 75,
+    # Carte grise = tarif régional x chevaux fiscaux (+ taxes fixes). Tarif plafonné à 60 EUR/CV par la loi
+    # (CIBS art. L. 421-42, BOFiP BOI-AIS-MOB-10-20-30 § 130) ; 60 = plafond, appliqué en 2026 par 7 régions
+    # sur 13 (Île-de-France 54,95, Auvergne-Rhône-Alpes 43 : relevé Que Choisir du 30/01/2026, non officiel).
+    "tarif_cheval_fiscal_eur": 60.0,
+    # Demi-tarif régional si la 1re immatriculation (même à l'étranger) a 10 ans ou plus :
+    # CIBS art. L. 421-45, BOFiP BOI-AIS-MOB-10-20-30 § 160.
+    "age_demi_tarif_carte_grise": 10,
+    # Chevaux fiscaux pris quand ni l'annonce ni la fiche modèle ne les donnent : HYPOTHÈSE (youngtimer 7 à 11 CV).
+    "cv_fiscaux_defaut": 9,
+    # Taxe fixe 11 EUR + redevance d'acheminement 2,76 EUR : service-public F19211, vérifiée le 08/09/2026.
+    "taxes_fixes_carte_grise_eur": 13.76,
+    # Forfait manuel : s'il est renseigné, il remplace le calcul ci-dessus.
+    "frais_immatriculation_eur": None,
+    # Malus CO2 : nul pour un véhicule immatriculé pour la 1re fois avant le 1er janvier 2015 (et décote de 100 %
+    # à partir de 181 mois) : fiche service-public F35947, mise à jour du 21/02/2026. Aucun malus compté.
+    "annee_fin_exoneration_malus": 2015,
+    # Attestation FFVE pour un véhicule importé ou sans carte grise française : 90 EUR TTC depuis le 01/10/2026
+    # (75 EUR seulement avec carte grise française, en ligne). Source : ffve.org, « Ce qui change au 1er octobre », 08/09/2026.
+    "frais_ffve_eur": 90,
+    # Certificat de conformité (hors collection) : prix fixé par chaque constructeur, 250 EUR est NON VÉRIFIÉ.
+    "frais_homologation_eur": 250,
+    # Contrôle technique : à faire en France sauf s'il a été fait dans un pays de l'UE (fiche service-public
+    # « Peut-on faire le contrôle technique à l'étranger ? », 29/04/2026) : le MOT anglais ne vaut donc pas.
+    # Exigé pour la carte grise collection des voitures de 1960 ou après (service-public F1925, 19/06/2026).
+    # Prix libre : 80 EUR est un ordre de grandeur NON VÉRIFIÉ. Le délai « moins de 6 mois » n'a pas pu être confirmé.
+    "frais_controle_technique_eur": 80,
+    "pays_ct_a_refaire": ["GB"],
+    # Volant à droite : l'immatriculation ne peut pas être refusée (réponse ministérielle, JO du 06/02/2007, QE 112864).
+    # Aucun barème : 300 EUR (phares pour la circulation à droite) est un devis NON VÉRIFIÉ.
     "adaptation_conduite_droite_eur": 300,
     "decote_conduite_droite": 0.25,
     "decote_negociation": 0.92,
+    # Collection en douane (position 9705) : plus de 30 ans, caractéristiques d'origine conservées ET modèle dont la
+    # production a cessé (réponse ministérielle, JO du 13/08/2013, QE 27094). Droits de douane exonérés, TVA à 5,5 %
+    # (CGI art. 278-0 bis, I ; BOFiP BOI-TVA-SECT-90-40 § 20, 14/05/2025). C'est la douane qui tranche, au cas par cas.
     "age_collection": 30,
     "taxe_import_collection": 0.055,
+    # Hors collection, pays tiers : 10 % de droits sur les voitures puis 20 % de TVA (douane.gouv.fr, « Achat d'un
+    # véhicule à l'étranger », mise à jour du 05/02/2021). Droits réduits ou nuls seulement avec une preuve d'origine
+    # préférentielle (voiture fabriquée au Royaume-Uni ou dans l'UE) : non appliqué ici, par prudence.
+    # Assiette : valeur en douane + frais accessoires dont le transport (CGI art. 292).
     "droits_douane_normal": 0.10,
     "tva_import_normale": 0.20,
     "comparables_min": 4,
     "prix_min_eur": 1500,
     "ebay": {"client_id": "", "client_secret": "", "marches": ["EBAY_FR", "EBAY_GB", "EBAY_ES"],
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
-             "max_par_recherche": 100, "details_max_par_lancement": 60},
+             "max_par_recherche": 100, "details_max_par_lancement": 60,
+             "jours_avant_inactive": 3, "purger_disparues": False},
+    "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
     "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
     "port": 8765,
@@ -55,14 +93,23 @@ def charger_config(chemin=None):
     if os.path.exists(chemin):
         with open(chemin, encoding="utf-8") as f:
             _fusion(conf, json.load(f))
-    if not os.path.isabs(conf["base"]):
-        conf["base"] = os.path.join(RACINE, conf["base"])
+    # Les secrets et le chemin de la base peuvent venir de l'environnement (tâche programmée, sans config.json).
+    env = os.environ
+    conf["base"] = env.get("VROUM_BASE") or conf["base"]
+    conf["ebay"]["client_id"] = env.get("EBAY_CLIENT_ID") or conf["ebay"]["client_id"]
+    conf["ebay"]["client_secret"] = env.get("EBAY_CLIENT_SECRET") or conf["ebay"]["client_secret"]
+    for cle in ("base", "releves"):
+        if not os.path.isabs(conf[cle]):
+            conf[cle] = os.path.join(RACINE, conf[cle])
     return conf
 
 
-def charger_fiches():
+def charger_fiches(conf=None):
+    """Fiches modèles, avec leur repère de prix calculé depuis les ventes réelles (data/ventes/ventes.csv)."""
+    from . import ventes
     with open(os.path.join(RACINE, "data", "modeles.json"), encoding="utf-8") as f:
-        return json.load(f)["modeles"]
+        fiches = json.load(f)["modeles"]
+    return ventes.appliquer(fiches, conf or DEFAUT)
 
 
 def maj_taux_bce(conf):

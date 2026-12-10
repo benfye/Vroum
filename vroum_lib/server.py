@@ -134,7 +134,7 @@ def creer_handler(conf, fiches):
                     ok, raison = garder(a, conf)
                     if not ok:
                         return self._envoyer(422, {"erreur": raison, "annonce": {k: a.get(k) for k in ("titre", "prix", "devise", "annee", "km")},
-                                                   "modeles": [{"id": f["id"], "nom": f["nom"]} for f in fiches] if raison == "modèle non reconnu" else None})
+                                                   "modeles": [{"id": f["id"], "nom": f["nom"]} for f in fiches] if a.get("page") != "liste" else None})
                     aid, etat = db.enregistrer(con, a)
                     score.evaluer_tout(con, fiches, conf)
                     r = _ligne_json(db.lignes(con, "id=?", (aid,))[0])

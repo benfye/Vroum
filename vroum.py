@@ -3,6 +3,7 @@
 
 Commandes :
   python vroum.py ebay [--modele ID ...]   collecte via l'API officielle eBay (FR, UK, ES)
+  python vroum.py quotidien [--rapport DOSSIER]  passe du jour : relevés CSV + eBay, notation, rapport des nouveautés
   python vroum.py import FICHIER.csv       importe des annonces saisies ou exportées
   python vroum.py score                    recalcule valeurs, marges, risques et verdicts
   python vroum.py top [N]                  affiche les N meilleures opportunités
@@ -12,9 +13,10 @@ Commandes :
 """
 import argparse
 import json
+import os
 import sys
 
-from vroum_lib import db, ebay, mot, score
+from vroum_lib import db, ebay, mot, quotidien, score
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce
 from vroum_lib.importers import importer_csv
 
@@ -38,6 +40,7 @@ def main(argv=None):
     p.add_argument("--config", help="chemin de config.json")
     sp = p.add_subparsers(dest="cmd", required=True)
     e = sp.add_parser("ebay"); e.add_argument("--modele", nargs="*")
+    q = sp.add_parser("quotidien"); q.add_argument("--rapport", default="rapports", help="dossier des rapports datés")
     i = sp.add_parser("import"); i.add_argument("fichier")
     sp.add_parser("score")
     t = sp.add_parser("top"); t.add_argument("n", nargs="?", type=int, default=20)
@@ -47,7 +50,7 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     conf = maj_taux_bce(charger_config(args.config))
-    fiches = charger_fiches()
+    fiches = charger_fiches(conf)
     con = db.connecter(conf["base"])
 
     if args.cmd == "ebay":
@@ -58,6 +61,17 @@ def main(argv=None):
         print(f"{stats['vues']} résultats vus, {stats['gardees']} annonces gardées, {stats['nouvelles']} nouvelles, {stats['baisses']} baisses de prix")
         score.evaluer_tout(con, fiches, conf)
         afficher_top(con, 10)
+    elif args.cmd == "quotidien":
+        bilan = quotidien.lancer(con, fiches, conf)
+        texte = quotidien.rapport_md(bilan, conf)
+        os.makedirs(args.rapport, exist_ok=True)
+        chemin = os.path.join(args.rapport, bilan["debut"][:10] + ".md")
+        with open(chemin, "w", encoding="utf-8") as f:
+            f.write(texte)
+        print(texte)
+        print(f"Rapport écrit : {chemin}")
+        if bilan["ebay_etat"].startswith("erreur"):
+            sys.exit(2)
     elif args.cmd == "import":
         n, ignores = importer_csv(con, args.fichier, fiches, conf)
         print(f"{n} annonces importées, {len(ignores)} ignorées")
