@@ -55,11 +55,15 @@ def valeur_marche(a, toutes, fiche, conf):
         valeur = median([b["prix_eur"] for b in echant]) * facteur
         kms = [b["km"] for b in echant if b.get("km")]
         if a.get("km") and len(kms) >= 3:
-            r = a["km"] / median(kms)
-            valeur *= max(0.85, min(1.15, 1 - 0.15 * (r - 1)))
+            valeur *= facteur_km(a["km"], median(kms))
         return round(valeur * conf["decote_negociation"], 0), base
     valeur, note = repere(fiche, cle, conf)
     if valeur:
+        km_ref = ventes.km_repere(fiche, cle, note)
+        if a.get("km") and km_ref:
+            # même ajustement que pour les annonces comparables : km de l'annonce contre km médian des ventes
+            valeur = round(valeur * facteur_km(a["km"], km_ref), 0)
+            note += ", ajustée du kilométrage (médiane des ventes : " + f"{km_ref:,}".replace(",", " ") + " km)"
         return valeur, "repère de la fiche modèle (" + note + ")"
     return None, "pas assez de données : ajouter des annonces de ce modèle"
 
@@ -104,6 +108,11 @@ def est_collection(a, conf, aujourdhui=None):
     if not a.get("annee"):
         return False
     return (aujourdhui or date.today()).year - a["annee"] >= conf["age_collection"]
+
+
+def facteur_km(km, km_reference):
+    """Ajustement de la valeur selon le kilométrage : −15 % par doublement, borné à ±15 %."""
+    return max(0.85, min(1.15, 1 - 0.15 * (km / km_reference - 1)))
 
 
 def _modifiee(b):
