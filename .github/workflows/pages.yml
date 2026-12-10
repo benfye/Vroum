@@ -6,9 +6,9 @@
 #
 # Ce qui est publié : uniquement index.html (page autonome) et robots.txt.
 # Ce qui ne l'est jamais : la base, config.json, listings.jsonl, le code.
-# Les vignettes des annonces ne sont PAS publiées par défaut (photos des
-# vendeurs, à ne pas republier). Pour les inclure quand même : créer la
-# variable de dépôt PAGES_PHOTOS = 1 (Settings > Secrets and variables > Actions > Variables).
+# Les vignettes des annonces SONT publiées (décision de fye du 10/12/2026 :
+# « met les images sur le site »). Pour les retirer : créer la variable de
+# dépôt PAGES_PHOTOS = 0 (Settings > Secrets and variables > Actions > Variables).
 #
 # Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
 name: Publier le site
@@ -39,7 +39,7 @@ jobs:
       - name: Tests
         run: python3 -m unittest discover -s tests
       - name: Retirer les vignettes des annonces
-        if: vars.PAGES_PHOTOS != '1'
+        if: vars.PAGES_PHOTOS == '0'
         run: rm -rf site/photos
       - name: Générer la page
         run: python3 site/build.py
@@ -57,7 +57,7 @@ jobs:
           touch _site/.nojekyll
       - name: Dernier contrôle avant mise en ligne
         env:
-          PHOTOS: ${{ vars.PAGES_PHOTOS == '1' && '--photos' || '' }}
+          PHOTOS: ${{ vars.PAGES_PHOTOS == '0' && ' ' || '--photos' }}
         run: |
           # pipefail : sans lui, tee masquerait le refus du contrôle et la page partirait quand même.
           set -o pipefail
