@@ -11,6 +11,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -21,30 +22,53 @@ from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noq
 
 
 def charger_annonces(dossier=ICI):
-    """Annonces du relevé courant, plus celles du relevé précédent (V2) absentes du relevé courant."""
+    """Annonces du relevé courant, plus celles du relevé précédent (V2) absentes du relevé courant.
+
+    Une ligne illisible ne bloque pas la génération : elle devient une annonce marquée `_invalide`,
+    que `offres.evaluer` écarte avec sa raison.
+    """
+    annonces = []
     with open(os.path.join(dossier, "listings.jsonl"), encoding="utf-8") as f:
-        L = [json.loads(ligne) for ligne in f if ligne.strip()]
-    vus = {a["url"].rstrip("/").split("/")[-1] for a in L}
-    with open(os.path.join(dossier, "data_v2.json"), encoding="utf-8") as f:
+        for numero, ligne in enumerate(f, start=1):
+            if not ligne.strip():
+                continue
+            try:
+                a = json.loads(ligne)
+            except ValueError as err:
+                a = {"titre": f"listings.jsonl ligne {numero}", "_invalide": f"JSON illisible ({err})"}
+            if not isinstance(a, dict):
+                a = {"titre": f"listings.jsonl ligne {numero}", "_invalide": "attendu un objet JSON par ligne"}
+            annonces.append(a)
+    identifiant = lambda url: str(url or "").rstrip("/").split("/")[-1]
+    vus = {identifiant(a.get("url")) for a in annonces}
+    chemin_v2 = os.path.join(dossier, "data_v2.json")
+    if not os.path.exists(chemin_v2):
+        return annonces
+    with open(chemin_v2, encoding="utf-8") as f:
         v2 = json.load(f)
     for d in v2:
-        cid = d["url"].rstrip("/").split("/")[-1]
-        if cid in vus or d["annee"] is None:
+        cid = identifiant(d.get("url"))
+        if not cid or cid in vus or d.get("annee") is None:
             continue
-        spec = ("RHD" if d["volant"] == "droite" else "LHD") + (f" · {d['km']} km" if d.get("km") else "")
-        L.append(dict(id=cid, url=d["url"], titre=d["titre"], spec=spec, prix=d["prix"], devise=d["devise"],
-                      lieu=d.get("lieu", ""), pays=d["pays"], annee=d["annee"]))
+        spec = ("RHD" if d.get("volant") == "droite" else "LHD") + (f" · {d['km']} km" if d.get("km") else "")
+        annonces.append(dict(id=cid, url=d["url"], titre=d.get("titre"), spec=spec, prix=d.get("prix"), devise=d.get("devise"),
+                             lieu=d.get("lieu", ""), pays=d.get("pays"), annee=d["annee"]))
         vus.add(cid)
-    return L
+    return annonces
 
 
 def date_releve(annonces):
     """Date du relevé le plus récent (champ `releve` des annonces), en clair ; None si aucune n'est datée."""
-    dates = [a["releve"] for a in annonces if a.get("releve")]
-    return offres.date_fr(max(dates)) if dates else None
+    dates = [a["releve"] for a in annonces if isinstance(a.get("releve"), str) and a["releve"].count("-") == 2]
+    try:
+        return offres.date_fr(max(dates)) if dates else None
+    except ValueError:
+        return None
 
 
 def photo(ident, dossier=ICI):
+    if not re.fullmatch(r"[\w-]+", ident):  # l'identifiant vient des données : pas de chemin dedans
+        return None
     p = os.path.join(dossier, "photos", ident + ".jpg")
     if not os.path.exists(p):
         return None
@@ -53,16 +77,24 @@ def photo(ident, dossier=ICI):
 
 
 def construire(annonces, fiches, conf):
-    """Renvoie (offres triées par bénéfice, annonces écartées avec leur raison)."""
+    """Renvoie (offres triées par bénéfice, annonces écartées avec leur raison).
+
+    Aucune annonce ne peut faire échouer la génération : une erreur imprévue écarte l'annonce
+    et sa raison nomme l'erreur, pour qu'on la corrige.
+    """
     out, ecartees = [], []
     for a in annonces:
+        titre = str(a.get("titre") or "?") if isinstance(a, dict) else "?"
         try:
             o = offres.evaluer(a, fiches, conf)
         except offres.AnnonceEcartee as err:
-            ecartees.append((a.get("titre", "?"), str(err)))
+            ecartees.append((titre, str(err)))
+            continue
+        except Exception as err:  # dernier filet : le site se génère quand même
+            ecartees.append((titre, f"erreur imprévue ({type(err).__name__} : {err})"))
             continue
         if o["prix_eur"] <= offres.PLAFOND_EUR:
-            o["photo"] = photo(a["id"])
+            o["photo"] = photo(o["id"])
             out.append(o)
     out.sort(key=lambda o: -o["marge"])
     return out, ecartees
