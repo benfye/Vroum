@@ -35,6 +35,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | premier prix de la page pris pour le prix (acompte, facture, prix financé placé avant) : 10 prix faux sans avertissement sur 38 cas | à la place : exclusions par le mot voisin, et alerte « plusieurs prix » quand rien n'est étiqueté
 2026-12-10 | ITV supposée annuelle pour une matrícula histórica : contrôle technique oublié à tort | à la place : pas de déduction si « histórica » figure dans l'annonce
 2026-12-10 | restent faux : prix barré sans libellé (« 9.900 € 9.000 € »), bloc d'annonces voisines placé avant le prix | l'alerte « plusieurs prix » les signale, pas de correction sûre sans capture réelle
+2026-12-10 | relecture de la page en ligne fondée sur un texte de la page (« Meilleures offres »), retiré par une refonte : déploiement rouge à tort (PR #57) | à la place : balise `vroum-commit` posée par le workflow et relue en ligne
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 ## Règles
