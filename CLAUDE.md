@@ -36,7 +36,7 @@ Lire `PROJET.md`, puis `COORDINATION.md` avant de modifier. En local, `scripts/s
 ## Méthode
 1. Objectif clair ; pour une tâche non triviale, un plan court dans `plans/` avant d'agir. Livrables finis dans `outputs/`.
 2. Une tâche = une issue (`scripts/coord.sh creer`, puis `prendre`) avec sa **zone** de fichiers = une branche = une PR avec `Closes #<n>`. Pas de push direct sur `main`. Publier l'avancement (`coord.sh avance`) aux étapes importantes et pousser la branche : si la limite coupe la session, un autre reprend (relais).
-3. Avant de dire « fini » : `python -m unittest tests/test_vroum.py` vert, et un test ajouté pour tout calcul nouveau ou corrigé.
+3. Avant de dire « fini » : `python -m unittest discover -s tests` vert, et un test ajouté pour tout calcul nouveau ou corrigé.
 4. Après deux échecs sur la même tâche : s'arrêter et demander.
 5. Sous-agents (`.claude/agents/`) seulement pour une vraie tâche : `chercheur` (recherche de barèmes, audit d'une source), `constructeur`, `verificateur` (obligatoire avant de dire « fini » sur une tâche non triviale), `expert-aspect` et `auditeur-couverture` pour « améliore tout le projet ».
 

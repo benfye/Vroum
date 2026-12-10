@@ -18,4 +18,4 @@ jobs:
       - uses: actions/checkout@v5
       # Python 3 du runner : aucune dépendance à installer (setup-python n'a plus 3.9 sur les runners récents).
       - name: Tests unitaires
-        run: python3 --version && python3 -m unittest tests/test_vroum.py -v
+        run: python3 --version && python3 -m unittest discover -s tests -v

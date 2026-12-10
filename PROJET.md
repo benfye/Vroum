@@ -14,7 +14,7 @@
 | `vroum.py`, `vroum_lib/`, `web/` | outil : CLI, calculs, serveur local |
 | `site/` | page statique « Meilleures offres » (`build.py`) |
 | `data/`, `exemples/` | fiches modèles, relevés, annonces d'exemple |
-| `tests/` | `python -m unittest tests/test_vroum.py` |
+| `tests/` | `python -m unittest discover -s tests` |
 | `amelioration/` | experts, méthodes, journal, retours (skill amelioration-continue) |
 | `coffre/` | résultats notés, règles, prompts, références, revues (skill coffre-lecons) |
 | `recherche/` | méthode de recherche et analyse de références |
