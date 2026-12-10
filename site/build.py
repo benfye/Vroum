@@ -11,9 +11,10 @@ MARCHE={
  'mx5nb':(5000,'estimation sans source (NB moins recherchée que la NA)'),
  'mr2':(9500,'Classic Trader, médiane 10 500 € des SW20 en Europe'),
  'e30':(9000,'estimation prudente, 318i sans source française chiffrée'),
+ '350z':(15500,'Car & Classic : 350Z volant à gauche en vente en France dès 15 500 €'),
 }
-PROV={'prelude':2000,'190e':2000,'190d':2000,'190d25':2000,'mx5na':1500,'mx5nb':1500,'mr2':2000,'e30':2500}
-NOM={'prelude':'Honda Prelude','190e':'Mercedes 190','190d':'Mercedes 190','190d25':'Mercedes 190','mx5na':'Mazda MX-5','mx5nb':'Mazda MX-5','mr2':'Toyota MR2','e30':'BMW E30'}
+PROV={'prelude':2000,'190e':2000,'190d':2000,'190d25':2000,'mx5na':1500,'mx5nb':1500,'mr2':2000,'e30':2500,'350z':2000}
+NOM={'prelude':'Honda Prelude','190e':'Mercedes 190','190d':'Mercedes 190','190d25':'Mercedes 190','mx5na':'Mazda MX-5','mx5nb':'Mazda MX-5','mr2':'Toyota MR2','e30':'BMW E30','350z':'Nissan 350Z'}
 RES={'prelude':["courroie de distribution et d'équilibrage si pas de facture récente","4WS : crémaillère arrière qui fuit ou grippe","rouille des arches arrière et bas de caisse"],
  '190e':["rouille des points de levage avant et des ailes arrière","jeu de direction (biellettes, boîtier)","tendeur et guides de chaîne, injection à chaud"],
  '190d':["rouille des points de levage avant et des ailes arrière","jeu de direction (biellettes, boîtier)","entretien complet en retard (freins, silentblocs)"],
@@ -21,8 +22,9 @@ RES={'prelude':["courroie de distribution et d'équilibrage si pas de facture r�
  'mx5na':["rouille des bas de caisse et des arches arrière","capote ou lunette arrière à changer","poulie de vilebrequin sur les 1.6 jusqu'à mi-1991"],
  'mx5nb':["rouille des longerons avant et bas de caisse","capote","entretien en retard"],
  'mr2':["rouille des arches arrière et bas de caisse","toit en T qui fuit","boîte et embrayage fatigués"],
- 'e30':["courroie de distribution (tous les 4 ans environ)","rouille des arches, bas de caisse, baie de pare-brise","silentblocs du train arrière"]}
-VERIF={'prelude':'4WS : direction arrière et rouille des passages de roue','190e':'rouille des cric et du plancher, chaîne de distribution','190d':'rouille des points de cric, démarrage à froid','190d25':'rouille des points de cric, joint de culasse','mx5na':'rouille des bas de caisse et capote','mx5nb':'rouille des longerons avant','mr2':'rouille du bas de caisse et état de la boîte','e30':'rouille des ailes et du plancher, joint de culasse'}
+ 'e30':["courroie de distribution (tous les 4 ans environ)","rouille des arches, bas de caisse, baie de pare-brise","silentblocs du train arrière"],
+ '350z':["embrayage et volant moteur","consommation d'huile du V6 VQ35","rouille légère des arches et du berceau (voitures UK salées)"]}
+VERIF={'prelude':'4WS : direction arrière et rouille des passages de roue','190e':'rouille des cric et du plancher, chaîne de distribution','190d':'rouille des points de cric, démarrage à froid','190d25':'rouille des points de cric, joint de culasse','mx5na':'rouille des bas de caisse et capote','mx5nb':'rouille des longerons avant','mr2':'rouille du bas de caisse et état de la boîte','e30':'rouille des ailes et du plancher, joint de culasse','350z':"niveau d'huile, embrayage, capote électrique"}
 
 def cle(t):
     t=t.lower().replace('é','e')
@@ -30,6 +32,7 @@ def cle(t):
     if 'mx' in t and '5' in t: return 'mx5nb' if (' nb' in t or 'mk2' in t or 'evolution' in t) else 'mx5na'
     if 'mr2' in t: return 'mr2'
     if 'e30' in t: return 'e30'
+    if '350z' in t: return '350z'
     if '190' in t:
         if re.search(r'\bd\b|diesel',t): return '190d25' if '2.5' in t else '190d'
         return '190e'
