@@ -43,6 +43,9 @@ jobs:
         run: rm -rf site/photos
       - name: Générer la page
         run: python3 site/build.py
+      - name: Ajouter l'onglet Acheteurs
+        # Demandes d'achat résumées avec lien vers le post public, sans nom ni coordonnées.
+        run: python3 site/acheteurs.py
       - name: Assembler ce qui sera public
         run: |
           mkdir _site
