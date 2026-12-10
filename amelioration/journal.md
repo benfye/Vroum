@@ -11,6 +11,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | onglet Acheteurs V1.1, PR #48, coffre/resultats/acheteurs-v1.md | classes CSS dédiées au lieu de « dernier span » | lisibilité : débordement nul à 375 et 1 100 px | regard neuf : non fait | verdict humain : en attente | décision : fusionné
 2026-12-10 | documentation et journal, tour 1 (expert : experts/documentation.md) | test de doc + corrections du README, renvois, 2 règles | avant : exactitude 4 (5 affirmations fausses relevées), prise en main 6, complétude 5, orientation 5, journal 5 ; après, regard neuf : exactitude 6 (3 fausses sur 20), prise en main 7, complétude 6, orientation 6, journal 5 | regard neuf : sous-agent sans contexte, installation rejouée, 0 commande en échec | verdict humain : en attente | tour 2
 2026-12-10 | documentation et journal, tour 2 | les 3 affirmations fausses et 5 oublis du regard neuf corrigés, journal remis en rubriques et sourcé, test contre les titres en trop | exactitude 7, prise en main 7, complétude 7, orientation 7, journal 7 (provisoire, pas de second regard neuf) | regard neuf : celui du tour 1 | verdict humain : en attente | décision : PR, arrêt (cible atteinte)
+2026-12-10 | publication GitHub Pages (workflow, PR #33 puis #52) | tour 1 : retrait de configure-pages (déploiement en échec), contrôle du dossier public avant mise en ligne, relecture de la page en ligne, docs/publication.md | avant → après : confidentialité 7 → 8, fiabilité 3 → 7, fraîcheur 7 → 7, coût 7 → 7, prise en main 5 → 7 (provisoire : déploiement réel non vu) | regard neuf (verificateur) : fiabilité et confidentialité 5 tant que `| tee` masquait le refus du contrôle → pipefail ajouté, numéros et e-mails déguisés couverts | verdict humain : en attente | garder ; prochain gain : annonces renouvelées chaque jour
 ## Échecs
 <!-- date | ce qui a fait baisser la note | à la place -->
 2026-12-10 | Prix de 205 GTI jugés « trop beaux » contre un repère de cote de voitures en bel état | alerte prix assouplie quand la revente vient d'un repère (confiance faible)
@@ -26,6 +27,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | demandes d'acheteurs : 4 sur 5 datées avaient plus d'un an (PR #44) | demandes de l'année seulement (PR #53)
 2026-12-10 | doc fausse en 6 heures : commande de tests partielle (1 fichier sur 7), 36 fiches annoncées pour 37, `quotidien` absent de la liste des commandes (README) | tests/test_doc.py → règle
 2026-12-10 | journal : entrées ajoutées en fin de fichier sous un titre « ## Essais : », deux fois (corrigé PR #26, revenu avec la PR #47) | test qui refuse tout titre hors des 5 rubriques
+2026-12-10 | workflow Pages fusionné sans avoir pu tourner : configure-pages refusé par le jeton, puis un `| tee` qui masquait le code d'erreur du contrôle | à la place : pas d'étape qui lit un réglage sans le droit, `set -o pipefail` devant tout tube dont le code compte, vérificateur avant la PR
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 ## Règles
@@ -35,3 +37,6 @@ Un chiffre, une commande ou un fichier cité dans la doc est vérifié par un te
 Le journal n'a que ses 5 rubriques ; une entrée = une ligne dans sa rubrique | PR #26, PR #47, tests/test_doc.py | 2026-12-10
 ## Prompts
 <!-- date | avant /14 | après /14 | passes utiles | résultat au test | astuce -->
+
+## Décisions
+<!-- date | question | options en conflit | décision du sous-agent Fable et raisons (sources) | issue -->

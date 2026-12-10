@@ -65,9 +65,9 @@ class DocEtCode(unittest.TestCase):
                 self.assertTrue(os.path.exists(os.path.join(RACINE, chemin)),
                                 "%s cite `%s`, qui n'existe pas" % (nom, chemin))
 
-    def test_journal_garde_ses_cinq_rubriques(self):
+    def test_journal_garde_ses_six_rubriques(self):
         titres = [l for l in lire("amelioration/journal.md").splitlines() if l.startswith("## ")]
-        self.assertEqual(titres, ["## Essais", "## Échecs", "## Calibrage", "## Règles", "## Prompts"],
+        self.assertEqual(titres, ["## Essais", "## Échecs", "## Calibrage", "## Règles", "## Prompts", "## Décisions"],
                          "amelioration/journal.md : une entrée va dans sa rubrique, pas sous un nouveau titre")
 
     def test_valeurs_citees_dans_le_readme(self):
