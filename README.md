@@ -54,8 +54,9 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 |---|---|---|
 | transport_eur | FR 250, ES 900, GB 1 200, autre 1 500 | Remplace par tes devis réels. |
 | Taxes UK → France | 5,5 % si 30 ans ou plus, d'origine et modèle plus fabriqué ; sinon 10 % de droits + 20 % de TVA | Statut collection : certificat 846 A en douane + attestation FFVE (90 € pour un véhicule importé depuis le 01/10/2026). |
-| Carte grise | 60 €/CV (plafond légal), moitié prix à partir de 10 ans, + 13,76 € ; 9 CV par défaut | Mets le tarif de ta région dans `tarif_cheval_fiscal_eur`. Pas de malus CO2 avant 2015. |
+| Carte grise | 55,40 €/CV (moyenne nationale 2026), moitié prix à partir de 10 ans, + 13,76 € ; 9 CV par défaut | Mets le tarif de ta région dans `tarif_cheval_fiscal_eur`. Pas de malus CO2 avant 2015. |
 | Contrôle technique | 80 € pour une voiture venant du Royaume-Uni | Le MOT anglais n'est pas accepté ; un contrôle fait dans l'UE l'est. Prix libre, non vérifié. |
+| statut_acheteur | particulier | Mets `societe` si tu achètes en société assujettie à la TVA : TVA d'import déduite, TVA de revente retirée de la marge. |
 | Sources | en commentaire dans `vroum_lib/config.py` | Chaque frais y a sa source officielle et sa date, ou la mention « non vérifié ». |
 | decote_conduite_droite | 25 % | Hypothèse : un volant à droite se revend moins bien en France. |
 | decote_negociation | 8 % | Prix affiché → prix réellement payé. |

@@ -104,12 +104,22 @@ class Chaine(unittest.TestCase):
         detail = json.loads(r["detail_cout"])
         self.assertIn("5,5", detail["note_taxes"])  # plus de 30 ans en 2026 : régime collection
         self.assertEqual(detail["adaptation_conduite_droite"], 300)
-        # 9 CV par défaut, plus de 10 ans : 9 x 60 / 2 + 13,76 = 284 ; FFVE véhicule importé 90
-        self.assertEqual((detail["immatriculation"], detail["homologation"]), (284, 90))
+        # 9 CV par défaut, plus de 10 ans : 9 x 55,40 / 2 + 13,76 = 263 ; FFVE véhicule importé 90
+        self.assertEqual((detail["immatriculation"], detail["homologation"]), (263, 90))
+        self.assertNotIn("note_tva_revente", detail)  # particulier par défaut
+        conf["statut_acheteur"] = "societe"
+        score.evaluer_tout(con, FICHES, conf)
+        s = db.lignes(con, "url=?", (uk["url"],))[0]
+        ds = json.loads(s["detail_cout"])
+        self.assertEqual(ds["taxes_import"], 0)       # collection : TVA d'import déduite
+        self.assertIn("société", ds["note_tva_revente"])
+        if r["marge_eur"] is not None:                # la TVA de revente sort de la marge
+            tva = score.tva_revente(dict(s, _alertes=[]), s["valeur_marche_eur"], conf)[0]
+            self.assertEqual(s["marge_eur"], round(s["valeur_marche_eur"] - s["cout_rendu_eur"] - tva))
         self.assertEqual(detail["controle_technique"], 80)  # MOT anglais non accepté
 
     def test_frais_import_sources_officielles(self):
-        conf = json.loads(json.dumps(DEFAUT))
+        conf = dict(json.loads(json.dumps(DEFAUT)), tarif_cheval_fiscal_eur=60.0)
         self.assertEqual(score.frais_carte_grise(7, 30, conf), 224)   # 7 x 60 / 2 + 13,76
         self.assertEqual(score.frais_carte_grise(7, 9, conf), 434)    # moins de 10 ans : plein tarif
         conf["tarif_cheval_fiscal_eur"] = 54.95                       # Île-de-France 2026
@@ -122,9 +132,34 @@ class Chaine(unittest.TestCase):
             if cle not in ("ebay", "dvsa"):
                 self.assertEqual(exemple.get(cle), valeur, cle)
 
-    def _cout(self, **kw):
+    def _cout(self, conf=None, **kw):
         a = {"prix_eur": 10000, "_alertes": [], **kw}
-        return score.cout_rendu(a, {"provision_eur": 0}, json.loads(json.dumps(DEFAUT)))
+        conf = dict(json.loads(json.dumps(DEFAUT)), tarif_cheval_fiscal_eur=60.0, **(conf or {}))  # 60 : plafond légal
+        return score.cout_rendu(a, {"provision_eur": 0}, conf)
+
+    def test_tarif_cheval_fiscal_par_defaut(self):
+        self.assertEqual(DEFAUT["tarif_cheval_fiscal_eur"], 55.4)  # moyenne métropolitaine 2026
+        self.assertEqual(score.frais_carte_grise(9, 30, DEFAUT), 263)  # 9 x 55,40 / 2 + 13,76
+
+    def test_statut_societe(self):
+        an = date.today().year
+        soc = {"statut_acheteur": "societe"}
+        _, d = self._cout(soc, pays="GB", annee=an - 31)
+        self.assertEqual(d["taxes_import"], 0)                 # collection : pas de droits, TVA déduite
+        _, d = self._cout(soc, pays="GB", annee=an - 20)
+        self.assertEqual(d["taxes_import"], 1120)              # 10 % de droits seulement
+        self.assertIn("déduite", d["note_taxes"])
+        conf = dict(json.loads(json.dumps(DEFAUT)), **soc)
+        gb_coll = {"prix_eur": 10000, "pays": "GB", "annee": an - 31}
+        self.assertEqual(score.tva_revente(gb_coll, 21100, conf)[0], 1100)        # 5,5 % sur tout le prix
+        self.assertEqual(score.tva_revente(dict(gb_coll, annee=an - 20), 12000, conf)[0], 2000)  # 20 % sur tout le prix
+        es = {"prix_eur": 6000, "pays": "ES", "annee": an - 31}
+        self.assertEqual(score.tva_revente(es, 12000, conf)[0], 1000)             # 20 % sur la marge de 6 000
+        self.assertEqual(score.tva_revente(es, 5000, conf)[0], 0)                 # pas de marge, pas de TVA
+        self.assertEqual(score.tva_revente(gb_coll, 21100, DEFAUT), (0, None))    # particulier : rien
+        self.assertEqual(score.tva_revente({"pays": "ES"}, 12000, conf), (0, None))  # prix d'achat inconnu
+        modif = dict(gb_coll, _alertes=[{"code": "modifiee"}])
+        self.assertEqual(score.tva_revente(modif, 12000, conf)[0], 2000)          # modifiée : plus de 5,5 %
 
     def test_import_espagne(self):
         total, d = self._cout(prix_eur=8000, pays="ES", annee=date.today().year - 31)
@@ -247,6 +282,16 @@ class Site(unittest.TestCase):
         o = offres.evaluer(self.GB, FICHES, conf)
         self.assertEqual(o["prix_eur"], round(6850 * 1.25))
         self.assertEqual(o["etapes"][-1][2], 500)
+
+    def test_statut_societe_sur_le_site(self):
+        part = offres.evaluer(self.GB, FICHES, CONF)
+        soc = offres.evaluer(self.GB, FICHES, dict(json.loads(json.dumps(CONF)), statut_acheteur="societe"))
+        voiture = {"prix_eur": soc["prix_eur"], "pays": "GB", "annee": self.GB.get("annee") or 1995}
+        tva = score.tva_revente(voiture, soc["revente"], dict(CONF, statut_acheteur="societe"))[0]
+        self.assertLess(soc["cout"], part["cout"])                       # TVA d'import déduite
+        self.assertEqual(soc["marge"], soc["revente"] - soc["cout"] - tva)  # TVA de revente retirée
+        self.assertTrue(any("Société" in t for _, t in soc["raisons"]))
+        self.assertFalse(any("Société" in t for _, t in part["raisons"]))
 
     def test_modele_inconnu_ecarte_sans_planter(self):
         inconnue = dict(self.GB, id="x2", titre="1991 Trabant 601")
