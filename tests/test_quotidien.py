@@ -95,6 +95,19 @@ class CasLimites(unittest.TestCase):
         self.assertEqual((p["id"], p["etat"], p["nouvelles"], p["actives"], p["releves_en_echec"]), (2, "ok", 0, 1, 0))
         self.assertEqual(self.con.execute("SELECT nouvelles FROM passes WHERE id=1").fetchone()[0], 1)
 
+    def test_doublons_probables_et_taux_de_bonnes_affaires(self):
+        entete = "url,titre,prix,devise,pays,annee,km,description,localisation\n"
+        l = "https://x.invalid/{n},Honda Prelude 2.0 1993,{prix},EUR,{pays},1993,173000,ok,{ville}\n"
+        self._ecrire("a.csv", entete + l.format(n=1, prix=11900, pays="FR", ville="Faverges") + l.format(n=2, prix=9000, pays="FR", ville="Faverges")
+                     + l.format(n=3, prix=9500, pays="FR", ville="Lille") + l.format(n=4, prix=9000, pays="GB", ville="Faverges"))
+        b = self._passe()
+        self.assertEqual([[a["url"][-1] for a in lot] for lot in b["doublons"]], [["2", "1"]])  # la moins chère d'abord
+        texte = quotidien.rapport_md(b, self.conf)
+        self.assertIn("## Doublons probables", texte)
+        p = quotidien.derniere_passe(self.con)
+        self.assertEqual((p["doublons_probables"], p["a_creuser_actives"], p["actives"]), (1, b["a_creuser_actives"], 4))
+        self.assertIn(f"{b['a_creuser_actives']} « À creuser » sur 4 annonces actives", texte)
+
     def test_rapport_court_et_lisible_sur_telephone(self):
         lignes_csv = "".join(BONNE.format(n=i, prix=6000 + 100 * i) for i in range(40))
         lignes_csv += "".join(f"https://x.invalid/c{i},Honda Prelude 2.0 1993 [rare] | top,{60000 + i},EUR,FR,1993,150000,ok\n" for i in range(30))

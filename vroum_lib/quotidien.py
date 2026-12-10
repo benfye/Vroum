@@ -21,7 +21,8 @@ ORDRE = ["a-creuser", "neutre", "a-estimer", "prudence", "trop-cher", "ecarter"]
 PASSES = """CREATE TABLE IF NOT EXISTS passes (
   id INTEGER PRIMARY KEY, debut TEXT, fin TEXT, etat TEXT, ebay_etat TEXT,
   ebay_vues INTEGER, ebay_gardees INTEGER, nouvelles INTEGER, baisses INTEGER, desactivees INTEGER,
-  actives INTEGER, releves_importes INTEGER, releves_en_echec INTEGER, taux_gbp REAL, a_creuser INTEGER
+  actives INTEGER, releves_importes INTEGER, releves_en_echec INTEGER, taux_gbp REAL, a_creuser INTEGER,
+  a_creuser_actives INTEGER, doublons_probables INTEGER
 )"""
 
 
@@ -82,6 +83,25 @@ def baisses_depuis(con, dernier_releve_prix):
     return out
 
 
+def doublons_probables(con):
+    """Même voiture annoncée plusieurs fois : même modèle, année, kilométrage, pays et ville (si connue), adresses différentes.
+
+    Renvoie des groupes d'annonces actives, la moins chère en tête. Rien n'est supprimé : c'est un signalement.
+    """
+    groupes = {}
+    for a in lignes(con, "actif=1 AND modele_id IS NOT NULL AND annee IS NOT NULL AND km IS NOT NULL"):
+        ville = (a.get("localisation") or "").split(",")[0].strip().lower()
+        groupes.setdefault((a["modele_id"], a["annee"], a["km"], a["pays"]), {}).setdefault(ville, []).append(a)
+    out = []
+    for villes in groupes.values():
+        sans_ville = villes.pop("", [])
+        lots = list(villes.values()) or [[]]
+        if len(lots) == 1:  # une annonce sans ville rejoint l'unique ville connue ; avec plusieurs villes, on ne tranche pas
+            lots[0] += sans_ville
+        out += [sorted(lot, key=lambda a: a["prix_eur"] or 0) for lot in lots if len(lot) > 1]
+    return out
+
+
 def lancer(con, fiches, conf, log=print, collecteur=None):
     """Une passe complète. Renvoie un bilan (dict) ; bilan['nouvelles'] et bilan['baisses'] sont déjà notées.
 
@@ -117,13 +137,17 @@ def lancer(con, fiches, conf, log=print, collecteur=None):
     bilan["actives"] = con.execute("SELECT COUNT(*) FROM annonces WHERE actif=1").fetchone()[0]
     bilan["actives_par_pays"] = dict(con.execute(
         "SELECT COALESCE(pays, '?'), COUNT(*) FROM annonces WHERE actif=1 GROUP BY 1 ORDER BY 2 DESC").fetchall())
+    bilan["doublons"] = doublons_probables(con)
+    bilan["a_creuser_actives"] = con.execute("SELECT COUNT(*) FROM annonces WHERE actif=1 AND verdict='a-creuser'").fetchone()[0]
     eb = bilan["ebay"] or {}
     con.execute("INSERT INTO passes (debut, fin, etat, ebay_etat, ebay_vues, ebay_gardees, nouvelles, baisses, desactivees, "
-                "actives, releves_importes, releves_en_echec, taux_gbp, a_creuser) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "actives, releves_importes, releves_en_echec, taux_gbp, a_creuser, a_creuser_actives, doublons_probables) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (debut, maintenant(), bilan["etat"], bilan["ebay_etat"], eb.get("vues"), eb.get("gardees"),
                  len(bilan["nouvelles"]), len(bilan["baisses"]), bilan["desactivees"], bilan["actives"],
                  sum("erreur" not in r for r in bilan["releves"]), sum("erreur" in r for r in bilan["releves"]),
-                 conf["taux_change"]["GBP"], sum(a["verdict"] == "a-creuser" for a in bilan["nouvelles"])))
+                 conf["taux_change"]["GBP"], sum(a["verdict"] == "a-creuser" for a in bilan["nouvelles"]),
+                 bilan["a_creuser_actives"], len(bilan["doublons"])))
     con.commit()
     return bilan
 
@@ -187,7 +211,9 @@ def rapport_md(bilan, conf):
         else:
             L.append(f"- Relevé {r['nom']} : {r['importees']} importées, {r['ignorees']} ignorées" + (" (fichier corrigé, réimporté)" if r.get("corrige") else ""))
     pays = ", ".join(f"{p} {n}" for p, n in bilan.get("actives_par_pays", {}).items()) or "aucune"
+    part = f"{bilan.get('a_creuser_actives', 0) / bilan['actives']:.0%}" if bilan["actives"] else "0 %"
     L += [f"- En base : {bilan['actives']} annonces actives ({pays}), {bilan['desactivees']} annonces eBay disparues",
+          f"- Taux de bonnes affaires : {bilan.get('a_creuser_actives', 0)} « À creuser » sur {bilan['actives']} annonces actives ({part})",
           f"- 1 £ = {conf['taux_change']['GBP']} €. Marge = revente estimée moins coût rendu en France, avant travaux imprévus.", ""]
     detail = [a for a in nouv if _a_detailler(a)]
     if detail:
@@ -204,6 +230,17 @@ def rapport_md(bilan, conf):
     if reste:
         L += ["Non détaillées (marge négative ou à écarter) : " + ", ".join(f"{n} « {nom} »" for nom, n in reste.items())
               + ". Elles restent visibles dans le tableau de bord.", ""]
+    if bilan.get("doublons"):
+        L += ["## Doublons probables (même voiture, plusieurs annonces)", ""]
+        for lot in bilan["doublons"][:10]:
+            a = lot[0]
+            km = f"{a['km']:,}".replace(",", " ")
+            L.append(f"- {(a['titre'] or '')[:60]} ({a['annee']}, {km} km, {a['pays']}) : "
+                     + " · ".join(f"[{_eur(x['prix_eur'])}]({x['url']})" for x in lot[:4])
+                     + (f" et {len(lot) - 4} autres" if len(lot) > 4 else ""))
+        if len(bilan["doublons"]) > 10:
+            L.append(f"- et {len(bilan['doublons']) - 10} autres groupes")
+        L.append("")
     if bilan["baisses"]:
         L += ["## Baisses de prix", ""]
         for a, avant in bilan["baisses"]:
