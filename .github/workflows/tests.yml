@@ -1,0 +1,23 @@
+name: Tests
+
+# Le contrôle que la fusion automatique attend : sans lui, une PR n'aurait aucun contrôle et serait fusionnée tout de suite.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - name: Tests unitaires
+        run: python -m unittest tests/test_vroum.py -v

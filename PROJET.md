@@ -1,0 +1,70 @@
+# PROJET.md : fichier commun (à lire par chaque session au démarrage)
+
+## Le projet
+- **Objectif en une phrase** : trouver les youngtimers en vente en France, au Royaume-Uni et en Espagne qui laissent une vraie marge une fois rendus en France, et écarter les annonces douteuses.
+- **Pour qui** : fye (achat-revente à des collectionneurs).
+- **Fini quand** : la grille 10 de `amelioration/experts/achat-revente-youngtimer.md` est atteinte (3 pays alimentés chaque jour, historique officiel vérifié automatiquement, marge calibrée sur des ventes réelles).
+
+## Équipe et règles
+`CLAUDE.md` (credo : ton, autonomie, axes, règles du métier), `COORDINATION.md` (tâches, relais, fusion), `preferences.md` (préférences du directeur).
+
+## Où se trouve quoi
+| Dossier | Contenu |
+|---|---|
+| `vroum.py`, `vroum_lib/`, `web/` | outil : CLI, calculs, serveur local |
+| `site/` | page statique « Meilleures offres » (`build.py`) |
+| `data/`, `exemples/` | fiches modèles, relevés, annonces d'exemple |
+| `tests/` | `python -m unittest tests/test_vroum.py` |
+| `amelioration/` | experts, méthodes, journal, retours (skill amelioration-continue) |
+| `coffre/` | résultats notés, règles, prompts, références, revues (skill coffre-lecons) |
+| `recherche/` | méthode de recherche et analyse de références |
+| `docs/methode/` | prompt à coller hors Claude Code, connecteurs, liste des skills |
+| `plans/`, `outputs/` | un plan par tâche non triviale, livrables (créés au premier besoin) |
+| `scripts/` | coord.sh, setup.sh, controle.sh, arbo.sh |
+| `.claude/` | agents, skills, settings (hooks) |
+
+## Arborescence
+<!-- ARBO:DEBUT (généré par scripts/arbo.sh, ne pas modifier à la main) -->
+```
+.claude/
+  agents/
+  skills/
+.github/
+  workflows/
+amelioration/
+  experts/
+coffre/
+  _modeles/
+  prompts/
+  references/
+  regles/
+  resultats/
+  revues/
+data/
+  releves/
+docs/
+  methode/
+exemples/
+recherche/
+scripts/
+site/
+  photos/
+tests/
+vroum_lib/
+web/
+.equipe.conf
+.gitignore
+CLAUDE.md
+COORDINATION.md
+PROJET.md
+README.md
+config.example.json
+preferences.md
+vroum.py
+```
+<!-- ARBO:FIN -->
+
+## Mise en route d'une nouvelle machine
+1. Installer Python 3.9+, `git`, `gh` (`gh auth login`), `jq`, et Claude Code.
+2. Cloner le dépôt, ouvrir Claude Code à la racine : `setup.sh` se lance seul.
+3. Dans un projet claude.ai (cloud), les hooks ne tournent pas : demander au Claude de lancer `scripts/setup.sh` au début de chaque fil.
