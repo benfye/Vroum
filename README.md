@@ -8,7 +8,7 @@ Pour chaque annonce, l'outil calcule :
 - la **marge estimée**, un **score d'opportunité** (0-100) et un **score de risque** (0-100) ;
 - un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter ;
 - les **signaux d'alerte** (arnaque, épave, papiers, compteur, rouille, modification, prix trop beau…) et les **points rassurants** (factures, première main, CT récent…) ;
-- la **fiche fiabilité** du modèle (30 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
+- la **fiche fiabilité** du modèle (36 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
 
 ## Installation (5 minutes)
 Il faut seulement Python 3.9 ou plus (python.org). Aucune autre installation.
@@ -64,7 +64,7 @@ Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possibl
 
 ## Fichiers
 - `vroum.py` : les commandes (`ebay`, `import`, `score`, `top`, `mot`, `serve`, `modeles`).
-- `data/modeles.json` : les 30 fiches fiabilité (modifiables). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
+- `data/modeles.json` : les 36 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
 - `vroum_lib/` : extraction, signaux, score, eBay, MOT, serveur local.
 - `web/` : tableau de bord, marque-page.
 - `vroum.db` : ta base (SQLite, créée au premier lancement). Export CSV depuis le tableau de bord.
@@ -82,12 +82,14 @@ Page autonome (un seul `index.html`, photos intégrées) qui classe les annonces
 - `site/listings.jsonl` : annonces relevées à la main (Car & Classic, 10/12/2026), une par ligne.
 - `site/data_v2.json` : relevé précédent, repris pour les annonces sous 9 000 €.
 - `site/photos/` : vignettes 320×180 recadrées depuis les pages de recherche.
-- `site/build.py` : calcule prix rendu, bénéfice, étapes d'import et réserve de travaux, puis régénère `site/data.json` et `site/index.html` depuis `site/page.html`.
+- `site/build.py` : régénère `site/data.json` et `site/index.html` depuis `site/page.html`. Il ne contient aucun chiffre : le calcul passe par `vroum_lib` (`offres.py` pour les règles du site, `score.py` pour le coût rendu, la configuration pour les taux et les frais, `data/modeles.json` pour les repères de prix, provisions et textes). Le site et `vroum.py score` donnent donc le même coût rendu, hors provision que le site affiche à part.
+- Une annonce dont le modèle n'a pas de fiche, ou sans année, est écartée avec un message au lieu de faire planter la génération.
 
 ```
-python3 site/build.py
+python3 site/build.py              # taux GBP du jour (BCE), comme vroum.py
+python3 site/build.py --hors-ligne # taux de la configuration
 ```
 
-Repères de prix en France (exemplaire sain, volant à gauche) et sources : en tête de `site/build.py` (`MARCHE`). Les valeurs sans source sont marquées comme estimations.
+Repères de prix en France (exemplaire sain, volant à gauche) et sources : champ `repere_fr` des fiches de `data/modeles.json`. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
 
 Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.

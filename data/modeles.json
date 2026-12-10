@@ -1,5 +1,6 @@
 {
  "_avertissement": "Fiches = synthèse de guides d'achat et de connaissances générales (décembre 2026). Les lignes 'source' sont vérifiées ; le reste est à confirmer auprès du club du modèle ou d'un spécialiste avant un achat important. Les provisions de remise en état sont des hypothèses de travail à ajuster.",
+ "_champs_site": "Champs lus par le site « Meilleures offres » et par vroum_lib : repere_fr = prix de revente réaliste en France d'un exemplaire sain, volant à gauche (EUR, déjà prudent : pas de décote de négociation en plus) ; nom_court = nom affiché sur le site ; reserve = ce que la provision couvre le plus souvent ; verif_rapide = le point à vérifier sur place ; decote_boite_auto = part de valeur perdue en boîte automatique. Une version peut redéfinir repere_fr, reserve et verif_rapide.",
  "modeles": [
   {
    "id": "honda-prelude",
@@ -75,7 +76,19 @@
    "sources": [
     "https://www.jdmbuysell.com/learn/honda/prelude/"
    ],
-   "recherche": "honda prelude"
+   "recherche": "honda prelude",
+   "nom_court": "Honda Prelude",
+   "repere_fr": {
+    "valeur": 8500,
+    "note": "Classic Trader, médiane des annonces Prelude 1987-2001"
+   },
+   "decote_boite_auto": 0.1,
+   "reserve": [
+    "courroie de distribution et d'équilibrage si pas de facture récente",
+    "4WS : crémaillère arrière qui fuit ou grippe",
+    "rouille des arches arrière et bas de caisse"
+   ],
+   "verif_rapide": "4WS : direction arrière et rouille des passages de roue"
   },
   {
    "id": "honda-crx",
@@ -301,6 +314,38 @@
      "motif": "2\\.6|2,6|six|6 ?cyl",
      "bonus": 0.2,
      "nom": "2.6 six cylindres"
+    },
+    {
+     "cle": "diesel-2.5",
+     "motif": "(\\b190 ?d\\b|diesel).{0,40}\\b2[.,]5\\b|\\b2[.,]5 ?(d|td|diesel|turbo ?d)\\b",
+     "bonus": 0.0,
+     "nom": "D 2.5",
+     "repere_fr": {
+      "valeur": 8500,
+      "note": "Capcar : 190 D 2.5 entre 8 000 et 12 000 € en bon état"
+     },
+     "reserve": [
+      "rouille des points de levage avant et des ailes arrière",
+      "jeu de direction (biellettes, boîtier)",
+      "joint de culasse, entretien en retard"
+     ],
+     "verif_rapide": "rouille des points de cric, joint de culasse"
+    },
+    {
+     "cle": "diesel",
+     "motif": "\\b190 ?d\\b|diesel|gasoil|turbo ?d\\b",
+     "bonus": 0.0,
+     "nom": "D 2.0",
+     "repere_fr": {
+      "valeur": 7000,
+      "note": "Capcar : 190 diesel souvent 6 000 à 12 000 € si saine"
+     },
+     "reserve": [
+      "rouille des points de levage avant et des ailes arrière",
+      "jeu de direction (biellettes, boîtier)",
+      "entretien complet en retard (freins, silentblocs)"
+     ],
+     "verif_rapide": "rouille des points de cric, démarrage à froid"
     }
    ],
    "demande": 5,
@@ -348,7 +393,18 @@
     "https://www.classic-trader.com/en/magazine/mercedes-benz-190-w201-buying-guide",
     "https://www.theclassicvaluer.com/cars/mercedes-benz/(w201)-190-e-2.3-16"
    ],
-   "recherche": "mercedes (190e,190 e,190d,w201)"
+   "recherche": "mercedes (190e,190 e,190d,w201)",
+   "nom_court": "Mercedes 190",
+   "repere_fr": {
+    "valeur": 8000,
+    "note": "Capcar : 190 E 2.0 entre 8 000 et 12 000 € en bon état"
+   },
+   "reserve": [
+    "rouille des points de levage avant et des ailes arrière",
+    "jeu de direction (biellettes, boîtier)",
+    "tendeur et guides de chaîne, injection à chaud"
+   ],
+   "verif_rapide": "rouille des cric et du plancher, chaîne de distribution"
   },
   {
    "id": "mercedes-w124",
@@ -549,7 +605,19 @@
    "sources": [
     "https://www.theclassicvaluer.com/cars/BMW/3-Series-(E30)-325i"
    ],
-   "recherche": "bmw e30"
+   "recherche": "bmw e30",
+   "nom_court": "BMW E30",
+   "repere_fr": {
+    "valeur": 9000,
+    "note": "estimation prudente, 318i sans source française chiffrée"
+   },
+   "decote_boite_auto": 0.1,
+   "reserve": [
+    "courroie de distribution (tous les 4 ans environ)",
+    "rouille des arches, bas de caisse, baie de pare-brise",
+    "silentblocs du train arrière"
+   ],
+   "verif_rapide": "rouille des ailes et du plancher, joint de culasse"
   },
   {
    "id": "bmw-e36",
@@ -665,6 +733,55 @@
    "recherche": "bmw e34"
   },
   {
+   "id": "mazda-mx5-nb",
+   "nom": "Mazda MX-5 NB",
+   "nom_court": "Mazda MX-5",
+   "motifs": [
+    "mx-?5.{0,25}(\\bnb\\b|mk ?2\\b|mk ?ii\\b)"
+   ],
+   "annees": [
+    1998,
+    2005
+   ],
+   "generations": "NB 1.6 et 1.8 (1998-2005)",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 1500,
+   "prix_repere": null,
+   "repere_fr": {
+    "valeur": 5000,
+    "note": "estimation sans source (NB moins recherchée que la NA)"
+   },
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Rouille des longerons avant et bas de caisse."
+    },
+    {
+     "gravite": "important",
+     "texte": "Capote."
+    },
+    {
+     "gravite": "important",
+     "texte": "Entretien en retard."
+    }
+   ],
+   "rouille": [],
+   "a_verifier": [
+    "Rouille des longerons avant"
+   ],
+   "reserve": [
+    "rouille des longerons avant et bas de caisse",
+    "capote",
+    "entretien en retard"
+   ],
+   "verif_rapide": "rouille des longerons avant",
+   "sources": [],
+   "recherche": "(mazda mx5,mazda mx-5) (nb,mk2)",
+   "_note": "Fiche créée depuis les repères du site (décembre 2026) : demande 3/5 par défaut, problèmes à compléter avec un guide d'achat.",
+   "decote_boite_auto": 0.1
+  },
+  {
    "id": "mazda-mx5-na",
    "nom": "Mazda MX-5 NA / Eunos Roadster",
    "motifs": [
@@ -713,7 +830,19 @@
     "https://www.hagerty.co.uk/articles/buyers-guide-mazda-mx-5-mk1-1989-1998/",
     "https://classicsworld.co.uk/guides/mazda-mx-5-mk1-buyers-guide/"
    ],
-   "recherche": "(mazda mx5,mazda mx-5,eunos roadster)"
+   "recherche": "(mazda mx5,mazda mx-5,eunos roadster)",
+   "nom_court": "Mazda MX-5",
+   "repere_fr": {
+    "valeur": 7500,
+    "note": "Capcar : MX-5 NA correcte entre 6 000 et 9 000 €"
+   },
+   "decote_boite_auto": 0.1,
+   "reserve": [
+    "rouille des bas de caisse et des arches arrière",
+    "capote ou lunette arrière à changer",
+    "poulie de vilebrequin sur les 1.6 jusqu'à mi-1991"
+   ],
+   "verif_rapide": "rouille des bas de caisse et capote"
   },
   {
    "id": "mazda-rx7-fd",
@@ -814,7 +943,68 @@
     "Joints de toit en T"
    ],
    "sources": [],
-   "recherche": "toyota mr2"
+   "recherche": "toyota mr2",
+   "nom_court": "Toyota MR2",
+   "repere_fr": {
+    "valeur": 9500,
+    "note": "Classic Trader, médiane 10 500 € des SW20 en Europe"
+   },
+   "decote_boite_auto": 0.1,
+   "reserve": [
+    "rouille des arches arrière et bas de caisse",
+    "toit en T qui fuit",
+    "boîte et embrayage fatigués"
+   ],
+   "verif_rapide": "rouille du bas de caisse et état de la boîte"
+  },
+  {
+   "id": "toyota-supra-mk3",
+   "nom": "Toyota Supra MK3 (A70)",
+   "nom_court": "Toyota Supra",
+   "motifs": [
+    "supra.{0,25}(mk ?3\\b|mk ?iii\\b|a70|7m-?g)",
+    "(mk ?3\\b|ma?70).{0,25}supra"
+   ],
+   "annees": [
+    1986,
+    1993
+   ],
+   "generations": "A70 3.0i 7M-GE, 3.0 Turbo 7M-GTE (1986-93)",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 3000,
+   "prix_repere": null,
+   "repere_fr": {
+    "valeur": 12000,
+    "note": "estimation : Supra MK3 turbo à gauche vendues 25 000 à 28 000 € (Car & Classic, Italie), une 3.0i auto vaut bien moins"
+   },
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Joint de culasse du 7M-GE (point faible connu)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Boîte auto et carrosserie à reprendre."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille du bas de caisse et du hayon."
+    }
+   ],
+   "rouille": [],
+   "a_verifier": [
+    "Joint de culasse (fumée blanche, niveau de liquide), rouille"
+   ],
+   "reserve": [
+    "joint de culasse du 7M-GE (point faible connu)",
+    "boîte auto et carrosserie à reprendre",
+    "rouille du bas de caisse et du hayon"
+   ],
+   "verif_rapide": "joint de culasse (fumée blanche, niveau de liquide), rouille",
+   "sources": [],
+   "recherche": "toyota supra (mk3,a70)",
+   "_note": "Fiche créée depuis les repères du site (décembre 2026) : demande 3/5 par défaut, problèmes à compléter avec un guide d'achat."
   },
   {
    "id": "toyota-supra-mk4",
@@ -1605,6 +1795,198 @@
     "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer"
    ],
    "recherche": "subaru impreza (gt,wrx,sti)"
+  },
+  {
+   "id": "toyota-celica-t160",
+   "nom": "Toyota Celica T160 (AT160 / ST162)",
+   "nom_court": "Toyota Celica",
+   "motifs": [
+    "celica"
+   ],
+   "annees": [
+    1985,
+    1989
+   ],
+   "generations": "AT160 1.6 4A-GE, ST162 2.0 (1985-89)",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 2500,
+   "prix_repere": null,
+   "repere_fr": {
+    "valeur": 9000,
+    "note": "estimation prudente : Celica ST162 de 1987 en vente 12 500 € à Pau (Car & Classic), une AT160 1.6 vaut moins"
+   },
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Rouille des passages de roue et bas de caisse."
+    },
+    {
+     "gravite": "important",
+     "texte": "Joints et durites après des années à l'arrêt."
+    },
+    {
+     "gravite": "important",
+     "texte": "Freins et pneus."
+    }
+   ],
+   "rouille": [],
+   "a_verifier": [
+    "Rouille et état du moteur 4A-GE après arrêt"
+   ],
+   "reserve": [
+    "rouille des passages de roue et bas de caisse",
+    "joints et durites après des années à l'arrêt",
+    "freins et pneus"
+   ],
+   "verif_rapide": "rouille et état du moteur 4A-GE après arrêt",
+   "sources": [],
+   "recherche": "toyota celica (at160,st162)",
+   "_note": "Fiche créée depuis les repères du site (décembre 2026) : demande 3/5 par défaut, problèmes à compléter avec un guide d'achat."
+  },
+  {
+   "id": "toyota-corolla-ke70",
+   "nom": "Toyota Corolla KE70",
+   "nom_court": "Toyota Corolla",
+   "motifs": [
+    "corolla"
+   ],
+   "annees": [
+    1979,
+    1987
+   ],
+   "generations": "KE70 1.3 (1979-87)",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 1500,
+   "prix_repere": null,
+   "repere_fr": {
+    "valeur": 6000,
+    "note": "estimation sans source française chiffrée (KE70 anglaise à 8 995 £ sur Car & Classic)"
+   },
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Rouille superficielle et peinture."
+    },
+    {
+     "gravite": "important",
+     "texte": "Ciel de toit et sellerie."
+    },
+    {
+     "gravite": "important",
+     "texte": "Entretien complet après immobilisation."
+    }
+   ],
+   "rouille": [],
+   "a_verifier": [
+    "Rouille du plancher, papiers hongrois"
+   ],
+   "reserve": [
+    "rouille superficielle et peinture",
+    "ciel de toit et sellerie",
+    "entretien complet après immobilisation"
+   ],
+   "verif_rapide": "rouille du plancher, papiers hongrois",
+   "sources": [],
+   "recherche": "toyota corolla ke70",
+   "_note": "Fiche créée depuis les repères du site (décembre 2026) : demande 3/5 par défaut, problèmes à compléter avec un guide d'achat."
+  },
+  {
+   "id": "honda-civic-1g",
+   "nom": "Honda Civic 1re et 2e génération",
+   "nom_court": "Honda Civic",
+   "motifs": [
+    "civic"
+   ],
+   "annees": [
+    1972,
+    1983
+   ],
+   "generations": "1re gén. (1972-79), 2e gén. (1979-83), boîte Hondamatic en option",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 1500,
+   "prix_repere": null,
+   "repere_fr": {
+    "valeur": 6000,
+    "note": "estimation sans source française chiffrée (Civic 1re génération rare en France)"
+   },
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Rouille (carrosserie d'origine)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Boîte Hondamatic et carburateur."
+    },
+    {
+     "gravite": "important",
+     "texte": "Pièces rares en France."
+    }
+   ],
+   "rouille": [],
+   "a_verifier": [
+    "Rouille, papiers et historique"
+   ],
+   "reserve": [
+    "rouille (carrosserie d'origine)",
+    "boîte Hondamatic et carburateur",
+    "pièces rares en France"
+   ],
+   "verif_rapide": "rouille, papiers et historique",
+   "sources": [],
+   "recherche": "honda civic (hondamatic,1980,1981,1982)",
+   "_note": "Fiche créée depuis les repères du site (décembre 2026) : demande 3/5 par défaut, problèmes à compléter avec un guide d'achat."
+  },
+  {
+   "id": "nissan-350z",
+   "nom": "Nissan 350Z",
+   "nom_court": "Nissan 350Z",
+   "motifs": [
+    "350 ?z"
+   ],
+   "annees": [
+    2002,
+    2009
+   ],
+   "generations": "Coupé et Roadster, V6 3.5 VQ35 (2002-09)",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 2000,
+   "prix_repere": null,
+   "repere_fr": {
+    "valeur": 15500,
+    "note": "Car & Classic : 350Z volant à gauche en vente en France dès 15 500 €"
+   },
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Embrayage et volant moteur."
+    },
+    {
+     "gravite": "important",
+     "texte": "Consommation d'huile du V6 VQ35."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille légère des arches et du berceau (voitures UK salées)."
+    }
+   ],
+   "rouille": [],
+   "a_verifier": [
+    "Niveau d'huile, embrayage, capote électrique"
+   ],
+   "reserve": [
+    "embrayage et volant moteur",
+    "consommation d'huile du V6 VQ35",
+    "rouille légère des arches et du berceau (voitures UK salées)"
+   ],
+   "verif_rapide": "niveau d'huile, embrayage, capote électrique",
+   "sources": [],
+   "recherche": "nissan 350z",
+   "_note": "Fiche créée depuis les repères du site (décembre 2026) : demande 3/5 par défaut, problèmes à compléter avec un guide d'achat."
   },
   {
    "id": "autre",

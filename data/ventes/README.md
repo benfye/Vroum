@@ -1,6 +1,6 @@
 # Ventes réelles
 
-`ventes.csv` : 276 ventes conclues relevées le 10 décembre 2026 pour les 30 modèles suivis (80 en France, 61 ailleurs en Europe, 135 au Royaume-Uni et en Irlande). C'est la seule source des repères de revente : `vroum_lib/ventes.py` les calcule au chargement des fiches, et `site/build.py` les réutilise.
+`ventes.csv` : 276 ventes conclues relevées le 10 décembre 2026 pour les 30 modèles suivis à cette date (les 3 ventes de Supra A70 sont rattachées à la fiche Supra MK3 créée depuis) (80 en France, 61 ailleurs en Europe, 135 au Royaume-Uni et en Irlande). C'est la seule source des repères de revente : `vroum_lib/ventes.py` les calcule au chargement des fiches, et `site/build.py` les réutilise.
 
 ## Ce qu'est une ligne
 Une voiture réellement vendue, avec un prix public : résultat d'enchère (Aguttes, Artcurial, Osenat, Collecting Cars, Car & Classic, Anglia Car Auctions, etc.) ou annonce marquée « vendue ». Jamais une annonce en cours, une estimation, une cote ou un lot invendu. Aucune donnée ne vient de leboncoin (extraction interdite).
@@ -29,6 +29,7 @@ Ajouter une ligne à la main dans `ventes.csv` (une vente vue sur une page publi
 5. Si la version de base n'a pas 3 ventes, le repère de base vient de toutes les versions ramenées à la base (« versions mélangées »), sauf celles à plus de +100 % (M3, Evolution, 500 E).
 6. La décote de négociation (`decote_negociation`, 0,92) reste appliquée à la revente tirée d'un repère, comme avant : marge prudente, à rediscuter puisque ce sont déjà des prix conclus.
 7. **Seuil de confiance** : un repère est « fragile » s'il repose sur moins de 5 ventes, sur des ventes britanniques ou sur des versions mélangées. Un repère fragile plafonne le score d'opportunité à 59 : il ne peut pas, à lui seul, donner le verdict « à creuser », et `site/build.py` ne l'utilise pas. Repères non fragiles au 10/12/2026 : Mercedes SL (R129) (base), BMW Série 3 (E30) (325i), Audi 80 Coupé / S2 / RS2 (rs2), Porsche 944 / 968 (turbo-s2).
+8. **Ordre des repères** (`score.repere`, revente en France) : repère de ventes non fragile, puis `repere_fr` de la fiche (prix français relevé à la main), puis repère de ventes fragile. Une fiche sans ventes garde son `prix_repere` écrit dans `data/modeles.json` s'il existe.
 
 ## Repères au 10 décembre 2026
 Entre parenthèses : nombre de ventes dans la médiane. Écart = nouveau repère contre l'ancien repère codé en dur (converti à 1 £ = 1,17 €).
@@ -49,7 +50,8 @@ Entre parenthèses : nombre de ventes dans la médiane. Écart = nouveau repère
 | Mazda MX-5 NA / Eunos Roadster | 8 | 1 | 10 677 € | 7 921 € (3) | −26% | Europe, conduite à gauche | – |
 | Mazda RX-7 (FD) | 7 | 1 | – | – | – | pas assez de ventes | – |
 | Toyota MR2 (SW20) | 7 | 0 | – | 16 380 € (3) | – | dont Royaume-Uni | – |
-| Toyota Supra (A80) | 9 | 1 | – | 17 472 € (3) | – | dont Royaume-Uni | a80-tt 47 385 € (5) |
+| Toyota Supra MK3 (A70) | 3 | 0 | – | 17 472 € (3) | – | dont Royaume-Uni | – |
+| Toyota Supra (A80) | 6 | 1 | – | 15 795 € (5) | – | dont Royaume-Uni · ramené depuis a80-tt | a80-tt 47 385 € (5) |
 | Toyota Celica GT-Four | 6 | 0 | – | 29 484 € (3) | – | dont Royaume-Uni · versions mélangées | – |
 | Nissan 200SX (S13/S14) | 4 | 0 | – | – | – | pas assez de ventes | – |
 | Peugeot 205 GTI / Rallye / CTI | 9 | 3 | 25 000 € | 16 344 € (4) | −35% | Europe, conduite à gauche · versions mélangées | – |

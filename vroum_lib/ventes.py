@@ -93,6 +93,11 @@ def repere(fiche, ventes, conf):
         note = f"médiane de {base['n']} ventes réelles de la version de base ({base['niveau']})"
     else:
         r = _mediane_par_niveau([(p / (1 + bonus[c]), n) for c, p, n in utiles if bonus[c] <= BONUS_MAX_MELANGE])
+        if not r and par_version:
+            # ni base ni mélange possible : on part de la version la mieux fournie, ramenée à la base
+            cle = max(par_version, key=lambda c: par_version[c]["n"])
+            r = (round(par_version[cle]["valeur"] / (1 + bonus[cle])), par_version[cle]["n"],
+                 next(k for k, nom in NIVEAUX.items() if nom == par_version[cle]["niveau"]))
         if not r:
             return None
         base = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": True}
@@ -105,7 +110,7 @@ def appliquer(fiches, conf, ventes=None):
     """Pose le repère calculé sur chaque fiche (None si pas assez de ventes)."""
     ventes = charger_ventes() if ventes is None else ventes
     for f in fiches:
-        f["prix_repere"] = repere(f, ventes, conf)
+        f["prix_repere"] = repere(f, ventes, conf) or f.get("prix_repere")
     return fiches
 
 
