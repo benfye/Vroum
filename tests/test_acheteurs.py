@@ -5,7 +5,12 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site"))
 import acheteurs as A  # noqa: E402
 
+import datetime  # noqa: E402
+
+AUJ = datetime.date(2026, 12, 10)
 TAUX = {"EUR": 1.0, "GBP": 1.2}
+BASE = {"id": "z", "titre": "t", "source": "s", "url": "https://e.x/1", "pays": "FR", "date": "2026-06-01",
+        "modeles": ["Mazda MX-5"], "budget": [None, 5000], "devise": "EUR", "detail": "d", "verifie": "x"}
 OFFRES = [
     {"id": "a", "titre": "1990 MX-5", "modele": "Mazda MX-5", "annee": 1990, "pays": "GB", "cout": 3000, "volant": "droite"},
     {"id": "b", "titre": "1996 MX-5", "modele": "Mazda MX-5", "annee": 1996, "pays": "GB", "cout": 2000, "volant": "droite"},
@@ -94,6 +99,48 @@ class Acheteurs(unittest.TestCase):
                 {"modeles": ["Mercedes 190"], "budget": None, "verifie": None}]
         self.assertEqual(A.resume(dems, OFFRES),
                          "2 demandes, dont 1 avec au moins une voiture de ta base dans le budget. 1 sur 2 vérifiées à la main.")
+
+    def test_saisie_fautive_ne_fait_pas_tomber_la_page(self):
+        cas = [dict(BASE, pays=None), {k: v for k, v in BASE.items() if k != "pays"}, dict(BASE, pays="US"),
+               dict(BASE, date="24/04/2026"), dict(BASE, date="2099-01-01"), dict(BASE, date=None), dict(BASE, budget=12000),
+               dict(BASE, budget="cher"), dict(BASE, budget=[10000, None]), dict(BASE, budget=[None, None]),
+               dict(BASE, devise="USD"), dict(BASE, devise=None), dict(BASE, annees=[1994, 1989]),
+               dict(BASE, annees="1990"), dict(BASE, titre="<script>x</script>"),
+               dict(BASE, modeles=None), dict(BASE, url="javascript:alert(1)"), dict(BASE, titre=""), "pas un objet", {}]
+        bonnes, rejets = A.preparer(cas, TAUX, AUJ)
+        self.assertEqual(len(bonnes), 15)
+        self.assertEqual(len(rejets), 5)  # sans modèle, lien non https, sans titre, pas un objet, vide
+        self.assertEqual(len(A.recentes(bonnes)), 12)  # date illisible, future ou absente : non retenue
+        page = "".join(A._carte(d, OFFRES) for d in A.ordre(A.recentes(bonnes), OFFRES))  # 20 cas, aucun plantage
+        self.assertNotIn("javascript:", page)
+        self.assertNotIn("<script>", page)
+        self.assertIn("&lt;script&gt;", page)
+
+    def test_devise_inconnue_pas_convertie(self):
+        self.assertIsNone(A.budget_eur({"budget": [10000, 14000], "devise": "USD"}, TAUX))
+        d = A.preparer([dict(BASE, devise="USD")], TAUX, AUJ)[0][0]
+        carte = A._carte(d, OFFRES)
+        self.assertIn("Budget en USD : devise non convertie", carte)
+        self.assertNotIn("ac-e", carte)  # aucun écart chiffré sur un budget qu'on ne sait pas convertir
+
+    def test_volant_a_droite_baisse_le_budget_en_france(self):
+        from vroum_lib.config import DEFAUT
+        dec = DEFAUT["decote_conduite_droite"]  # même constante que la revente
+        d = dict(BASE, budget=[None, 4000])
+        r = {x["id"]: x for x in A.correspondances(d, OFFRES, TAUX)}
+        self.assertEqual(r["a"]["ecart"], round(4000 * (1 - dec)) - 3000)  # volant à droite, rendue en France
+        self.assertEqual(r["c"]["ecart"], 0)                                # volant à gauche : budget entier
+        self.assertEqual(A.decote_volant({"pays": "GB"}, OFFRES[0]), 0)     # acheteur anglais : pas de décote
+        self.assertIn("% sur son budget", A._ligne(r["a"]))
+
+    def test_rendu_hors_de_france_pas_invente(self):
+        d = dict(BASE, pays="ES", budget=[None, 9000])
+        r = A.correspondances(d, [dict(OFFRES[0], travaux=2000)], TAUX)[0]  # voiture au Royaume-Uni, acheteur en Espagne
+        self.assertIsNone(r["ecart"])
+        l = A._ligne(r)
+        self.assertIn("rendu chez lui non calculé", l)
+        self.assertIn("hors travaux estimés 2\u202f000 €", l)
+        self.assertNotIn("ac-e", l)
 
     def test_donnees_sans_coordonnees(self):
         import re
