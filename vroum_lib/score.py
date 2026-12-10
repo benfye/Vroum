@@ -3,7 +3,7 @@ import json
 from datetime import date
 from statistics import median
 
-from . import signaux, ventes
+from . import espagne, signaux, ventes
 from .db import lignes
 
 
@@ -140,17 +140,24 @@ def cout_rendu(a, fiche, conf):
     pays = a.get("pays") or "autre"
     transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
     detail = {"prix": prix, "transport": transport}
+    if pays == "ES" and pays != conf["marche_revente"]:
+        detail.update(espagne.couts(a, conf, transport))
+        transport = detail["transport"]
     collection = est_collection(a, conf)
+    modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
+    pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
     if pays == "GB":
         assiette = prix + transport
-        modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
         if collection and not modifiee:
             detail["taxes_import"] = round(assiette * conf["taxe_import_collection"])
-            detail["note_taxes"] = "véhicule de collection (30 ans ou plus, d'origine) : 5,5 %"
+            detail["note_taxes"] = f"véhicule de collection ({conf['age_collection']} ans ou plus, d'origine) : {pct(conf['taxe_import_collection'])}"
+            if a.get("annee") and date.today().year - a["annee"] == conf["age_collection"]:
+                detail["note_taxes"] += f" ; attention : les {conf['age_collection']} ans se comptent à la date de 1re immatriculation, à vérifier avant d'acheter"
         else:
             droits = assiette * conf["droits_douane_normal"]
             detail["taxes_import"] = round(droits + (assiette + droits) * conf["tva_import_normale"])
-            detail["note_taxes"] = "moins de 30 ans ou modifiée : 10 % de droits + 20 % de TVA"
+            detail["note_taxes"] = (f"moins de {conf['age_collection']} ans ou modifiée : {pct(conf['droits_douane_normal'])} de droits"
+                                    f" + {pct(conf['tva_import_normale'])} de TVA")
     # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute
     # l'attestation FFVE (collection) ou le certificat de conformité (homologation).
     age = date.today().year - a["annee"] if a.get("annee") else None
@@ -161,7 +168,8 @@ def cout_rendu(a, fiche, conf):
     if a.get("annee") and a["annee"] >= conf["annee_fin_exoneration_malus"] and pays != conf["marche_revente"]:
         detail["note_malus"] = "malus CO2 possible (1re immatriculation en 2015 ou après) : non compté"
     if pays != conf["marche_revente"]:
-        detail["homologation"] = conf["frais_ffve_eur"] if collection else conf["frais_homologation_eur"]
+        # Voiture modifiée : pas d'attestation FFVE (elle exige l'état d'origine), donc homologation classique.
+        detail["homologation"] = conf["frais_ffve_eur"] if collection and not modifiee else conf["frais_homologation_eur"]
         if pays in conf["pays_ct_a_refaire"]:
             detail["controle_technique"] = conf["frais_controle_technique_eur"]
     if a.get("conduite") == "droite":
@@ -181,6 +189,8 @@ def evaluer_tout(con, fiches, conf):
         fiche = par_id.get(a.get("modele_id"))
         valeur, base = valeur_marche(a, toutes, fiche, conf)
         alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
+        if a.get("pays") == "ES":
+            alertes += espagne.alertes(a)
         verif = con.execute("SELECT alertes FROM verifications WHERE annonce_id=? ORDER BY id DESC LIMIT 1", (a["id"],)).fetchone()
         if verif:
             alertes += json.loads(verif[0] or "[]")
