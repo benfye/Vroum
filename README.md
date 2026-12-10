@@ -57,7 +57,7 @@ Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possibl
 
 ## Fichiers
 - `vroum.py` : les commandes (`ebay`, `import`, `score`, `top`, `mot`, `serve`, `modeles`).
-- `data/modeles.json` : les 30 fiches fiabilité (modifiables). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
+- `data/modeles.json` : les 36 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
 - `vroum_lib/` : extraction, signaux, score, eBay, MOT, serveur local.
 - `web/` : tableau de bord, marque-page.
 - `vroum.db` : ta base (SQLite, créée au premier lancement). Export CSV depuis le tableau de bord.
