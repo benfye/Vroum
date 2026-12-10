@@ -121,7 +121,7 @@ function liensVerif(a){const l=[];
   return l.map(x=>`<li>${x}</li>`).join("")}
 async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json()),f=fiches.find(x=>x.id===a.modele_id)||{};
   const al=a.alertes||[],pf=a.points_forts||[],d=a.detail_cout||{};const crit=al.filter(x=>x.gravite==="info"),vrai=al.filter(x=>x.gravite!=="info");
-  const lib={prix:"Prix",transport:"Transport",taxes_import:"Taxes d'import",immatriculation:"Carte grise (+ FFVE)",adaptation_conduite_droite:"Adaptation phares (volant à droite)",controle_technique:"Contrôle technique en France",provision_remise_en_etat:"Provision remise en état"};
+  const lib={prix:"Prix",transport:"Transport",taxes_import:"Taxes d'import",immatriculation:"Carte grise",homologation:"FFVE ou certificat de conformité",adaptation_conduite_droite:"Adaptation phares (volant à droite)",controle_technique:"Contrôle technique en France",provision_remise_en_etat:"Provision remise en état"};
   $("#panneau").innerHTML=`<button class="fermer" onclick="this.parentNode.style.display='none'">Fermer</button>
   <h2>${esc(a.titre)}</h2><p><span class="badge ${a.verdict}">${NOMS[a.verdict]||""}</span> <a href="${esc(urlSure(a.url))}" target="_blank" rel="noopener">Ouvrir l'annonce</a> · ${esc(f.nom||"modèle ?")}${a.version?" · "+esc(a.version):""}</p>
   <div class="grille"><div><span>Prix</span><b>${eur(a.prix_eur)}</b></div><div><span>Année</span><b>${a.annee||"–"}</b></div>
@@ -151,7 +151,7 @@ async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json
 function rendreFiches(){$("#fiches").innerHTML=`<p class="doux">Synthèse de guides d'achat et de connaissances générales : à confirmer auprès du club du modèle ou d'un spécialiste avant un gros achat. Demande collectionneur notée sur 5.</p>`+
   fiches.map(f=>`<div class="carte" id="fiche-${f.id}"><h3>${esc(f.nom)} <span class="doux">· ${f.annees[0]}-${f.annees[1]} · demande ${f.demande}/5 · ${annonces.filter(a=>a.modele_id===f.id).length} annonce(s)</span></h3>
   <p class="doux">${esc(f.generations)}${f.prix_repere?` · Repère : ${f.prix_repere.valeur.toLocaleString("fr-FR")} ${f.prix_repere.devise} (${esc(f.prix_repere.note)})`:""}</p>
-  ${(f.versions||[]).length?`<p>Versions recherchées : ${f.versions.map(v=>`${esc(v.nom)} (+${Math.round(v.bonus*100)} %)`).join(", ")}</p>`:""}
+  ${(f.versions||[]).some(v=>v.bonus>0)?`<p>Versions recherchées : ${f.versions.filter(v=>v.bonus>0).map(v=>`${esc(v.nom)} (+${Math.round(v.bonus*100)} %)`).join(", ")}</p>`:""}
   <ul>${f.problemes.map(p=>`<li class="pb-${p.gravite}">${esc(p.texte)}</li>`).join("")}</ul>
   <p><b>Rouille :</b> ${esc(f.rouille.join(", "))}<br><b>Visite :</b> ${esc(f.a_verifier.join(" · "))}<br><b>Provision remise en état :</b> ${eur(f.provision_eur)}</p>
   ${f.sources.length?`<p class="doux">Sources : ${f.sources.map(s=>`<a href="${esc(urlSure(s))}" target="_blank" rel="noopener">${esc(new URL(s).hostname)}</a>`).join(", ")}</p>`:""}</div>`).join("")}

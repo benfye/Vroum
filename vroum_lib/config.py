@@ -34,12 +34,14 @@ DEFAUT = {
     # Attestation FFVE pour un véhicule importé ou sans carte grise française : 90 EUR TTC depuis le 01/10/2026
     # (75 EUR seulement avec carte grise française, en ligne). Source : ffve.org, « Ce qui change au 1er octobre », 08/09/2026.
     "frais_ffve_eur": 90,
+    # Certificat de conformité (hors collection) : prix fixé par chaque constructeur, 250 EUR est NON VÉRIFIÉ.
+    "frais_homologation_eur": 250,
     # Contrôle technique : à faire en France sauf s'il a été fait dans un pays de l'UE (fiche service-public
     # « Peut-on faire le contrôle technique à l'étranger ? », 29/04/2026) : le MOT anglais ne vaut donc pas.
     # Exigé pour la carte grise collection des voitures de 1960 ou après (service-public F1925, 19/06/2026).
     # Prix libre : 80 EUR est un ordre de grandeur NON VÉRIFIÉ. Le délai « moins de 6 mois » n'a pas pu être confirmé.
     "frais_controle_technique_eur": 80,
-    "pays_ct_reconnu": ["FR", "ES"],
+    "pays_ct_a_refaire": ["GB"],
     # Volant à droite : l'immatriculation ne peut pas être refusée (réponse ministérielle, JO du 06/02/2007, QE 112864).
     # Aucun barème : 300 EUR (phares pour la circulation à droite) est un devis NON VÉRIFIÉ.
     "adaptation_conduite_droite_eur": 300,
@@ -60,7 +62,9 @@ DEFAUT = {
     "prix_min_eur": 1500,
     "ebay": {"client_id": "", "client_secret": "", "marches": ["EBAY_FR", "EBAY_GB", "EBAY_ES"],
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
-             "max_par_recherche": 100, "details_max_par_lancement": 60},
+             "max_par_recherche": 100, "details_max_par_lancement": 60,
+             "jours_avant_inactive": 3, "purger_disparues": False},
+    "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
     "port": 8765,
 }
@@ -81,8 +85,14 @@ def charger_config(chemin=None):
     if os.path.exists(chemin):
         with open(chemin, encoding="utf-8") as f:
             _fusion(conf, json.load(f))
-    if not os.path.isabs(conf["base"]):
-        conf["base"] = os.path.join(RACINE, conf["base"])
+    # Les secrets et le chemin de la base peuvent venir de l'environnement (tâche programmée, sans config.json).
+    env = os.environ
+    conf["base"] = env.get("VROUM_BASE") or conf["base"]
+    conf["ebay"]["client_id"] = env.get("EBAY_CLIENT_ID") or conf["ebay"]["client_id"]
+    conf["ebay"]["client_secret"] = env.get("EBAY_CLIENT_SECRET") or conf["ebay"]["client_secret"]
+    for cle in ("base", "releves"):
+        if not os.path.isabs(conf[cle]):
+            conf[cle] = os.path.join(RACINE, conf[cle])
     return conf
 
 

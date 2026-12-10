@@ -1,16 +1,19 @@
+import importlib.util
 import json
 from datetime import date
 import os
+import re
 import sys
 import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, extract, mot, score, signaux  # noqa: E402
-from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
+from vroum_lib import db, extract, mot, offres, quotidien, score, signaux  # noqa: E402
+from vroum_lib.config import DEFAUT, charger_config, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHES = charger_fiches()
 CONF = json.loads(json.dumps(DEFAUT))
 
@@ -101,8 +104,8 @@ class Chaine(unittest.TestCase):
         detail = json.loads(r["detail_cout"])
         self.assertIn("5,5", detail["note_taxes"])  # plus de 30 ans en 2026 : régime collection
         self.assertEqual(detail["adaptation_conduite_droite"], 300)
-        # 9 CV par défaut, plus de 10 ans : 9 x 60 / 2 + 13,76 = 284 ; + FFVE véhicule importé 90
-        self.assertEqual(detail["immatriculation"], 284 + 90)
+        # 9 CV par défaut, plus de 10 ans : 9 x 60 / 2 + 13,76 = 284 ; FFVE véhicule importé 90
+        self.assertEqual((detail["immatriculation"], detail["homologation"]), (284, 90))
         self.assertEqual(detail["controle_technique"], 80)  # MOT anglais non accepté
 
     def test_frais_import_sources_officielles(self):
@@ -119,16 +122,150 @@ class Chaine(unittest.TestCase):
         _, d = score.cout_rendu(es, {"provision_eur": 0}, conf)
         self.assertNotIn("taxes_import", d)          # Union européenne : pas de douane
         self.assertNotIn("controle_technique", d)    # contrôle fait dans l'UE accepté
-        self.assertEqual(d["immatriculation"], 284 + 90)
+        self.assertEqual((d["immatriculation"], d["homologation"]), (284, 90))
         gb = {"prix_eur": 10000, "pays": "GB", "annee": an - 20, "cv": 10, "_alertes": []}
         total, d = score.cout_rendu(gb, {"provision_eur": 0}, conf)
         self.assertEqual(d["taxes_import"], round(11200 * 0.10 + 11200 * 1.10 * 0.20))  # 10 % puis 20 % : 3 584
         self.assertEqual(d["immatriculation"], 314)  # 10 x 60 / 2 + 13,76, pas de FFVE avant 30 ans
-        self.assertEqual(total, 10000 + 1200 + 3584 + 314 + 80)
+        self.assertEqual(total, 10000 + 1200 + 3584 + 314 + 250 + 80)  # 250 : certificat de conformité
         with open(os.path.join(os.path.dirname(__file__), "..", "config.example.json"), encoding="utf-8") as f:
             exemple = json.load(f)
         for cle in ("frais_ffve_eur", "tarif_cheval_fiscal_eur", "frais_controle_technique_eur", "taxe_import_collection"):
             self.assertEqual(exemple[cle], DEFAUT[cle])  # une seule valeur par constante
+
+
+class Site(unittest.TestCase):
+    """Le site « Meilleures offres » passe par vroum_lib : mêmes chiffres, une seule source."""
+    GB = {"id": "x1", "url": "https://exemple.test/x1", "titre": "1995 Honda Prelude S", "spec": "2300cc · 88,500 miles · Manual · RHD",
+          "prix": 6850, "devise": "GBP", "lieu": "Dunstable", "pays": "GB"}
+
+    def test_meme_cout_que_score(self):
+        o = offres.evaluer(self.GB, FICHES, CONF)
+        fiche = next(f for f in FICHES if f["id"] == "honda-prelude")
+        a = {"prix_eur": score.en_eur(6850, "GBP", CONF), "pays": "GB", "annee": 1995, "conduite": "droite"}
+        total, detail = score.cout_rendu(a, fiche, CONF)
+        self.assertEqual(o["cout"], total - detail["provision_remise_en_etat"])
+        self.assertEqual(o["travaux"], fiche["provision_eur"])
+        self.assertEqual(o["marche"], score.repere(fiche, None, CONF)[0])
+        self.assertEqual(sum(c or 0 for _, _, c in o["etapes"]), o["cout"] - o["prix_eur"])
+
+    def test_taux_et_frais_viennent_de_la_config(self):
+        conf = json.loads(json.dumps(CONF))
+        conf["taux_change"]["GBP"] = 1.25
+        conf["frais_immatriculation_eur"] = 500
+        o = offres.evaluer(self.GB, FICHES, conf)
+        self.assertEqual(o["prix_eur"], round(6850 * 1.25))
+        self.assertEqual(o["etapes"][-1][2], 500)
+
+    def test_modele_inconnu_ecarte_sans_planter(self):
+        inconnue = dict(self.GB, id="x2", titre="1991 Trabant 601")
+        with self.assertRaises(offres.AnnonceEcartee):
+            offres.evaluer(inconnue, FICHES, CONF)
+        build = _charger_build()
+        out, ecartees = build.construire([self.GB, inconnue, dict(self.GB, id="x3", titre="Honda Prelude sans année")], FICHES, CONF)
+        self.assertEqual([o["id"] for o in out], ["x1"])
+        self.assertEqual([t for t, _ in ecartees], ["1991 Trabant 601", "Honda Prelude sans année"])
+
+    def test_versions_et_fiches_du_site(self):
+        cas = {"1992 Mercedes 190 D 2.5 (W201) · Diesel": ("mercedes-190", 8500), "1984 Mercedes 190 D (W201) · Diesel": ("mercedes-190", 7000),
+               "1987 Mercedes 190 E 2.0": ("mercedes-190", 8000), "Mazda MX-5 Mk2 1.8": ("mazda-mx5-nb", 5000),
+               "1990 Mazda MX-5 NA Mk1": ("mazda-mx5-na", 7500), "1988 Toyota Supra MK3 3.0i": ("toyota-supra-mk3", 12000),
+               "Mercedes 190 E 2.0, peinture d'origine": ("mercedes-190", 8000)}
+        for titre, (mid, valeur) in cas.items():
+            f, v = extract.detecter_modele(titre, FICHES)
+            self.assertEqual(f["id"], mid, titre)
+            self.assertEqual(score.repere(f, v["cle"] if v else None, CONF)[0], valeur, titre)
+
+    def test_repere_fr_seulement_si_revente_en_france(self):
+        fiche = next(f for f in FICHES if f["id"] == "honda-prelude")
+        ailleurs = dict(CONF, marche_revente="GB")
+        self.assertEqual(score.repere(fiche, None, CONF), (8500, fiche["repere_fr"]["note"]))
+        self.assertEqual(score.repere(fiche, None, ailleurs)[0], round(9033 * 1.17 * CONF["decote_negociation"]))
+
+    def test_aucune_constante_en_dur_dans_build(self):
+        with open(os.path.join(RACINE, "site", "build.py"), encoding="utf-8") as f:
+            source = f.read()
+        self.assertIsNone(re.search(r"(?<![\w.])\d{3,}|\d[.,]\d", source), "site/build.py ne doit définir aucun chiffre")
+        with open(os.path.join(RACINE, "site", "page.html"), encoding="utf-8") as f:
+            self.assertNotIn("9 000", f.read())
+
+    def test_date_du_releve(self):
+        build = _charger_build()
+        self.assertEqual(build.date_releve([{"releve": "2026-12-01"}, {"releve": "2026-12-10"}, {}]), "10 décembre 2026")
+        self.assertIsNone(build.date_releve([{}]))
+
+    def test_site_entier(self):
+        build = _charger_build()
+        out, ecartees = build.construire(build.charger_annonces(), FICHES, CONF)
+        self.assertEqual(ecartees, [])
+        self.assertTrue(out and all(o["prix_eur"] <= offres.PLAFOND_EUR for o in out))
+
+
+def _charger_build():
+    spec = importlib.util.spec_from_file_location("vroum_site_build", os.path.join(RACINE, "site", "build.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+class Quotidien(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.conf = json.loads(json.dumps(DEFAUT))
+        self.conf["releves"] = os.path.join(self.tmp.name, "releves")
+        os.makedirs(self.conf["releves"])
+        self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
+
+    def tearDown(self):
+        self.con.close()
+        self.tmp.cleanup()
+
+    def _releve(self, nom, lignes_csv):
+        with open(os.path.join(self.conf["releves"], nom), "w", encoding="utf-8") as f:
+            f.write("url,titre,prix,devise,pays,annee,km,description\n" + "\n".join(lignes_csv) + "\n")
+
+    def _faux_ebay(self, prix, erreurs=0):
+        def collecteur(con, fiches, conf, modeles, log):
+            a = normaliser_annonce({"url": "https://www.ebay.fr/itm/1", "source": "ebay", "pays": "FR", "prix": prix,
+                                    "devise": "EUR", "titre": "Honda Prelude 2.2 VTi 1994 150000 km"}, fiches, conf)
+            _, etat = db.enregistrer(con, a)
+            return {"vues": 1, "gardees": 1, "nouvelles": etat == "nouvelle", "baisses": etat == "baisse", "erreurs": erreurs}
+        return collecteur
+
+    def test_releve_importe_une_seule_fois_et_note(self):
+        self._releve("a.csv", ["https://x.invalid/1,Honda Prelude 2.2 VTi 1994,6900,EUR,FR,1994,168000,factures"])
+        b1 = quotidien.lancer(self.con, FICHES, self.conf, log=lambda *_: None)
+        self.assertEqual(b1["ebay_etat"][:11], "non branché")
+        self.assertEqual(len(b1["nouvelles"]), 1)
+        self.assertIsNotNone(b1["nouvelles"][0]["cout_rendu_eur"])  # notée avant d'être annoncée
+        self.assertIn("x.invalid/1", quotidien.rapport_md(b1, self.conf))
+        b2 = quotidien.lancer(self.con, FICHES, self.conf, log=lambda *_: None)
+        self.assertEqual((b2["releves"], b2["nouvelles"]), ([], []))
+
+    def test_baisse_de_prix_et_disparition(self):
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        calme = lambda *_: None  # noqa: E731
+        b = quotidien.lancer(self.con, FICHES, self.conf, calme, self._faux_ebay(7000))
+        self.assertEqual((len(b["nouvelles"]), b["ebay_etat"]), (1, "ok"))
+        b = quotidien.lancer(self.con, FICHES, self.conf, calme, self._faux_ebay(6500))
+        self.assertEqual(len(b["nouvelles"]), 0)
+        self.assertEqual([(a["prix"], avant) for a, avant in b["baisses"]], [(6500.0, 7000.0)])
+        self.assertIn("-7%", quotidien.rapport_md(b, self.conf))
+        # non revue depuis longtemps : inactive, sauf si une recherche a échoué ce jour-là
+        vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 1}  # noqa: E731
+        self.con.execute("UPDATE annonces SET derniere_vue='2000-01-01T00:00:00'")
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 0)
+        vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 0}  # noqa: E731
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 1)
+        self.assertEqual(self.con.execute("SELECT actif FROM annonces").fetchone()[0], 0)
+
+    def test_cles_depuis_environnement(self):
+        os.environ.update(EBAY_CLIENT_ID="id-env", EBAY_CLIENT_SECRET="secret-env", VROUM_BASE="/tmp/v.db")
+        try:
+            conf = charger_config(os.path.join(self.tmp.name, "absent.json"))
+        finally:
+            for k in ("EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "VROUM_BASE"):
+                del os.environ[k]
+        self.assertEqual((conf["ebay"]["client_id"], conf["ebay"]["client_secret"], conf["base"]), ("id-env", "secret-env", "/tmp/v.db"))
 
 
 if __name__ == "__main__":

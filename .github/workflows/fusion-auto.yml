@@ -1,0 +1,100 @@
+name: Fusion automatique des PR
+
+# Une PR d'un membre vers main est fusionnée toute seule quand tous ses contrôles sont verts.
+# Les « très gros changements » (liste SENSIBLE) ne sont jamais fusionnés ici : label « a-valider »,
+# mention du directeur sur Discord, et c'est lui qui fusionne à la main.
+# pull_request_target : c'est la version de ce fichier sur main qui tourne ; une PR ne peut pas changer
+# les règles de sa propre fusion. Le code de la PR n'est jamais exécuté ici.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  checks: read
+
+concurrency:
+  group: fusion-auto-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  fusion-auto:
+    if: >-
+      github.event.pull_request.draft == false
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.base.ref == 'main'
+      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      DIRECTEUR: ${{ vars.DIRECTEUR }}
+      DISCORD_ID_DIRECTEUR: ${{ vars.DISCORD_ID_DIRECTEUR }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      AUTEUR: ${{ github.event.pull_request.user.login }}
+      TITRE: ${{ github.event.pull_request.title }}
+      URL: ${{ github.event.pull_request.html_url }}
+      # À adapter : ce qui touche le système ou la sécurité attend le directeur.
+      SENSIBLE: '^(\.github/|scripts/(coord|setup|controle|arbo)\.sh$|\.claude/(hooks/|settings)|\.equipe\.conf$|preferences\.md$|\.gitmodules$|\.gitattributes$)'
+    steps:
+      - name: Annoncer sur Discord (fonction)
+        run: |
+          cat > "$RUNNER_TEMP/annoncer.sh" <<'FIN'
+          annoncer() {
+            [ -n "$DISCORD_WEBHOOK_URL" ] || return 0
+            msg="$1"; ids="[]"
+            if [ "${2:-}" = "mention" ] && printf '%s' "$DISCORD_ID_DIRECTEUR" | grep -qE '^[0-9]{15,22}$'; then
+              msg="<@$DISCORD_ID_DIRECTEUR> $msg"; ids="[\"$DISCORD_ID_DIRECTEUR\"]"
+            fi
+            jq -n --arg c "$msg" --argjson ids "$ids" '{content: $c, allowed_mentions: {parse: [], users: $ids}}' \
+              | curl -fsS -o /dev/null -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL" || true
+          }
+          FIN
+      - name: Trier, attendre les contrôles, fusionner
+        run: |
+          . "$RUNNER_TEMP/annoncer.sh"
+          titre=$(printf '%s' "$TITRE" | cut -c1-150 | sed 's/<@/<@ /g')
+          fichiers=$(for p in 1 2 3 4 5 6 7 8 9; do
+            page=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$p")
+            jq -r '.[] | .filename, (.previous_filename // empty)' <<<"$page"
+            [ "$(jq length <<<"$page")" -eq 100 ] || break
+          done)
+          suppr=$(for p in 1 2 3 4 5 6 7 8 9; do
+            page=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$p")
+            jq '[.[] | select(.status == "removed")] | length' <<<"$page"
+            [ "$(jq length <<<"$page")" -eq 100 ] || break
+          done | awk '{s+=$1} END {print s+0}')
+          sensibles=$(printf '%s\n' "$fichiers" | grep -E "$SENSIBLE" | head -5 | paste -sd, - || true)
+          if [ -n "$sensibles" ] || [ "$suppr" -gt 100 ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=a-valider" >/dev/null || true
+            annoncer "🔐 PR #$PR « $titre » de $AUTEUR touche au système (${sensibles:-suppression massive}) : à valider et fusionner par $DIRECTEUR.
+          $URL" mention
+            exit 0
+          fi
+          # Laisser aux autres contrôles le temps de démarrer, puis attendre (10 min max). Ce job lui-même est ignoré.
+          sleep 45
+          for i in $(seq 1 40); do
+            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "fusion-auto")]')
+            rouges=$(jq '[.[] | select(.status == "completed" and (.conclusion | IN("success","neutral","skipped") | not))] | length' <<<"$runs")
+            en_cours=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
+            if [ "$rouges" -gt 0 ]; then
+              annoncer "❌ PR #$PR « $titre » : contrôle rouge, pas de fusion. Corrige puis pousse à nouveau.
+          $URL"; exit 0
+            fi
+            # Vroum : on attend aussi que le contrôle « tests » existe, sinon une PR sans contrôle démarré passerait.
+            tests_ok=$(jq '[.[] | select(.name == "tests" and .status == "completed" and .conclusion == "success")] | length' <<<"$runs")
+            [ "$en_cours" -eq 0 ] && [ "$tests_ok" -gt 0 ] && break
+            sleep 15
+          done
+          [ "$en_cours" -eq 0 ] && [ "$tests_ok" -gt 0 ] || { echo "Tests absents ou trop longs : pas de fusion."; exit 0; }
+          if gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" >/dev/null; then
+            annoncer "🎉 PR #$PR « $titre » de $AUTEUR fusionnée automatiquement.
+          $URL"
+          else
+            annoncer "⚠️ PR #$PR « $titre » : fusion refusée par GitHub (conflit avec main ?).
+          $URL"
+          fi

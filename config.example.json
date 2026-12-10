@@ -20,10 +20,10 @@
   "annee_fin_exoneration_malus": 2015,
   "frais_ffve_eur": 90,
   "frais_controle_technique_eur": 80,
-  "pays_ct_reconnu": [
-    "FR",
-    "ES"
+  "pays_ct_a_refaire": [
+    "GB"
   ],
+  "frais_homologation_eur": 250,
   "adaptation_conduite_droite_eur": 300,
   "decote_conduite_droite": 0.25,
   "decote_negociation": 0.92,
@@ -47,7 +47,9 @@
       "EBAY_ES": ""
     },
     "max_par_recherche": 100,
-    "details_max_par_lancement": 60
+    "details_max_par_lancement": 60,
+    "jours_avant_inactive": 3,
+    "purger_disparues": false
   },
   "dvsa": {
     "token_url": "",
@@ -55,5 +57,6 @@
     "client_secret": "",
     "api_key": ""
   },
-  "port": 8765
+  "port": 8765,
+  "releves": "data/releves"
 }
