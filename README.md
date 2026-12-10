@@ -28,6 +28,7 @@ Essai avec des annonces d'exemple (fictives) : `python vroum.py import exemples/
 |---|---|---|
 | eBay France, UK, Espagne | **Automatique** : `python vroum.py ebay` | API officielle eBay, gratuite. |
 | leboncoin, La Centrale, AutoScout24, Autotrader, Car & Classic, Wallapop, coches.net, Milanuncios… | **En un clic** avec le marque-page « + Vroum » (onglet Ajouter) | Ces sites interdisent la copie automatique de leurs annonces. leboncoin a fait condamner un site qui le faisait (cour d'appel de Paris, 2 février 2021, droit des bases de données). Tu ouvres toi-même l'annonce, le marque-page lit la page que tu regardes et l'envoie à ta base. |
+| Espagne : coches.net, Milanuncios, Wallapop, AutoScout24.es, coches.com, motor.es, Autocasión | **En un clic** avec le même marque-page | Vroum lit le prix comptant (« Contado », jamais le prix financé ni le prix neuf), l'année, les kilomètres, la province et le type de vendeur. Sur une page de liste, il refuse et te demande d'ouvrir la fiche. Aucune collecte automatique : les conditions de ces sites l'interdisent (celles de Wallapop sont les plus larges, elles visent aussi l'extraction ponctuelle par un outil). Si tu as installé le marque-page avant le 10/12/2026, réinstalle-le depuis l'onglet Ajouter. |
 | N'importe quelle annonce | Onglet **Ajouter** (copier-coller) ou fichier CSV (`python vroum.py import fichier.csv`) | Colonnes : url, titre, prix, devise, pays, annee, km, description |
 
 Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classic avec les liens de l'onglet **Recherches** ; quand une alerte arrive, ouvre l'annonce et clique sur « + Vroum ».
@@ -40,12 +41,16 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 ### Vérifier l'historique officiel d'une voiture
 - **Royaume-Uni** : l'historique MOT (contrôle technique anglais) donne le kilométrage à chaque contrôle, les défauts et la rouille relevés. Gratuit en ligne sur https://www.gov.uk/check-mot-history, ou automatique dans Vroum après inscription gratuite à l'API DVSA (https://documentation.history.mot.api.gov.uk/mot-history-api/register) : mets les identifiants reçus par e-mail dans `config.json`, section `dvsa`, puis bouton « Vérifier le MOT » sur l'annonce ou `python vroum.py mot AB12CDE --annonce 12`. Vroum signale un compteur qui recule, un kilométrage annoncé inférieur au dernier contrôle, la rouille récurrente et les défauts dangereux.
 - **France** : HistoVec (https://histovec.interieur.gouv.fr), avec le code que le vendeur te transmet : propriétaires, sinistres, gages, kilométrage relevé au CT.
-- **Espagne** : « Informe de vehículo » de la DGT (payant, par immatriculation).
+- **Espagne** : « Informe de vehículo » de la DGT par immatriculation. Le rapport réduit est gratuit (blocages), le rapport complet coûte 8,67 € (historique des ITV, kilométrage relevé, charges, reserva de dominio). Il se demande avec un identifiant espagnol (Cl@ve) : demande-le au vendeur avant tout acompte.
 
 ## Les règles de calcul (à ajuster dans config.json)
 | Réglage | Défaut | Commentaire |
 |---|---|---|
 | transport_eur | FR 250, ES 900, GB 1 200, autre 1 500 | Remplace par tes devis réels. |
+| espagne.transport_zone_eur | nord-est 775, nord 775, centre 875, sud 1 075, nord-ouest 1 075, Baléares 1 375, Canaries 2 475 | Milieux de fourchettes publiées par des transporteurs (2025-2026), non officiel. Sud, nord et nord-ouest : sans devis publié, non vérifié. Province inconnue : forfait `transport_eur.ES`. |
+| espagne.controle_technique_fr_eur | 80 | Compté sauf si l'annonce prouve une ITV de moins de 6 mois (un contrôle fait dans l'UE de moins de 6 mois est accepté : service-public.gouv.fr F16539). Prix : médiane prix-ct.com, non officiel. |
+| espagne.informe_dgt_eur | 8,67 | Rapport complet DGT, taxe 4.1 de 2026 (sede.dgt.gob.es). La radiation pour export (baja) est gratuite après 15 ans d'immatriculation espagnole. |
+| espagne.canaries_tva_import | 20 % | Canaries hors territoire TVA de l'UE (douane.gouv.fr). Le taux collection de 5,5 % n'est pas vérifié pour cette provenance, donc pas appliqué. |
 | Taxes UK → France | 5,5 % si 30 ans ou plus et d'origine ; sinon 10 % de droits + 20 % de TVA | Statut collection : certificat 846A en douane + attestation FFVE (75 €). |
 | decote_conduite_droite | 25 % | Hypothèse : un volant à droite se revend moins bien en France. |
 | decote_negociation | 8 % | Prix affiché → prix réellement payé. |

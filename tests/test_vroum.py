@@ -6,7 +6,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, extract, mot, score, signaux  # noqa: E402
+import glob
+from datetime import date
+
+from vroum_lib import db, espagne, extract, mot, score, signaux  # noqa: E402
 from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
@@ -100,6 +103,94 @@ class Chaine(unittest.TestCase):
         detail = json.loads(r["detail_cout"])
         self.assertIn("5,5", detail["note_taxes"])  # plus de 30 ans en 2026 : régime collection
         self.assertEqual(detail["adaptation_conduite_droite"], 300)
+
+
+class Espagne(unittest.TestCase):
+    def test_fiches(self):
+        """Une page de test par site : prix comptant, année, km, conduite, modèle, lieu, vendeur."""
+        chemins = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "es", "*.json")))
+        self.assertGreaterEqual(len(chemins), 8)
+        for chemin in chemins:
+            with open(chemin, encoding="utf-8") as f:
+                cas = json.load(f)
+            nom, attendu = os.path.basename(chemin), cas["attendu"]
+            a = depuis_capture(cas["capture"], FICHES, CONF)
+            self.assertEqual(a["pays"], "ES", nom)
+            if attendu.get("refusee"):
+                self.assertFalse(garder(a, CONF)[0], nom)
+                continue
+            self.assertTrue(garder(a, CONF)[0], nom)
+            self.assertEqual(a["devise"], "EUR", nom)
+            for champ in ("prix", "annee", "km", "conduite", "modele_id", "localisation", "vendeur_type"):
+                self.assertEqual(a.get(champ), attendu[champ], f"{nom} : {champ}")
+            self.assertEqual(espagne.zone_transport(a.get("localisation")), attendu["zone"], nom)
+
+    def test_coches_com_garde_identifiant(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "es", "coches.com.json"), encoding="utf-8") as f:
+            a = depuis_capture(json.load(f)["capture"], FICHES, CONF)
+        self.assertIn("?id=3K7LiBkoqT8I", a["url"])
+
+    def test_type_page(self):
+        cas = {"https://www.coches.net/bmw-325i-1989-en-barcelona-61234567-covo.aspx": "fiche",
+               "https://www.coches.net/bmw/serie-3/segunda-mano/barcelona/": "liste",
+               "https://www.milanuncios.com/coches-de-segunda-mano/bmw-635-csi.htm": "liste",
+               "https://www.milanuncios.com/porsche-de-segunda-mano/porsche-911-carrera-596857883.htm": "fiche",
+               "https://es.wallapop.com/item/bmw-530d-xdrive-1329775021": "fiche",
+               "https://es.wallapop.com/coches-segunda-mano/bmw-e92": "liste",
+               "https://www.autoscout24.es/lst/bmw/m3/ve_e30": "liste",
+               "https://www.coches.com/coches-segunda-mano/audi-a4-en-ourense.htm": "liste",
+               "https://www.autocasion.com/coches-segunda-mano/bmw-serie-1-ocasion/116d-8-ref20399160": "fiche",
+               "https://www.motor.es/segunda-mano/bmw/serie-4": "liste",
+               "https://www.leboncoin.fr/ad/voitures/1": None}
+        for url, attendu in cas.items():
+            self.assertEqual(espagne.type_page(url), attendu, url)
+
+    def test_prix_comptant(self):
+        t = extract.normaliser
+        self.assertEqual(espagne.lire_prix(t("Financiado 19.790 € Contado 21.990 €")), 21990)
+        self.assertEqual(espagne.lire_prix(t("Precio de venta nuevo* 32.800 € Resérvalo por 99€ 6000 €")), 6000)
+        self.assertEqual(espagne.lire_prix(t("Antes 45.490 € ahora € 17.900")), 17900)
+        self.assertEqual(espagne.lire_prix(t("por 6.000 EUR en Torrent")), 6000)
+
+    def test_itv(self):
+        t = extract.normaliser
+        self.assertEqual(espagne.lire_itv(t("ITV en vigor hasta octubre de 2027")), {"etat": "valide", "echeance": (2027, 10)})
+        self.assertEqual(espagne.lire_itv(t("ITV hasta 05/2027")), {"etat": "valide", "echeance": (2027, 5)})
+        self.assertEqual(espagne.lire_itv(t("Se vende sin ITV"))["etat"], "absente")
+        self.assertEqual(espagne.lire_itv(t("ITV recién pasada"))["etat"], "recente")
+        self.assertIsNone(espagne.lire_itv(t("Coche en buen estado")))
+
+    def test_zones(self):
+        cas = {"Barcelona": "nord-est", "Marbella (Málaga)": "sud", "ES-46183 l' Eliana": "nord-est", "Bilbao": "nord", "Madrid": "centre",
+               "Vigo": "nord-ouest", "Palma de Mallorca": "baleares", "Las Palmas": "canaries", "Torrent": None, "": None}
+        for lieu, zone in cas.items():
+            self.assertEqual(espagne.zone_transport(lieu), zone, lieu)
+
+    def test_couts(self):
+        jour = date(2026, 12, 10)
+        base = {"titre": "BMW 325i E30", "prix_eur": 20000, "annee": 1990}
+        # ITV jusqu'en octobre 2027 : passée en octobre 2026, moins de 6 mois, reconnue en France
+        d = espagne.couts(dict(base, localisation="Barcelona", description="ITV hasta octubre de 2027"), CONF, 900, jour)
+        self.assertEqual((d["transport"], d["demarches_espagne"]), (775, 9))
+        self.assertNotIn("controle_technique", d)
+        # ITV jusqu'en mars 2027 : passée en mars 2026, trop ancienne
+        d = espagne.couts(dict(base, localisation="Sevilla", description="ITV hasta marzo de 2027"), CONF, 900, jour)
+        self.assertEqual((d["transport"], d["controle_technique"]), (1075, 80))
+        # province inconnue : forfait Espagne ; Canaries : TVA à l'importation
+        d = espagne.couts(dict(base, localisation="Torrent", description=""), CONF, 900, jour)
+        self.assertEqual((d["transport"], d["controle_technique"]), (900, 80))
+        d = espagne.couts(dict(base, localisation="Las Palmas", description=""), CONF, 900, jour)
+        self.assertEqual(d["taxes_import"], round((20000 + 2475) * 0.20))
+
+    def test_cout_rendu_espagne(self):
+        a = {"prix_eur": 20000, "pays": "ES", "annee": 1990, "conduite": "gauche", "localisation": "Madrid", "titre": "BMW 325i", "description": "", "_alertes": []}
+        total, detail = score.cout_rendu(a, None, CONF)
+        self.assertEqual(detail["transport"], 875)
+        self.assertNotIn("taxes_import", detail)
+        self.assertEqual(total, 20000 + 875 + 9 + 80 + 350 + 75 + 2000)
+        # hors Espagne, rien ne change
+        _, fr = score.cout_rendu(dict(a, pays="FR"), None, CONF)
+        self.assertNotIn("demarches_espagne", fr)
 
 
 if __name__ == "__main__":

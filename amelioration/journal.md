@@ -10,3 +10,6 @@
 
 ## Essais : 2026-12-10 | site V3 | photos + bénéfice vs marché FR + filtre 9 000 € | lisibilité meilleure offre 7, clarté du pourquoi 7, confiance 6 (repères FR peu nombreux), sobriété 7 | regard neuf : passe à part, barre d'échelle redondante avec les 3 cases → retirée | verdict humain : en attente | décision : publié
 ## Échecs : 2026-12-10 | marge V2 incluait 2 000 € de travaux d'office → presque tout négatif | à la place : bénéfice avant travaux, travaux affichés à part
+## Essais : 2026-12-10 | sources espagnoles (7 sites par le marque-page) + coûts Espagne | lecture par libellés du texte visible, transport par zone, CT selon ITV, rapport DGT | couverture des sources 6 (pages de test reconstituées, pas encore de capture réelle), coût rendu 6 (transport non officiel) | regard neuf : non fait | verdict humain : en attente | décision : PR
+## Échecs : 2026-12-10 | « 1995 259.000 km » lu comme 995 259 000 km (l'espace pris pour un séparateur de milliers) | à la place : nombre espagnol sans espace comme séparateur
+## Échecs : 2026-12-10 | les sites espagnols bloquent la lecture hors navigateur : JSON-LD et données cachées non vérifiés | à la place : on ne lit que le texte visible, et `garder_captures` enregistre de vraies captures pour les tests

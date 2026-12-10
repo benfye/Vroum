@@ -12,6 +12,14 @@ DEFAUT = {
     "taux_change": {"EUR": 1.0, "GBP": 1.17},
     "taux_auto_bce": True,
     "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "autre": 1500},
+    # Espagne : sources et niveau de confiance de chaque chiffre dans vroum_lib/espagne.py (SOURCES)
+    "espagne": {
+        "transport_zone_eur": {"nord-est": 775, "nord": 775, "centre": 875, "sud": 1075, "nord-ouest": 1075,
+                               "baleares": 1375, "canaries": 2475},
+        "controle_technique_fr_eur": 80,
+        "informe_dgt_eur": 8.67,
+        "canaries_tva_import": 0.20,
+    },
     "frais_immatriculation_eur": 350,
     "frais_ffve_eur": 75,
     "adaptation_conduite_droite_eur": 300,
@@ -27,6 +35,7 @@ DEFAUT = {
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
              "max_par_recherche": 100, "details_max_par_lancement": 60},
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
+    "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
     "port": 8765,
 }
 

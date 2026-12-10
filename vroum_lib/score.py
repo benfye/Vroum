@@ -3,7 +3,7 @@ import json
 from datetime import date
 from statistics import median
 
-from . import signaux
+from . import espagne, signaux
 from .db import lignes
 
 
@@ -86,6 +86,9 @@ def cout_rendu(a, fiche, conf):
     pays = a.get("pays") or "autre"
     transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
     detail = {"prix": prix, "transport": transport}
+    if pays == "ES" and pays != conf["marche_revente"]:
+        detail.update(espagne.couts(a, conf, transport))
+        transport = detail["transport"]
     age = date.today().year - a["annee"] if a.get("annee") else None
     collection = age is not None and age >= conf["age_collection"]
     if pays == "GB":

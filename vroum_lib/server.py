@@ -4,6 +4,7 @@ import io
 import json
 import os
 import re
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -116,6 +117,13 @@ def creer_handler(conf, fiches):
             con = db.connecter(conf["base"])
             try:
                 corps = self._corps()
+                if u.path == "/api/capture" and conf.get("garder_captures"):
+                    # garde ce que le marque-page a relevé, pour en faire une page de test (dossier captures/, hors dépôt)
+                    dossier = os.path.join(RACINE, "captures")
+                    os.makedirs(dossier, exist_ok=True)
+                    hote = re.sub(r"[^a-z0-9.]", "", urllib.parse.urlparse(corps.get("adresse") or corps.get("url") or "").netloc.lower()) or "inconnu"
+                    with open(os.path.join(dossier, f"{hote}_{int(time.time())}.json"), "w", encoding="utf-8") as f:
+                        json.dump(corps, f, ensure_ascii=False, indent=1)
                 if u.path in ("/api/capture", "/api/manuel"):
                     a = depuis_capture(corps, fiches, conf) if u.path == "/api/capture" else normaliser_annonce(corps, fiches, conf)
                     if corps.get("modele_id") and not a.get("modele_id"):

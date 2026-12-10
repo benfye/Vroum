@@ -3,7 +3,7 @@ import csv
 import json
 import re
 
-from . import extract
+from . import espagne, extract
 from .db import enregistrer
 from .score import en_eur
 
@@ -15,6 +15,10 @@ def normaliser_annonce(brut, fiches, conf):
     texte = (a.get("titre") or "") + " \n " + (a.get("description") or "")
     a.setdefault("pays", extract.pays_depuis_url(a["url"]) or "autre")
     a.setdefault("source", extract.source_depuis_url(a["url"]))
+    if a["pays"] == "ES":  # libellés des fiches espagnoles : prix comptant, année, km, province, vendeur
+        for k, v in espagne.lire_fiche(a.get("titre"), a.get("description")).items():
+            if v is not None and not a.get(k):
+                a[k] = v
     if not a.get("prix"):
         a["prix"], dev = extract.parse_prix(texte)
         a.setdefault("devise", dev)
@@ -42,6 +46,8 @@ def normaliser_annonce(brut, fiches, conf):
 
 def garder(a, conf):
     """Filtre : modèle reconnu, prix plausible (pas une pièce détachée)."""
+    if a.get("page") == "liste":
+        return False, "page de liste ou annonce expirée : ouvre la fiche d'une annonce puis reclique sur « + Vroum »"
     if not a.get("modele_id"):
         return False, "modèle non reconnu"
     if a.get("prix_eur") and a["prix_eur"] < conf["prix_min_eur"]:
@@ -72,6 +78,16 @@ def depuis_capture(capture, fiches, conf):
     """Transforme ce qu'envoie le marque-page (JSON-LD + texte de la page) en annonce brute."""
     brut = {"url": capture.get("url"), "titre": capture.get("titre"), "description": capture.get("texte", "")[:8000],
             "photos": capture.get("photos")}
+    adresse = (capture.get("adresse") or "").split("#")[0]
+    if extract.pays_depuis_url(brut["url"] or adresse) == "ES":
+        # coches.com : l'identifiant de l'annonce est dans ?id=, que l'adresse canonique peut perdre
+        if "coches.com" in adresse and "id=" in adresse:
+            brut["url"] = adresse
+        if espagne.type_page(adresse or brut["url"]) == "liste":
+            brut["page"] = "liste"
+        onglet = capture.get("onglet")
+        if onglet and onglet != brut["titre"]:  # le titre d'onglet porte souvent prix, année et ville
+            brut["description"] = onglet + "\n" + brut["description"]
     for bloc in capture.get("jsonld", []) or []:
         try:
             d = json.loads(bloc) if isinstance(bloc, str) else bloc
