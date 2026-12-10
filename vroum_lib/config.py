@@ -23,8 +23,7 @@ DEFAUT = {
     "age_demi_tarif_carte_grise": 10,
     # Chevaux fiscaux pris quand ni l'annonce ni la fiche modèle ne les donnent : HYPOTHÈSE (youngtimer 7 à 11 CV).
     "cv_fiscaux_defaut": 9,
-    # Taxe fixe 11 EUR + redevance d'acheminement 2,76 EUR : NON VÉRIFIÉ sur source officielle
-    # (simulateur service-public en maintenance le 10/12/2026 ; montants repris de Que Choisir, 30/01/2026).
+    # Taxe fixe 11 EUR + redevance d'acheminement 2,76 EUR : service-public F19211, vérifiée le 08/09/2026.
     "taxes_fixes_carte_grise_eur": 13.76,
     # Forfait manuel : s'il est renseigné, il remplace le calcul ci-dessus.
     "frais_immatriculation_eur": None,
