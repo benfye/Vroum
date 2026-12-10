@@ -365,13 +365,13 @@ def couts(a, conf, transport_defaut, aujourdhui=None):
     itv = lire_itv(t)
     historico = bool(re.search(_HISTORICO, t))
     if _itv_reconnue_en_france(itv, aujourdhui) and not historico:
-        d["note_ct"] = "ITV de moins de 6 mois d'après l'annonce : reconnue en France (service-public.gouv.fr F16539), " \
+        d["note_ct"] = "ITV de 4 mois ou moins d'après l'annonce : reconnue en France si elle a moins de 6 mois au dépôt de la carte grise (service-public.gouv.fr F34300), " \
                        "pas de contrôle technique compté ; à vérifier sur le rapport d'ITV"
     else:
         d["controle_technique"] = e["controle_technique_fr_eur"]
         raison = "matrícula histórica, ITV non annuelle" if historico and itv and itv["etat"] != "absente" else \
             {None: "ITV non mentionnée", "absente": "sans ITV valide, camion obligatoire",
-             "valide": "ITV valide mais sans preuve qu'elle a moins de 6 mois", "recente": "ITV récente"}[itv and itv["etat"]]
+             "valide": "ITV valide mais sans preuve qu'elle a 4 mois ou moins", "recente": "ITV récente"}[itv and itv["etat"]]
         d["note_ct"] = raison + " : contrôle technique français compté (médiane 80 €, prix-ct.com 12/2026, non officiel)"
     d["note_non_chiffre"] = "Non chiffré : certificat de conformité si la voiture a moins de 30 ans (100 à 350 € selon la marque, non officiel) ; " \
                             "plaques vertes (taxe 20,61 €), assurance temporaire et trajet si retour par la route"
