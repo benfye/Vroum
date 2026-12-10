@@ -33,10 +33,11 @@ concurrency:
 jobs:
   construire:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
       - name: Tests
-        run: python3 -m unittest tests/test_vroum.py
+        run: python3 -m unittest discover -s tests
       - name: Retirer les vignettes des annonces
         if: vars.PAGES_PHOTOS != '1'
         run: rm -rf site/photos
@@ -50,12 +51,13 @@ jobs:
           sed '0,/<head>/s//<head>\n<meta name="robots" content="noindex,nofollow">/' site/index.html > _site/index.html
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
           touch _site/.nojekyll
-          grep -q 'name="robots"' _site/index.html
-          if [ "${{ vars.PAGES_PHOTOS }}" != "1" ] && grep -q 'data:image/' _site/index.html; then
-            echo "Des photos sont encore dans la page alors qu'elles ne doivent pas être publiées." >&2
-            exit 1
-          fi
-          ls -la _site
+      - name: Dernier contrôle avant mise en ligne
+        env:
+          PHOTOS: ${{ vars.PAGES_PHOTOS == '1' && '--photos' || '' }}
+        run: |
+          # pipefail : sans lui, tee masquerait le refus du contrôle et la page partirait quand même.
+          set -o pipefail
+          python3 site/verifier_public.py _site $PHOTOS | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
@@ -63,6 +65,7 @@ jobs:
   publier:
     needs: construire
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
@@ -72,3 +75,17 @@ jobs:
     steps:
       - id: deploiement
         uses: actions/deploy-pages@v4
+      - name: Vérifier la page en ligne
+        env:
+          ADRESSE: ${{ steps.deploiement.outputs.page_url }}
+        run: |
+          # La page servie doit répondre et être la nôtre (8 essais, le temps que Pages la diffuse).
+          for essai in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL --max-time 20 "$ADRESSE" -o page.html && grep -q 'Meilleures offres' page.html && grep -q 'name="robots" content="noindex' page.html; then
+              echo "En ligne : $ADRESSE ($(wc -c < page.html) octets)" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "La page $ADRESSE ne répond pas comme attendu après le déploiement." >&2
+          exit 1
