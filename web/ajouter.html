@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Vroum · ajout</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:24px;color:#1d1d1b}.ok{color:#1f7a4d}.ko{color:#b3261e}li{margin:4px 0}select,button{font:inherit;padding:6px}</style></head>
+<body><h2>Ajout à Vroum</h2><div id="r">Analyse de l'annonce…</div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=v=>v==null?"–":Math.round(v).toLocaleString("fr-FR")+" €";
+let capture;
+try{capture=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))}catch(e){document.getElementById("r").textContent="Rien à ajouter : utilise le marque-page depuis une annonce."}
+async function envoyer(extra){const r=await fetch("/api/capture",{method:"POST",body:JSON.stringify(Object.assign({},capture,extra||{}))});const j=await r.json();
+ const el=document.getElementById("r");
+ if(!r.ok){el.innerHTML=`<p class="ko">Non ajoutée : ${esc(j.erreur)}</p>`+(j.modeles?`<p>Choisis le modèle : <select id="m">${j.modeles.map(m=>`<option value="${m.id}">${esc(m.nom)}</option>`).join("")}</select> <button id="b">Ajouter</button></p>`:"");
+   if(j.modeles)document.getElementById("b").onclick=()=>envoyer({modele_id:document.getElementById("m").value});return}
+ const a=j.annonce;el.innerHTML=`<p class="ok">${j.etat==="nouvelle"?"Ajoutée":"Mise à jour"} : <b>${esc(a.titre)}</b></p>
+ <p>Verdict : <b>${esc(a.verdict)}</b> · opportunité ${a.score_opportunite??"–"}/100 · risque ${a.score_risque}/100<br>Prix ${eur(a.prix_eur)} · coût rendu ${eur(a.cout_rendu_eur)} · revente ${eur(a.valeur_marche_eur)} · <b>marge ${eur(a.marge_eur)}</b></p>
+ <ul>${(a.alertes||[]).filter(x=>x.gravite!=="info").map(x=>`<li>${esc(x.gravite)} · ${esc(x.message)}</li>`).join("")}</ul>
+ <p><a href="/" target="vroum-tdb">Ouvrir le tableau de bord</a></p>`}
+if(capture)envoyer();
+</script></body></html>

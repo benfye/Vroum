@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum · meilleures offres</title>
+<meta name="claude:search" content="Site privé qui classe des annonces de youngtimers et JDM des années 80-90 à moins de 9 000 € par bénéfice possible face au marché français, avec photo, et détaille pour chaque voiture importée les étapes d'import et si l'import reste rentable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#6b6d72,#9a9ca2);--line:light-dark(#dfe0e3,#2a2c31);--acc:#ff4f00;--ok:light-dark(#0b7a43,#3ccf7e);--okbg:light-dark(#e6f4ec,#13281d);--bad:light-dark(#b42318,#ff7a6e);--badbg:light-dark(#fbeceb,#2c1716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px) 64px}
+header{margin-bottom:24px}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:6px 0 8px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+.chip{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h2{font-size:14px;font-weight:500;color:var(--mut);margin:28px 0 10px;display:flex;gap:8px;align-items:center}
+h2 b{color:var(--ink);font-weight:700}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item.open{border-color:var(--ink)}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px 12px 12px;cursor:pointer;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit}
+.th{width:104px;height:66px;border-radius:9px;object-fit:cover;background:var(--line);display:block}
+.t{font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m{color:var(--mut);font-size:14px;margin-top:2px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-right:6px;color:var(--ink)}
+.tag.imp{border-color:var(--acc);color:var(--acc)}
+.g{text-align:right}
+.lbl{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.mg{font-size:clamp(20px,3vw,26px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.pr{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.det{padding:4px 16px 18px;display:none}
+.item.open .det{display:block}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.big{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+.ph{font-size:17px;font-weight:500;margin:0 0 12px;text-wrap:pretty}
+.nums{display:grid;gap:6px}
+.nums div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-variant-numeric:tabular-nums}
+.nums div:last-child{border:0}
+.nums span{color:var(--mut);font-size:14px}.nums b{font-weight:500}
+.nums .tot b{font-weight:700;font-size:18px}
+.src{font-size:12px;color:var(--mut);margin-top:6px}
+.sec{margin-top:20px}
+.sec h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px;font-weight:500}
+.vd{padding:12px 14px;border-radius:10px;font-weight:500;margin-bottom:10px}
+.vd.oui{background:var(--okbg);color:var(--ok)}.vd.non{background:var(--badbg);color:var(--bad)}
+ol.st{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:0}
+ol.st li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+ol.st li::before{content:counter(s);width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;display:grid;place-items:center;margin-top:2px}
+ol.st b{font-weight:500}ol.st p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+ol.st .c{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+ul.r{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+ul.r li{display:grid;grid-template-columns:20px minmax(0,1fr);font-size:15px}
+.s{font-weight:700}.s.p{color:var(--ok)}.s.n{color:var(--bad)}.s.w{color:var(--acc)}.s.e{color:var(--mut)}
+.chk{margin-top:10px;font-size:14px;color:var(--mut)}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 18px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500}
+.more{margin:14px 0 0;font:inherit;font-size:14px;color:var(--mut);background:none;border:0;cursor:pointer;min-height:44px;padding:0}
+.more:hover{color:var(--ink)}
+.empty{color:var(--mut);padding:8px 0}
+footer{margin-top:32px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:640px){.row{grid-template-columns:76px minmax(0,1fr) auto;gap:10px}.th{width:76px;height:52px}.t{font-size:16px}.top{grid-template-columns:1fr}.det{padding:4px 12px 16px}}
+@media(prefers-reduced-motion:no-preference){.item.open .det{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
+.tv div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tv div:last-child{border:0}.tv span{color:var(--mut);font-size:14px}.tv p{margin:0;font-size:15px}
+@media(max-width:640px){.tv div{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">Vroum</div>
+  <h1>Meilleures offres</h1>
+  <div class="sub" id="sub"></div>
+  <div class="chips" id="chips" role="group" aria-label="Modèle"></div>
+</header>
+<main id="main"></main>
+<footer>Bénéfice possible = prix d'un exemplaire comparable en France − (achat + transport + taxes d'import + papiers). La réserve de travaux est une précaution, indiquée à part : seul le contrôle technique est obligatoire pour revendre. Seules les annonces à moins de 9 000 € sont montrées. Ce sont des estimations : vérifie toujours la voiture et son historique avant d'acheter.</footer>
+</div>
+<script>
+{
+const D=__DATA__;const MAJ="__MAJ__";
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ')+' €';
+const sig=v=>v==null?'—':(v>0?'+':v<0?'−':'')+eur(Math.abs(v));
+const SYM={'+':['p','+'],'-':['n','−'],'!':['w','!'],'=':['e','=']};
+const PAYS={GB:'Royaume-Uni',FR:'France',ES:'Espagne',autre:'Europe'};
+let filtre='Tous',ouvert=null,voirTout=false;
+const modeles=['Tous',...new Set(D.map(a=>a.modele))];
+const chips=document.getElementById('chips');
+chips.innerHTML=modeles.map(m=>`<button class="chip" aria-pressed="${m===filtre}" data-m="${esc(m)}">${esc(m)}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filtre=b.dataset.m;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));rendre()});
+function item(a){
+  const prix=a.devise==='GBP'?`${Math.round(a.prix).toLocaleString('fr-FR')} £`:eur(a.prix);
+  const meta=[a.annee,a.km?Math.round(a.km/1000)+' 000 km':null,a.volant==='droite'?'volant à droite':null].filter(Boolean).join(' · ');
+  const tag=a.pays==='FR'?`<span class="tag">France</span>`:`<span class="tag imp">Import ${esc(PAYS[a.pays]||'')}</span>`;
+  const img=a.photo?`<img class="th" src="${a.photo}" alt="" loading="lazy">`:`<span class="th"></span>`;
+  const o=ouvert===a.id,fx=a.frais;
+  let det='';
+  if(o){
+    det=`<div class="det"><div class="top">
+      <div>${a.photo?`<img class="big" src="${a.photo}" alt="${esc(a.titre)}">`:''}</div>
+      <div><p class="ph">${esc(a.phrase)}</p>
+       <div class="nums">
+        <div><span>Vaut en France</span><b>${eur(a.revente)}</b></div>
+        <div><span>Achat</span><b>${eur(a.prix_eur)}</b></div>
+        <div><span>${a.pays==='FR'?'Déplacement et papiers':'Import et papiers'}</span><b>${eur(a.cout-a.prix_eur)}</b></div>
+        <div class="tot"><span>Bénéfice possible</span><b class="${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</b></div>
+        <div><span>Après réserve de ${eur(a.travaux)}</span><b class="${a.net>=0?'pos':'neg'}">${sig(a.net)}</b></div>
+       </div>
+       <div class="src">Prix en France : ${esc(a.source)}</div></div></div>
+     ${a.etapes&&a.etapes.length?`<div class="sec"><h3>Importer cette voiture</h3>
+       <div class="vd ${a.marge>=0?'oui':'non'}">${esc(a.imp)}</div>
+       <ol class="st">${a.etapes.map(([t,d,c])=>`<li><div><b>${esc(t)}</b>${d?`<p>${esc(d)}</p>`:''}</div><span class="c">${c?eur(c):''}</span></li>`).join('')}</ol></div>`:''}
+     <div class="sec"><h3>Travaux</h3>
+       <div class="tv">
+        <div><span>Connus</span><p>${esc(a.connus)}</p></div>
+        <div><span>Obligatoire pour revendre</span><p>Contrôle technique de moins de 6 mois. S'il relève des défauts, il faut les réparer avant la vente.</p></div>
+        <div><span>Réserve de ${eur(a.travaux)}</span><p>Précaution, pas une dépense prévue. Sur ce modèle, elle couvre souvent : ${esc(a.reserve.join(', '))}.</p></div>
+       </div></div>
+     <div class="sec"><h3>En bref</h3><ul class="r">${a.raisons.map(([s,t])=>{const[k,c]=SYM[s]||SYM['='];return `<li><span class="s ${k}">${c}</span><span>${esc(t)}</span></li>`}).join('')}</ul>
+     ${a.verifier.length?`<div class="chk">À vérifier sur place : ${esc(a.verifier[0])}</div>`:''}</div>
+     ${/^https?:\/\//.test(a.url)?`<a class="go" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce</a>`:''}</div>`;
+  }
+  return `<div class="item${o?' open':''}" data-id="${esc(a.id)}">
+   <button class="row" aria-expanded="${o}">${img}<div><div class="t">${esc(a.titre)}</div><div class="m">${tag}${esc(meta)}</div></div>
+   <div class="g"><div class="lbl">Bénéfice</div><div class="mg ${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</div><div class="pr">${esc(prix)}</div></div></button>${det}</div>`;
+}
+const main=document.getElementById('main');
+function sec(titre,n,L){return L.length?`<h2><b>${titre}</b> ${n}</h2><div class="list">${L.map(item).join('')}</div>`:''}
+function rendre(){
+  const L=D.filter(a=>filtre==='Tous'||a.modele===filtre);
+  const A=L.filter(a=>a.net>=0),B=L.filter(a=>a.net<0&&a.marge>=0),C=L.filter(a=>a.marge<0);
+  let h=sec('À acheter','· bénéfice même après la réserve de précaution',A)+sec('Rentables si saines','· à faire inspecter avant d\'acheter',B);
+  if(!A.length&&!B.length)h+='<div class="empty">Aucune offre rentable pour ce modèle en ce moment.</div>';
+  if(C.length){h+=`<button class="more" aria-expanded="${voirTout}">${voirTout?'Masquer':'Voir'} les ${C.length} annonces trop chères face au marché français</button>`;if(voirTout)h+=sec('Trop chères','',C)}
+  main.innerHTML=h;
+  const n=L.filter(a=>a.marge>=0).length;
+  document.getElementById('sub').textContent=`${n} offre${n>1?'s':''} rentable${n>1?'s':''} sur ${L.length} annonces à moins de 9 000 € · relevé du ${MAJ}`;
+}
+main.addEventListener('click',e=>{
+  if(e.target.closest('.more')){voirTout=!voirTout;rendre();return}
+  const r=e.target.closest('.row');if(!r)return;const id=r.closest('.item').dataset.id;ouvert=ouvert===id?null:id;rendre();
+  const el=main.querySelector(`.item[data-id="${CSS.escape(id)}"]`);if(el&&ouvert)el.scrollIntoView({block:'nearest'});
+});
+rendre();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum · youngtimers années 90</title>
+<style>
+:root{--fond:#f6f5f2;--carte:#fff;--texte:#1d1d1b;--doux:#6b6a66;--ligne:#e4e2dc;--vert:#1f7a4d;--orange:#b8640b;--rouge:#b3261e;--bleu:#2b5bab}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fond);color:var(--texte)}
+header{display:flex;gap:16px;align-items:center;padding:14px 22px;background:#1d1d1b;color:#fff}
+header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.3px}header nav{display:flex;gap:4px}
+header nav button{background:none;border:0;color:#cfcfcb;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+header nav button.actif{background:#3a3a37;color:#fff}
+main{padding:18px 22px;max-width:1500px;margin:auto}
+.filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.filtres label{display:flex;flex-direction:column;font-size:12px;color:var(--doux);gap:3px}
+select,input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--ligne);border-radius:6px;background:#fff}
+.kpi{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}.kpi div{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:10px 14px;min-width:150px}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--doux);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--carte);border:1px solid var(--ligne);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--ligne);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--doux);font-weight:600;cursor:pointer;white-space:nowrap;background:#fbfaf8}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr:hover td{background:#faf9f6;cursor:pointer}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.a-creuser{background:#dff1e6;color:var(--vert)}.neutre,.a-estimer{background:#eeede9;color:var(--doux)}.trop-cher{background:#f0ece3;color:#7a6a45}
+.prudence{background:#fbe9d3;color:var(--orange)}.ecarter{background:#f8dcd9;color:var(--rouge)}
+.barre{display:inline-block;width:54px;height:6px;background:#eee;border-radius:3px;vertical-align:middle;margin-left:6px}.barre i{display:block;height:100%;border-radius:3px}
+.pos{color:var(--vert)}.neg{color:var(--rouge)}.doux{color:var(--doux)}
+#panneau{position:fixed;top:0;right:0;width:min(620px,100%);height:100%;background:#fff;box-shadow:-8px 0 30px rgba(0,0,0,.15);overflow:auto;padding:22px;display:none;z-index:5}
+#panneau h2{margin:0 0 4px;font-size:18px}#panneau h3{font-size:14px;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.5px;color:var(--doux)}
+.fermer{float:right;border:0;background:#eee;border-radius:6px;padding:4px 10px;cursor:pointer}
+ul.al{padding-left:0;list-style:none;margin:0}ul.al li{padding:6px 8px;border-radius:6px;margin-bottom:4px;background:#f6f5f2}
+li.bloquant{background:#f8dcd9}li.fort{background:#fbe9d3}li.moyen{background:#fdf3e2}li.ok{background:#dff1e6}
+.grille{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.grille div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--ligne);padding:3px 0}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.carte h3{margin:0 0 6px}.pb-critique{color:var(--rouge);font-weight:600}.pb-important{color:var(--orange)}
+.btn{background:var(--texte);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}.btn.sec{background:#eeede9;color:var(--texte)}
+a{color:var(--bleu)}.vide{padding:40px;text-align:center;color:var(--doux)}
+@media(max-width:800px){.cache-mob{display:none}}
+</style>
+</head>
+<body>
+<header><h1>Vroum</h1><nav>
+<button data-vue="annonces" class="actif">Annonces</button><button data-vue="fiches">Fiches fiabilité</button>
+<button data-vue="recherches">Recherches</button><button data-vue="ajouter">Ajouter</button></nav>
+<span style="margin-left:auto"><a href="/export.csv" style="color:#cfcfcb">Exporter (CSV)</a></span></header>
+<main>
+<section id="v-annonces">
+  <div class="kpi" id="kpi"></div>
+  <div class="filtres">
+    <label>Modèle<select id="f-modele"><option value="">Tous</option></select></label>
+    <label>Pays<select id="f-pays"><option value="">Tous</option><option>FR</option><option>GB</option><option>ES</option></select></label>
+    <label>Verdict<select id="f-verdict"><option value="sans-ecarter">Tous sauf écartées</option><option value="">Tous</option><option value="a-creuser">À creuser</option><option value="neutre">Neutre</option><option value="prudence">Prudence</option><option value="trop-cher">Trop cher</option><option value="ecarter">Écartées</option></select></label>
+    <label>Prix max (€)<input id="f-prix" type="number" step="500" style="width:110px"></label>
+    <label>Risque max<input id="f-risque" type="number" value="" style="width:80px"></label>
+    <label>Recherche<input id="f-texte" placeholder="mot du titre" style="width:160px"></label>
+  </div>
+  <table><thead><tr>
+    <th data-tri="verdict">Verdict</th><th data-tri="score_opportunite">Opportunité</th><th data-tri="score_risque">Risque</th>
+    <th data-tri="marge_eur">Marge est.</th><th data-tri="prix_eur">Prix</th><th class="cache-mob" data-tri="cout_rendu_eur">Coût rendu FR</th>
+    <th class="cache-mob" data-tri="valeur_marche_eur">Revente est.</th><th data-tri="annee">Année</th><th class="cache-mob" data-tri="km">Km</th>
+    <th data-tri="pays">Pays</th><th data-tri="titre">Annonce</th></tr></thead><tbody id="corps"></tbody></table>
+</section>
+<section id="v-fiches" hidden><div id="fiches"></div></section>
+<section id="v-recherches" hidden>
+  <p class="doux">Raccourcis pour chercher à la main sur les sites qui interdisent la collecte automatique. Ouvre une annonce intéressante, clique sur le marque-page « + Vroum », elle arrive ici, notée et vérifiée.</p>
+  <div id="recherches"></div>
+</section>
+<section id="v-ajouter" hidden>
+  <div class="carte"><h3>1. Installer le marque-page « + Vroum » (une fois)</h3>
+  <p>Glisse ce bouton dans ta barre de favoris : <a id="bm" class="btn" href="#">+ Vroum</a></p>
+  <p class="doux">Sur une annonce (leboncoin, La Centrale, AutoScout24, Autotrader, Car &amp; Classic, coches.net, Wallapop…), clique dessus : il lit la page que tu as sous les yeux et l'envoie au tableau de bord. Le serveur local doit tourner (<code>python vroum.py serve</code>).</p></div>
+  <div class="carte"><h3>2. Ou ajouter à la main</h3>
+  <div class="filtres">
+    <label>Lien de l'annonce<input id="m-url" style="width:360px"></label>
+    <label>Prix<input id="m-prix" type="number" style="width:100px"></label>
+    <label>Devise<select id="m-devise"><option>EUR</option><option>GBP</option></select></label>
+    <label>Année<input id="m-annee" type="number" style="width:80px"></label>
+    <label>Km<input id="m-km" type="number" style="width:100px"></label>
+    <label>Modèle<select id="m-modele"><option value="">Détecter</option></select></label>
+  </div>
+  <label class="doux">Titre<br><input id="m-titre" style="width:100%"></label><br><br>
+  <label class="doux">Texte de l'annonce (copier-coller)<br><textarea id="m-desc" rows="6" style="width:100%"></textarea></label><br><br>
+  <button class="btn" id="m-ok">Ajouter et évaluer</button> <span id="m-res"></span></div>
+</section>
+</main>
+<aside id="panneau"></aside>
+<script>
+const NOMS={"a-creuser":"À creuser","neutre":"Neutre","trop-cher":"Trop cher","prudence":"Prudence","ecarter":"Écarter","a-estimer":"À estimer"};
+let annonces=[],fiches=[],tri={c:"score_opportunite",s:-1};
+const $=s=>document.querySelector(s), eur=v=>v==null?"–":Math.round(v).toLocaleString("fr-FR")+" €";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const urlSure=u=>/^https?:\/\//i.test(u||"")?u:"#";
+document.querySelectorAll("header nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("header nav button").forEach(x=>x.classList.toggle("actif",x===b));
+  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+b.dataset.vue)});
+async function charger(){[annonces,fiches]=await Promise.all([fetch("/api/annonces").then(r=>r.json()),fetch("/api/modeles").then(r=>r.json())]);
+  const opts=fiches.map(f=>`<option value="${f.id}">${esc(f.nom)}</option>`).join("");
+  if($("#f-modele").options.length<2){$("#f-modele").insertAdjacentHTML("beforeend",opts);$("#m-modele").insertAdjacentHTML("beforeend",opts)}
+  rendre();rendreFiches();}
+function barre(v,inv){if(v==null)return"–";const c=inv?(v>=50?"var(--rouge)":v>=30?"var(--orange)":"var(--vert)"):(v>=60?"var(--vert)":v>=40?"var(--orange)":"var(--rouge)");
+  return `${Math.round(v)}<span class="barre"><i style="width:${v}%;background:${c}"></i></span>`}
+function filtrer(){const m=$("#f-modele").value,p=$("#f-pays").value,v=$("#f-verdict").value,px=+$("#f-prix").value,rq=$("#f-risque").value,t=$("#f-texte").value.toLowerCase();
+  return annonces.filter(a=>(!m||a.modele_id===m)&&(!p||a.pays===p)&&(!v||(v==="sans-ecarter"?a.verdict!=="ecarter":a.verdict===v))&&(!px||a.prix_eur<=px)&&(rq===""||a.score_risque<=+rq)&&(!t||(a.titre||"").toLowerCase().includes(t)))}
+function rendre(){const l=filtrer().sort((a,b)=>{const x=a[tri.c],y=b[tri.c];return (x==null)-(y==null)||(x<y?-1:x>y?1:0)*tri.s});
+  const cr=annonces.filter(a=>a.verdict==="a-creuser"),ec=annonces.filter(a=>a.verdict==="ecarter");
+  $("#kpi").innerHTML=`<div><b>${annonces.length}</b><span>annonces en base</span></div><div><b class="pos">${cr.length}</b><span>à creuser</span></div>
+   <div><b class="neg">${ec.length}</b><span>écartées (arnaque, épave, papiers)</span></div><div><b>${eur(Math.max(0,...cr.map(a=>a.marge_eur||0)))}</b><span>meilleure marge estimée</span></div>`;
+  $("#corps").innerHTML=l.length?l.map(a=>`<tr data-id="${a.id}"><td><span class="badge ${a.verdict}">${NOMS[a.verdict]||""}</span></td>
+   <td>${barre(a.score_opportunite)}</td><td>${barre(a.score_risque,1)}</td><td class="n ${a.marge_eur>0?"pos":"neg"}">${eur(a.marge_eur)}</td>
+   <td class="n">${eur(a.prix_eur)}${a.devise==="GBP"?`<br><span class="doux">${Math.round(a.prix).toLocaleString("fr-FR")} £</span>`:""}</td>
+   <td class="n cache-mob">${eur(a.cout_rendu_eur)}</td><td class="n cache-mob">${eur(a.valeur_marche_eur)}</td><td>${a.annee||"–"}</td>
+   <td class="n cache-mob">${a.km?a.km.toLocaleString("fr-FR"):"–"}</td><td>${a.pays||""}${a.conduite==="droite"?' <span class="doux">(vol. à dr.)</span>':""}</td>
+   <td>${esc((a.titre||"").slice(0,70))}<br><span class="doux">${esc(a.source||"")} · ${esc(a.statut||"")}</span></td></tr>`).join(""):`<tr><td colspan="11" class="vide">Aucune annonce. Lance <code>python vroum.py ebay</code> ou ajoute une annonce.</td></tr>`;
+  document.querySelectorAll("#corps tr[data-id]").forEach(tr=>tr.onclick=()=>ouvrir(+tr.dataset.id));}
+document.querySelectorAll("th[data-tri]").forEach(th=>th.onclick=()=>{tri={c:th.dataset.tri,s:tri.c===th.dataset.tri?-tri.s:-1};rendre()});
+document.querySelectorAll(".filtres input,.filtres select").forEach(e=>e.oninput=rendre);
+function liensVerif(a){const l=[];
+  if(a.pays==="FR")l.push(`<a href="https://histovec.interieur.gouv.fr/" target="_blank" rel="noopener">HistoVec</a> : demande au vendeur son code de partage (historique officiel, sinistres, gages, kilométrage déclaré au CT)`);
+  if(a.pays==="GB")l.push(`<a href="https://www.gov.uk/check-mot-history" target="_blank" rel="noopener">Historique MOT gratuit (gov.uk)</a> avec l'immatriculation, ou bouton ci-dessous si l'API DVSA est configurée`);
+  if(a.pays==="ES")l.push(`<a href="https://sede.dgt.gob.es/" target="_blank" rel="noopener">Informe de vehículo (DGT)</a> par immatriculation : propriétaires, ITV, kilométrage, charges (payant)`);
+  return l.map(x=>`<li>${x}</li>`).join("")}
+async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json()),f=fiches.find(x=>x.id===a.modele_id)||{};
+  const al=a.alertes||[],pf=a.points_forts||[],d=a.detail_cout||{};const crit=al.filter(x=>x.gravite==="info"),vrai=al.filter(x=>x.gravite!=="info");
+  const lib={prix:"Prix",transport:"Transport",taxes_import:"Taxes d'import",immatriculation:"Carte grise (+ FFVE)",adaptation_conduite_droite:"Adaptation phares/CT",provision_remise_en_etat:"Provision remise en état"};
+  $("#panneau").innerHTML=`<button class="fermer" onclick="this.parentNode.style.display='none'">Fermer</button>
+  <h2>${esc(a.titre)}</h2><p><span class="badge ${a.verdict}">${NOMS[a.verdict]||""}</span> <a href="${esc(urlSure(a.url))}" target="_blank" rel="noopener">Ouvrir l'annonce</a> · ${esc(f.nom||"modèle ?")}${a.version?" · "+esc(a.version):""}</p>
+  <div class="grille"><div><span>Prix</span><b>${eur(a.prix_eur)}</b></div><div><span>Année</span><b>${a.annee||"–"}</b></div>
+   <div><span>Kilométrage</span><b>${a.km?a.km.toLocaleString("fr-FR")+" km":"–"}</b></div><div><span>Conduite</span><b>${a.conduite||"–"}</b></div>
+   <div><span>Opportunité</span><b>${a.score_opportunite??"–"}/100</b></div><div><span>Risque</span><b>${a.score_risque??"–"}/100</b></div></div>
+  <h3>Calcul de marge</h3><div class="grille">${Object.entries(d).filter(([k,v])=>typeof v==="number").map(([k,v])=>`<div><span>${lib[k]||k}</span><b>${eur(v)}</b></div>`).join("")}
+   <div><span>= Coût rendu en France</span><b>${eur(a.cout_rendu_eur)}</b></div><div><span>Revente estimée</span><b>${eur(a.valeur_marche_eur)}</b></div>
+   <div><span>Marge estimée</span><b class="${a.marge_eur>0?"pos":"neg"}">${eur(a.marge_eur)}</b></div></div>
+  <p class="doux">${esc(a.base_valeur||"")}${d.note_taxes?" · Taxes : "+esc(d.note_taxes):""}${d.note_revente?" · "+esc(d.note_revente):""}</p>
+  <h3>Signaux d'alerte (${vrai.length})</h3><ul class="al">${vrai.map(x=>`<li class="${x.gravite}"><b>${x.gravite}</b> · ${esc(x.message)}</li>`).join("")||"<li class='ok'>Aucun signal détecté dans le texte</li>"}</ul>
+  <h3>Points rassurants</h3><ul class="al">${pf.map(x=>`<li class="ok">${esc(x.message)}</li>`).join("")||"<li>Aucun</li>"}</ul>
+  <h3>À vérifier avant d'acheter</h3><ul class="al">${crit.map(x=>`<li class="fort">${esc(x.message.replace("À vérifier (point critique du modèle) : ",""))}</li>`).join("")}${(f.a_verifier||[]).map(x=>`<li>${esc(x)}</li>`).join("")}
+   ${(f.rouille||[]).length?`<li>Rouille à inspecter : ${esc(f.rouille.join(", "))}</li>`:""}</ul>
+  <h3>Vérifier l'historique officiel</h3><ul class="al">${liensVerif(a)}</ul>
+  ${a.pays==="GB"?`<p><input id="p-immat" placeholder="Immatriculation UK" value="${esc(a.immat||"")}"> <button class="btn" id="p-mot">Vérifier le MOT</button></p><div id="p-motres"></div>`:""}
+  ${(a.verifications||[]).map(v=>{const r=JSON.parse(v.resultat||"{}");return `<div class="carte"><b>MOT du ${esc(v.date.slice(0,10))}</b><br>${(r.resume||[]).map(esc).join("<br>")}</div>`}).join("")}
+  ${(a.historique_prix||[]).length>1?`<h3>Historique de prix</h3>${a.historique_prix.map(h=>`${esc(h.date.slice(0,10))} : ${h.prix} ${esc(h.devise||"")}`).join("<br>")}`:""}
+  <h3>Suivi</h3><p><select id="p-statut">${["nouvelle","suivie","contactee","achetee","ecartee"].map(s=>`<option ${a.statut===s?"selected":""}>${s}</option>`).join("")}</select></p>
+  <textarea id="p-notes" rows="3" style="width:100%" placeholder="Notes (réponses du vendeur, visite…)">${esc(a.notes||"")}</textarea>
+  <p><button class="btn" id="p-save">Enregistrer</button></p>
+  <h3>Texte de l'annonce</h3><p class="doux" style="white-space:pre-wrap">${esc((a.description||"").slice(0,3000))}</p>`;
+  $("#panneau").style.display="block";
+  $("#p-save").onclick=async()=>{await fetch("/api/annonce/"+id,{method:"POST",body:JSON.stringify({statut:$("#p-statut").value,notes:$("#p-notes").value})});await charger();ouvrir(id)};
+  if($("#p-mot"))$("#p-mot").onclick=async()=>{$("#p-motres").textContent="Interrogation de la DVSA…";
+    const r=await fetch("/api/mot/"+id,{method:"POST",body:JSON.stringify({immat:$("#p-immat").value})}).then(r=>r.json());
+    if(r.erreur){$("#p-motres").textContent=r.erreur;return}await charger();ouvrir(id)};}
+function rendreFiches(){$("#fiches").innerHTML=`<p class="doux">Synthèse de guides d'achat et de connaissances générales : à confirmer auprès du club du modèle ou d'un spécialiste avant un gros achat. Demande collectionneur notée sur 5.</p>`+
+  fiches.map(f=>`<div class="carte" id="fiche-${f.id}"><h3>${esc(f.nom)} <span class="doux">· ${f.annees[0]}-${f.annees[1]} · demande ${f.demande}/5 · ${annonces.filter(a=>a.modele_id===f.id).length} annonce(s)</span></h3>
+  <p class="doux">${esc(f.generations)}${f.prix_repere?` · Repère : ${f.prix_repere.valeur.toLocaleString("fr-FR")} ${f.prix_repere.devise} (${esc(f.prix_repere.note)})`:""}</p>
+  ${(f.versions||[]).length?`<p>Versions recherchées : ${f.versions.map(v=>`${esc(v.nom)} (+${Math.round(v.bonus*100)} %)`).join(", ")}</p>`:""}
+  <ul>${f.problemes.map(p=>`<li class="pb-${p.gravite}">${esc(p.texte)}</li>`).join("")}</ul>
+  <p><b>Rouille :</b> ${esc(f.rouille.join(", "))}<br><b>Visite :</b> ${esc(f.a_verifier.join(" · "))}<br><b>Provision remise en état :</b> ${eur(f.provision_eur)}</p>
+  ${f.sources.length?`<p class="doux">Sources : ${f.sources.map(s=>`<a href="${esc(urlSure(s))}" target="_blank" rel="noopener">${esc(new URL(s).hostname)}</a>`).join(", ")}</p>`:""}</div>`).join("")}
+fetch("/api/liens").then(r=>r.json()).then(l=>$("#recherches").innerHTML=l.map(m=>`<div class="carte"><h3>${esc(m.nom)}</h3>${["FR","GB","ES"].map(p=>`<b>${p}</b> ${m.liens.filter(x=>x.pays===p).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.site)}</a>`).join(" · ")}`).join(" &nbsp; ")}</div>`).join(""));
+fetch("/marque-page.js").then(r=>r.text()).then(js=>$("#bm").href="javascript:"+encodeURIComponent(js.replace("__ORIGINE__",location.origin)));
+$("#m-ok").onclick=async()=>{const corps={url:$("#m-url").value,titre:$("#m-titre").value,description:$("#m-desc").value,prix:$("#m-prix").value,devise:$("#m-devise").value,annee:$("#m-annee").value,km:$("#m-km").value,modele_id:$("#m-modele").value};
+  if(!corps.url){$("#m-res").textContent="Le lien est obligatoire.";return}
+  const r=await fetch("/api/manuel",{method:"POST",body:JSON.stringify(corps)});const j=await r.json();
+  $("#m-res").textContent=r.ok?`Ajoutée : ${NOMS[j.annonce.verdict]}, marge ${eur(j.annonce.marge_eur)}`:("Refusée : "+j.erreur+(j.erreur==="modèle non reconnu"?" (choisis le modèle dans la liste)":""));if(r.ok)charger()};
+charger();
+</script>
+</body>
+</html>

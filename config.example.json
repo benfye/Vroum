@@ -1,0 +1,49 @@
+{
+  "base": "vroum.db",
+  "marche_revente": "FR",
+  "taux_change": {
+    "EUR": 1.0,
+    "GBP": 1.17
+  },
+  "taux_auto_bce": true,
+  "transport_eur": {
+    "FR": 250,
+    "ES": 900,
+    "GB": 1200,
+    "autre": 1500
+  },
+  "frais_immatriculation_eur": 350,
+  "frais_ffve_eur": 75,
+  "adaptation_conduite_droite_eur": 300,
+  "decote_conduite_droite": 0.25,
+  "decote_negociation": 0.92,
+  "age_collection": 30,
+  "taxe_import_collection": 0.055,
+  "droits_douane_normal": 0.1,
+  "tva_import_normale": 0.2,
+  "comparables_min": 4,
+  "prix_min_eur": 1500,
+  "ebay": {
+    "client_id": "",
+    "client_secret": "",
+    "marches": [
+      "EBAY_FR",
+      "EBAY_GB",
+      "EBAY_ES"
+    ],
+    "category_ids": {
+      "EBAY_FR": "",
+      "EBAY_GB": "",
+      "EBAY_ES": ""
+    },
+    "max_par_recherche": 100,
+    "details_max_par_lancement": 60
+  },
+  "dvsa": {
+    "token_url": "",
+    "client_id": "",
+    "client_secret": "",
+    "api_key": ""
+  },
+  "port": 8765
+}

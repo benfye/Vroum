@@ -1,0 +1,161 @@
+"""Valeur de marché, coût rendu en France, marge, scores et verdict."""
+import json
+from datetime import date
+from statistics import median
+
+from . import signaux
+from .db import lignes
+
+
+def en_eur(montant, devise, conf):
+    if montant is None:
+        return None
+    taux = conf["taux_change"].get((devise or "EUR").upper())
+    return round(montant * taux, 0) if taux else None
+
+
+def _version_cle(a):
+    return a.get("version") or "base"
+
+
+def _bonus(fiche, cle):
+    for v in (fiche or {}).get("versions", []):
+        if v["cle"] == cle:
+            return v["bonus"]
+    return 0.0
+
+
+def valeur_marche(a, toutes, fiche, conf):
+    """Valeur de revente estimée d'une voiture équivalente à conduite à gauche (EUR).
+
+    Ordre : annonces comparables à gauche (même modèle et version) ; sinon même modèle
+    ajusté de l'écart de version ; sinon annonces UK ; sinon repère de la fiche.
+    """
+    mini = conf["comparables_min"]
+    pairs = [b for b in toutes if b["id"] != a["id"] and b.get("modele_id") == a.get("modele_id")
+             and b.get("prix_eur") and b.get("statut") != "ecartee" and not _bloquee(b) and not _modifiee(b)]
+    cle = _version_cle(a)
+    gauche = [b for b in pairs if b.get("conduite") == "gauche"]
+    meme = [b for b in gauche if _version_cle(b) == cle]
+    base = None
+    if len(meme) >= mini:
+        echant, base = meme, f"médiane de {len(meme)} annonces comparables (conduite à gauche)"
+        facteur = 1.0
+    elif len(gauche) >= mini:
+        echant = gauche
+        facteur = (1 + _bonus(fiche, cle)) / (1 + median([_bonus(fiche, _version_cle(b)) for b in gauche]))
+        base = f"médiane de {len(gauche)} annonces du modèle, ajustée de la version"
+    elif len(pairs) >= mini:
+        echant = pairs
+        facteur = (1 + _bonus(fiche, cle)) / (1 + median([_bonus(fiche, _version_cle(b)) for b in pairs]))
+        base = f"médiane de {len(pairs)} annonces du modèle (dont UK)"
+    else:
+        echant, facteur = [], 1.0
+    if echant:
+        valeur = median([b["prix_eur"] for b in echant]) * facteur
+        kms = [b["km"] for b in echant if b.get("km")]
+        if a.get("km") and len(kms) >= 3:
+            r = a["km"] / median(kms)
+            valeur *= max(0.85, min(1.15, 1 - 0.15 * (r - 1)))
+        return round(valeur * conf["decote_negociation"], 0), base
+    rep = (fiche or {}).get("prix_repere")
+    if rep:
+        v = en_eur(rep["valeur"], rep["devise"], conf) * (1 + _bonus(fiche, cle))
+        return round(v * conf["decote_negociation"], 0), "repère de la fiche modèle (" + rep["note"] + ")"
+    return None, "pas assez de données : ajouter des annonces de ce modèle"
+
+
+def _modifiee(b):
+    return '"modifiee"' in (b.get("alertes") or "")
+
+
+def _bloquee(b):
+    try:
+        return any(x["gravite"] == "bloquant" for x in json.loads(b.get("alertes") or "[]"))
+    except ValueError:
+        return False
+
+
+# Provisions supplémentaires (EUR) quand l'annonce évoque un problème : hypothèses à ajuster.
+SURCOUTS = {"non-roulante": 3000, "joint-culasse": 1500, "rouille": 1000, "accident": 1000, "ct-defavorable": 600, "mot-rouille": 1000}
+
+
+def cout_rendu(a, fiche, conf):
+    """Coût total pour avoir la voiture immatriculée en France, provision de remise en état comprise."""
+    prix = a.get("prix_eur") or 0
+    pays = a.get("pays") or "autre"
+    transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
+    detail = {"prix": prix, "transport": transport}
+    age = date.today().year - a["annee"] if a.get("annee") else None
+    collection = age is not None and age >= conf["age_collection"]
+    if pays == "GB":
+        assiette = prix + transport
+        modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
+        if collection and not modifiee:
+            detail["taxes_import"] = round(assiette * conf["taxe_import_collection"])
+            detail["note_taxes"] = "véhicule de collection (30 ans ou plus, d'origine) : 5,5 %"
+        else:
+            droits = assiette * conf["droits_douane_normal"]
+            detail["taxes_import"] = round(droits + (assiette + droits) * conf["tva_import_normale"])
+            detail["note_taxes"] = "moins de 30 ans ou modifiée : 10 % de droits + 20 % de TVA"
+    if pays != conf["marche_revente"]:
+        detail["immatriculation"] = conf["frais_immatriculation_eur"] + (conf["frais_ffve_eur"] if collection else 0)
+    if a.get("conduite") == "droite":
+        detail["adaptation_conduite_droite"] = conf["adaptation_conduite_droite_eur"]
+    provision = (fiche or {}).get("provision_eur", 2000)
+    codes = {x["code"] for x in a.get("_alertes", [])}
+    provision += sum(v for c, v in SURCOUTS.items() if c in codes)
+    detail["provision_remise_en_etat"] = provision
+    total = sum(v for k, v in detail.items() if isinstance(v, (int, float)))
+    return round(total), detail
+
+
+def evaluer_tout(con, fiches, conf):
+    par_id = {f["id"]: f for f in fiches}
+    toutes = lignes(con)
+    for a in toutes:
+        fiche = par_id.get(a.get("modele_id"))
+        valeur, base = valeur_marche(a, toutes, fiche, conf)
+        alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
+        verif = con.execute("SELECT alertes FROM verifications WHERE annonce_id=? ORDER BY id DESC LIMIT 1", (a["id"],)).fetchone()
+        if verif:
+            alertes += json.loads(verif[0] or "[]")
+        a["_alertes"] = alertes
+        cout, detail = cout_rendu(a, fiche, conf)
+        revente = valeur
+        if valeur and a.get("conduite") == "droite" and conf["marche_revente"] == "FR":
+            revente = round(valeur * (1 - conf["decote_conduite_droite"]))
+            detail["note_revente"] = f"décote conduite à droite de {conf['decote_conduite_droite']:.0%} appliquée à la revente en France"
+        if revente and any(x["code"] == "modifiee" for x in alertes):
+            revente = round(revente * 0.75)
+            detail["note_revente"] = (detail.get("note_revente", "") + " ; décote de 25 % : voiture modifiée, moins recherchée par les collectionneurs").strip(" ;")
+        marge = round(revente - cout) if revente else None
+
+        risque = sum(x["poids"] for x in alertes) - sum(f["bonus"] for f in forts)
+        risque = max(0, min(100, risque))
+        if marge is not None and cout:
+            opp = 50 + 120 * (marge / cout) + ((fiche or {}).get("demande", 3) - 3) * 5
+            if base and base.startswith("repère"):
+                opp = min(opp, 70)  # estimation fragile : jamais « excellente » sans annonces comparables
+                base += " · confiance faible, ajoute des annonces de ce modèle"
+            opp = round(max(0, min(100, opp)))
+        else:
+            opp = None
+        if any(x["gravite"] == "bloquant" for x in alertes) or a.get("statut") == "ecartee":
+            verdict = "ecarter"
+        elif risque >= 50:
+            verdict = "prudence"
+        elif opp is None:
+            verdict = "a-estimer"
+        elif opp >= 60 and risque < 30:
+            verdict = "a-creuser"
+        elif opp < 40:
+            verdict = "trop-cher"
+        else:
+            verdict = "neutre"
+        con.execute("""UPDATE annonces SET valeur_marche_eur=?, base_valeur=?, cout_rendu_eur=?, detail_cout=?,
+                       marge_eur=?, score_opportunite=?, score_risque=?, verdict=?, alertes=?, points_forts=? WHERE id=?""",
+                    (revente, base, cout, json.dumps(detail, ensure_ascii=False), marge, opp, risque, verdict,
+                     json.dumps(alertes, ensure_ascii=False), json.dumps(forts, ensure_ascii=False), a["id"]))
+    con.commit()
+    return len(toutes)

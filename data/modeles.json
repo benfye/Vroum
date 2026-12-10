@@ -1,0 +1,1713 @@
+{
+ "_avertissement": "Fiches = synthèse de guides d'achat et de connaissances générales (décembre 2026). Les lignes 'source' sont vérifiées ; le reste est à confirmer auprès du club du modèle ou d'un spécialiste avant un achat important. Les provisions de remise en état sont des hypothèses de travail à ajuster.",
+ "modeles": [
+  {
+   "id": "honda-prelude",
+   "nom": "Honda Prelude",
+   "motifs": [
+    "prelude"
+   ],
+   "annees": [
+    1987,
+    2001
+   ],
+   "generations": "3e gén. BA4/BA5 (1987-91), 4e gén. BB1/BB4 (1992-96), 5e gén. BB6/BB8 (1997-2001)",
+   "versions": [
+    {
+     "cle": "vtec",
+     "motif": "vtec|vti|h22|2\\.2",
+     "bonus": 0.25,
+     "nom": "2.2 VTEC (H22)"
+    },
+    {
+     "cle": "4ws",
+     "motif": "4ws|4 ?roues directrices|4 ?wheel ?steer",
+     "bonus": 0.05,
+     "nom": "4WS"
+    },
+    {
+     "cle": "type-s",
+     "motif": "type ?s\\b|atts",
+     "bonus": 0.3,
+     "nom": "Type S / ATTS"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 2000,
+   "prix_repere": {
+    "valeur": 9033,
+    "devise": "GBP",
+    "note": "médiane des ventes aux enchères depuis 2020, toutes générations",
+    "source": "https://www.theclassicvaluer.com/cars/Honda/Prelude"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "4WS (roues arrière directrices) : crémaillère arrière grippée ou qui fuit ; pièces rares et chères. Tester en manœuvre, regarder les soufflets arrière."
+    },
+    {
+     "gravite": "important",
+     "texte": "H22 (VTEC) : consommation d'huile (chemises FRM), à mesurer ; fuites au joint du solénoïde VTEC et à l'allumeur."
+    },
+    {
+     "gravite": "important",
+     "texte": "Allumeur (module d'allumage) qui lâche à chaud : calage ou ratés."
+    },
+    {
+     "gravite": "important",
+     "texte": "Courroie de distribution + courroie d'arbres d'équilibrage : facture de la dernière (environ tous les 100 000 km / 6 ans). Moteur à interférence."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Boîte auto de 5e gén. fragile ; préférer la manuelle (plus recherchée)."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "3e gén. : moteurs de phares escamotables."
+    }
+   ],
+   "rouille": [
+    "arches de roues arrière",
+    "bas de caisse",
+    "berceau arrière",
+    "écoulements du toit ouvrant"
+   ],
+   "a_verifier": [
+    "Code châssis (BB1 = 4WS, BB4 = 2 roues directrices ; BB6 = SiR, BB8 = 4WS)",
+    "Niveau d'huile et fumée bleue à l'accélération",
+    "Bruits ou jeu en braquant à basse vitesse (4WS)",
+    "Moteur d'origine non remplacé par un swap"
+   ],
+   "sources": [
+    "https://www.jdmbuysell.com/learn/honda/prelude/"
+   ],
+   "recherche": "honda prelude"
+  },
+  {
+   "id": "honda-crx",
+   "nom": "Honda CRX / CRX del Sol",
+   "motifs": [
+    "crx",
+    "cr-x",
+    "del ?sol"
+   ],
+   "annees": [
+    1987,
+    1998
+   ],
+   "generations": "CRX 2e gén. ED9/EE8 (1987-91), CRX del Sol (1992-98)",
+   "versions": [
+    {
+     "cle": "vtec",
+     "motif": "vtec|vti|1\\.6 ?16|b16",
+     "bonus": 0.3,
+     "nom": "1.6 VTi / B16"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 1800,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Rouille structurelle très fréquente (bas de caisse, arches arrière, plancher)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Très souvent modifiée (swap moteur, rabaissée) : les collectionneurs veulent l'origine."
+    },
+    {
+     "gravite": "important",
+     "texte": "Del Sol : toit targa qui fuit, mécanisme électrique (Transtop) en panne."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Distribution à faire si pas de facture."
+    }
+   ],
+   "rouille": [
+    "bas de caisse",
+    "arches arrière",
+    "plancher",
+    "trappe d'essence"
+   ],
+   "a_verifier": [
+    "Numéro moteur cohérent avec la carte grise",
+    "Compression",
+    "Absence de traces de choc ou de piste"
+   ],
+   "sources": [],
+   "recherche": "honda (crx,cr-x,del sol)"
+  },
+  {
+   "id": "honda-civic-sport",
+   "nom": "Honda Civic VTi / Type R (EG/EK)",
+   "motifs": [
+    "civic.{0,20}(vti|type ?r|ek9|ek4|eg6|eg9|sir)",
+    "(vti|type ?r|ek9|eg6).{0,20}civic"
+   ],
+   "annees": [
+    1991,
+    2001
+   ],
+   "generations": "EG (1991-95), EK (1996-2000, Type R EK9 au Japon)",
+   "versions": [
+    {
+     "cle": "type-r",
+     "motif": "type ?r|ek9",
+     "bonus": 0.8,
+     "nom": "Type R EK9"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 1800,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Vols et voitures reconstruites à partir de plusieurs épaves : vérifier VIN châssis, moteur et carte grise."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille des arches arrière (rebords) et des bas de caisse."
+    },
+    {
+     "gravite": "important",
+     "texte": "Synchros de 2e/3e usés (craquements au passage)."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Consommation d'huile B16/B18 à surveiller."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse",
+    "hayon"
+   ],
+   "a_verifier": [
+    "Import Japon (EK9) : papiers d'import et date de 1re mise en circulation",
+    "État d'origine (jantes, sièges Recaro, volant)"
+   ],
+   "sources": [],
+   "recherche": "honda civic (vti,type r,ek9,eg6,sir)"
+  },
+  {
+   "id": "honda-integra-dc2",
+   "nom": "Honda Integra Type R (DC2)",
+   "motifs": [
+    "integra"
+   ],
+   "annees": [
+    1994,
+    2001
+   ],
+   "generations": "DC2 (1995-2001), Type R UK à partir de 1998",
+   "versions": [
+    {
+     "cle": "type-r",
+     "motif": "type ?r|dc2",
+     "bonus": 0.6,
+     "nom": "Type R"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 2500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Voiture très volée et très souvent reconstruite : historique et VIN obligatoires."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille des arches arrière, rapide sur les imports japonais exposés au sel."
+    },
+    {
+     "gravite": "important",
+     "texte": "Synchros de boîte, rotules et silentblocs fatigués sur voitures de piste."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse"
+   ],
+   "a_verifier": [
+    "UK (1998+) ou import Japon (96 spec) : la cote diffère",
+    "Pièces d'origine conservées"
+   ],
+   "sources": [],
+   "recherche": "honda integra"
+  },
+  {
+   "id": "honda-nsx",
+   "nom": "Honda NSX (NA1)",
+   "motifs": [
+    "nsx"
+   ],
+   "annees": [
+    1990,
+    2005
+   ],
+   "generations": "NA1 (1990-97), NA2 (1997-2005)",
+   "versions": [],
+   "demande": 5,
+   "provision_eur": 6000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Écran de climatisation et pièces électroniques difficiles à trouver."
+    },
+    {
+     "gravite": "important",
+     "texte": "Distribution du V6 C30/C32 (courroie) coûteuse ; facture exigée."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Châssis aluminium : réparation de choc complexe, demander les photos du dessous."
+    }
+   ],
+   "rouille": [
+    "faible (aluminium), mais corrosion galvanique possible autour des fixations"
+   ],
+   "a_verifier": [
+    "Historique complet chez Honda",
+    "Inspection par un spécialiste avant achat (voiture chère)"
+   ],
+   "sources": [],
+   "recherche": "honda nsx"
+  },
+  {
+   "id": "mercedes-190",
+   "nom": "Mercedes 190 (W201)",
+   "motifs": [
+    "\\b190 ?e\\b",
+    "\\b190 ?d\\b",
+    "w ?201",
+    "mercedes.{0,15}\\b190\\b",
+    "\\b190\\b.{0,15}mercedes"
+   ],
+   "annees": [
+    1982,
+    1993
+   ],
+   "generations": "1re série (1982-88), 2e série restylée (sept. 1988-93, meilleure protection anticorrosion)",
+   "versions": [
+    {
+     "cle": "evo",
+     "motif": "evo(lution)?\\b",
+     "bonus": 8.0,
+     "nom": "Evolution I / II (homologation)"
+    },
+    {
+     "cle": "16v",
+     "motif": "2\\.3[- ]?16|2\\.5[- ]?16|16v|16 ?s\\b|cosworth",
+     "bonus": 2.0,
+     "nom": "2.3-16 / 2.5-16 (Cosworth)"
+    },
+    {
+     "cle": "2.6",
+     "motif": "2\\.6|2,6|six|6 ?cyl",
+     "bonus": 0.2,
+     "nom": "2.6 six cylindres"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 2000,
+   "prix_repere": {
+    "valeur": 7500,
+    "devise": "EUR",
+    "note": "Europe, état 3 : 2.0 et 2.3 berlines 5 000 à 10 000 € ; 2.3-16 et 2.5-16 à partir de 30 000 € environ (médiane enchères 2.3-16 : 19 116 £)",
+    "source": "https://www.classic-trader.com/en/magazine/mercedes-benz-190-w201-buying-guide"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "2.3-16 : chaîne de distribution simple rangée qui s'allonge ; casse = moteur détruit. Demander si elle a été remplacée par une double rangée."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille aux points de levage avant et aux ailes arrière (surtout 1re série)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Usure précoce des biellettes et du boîtier de direction (jeu au volant)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Moteurs M102/M103 : guides et tendeur de chaîne, joint de culasse du 2.6 qui suinte l'huile."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Injection KE-Jetronic : relais de pompe à essence (OVP) et doseur, démarrage difficile à chaud."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Fuites d'huile de boîte manuelle, sièges affaissés sur les premières années."
+    }
+   ],
+   "rouille": [
+    "points de levage avant",
+    "ailes et arches arrière",
+    "support de batterie",
+    "bas de portes",
+    "encadrement du toit ouvrant"
+   ],
+   "a_verifier": [
+    "1re ou 2e série (après septembre 1988, préférable)",
+    "Jeu dans la direction",
+    "Bruit de chaîne au démarrage à froid",
+    "16 soupapes : authenticité (code moteur M102.983 ou M102.990) et suspension arrière autonivelante"
+   ],
+   "sources": [
+    "https://www.classic-trader.com/en/magazine/mercedes-benz-190-w201-buying-guide",
+    "https://www.theclassicvaluer.com/cars/mercedes-benz/(w201)-190-e-2.3-16"
+   ],
+   "recherche": "mercedes (190e,190 e,190d,w201)"
+  },
+  {
+   "id": "mercedes-w124",
+   "nom": "Mercedes Classe E / 200-300 (W124, C124, A124, S124)",
+   "motifs": [
+    "w ?124",
+    "c ?124",
+    "a ?124",
+    "s ?124",
+    "500 ?e\\b",
+    "e ?500",
+    "mercedes.{0,20}\\b(200|220|230|250|260|280|300|320) ?(e|ce|te|d|td|ce-24|e-24)\\b",
+    "mercedes.{0,20}\\be ?(200|220|250|280|300|320|36)\\b"
+   ],
+   "annees": [
+    1985,
+    1997
+   ],
+   "generations": "1985-89, restylage 1989, Classe E 1993-96",
+   "versions": [
+    {
+     "cle": "500e",
+     "motif": "500 ?e\\b|e ?500|e ?60",
+     "bonus": 2.5,
+     "nom": "500 E / E 500"
+    },
+    {
+     "cle": "coupe-cabrio",
+     "motif": "coup[ée]|cabrio|ce\\b|c ?124|a ?124",
+     "bonus": 0.6,
+     "nom": "Coupé / Cabriolet"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 2000,
+   "prix_repere": {
+    "valeur": 8747,
+    "devise": "GBP",
+    "note": "médiane enchères E 320 depuis 2020 ; 500 E : médiane 30 753 £",
+    "source": "https://www.theclassicvaluer.com/cars/Mercedes-Benz/(W124)-E-320"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Faisceau moteur à isolant biodégradable (environ 1993-1995, moteurs M104/M119) : l'isolant s'effrite, risque de pannes et de court-circuit. Faisceau à remplacer s'il n'a pas été fait."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille : points de levage, arches de roues, coupelles de ressorts arrière, bas des portes sous les joints, bac de batterie."
+    },
+    {
+     "gravite": "important",
+     "texte": "M104 (E 280/320) : fuite d'huile au joint de culasse."
+    },
+    {
+     "gravite": "important",
+     "texte": "Cabriolet A124 : hydraulique de capote (vérins, pompe) qui fuit, chère."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Diesel OM603 (3.0/3.5) : fissures de culasse ; OM602 très robuste."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Break : suspension arrière autonivelante (sphères)."
+    }
+   ],
+   "rouille": [
+    "points de levage",
+    "arches avant et arrière",
+    "coupelles de ressorts arrière",
+    "bas des portes",
+    "bac de batterie",
+    "lèvre du coffre"
+   ],
+   "a_verifier": [
+    "Date de fabrication (faisceau biodégradable 93-95)",
+    "Capote complète sur un cycle (cabriolet)",
+    "500 E : historique très complet et inspection par un spécialiste"
+   ],
+   "sources": [
+    "https://www.theclassicvaluer.com/cars/mercedes-benz/%28w124%29-500-e"
+   ],
+   "recherche": "mercedes (w124,c124,a124,s124,500e,e500)"
+  },
+  {
+   "id": "mercedes-sl-r129",
+   "nom": "Mercedes SL (R129)",
+   "motifs": [
+    "r ?129",
+    "\\b(300|500|600) ?sl\\b",
+    "\\bsl ?(280|300|320|500|600)\\b"
+   ],
+   "annees": [
+    1989,
+    2001
+   ],
+   "generations": "1989-2001",
+   "versions": [],
+   "demande": 4,
+   "provision_eur": 3500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Hydraulique de capote (vérins et durites) : fuites fréquentes, réparation chère."
+    },
+    {
+     "gravite": "important",
+     "texte": "Faisceau biodégradable (environ 1993-1995) sur M104/M119."
+    },
+    {
+     "gravite": "important",
+     "texte": "600 SL (V12 M120) : entretien très coûteux, à réserver aux connaisseurs."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Hard-top présent ou non : forte influence sur le prix."
+    }
+   ],
+   "rouille": [
+    "points de levage",
+    "bas de caisse",
+    "contour de coffre"
+   ],
+   "a_verifier": [
+    "Cycle complet de capote",
+    "Présence du hard-top et de son support",
+    "Faisceau moteur"
+   ],
+   "sources": [],
+   "recherche": "mercedes (r129,sl500,sl320,sl280,sl600,300sl,500sl)"
+  },
+  {
+   "id": "bmw-e30",
+   "nom": "BMW Série 3 (E30)",
+   "motifs": [
+    "e ?30\\b",
+    "bmw.{0,15}\\b(316|318|320|323|324|325)i?s?\\b",
+    "\\bm3\\b.{0,15}e ?30"
+   ],
+   "annees": [
+    1982,
+    1994
+   ],
+   "generations": "1982-87 (pare-chocs chromés), 1987-94 (pare-chocs plastique)",
+   "versions": [
+    {
+     "cle": "m3",
+     "motif": "\\bm3\\b",
+     "bonus": 4.0,
+     "nom": "M3 (S14)"
+    },
+    {
+     "cle": "325i",
+     "motif": "325 ?i|325ix|cabrio|touring",
+     "bonus": 0.35,
+     "nom": "325i / cabrio / touring"
+    },
+    {
+     "cle": "318is",
+     "motif": "318 ?is",
+     "bonus": 0.2,
+     "nom": "318is"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 2500,
+   "prix_repere": {
+    "valeur": 12520,
+    "devise": "GBP",
+    "note": "médiane enchères 325i depuis 2020",
+    "source": "https://www.theclassicvaluer.com/cars/BMW/3-Series-(E30)-325i"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Moteur M20 (320i/325i) : courroie de distribution à changer tous les 4 ans environ, moteur à interférence ; culasses qui se fissurent."
+    },
+    {
+     "gravite": "critique",
+     "texte": "Fausses M3 et fausses 325i (répliques à partir de 316/318) : vérifier VIN et code moteur."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille : arches avant et arrière, bas de caisse, points de levage, bac de batterie dans le coffre (325i), baie de pare-brise, contour du toit ouvrant."
+    },
+    {
+     "gravite": "important",
+     "texte": "M40 (316i/318i après 1988) : usure de l'arbre à cames et de la courroie."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Silentblocs de bras arrière et de pont fatigués."
+    }
+   ],
+   "rouille": [
+    "arches avant et arrière",
+    "bas de caisse",
+    "points de levage",
+    "bac de batterie (coffre)",
+    "baie de pare-brise",
+    "contour de toit ouvrant",
+    "jupe avant"
+   ],
+   "a_verifier": [
+    "Facture de courroie de distribution",
+    "Code VIN et moteur (M20B25 pour une 325i)",
+    "Pas de modification lourde (drift)"
+   ],
+   "sources": [
+    "https://www.theclassicvaluer.com/cars/BMW/3-Series-(E30)-325i"
+   ],
+   "recherche": "bmw e30"
+  },
+  {
+   "id": "bmw-e36",
+   "nom": "BMW Série 3 (E36) / M3",
+   "motifs": [
+    "e ?36\\b",
+    "bmw.{0,15}\\b(318is|318ti|323i|328i|m3)\\b"
+   ],
+   "annees": [
+    1990,
+    2000
+   ],
+   "generations": "1990-2000",
+   "versions": [
+    {
+     "cle": "m3",
+     "motif": "\\bm3\\b",
+     "bonus": 1.5,
+     "nom": "M3 3.0 / 3.2"
+    },
+    {
+     "cle": "328i",
+     "motif": "328|cabrio",
+     "bonus": 0.2,
+     "nom": "328i / cabrio"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 2000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Fixations du berceau arrière qui fissurent le plancher (M3, 328i surtout)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Circuit de refroidissement (pompe à eau à turbine plastique, radiateur, vase) : surchauffe et culasse voilée."
+    },
+    {
+     "gravite": "important",
+     "texte": "VANOS qui claque (M50TU/M52), et VANOS du M3 3.2 (S50B32) coûteux."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Lève-vitres et faisceau de hayon/coffre."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "points de levage",
+    "bas des portes"
+   ],
+   "a_verifier": [
+    "Plancher autour des fixations de berceau arrière",
+    "Facture de refroidissement",
+    "M3 européenne d'origine (pas une 328i rebadgée)"
+   ],
+   "sources": [],
+   "recherche": "bmw e36"
+  },
+  {
+   "id": "bmw-e34",
+   "nom": "BMW Série 5 (E34) / M5",
+   "motifs": [
+    "e ?34\\b",
+    "bmw.{0,15}\\b(520|525|530|535|540)i\\b",
+    "\\bm5\\b.{0,15}e ?34"
+   ],
+   "annees": [
+    1988,
+    1996
+   ],
+   "generations": "1988-1996",
+   "versions": [
+    {
+     "cle": "m5",
+     "motif": "\\bm5\\b",
+     "bonus": 2.5,
+     "nom": "M5 (S38)"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 2500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "V8 M60 (530i/540i, environ 1992-96) : chemises Nikasil attaquées par le soufre, perte de compression. Test de compression obligatoire."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille : arches arrière, bas des portes, points de levage, coupelles avant."
+    },
+    {
+     "gravite": "important",
+     "texte": "M5 S38 : entretien et pièces très coûteux."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Refroidissement du M50 et boîtes automatiques fatiguées."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas des portes",
+    "points de levage",
+    "coupelles avant"
+   ],
+   "a_verifier": [
+    "Test de compression des V8",
+    "Facture de refroidissement"
+   ],
+   "sources": [],
+   "recherche": "bmw e34"
+  },
+  {
+   "id": "mazda-mx5-na",
+   "nom": "Mazda MX-5 NA / Eunos Roadster",
+   "motifs": [
+    "mx-?5",
+    "eunos",
+    "miata"
+   ],
+   "annees": [
+    1989,
+    1998
+   ],
+   "generations": "NA 1.6 (1989-), 1.8 (1993-98)",
+   "versions": [],
+   "demande": 4,
+   "provision_eur": 1500,
+   "prix_repere": {
+    "valeur": 9126,
+    "devise": "GBP",
+    "note": "médiane enchères depuis 2020",
+    "source": "https://www.theclassicvaluer.com/cars/Mazda/MX-5-NA"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Rouille des bas de caisse (écoulements bouchés) et de l'avant des arches arrière : souvent cachée sous des cache-bas de caisse."
+    },
+    {
+     "gravite": "important",
+     "texte": "1.6 jusqu'à mi-1991 (vilebrequin « short nose ») : poulie de vilebrequin qui prend du jeu, peut détruire le vilebrequin."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Capote et lunette arrière plastique, poussoirs hydrauliques qui claquent à froid."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Imports japonais (Eunos) : vérifier la protection anticorrosion et les papiers d'import."
+    }
+   ],
+   "rouille": [
+    "bas de caisse",
+    "avant des arches arrière",
+    "longerons avant",
+    "plancher"
+   ],
+   "a_verifier": [
+    "Retirer les cache-bas de caisse si possible",
+    "Poulie de vilebrequin (oscillation au ralenti)",
+    "Écoulements de capote"
+   ],
+   "sources": [
+    "https://www.hagerty.co.uk/articles/buyers-guide-mazda-mx-5-mk1-1989-1998/",
+    "https://classicsworld.co.uk/guides/mazda-mx-5-mk1-buyers-guide/"
+   ],
+   "recherche": "(mazda mx5,mazda mx-5,eunos roadster)"
+  },
+  {
+   "id": "mazda-rx7-fd",
+   "nom": "Mazda RX-7 (FD)",
+   "motifs": [
+    "rx-?7"
+   ],
+   "annees": [
+    1985,
+    2002
+   ],
+   "generations": "FC (1985-92), FD (1992-2002)",
+   "versions": [
+    {
+     "cle": "fd",
+     "motif": "\\bfd\\b|fd3s|1993|1994|1995|1996|1997|1998|1999|2000|2001|2002",
+     "bonus": 1.0,
+     "nom": "FD"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 5000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Moteur rotatif 13B : segments d'apex usés. Test de compression rotatif obligatoire avant achat."
+    },
+    {
+     "gravite": "important",
+     "texte": "Biturbo séquentiel et réseau de durites de dépression complexes, surchauffe."
+    },
+    {
+     "gravite": "important",
+     "texte": "Très souvent modifiée ; les voitures d'origine valent bien plus."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse"
+   ],
+   "a_verifier": [
+    "Compression rotor par rotor",
+    "Fumée et consommation d'huile",
+    "Import Japon : papiers et kilométrage justifié"
+   ],
+   "sources": [],
+   "recherche": "mazda rx7"
+  },
+  {
+   "id": "toyota-mr2-sw20",
+   "nom": "Toyota MR2 (SW20)",
+   "motifs": [
+    "mr2",
+    "mr-2",
+    "sw20"
+   ],
+   "annees": [
+    1989,
+    1999
+   ],
+   "generations": "SW20 (1989-99), révisions 1 à 5",
+   "versions": [
+    {
+     "cle": "turbo",
+     "motif": "turbo|gt-?s|3s-?gte",
+     "bonus": 0.4,
+     "nom": "Turbo"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 2000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Boîte du Turbo (E153) : synchros et différentiel fragiles."
+    },
+    {
+     "gravite": "important",
+     "texte": "Toit en T (T-bar) qui fuit, rouille aux arches arrière et bas de caisse."
+    },
+    {
+     "gravite": "important",
+     "texte": "Imports japonais nombreux : kilométrage à justifier."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Premières versions (rév. 1) plus pointues de comportement."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse",
+    "dessous du coffre avant"
+   ],
+   "a_verifier": [
+    "Révision (année)",
+    "Turbo : fumée, sifflement",
+    "Joints de toit en T"
+   ],
+   "sources": [],
+   "recherche": "toyota mr2"
+  },
+  {
+   "id": "toyota-supra-mk4",
+   "nom": "Toyota Supra (A80)",
+   "motifs": [
+    "supra"
+   ],
+   "annees": [
+    1986,
+    2002
+   ],
+   "generations": "A70 (1986-93), A80 (1993-2002)",
+   "versions": [
+    {
+     "cle": "a80-tt",
+     "motif": "a80|mk ?iv|mk ?4|twin ?turbo|2jz-?gte|rz",
+     "bonus": 2.0,
+     "nom": "A80 biturbo"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 4000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Majorité des A80 modifiées ou préparées ; les voitures d'origine valent beaucoup plus. Attention aux atmosphériques rebadgées Turbo."
+    },
+    {
+     "gravite": "critique",
+     "texte": "Imports japonais : compteurs reculés fréquents, demander les documents d'export japonais."
+    },
+    {
+     "gravite": "important",
+     "texte": "Accidents de piste ou de rue : vérifier la géométrie et les soudures."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse"
+   ],
+   "a_verifier": [
+    "Code châssis JZA80 et moteur 2JZ-GTE",
+    "Certificat d'export japonais (kilométrage)",
+    "Boîte V160 (6 vitesses) ou automatique"
+   ],
+   "sources": [],
+   "recherche": "toyota supra"
+  },
+  {
+   "id": "toyota-celica-gt4",
+   "nom": "Toyota Celica GT-Four",
+   "motifs": [
+    "gt-?four",
+    "gt4\\b.{0,20}celica",
+    "celica.{0,20}(gt-?four|gt4|st165|st185|st205|turbo 4wd)"
+   ],
+   "annees": [
+    1986,
+    1999
+   ],
+   "generations": "ST165 (1986-89), ST185 (1990-93), ST205 (1994-99)",
+   "versions": [
+    {
+     "cle": "st205",
+     "motif": "st205|wrc",
+     "bonus": 0.5,
+     "nom": "ST205"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 3500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Joint de culasse et refroidissement du 3S-GTE (ST185)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Turbo CT26 fatigué, viscocoupleur de différentiel central."
+    },
+    {
+     "gravite": "important",
+     "texte": "Pièces spécifiques rares (carrosserie, intérieur)."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse",
+    "coupelles d'amortisseur (ST205)"
+   ],
+   "a_verifier": [
+    "Fumée bleue, sifflement turbo",
+    "Transmission intégrale (pneus identiques)"
+   ],
+   "sources": [],
+   "recherche": "celica (gt-four,gt4)"
+  },
+  {
+   "id": "nissan-200sx",
+   "nom": "Nissan 200SX (S13/S14)",
+   "motifs": [
+    "200 ?sx",
+    "silvia",
+    "\\bs1[34]\\b"
+   ],
+   "annees": [
+    1989,
+    2000
+   ],
+   "generations": "S13 (1989-94), S14 (1994-99)",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 2500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Quasiment toutes ont été utilisées en drift : châssis tordu, soudures, moteur poussé. Une voiture d'origine est rare et chère."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille des arches arrière, bas de caisse et coupelles."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Chaîne de distribution du SR20DET bruyante, turbo T28."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse",
+    "coupelles"
+   ],
+   "a_verifier": [
+    "Traces de soudure sur le différentiel ou les longerons",
+    "Pneus usés de façon anormale",
+    "Historique d'origine"
+   ],
+   "sources": [],
+   "recherche": "nissan (200sx,silvia)"
+  },
+  {
+   "id": "peugeot-205-gti",
+   "nom": "Peugeot 205 GTI / Rallye / CTI",
+   "motifs": [
+    "205.{0,12}(gti|rallye|cti|1\\.9|1\\.6)",
+    "(gti|rallye|cti).{0,12}205"
+   ],
+   "annees": [
+    1984,
+    1994
+   ],
+   "generations": "Phase 1 (1984-87), phase 2 (1987-94)",
+   "versions": [
+    {
+     "cle": "1.9",
+     "motif": "1\\.9|1,9|130",
+     "bonus": 0.3,
+     "nom": "1.9 (130 ch)"
+    },
+    {
+     "cle": "rallye",
+     "motif": "rallye",
+     "bonus": 0.1,
+     "nom": "Rallye"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 2000,
+   "prix_repere": {
+    "valeur": 25000,
+    "devise": "EUR",
+    "note": "1.9 en bel état : 25 000 à 30 000 € selon l'état, le kilométrage et l'historique (estimation 2025)",
+    "source": "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Fausses GTI (répliques à partir de 205 XS/GT) : vérifier le type mines (20C...) et le code moteur XU9JA (1.9) ou XU5J (1.6) sur la carte grise."
+    },
+    {
+     "gravite": "important",
+     "texte": "Train arrière : roulements à aiguilles des bras qui lâchent (roues arrière qui « se couchent ») ; réfection du train à prévoir."
+    },
+    {
+     "gravite": "important",
+     "texte": "Intérieur d'origine rare (sièges, tissu), tableau de bord fendu ; les pièces d'origine font la valeur."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Joint de culasse du 1.9, faisceau électrique."
+    }
+   ],
+   "rouille": [
+    "bas de caisse",
+    "plancher sous la batterie",
+    "pieds de caisse avant",
+    "hayon"
+   ],
+   "a_verifier": [
+    "Carte grise : type mines et puissance fiscale",
+    "Peinture d'origine, kilométrage justifié",
+    "Carrossage des roues arrière"
+   ],
+   "sources": [
+    "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer",
+    "https://www.capcar.fr/blog/youngtimers-gti-sportives"
+   ],
+   "recherche": "peugeot 205 (gti,rallye,cti)"
+  },
+  {
+   "id": "peugeot-306-sport",
+   "nom": "Peugeot 306 S16 / GTI-6 / Rallye / Cabriolet",
+   "motifs": [
+    "306.{0,12}(s16|gti|rallye|cabrio|xsi)",
+    "(s16|gti-?6|rallye).{0,12}306"
+   ],
+   "annees": [
+    1993,
+    2002
+   ],
+   "generations": "Phase 1 (1993-97), phase 2 (1997-2001)",
+   "versions": [
+    {
+     "cle": "gti6",
+     "motif": "gti-?6|rallye",
+     "bonus": 0.3,
+     "nom": "GTI-6 / Rallye"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 1500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Train arrière (roulements de bras), comme la 205."
+    },
+    {
+     "gravite": "important",
+     "texte": "Souvent modifiée ou vendue sans historique."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Cabriolet : mécanisme de capote électrique."
+    }
+   ],
+   "rouille": [
+    "faible ; arches arrière à surveiller"
+   ],
+   "a_verifier": [
+    "Carrossage arrière",
+    "État d'origine (jantes, sièges)"
+   ],
+   "sources": [],
+   "recherche": "peugeot 306 (s16,gti,rallye,cabriolet)"
+  },
+  {
+   "id": "peugeot-106-sport",
+   "nom": "Peugeot 106 Rallye / XSi / GTI",
+   "motifs": [
+    "106.{0,12}(rallye|xsi|gti|s16)",
+    "(rallye|xsi).{0,12}106"
+   ],
+   "annees": [
+    1991,
+    2003
+   ],
+   "generations": "Phase 1 (1991-96), phase 2 (1996-2003)",
+   "versions": [
+    {
+     "cle": "rallye",
+     "motif": "rallye",
+     "bonus": 0.3,
+     "nom": "Rallye"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 1500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Train arrière (roulements de bras)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Beaucoup de répliques Rallye et de voitures de course de côte."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Rouille des arches arrière."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse"
+   ],
+   "a_verifier": [
+    "Type mines Rallye",
+    "Historique d'usage en compétition"
+   ],
+   "sources": [],
+   "recherche": "peugeot 106 (rallye,xsi,gti)"
+  },
+  {
+   "id": "renault-clio-sport",
+   "nom": "Renault Clio Williams / 16S",
+   "motifs": [
+    "clio.{0,12}(williams|16s|16v|baccara)",
+    "williams.{0,12}clio"
+   ],
+   "annees": [
+    1990,
+    1998
+   ],
+   "generations": "Clio 1 (1990-98)",
+   "versions": [
+    {
+     "cle": "williams",
+     "motif": "williams",
+     "bonus": 1.2,
+     "nom": "Williams"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 2000,
+   "prix_repere": {
+    "valeur": 25000,
+    "devise": "EUR",
+    "note": "Williams : fréquemment plus de 25 000 €",
+    "source": "https://www.capcar.fr/blog/youngtimers-gti-sportives"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Fausses Williams (à partir de 16S) très répandues : vérifier type mines et numéro de série."
+    },
+    {
+     "gravite": "important",
+     "texte": "Beaucoup ont roulé en compétition ou ont été accidentées puis reconstruites."
+    },
+    {
+     "gravite": "important",
+     "texte": "Moteur F7R : consommation d'huile, poussoirs, joint de culasse."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Jantes Speedline dorées d'origine à vérifier."
+    }
+   ],
+   "rouille": [
+    "faible ; plancher et arches arrière à surveiller"
+   ],
+   "a_verifier": [
+    "Type mines de la carte grise",
+    "Plaque numérotée (Williams 1)",
+    "Géométrie et traces de choc"
+   ],
+   "sources": [
+    "https://www.capcar.fr/blog/youngtimers-gti-sportives"
+   ],
+   "recherche": "clio (williams,16s)"
+  },
+  {
+   "id": "renault-5-gt-turbo",
+   "nom": "Renault 5 GT Turbo / Super 5",
+   "motifs": [
+    "(r5|super ?5|renault 5).{0,12}(gt ?turbo|gtt)",
+    "gt ?turbo.{0,12}(r5|super ?5|renault 5)"
+   ],
+   "annees": [
+    1985,
+    1991
+   ],
+   "generations": "Phase 1 (1985-87), phase 2 (1987-91)",
+   "versions": [],
+   "demande": 5,
+   "provision_eur": 2500,
+   "prix_repere": {
+    "valeur": 20000,
+    "devise": "EUR",
+    "note": "15 000 à 30 000 € selon l'état",
+    "source": "https://www.capcar.fr/blog/youngtimers-gti-sportives"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Fausses GT Turbo et voitures très modifiées (réplique facile)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Turbo Garrett T2 et moteur Cléon fragiles s'ils ont été poussés."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille : plancher, bas de caisse, baie de pare-brise."
+    }
+   ],
+   "rouille": [
+    "plancher",
+    "bas de caisse",
+    "baie de pare-brise",
+    "passages de roues"
+   ],
+   "a_verifier": [
+    "Type mines",
+    "Fumée bleue, pression de turbo",
+    "Kit carrosserie d'origine"
+   ],
+   "sources": [
+    "https://www.capcar.fr/blog/youngtimers-gti-sportives"
+   ],
+   "recherche": "(r5,super 5) gt turbo"
+  },
+  {
+   "id": "vw-golf-gti",
+   "nom": "Volkswagen Golf GTI Mk2 / Mk3 VR6",
+   "motifs": [
+    "golf.{0,15}(gti|vr6|16v|g60|rallye)",
+    "(gti|vr6).{0,15}golf"
+   ],
+   "annees": [
+    1984,
+    1998
+   ],
+   "generations": "Golf 2 (1984-91), Golf 3 (1991-97)",
+   "versions": [
+    {
+     "cle": "16v",
+     "motif": "16v|16 ?s|g60|rallye",
+     "bonus": 0.3,
+     "nom": "GTI 16v / G60 / Rallye"
+    },
+    {
+     "cle": "vr6",
+     "motif": "vr6",
+     "bonus": 0.1,
+     "nom": "VR6"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 1800,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Mk2 : rouille des passages de roues, bas de caisse, bas de portes, jupes avant et arrière, hayon."
+    },
+    {
+     "gravite": "important",
+     "texte": "VR6 : guides et chaînes de distribution, refroidissement."
+    },
+    {
+     "gravite": "important",
+     "texte": "Beaucoup de répliques GTI et de moteurs remplacés."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Injection K-Jetronic / Digifant capricieuse."
+    }
+   ],
+   "rouille": [
+    "passages de roues",
+    "bas de caisse",
+    "bas de portes",
+    "jupes",
+    "hayon"
+   ],
+   "a_verifier": [
+    "Code moteur (PL, KR, 9A pour la 16v)",
+    "Bruit de chaîne à froid (VR6)"
+   ],
+   "sources": [],
+   "recherche": "golf (gti,vr6,g60)"
+  },
+  {
+   "id": "vw-corrado",
+   "nom": "Volkswagen Corrado",
+   "motifs": [
+    "corrado"
+   ],
+   "annees": [
+    1988,
+    1995
+   ],
+   "generations": "1988-95",
+   "versions": [
+    {
+     "cle": "vr6-g60",
+     "motif": "vr6|g60",
+     "bonus": 0.2,
+     "nom": "VR6 / G60"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 2500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "G60 : compresseur G-Lader à refaire régulièrement (environ 80 000 à 100 000 km) ; demander la facture."
+    },
+    {
+     "gravite": "important",
+     "texte": "VR6 : chaînes de distribution et guides."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Becquet arrière motorisé, électricité."
+    }
+   ],
+   "rouille": [
+    "ailes avant",
+    "bas de caisse",
+    "passages de roues"
+   ],
+   "a_verifier": [
+    "Facture de réfection du G-Lader",
+    "Becquet en marche"
+   ],
+   "sources": [],
+   "recherche": "vw corrado"
+  },
+  {
+   "id": "audi-80-sport",
+   "nom": "Audi 80 Coupé / S2 / RS2",
+   "motifs": [
+    "audi.{0,15}\\b(s2|rs2|rs ?2)\\b",
+    "audi.{0,15}coup[ée].{0,15}(quattro|2\\.3|2\\.8|20v)",
+    "\\brs2\\b"
+   ],
+   "annees": [
+    1988,
+    1996
+   ],
+   "generations": "B3/B4 (1988-96)",
+   "versions": [
+    {
+     "cle": "rs2",
+     "motif": "rs ?2",
+     "bonus": 3.0,
+     "nom": "RS2 Avant"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 3000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "S2/RS2 : pièces moteur et turbo spécifiques très chères (RS2 surtout)."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Carrosserie galvanisée : rouille rare ; regarder les réparations après choc."
+    }
+   ],
+   "rouille": [
+    "faible (galvanisée)"
+   ],
+   "a_verifier": [
+    "Historique d'entretien complet",
+    "RS2 : authenticité, certificat d'origine"
+   ],
+   "sources": [],
+   "recherche": "audi (s2,rs2,80 coupe)"
+  },
+  {
+   "id": "lancia-delta-integrale",
+   "nom": "Lancia Delta HF Integrale",
+   "motifs": [
+    "integrale",
+    "delta.{0,10}hf"
+   ],
+   "annees": [
+    1987,
+    1994
+   ],
+   "generations": "8v, 16v, Evoluzione 1 et 2",
+   "versions": [
+    {
+     "cle": "evo",
+     "motif": "evo|evoluzione",
+     "bonus": 0.5,
+     "nom": "Evoluzione"
+    }
+   ],
+   "demande": 5,
+   "provision_eur": 6000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Rouille : arches arrière, baie de pare-brise, bas des portes, coupelles, plancher."
+    },
+    {
+     "gravite": "critique",
+     "texte": "Répliques à partir de Delta normales et voitures accidentées reconstruites."
+    },
+    {
+     "gravite": "important",
+     "texte": "Pièces très chères, joint de culasse, turbo."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "baie de pare-brise",
+    "bas de portes",
+    "coupelles",
+    "plancher"
+   ],
+   "a_verifier": [
+    "Inspection sur pont par un spécialiste",
+    "Numéros de châssis"
+   ],
+   "sources": [],
+   "recherche": "lancia delta integrale"
+  },
+  {
+   "id": "alfa-916",
+   "nom": "Alfa Romeo GTV / Spider (916)",
+   "motifs": [
+    "alfa.{0,15}(gtv|spider)",
+    "\\b916\\b"
+   ],
+   "annees": [
+    1995,
+    2005
+   ],
+   "generations": "Phase 1 (1995-98), phase 2 (1998-2003), phase 3",
+   "versions": [
+    {
+     "cle": "v6",
+     "motif": "v6|3\\.0|3\\.2",
+     "bonus": 0.3,
+     "nom": "V6"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 2000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "V6 Busso : courroie de distribution à respecter (casse = moteur détruit), opération coûteuse."
+    },
+    {
+     "gravite": "important",
+     "texte": "2.0 Twin Spark : variateur de calage bruyant, courroie."
+    },
+    {
+     "gravite": "important",
+     "texte": "Silentblocs des triangles avant usés."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Électricité et capote du Spider."
+    }
+   ],
+   "rouille": [
+    "faible (galvanisée)"
+   ],
+   "a_verifier": [
+    "Date et kilométrage de la dernière distribution",
+    "Bruit de variateur (TS)"
+   ],
+   "sources": [],
+   "recherche": "alfa (gtv,spider) 916"
+  },
+  {
+   "id": "volvo-850-t5",
+   "nom": "Volvo 850 T5 / T-5R / R",
+   "motifs": [
+    "850.{0,12}(t5|t-5|r\\b|turbo)",
+    "(t-?5r|850 ?r)\\b"
+   ],
+   "annees": [
+    1991,
+    1997
+   ],
+   "generations": "1991-97",
+   "versions": [
+    {
+     "cle": "t5r",
+     "motif": "t-?5r|850 ?r\\b",
+     "bonus": 0.6,
+     "nom": "T-5R / 850 R"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 1800,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Boîte automatique fragile (850 R auto notamment)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Turbo, système de recyclage des gaz de carter (PCV) bouché."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Module ABS, faisceaux."
+    }
+   ],
+   "rouille": [
+    "faible"
+   ],
+   "a_verifier": [
+    "Passages de rapports auto",
+    "Fumée, pression de turbo"
+   ],
+   "sources": [],
+   "recherche": "volvo 850 (t5,t-5r,r)"
+  },
+  {
+   "id": "porsche-944-968",
+   "nom": "Porsche 944 / 968",
+   "motifs": [
+    "\\b944\\b",
+    "\\b968\\b"
+   ],
+   "annees": [
+    1982,
+    1995
+   ],
+   "generations": "944 (1982-91), 968 (1991-95)",
+   "versions": [
+    {
+     "cle": "968",
+     "motif": "968",
+     "bonus": 0.8,
+     "nom": "968"
+    },
+    {
+     "cle": "turbo-s2",
+     "motif": "turbo|\\bs2\\b",
+     "bonus": 0.6,
+     "nom": "944 Turbo / S2"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 3000,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Courroie de distribution et courroies d'arbres d'équilibrage à changer à intervalle strict (moteur à interférence)."
+    },
+    {
+     "gravite": "important",
+     "texte": "Embrayage et volant bimasse (968) coûteux."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Carrosserie galvanisée à partir de 1986 ; les plus anciennes rouillent."
+    }
+   ],
+   "rouille": [
+    "faible à partir de 1986 ; bas de caisse et bac de batterie avant 1986"
+   ],
+   "a_verifier": [
+    "Facture de courroies",
+    "Fausses 944 Turbo"
+   ],
+   "sources": [],
+   "recherche": "porsche (944,968)"
+  },
+  {
+   "id": "subaru-impreza-gt",
+   "nom": "Subaru Impreza GT / WRX / STI (GC8)",
+   "motifs": [
+    "impreza"
+   ],
+   "annees": [
+    1993,
+    2001
+   ],
+   "generations": "GC8 (1993-2000)",
+   "versions": [
+    {
+     "cle": "sti",
+     "motif": "sti|22b|p1",
+     "bonus": 1.0,
+     "nom": "STI / P1"
+    }
+   ],
+   "demande": 4,
+   "provision_eur": 2500,
+   "prix_repere": {
+    "valeur": 19000,
+    "devise": "EUR",
+    "note": "GT Turbo : 18 000 à 20 000 € (estimation 2025)",
+    "source": "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Très souvent modifiée (reprogrammation, échappement) ; casse de pistons (ringlands) sur moteurs poussés."
+    },
+    {
+     "gravite": "important",
+     "texte": "Joint de culasse EJ20, rouille des arches arrière."
+    },
+    {
+     "gravite": "important",
+     "texte": "STI importées du Japon : kilométrage et authenticité à prouver."
+    }
+   ],
+   "rouille": [
+    "arches arrière",
+    "bas de caisse"
+   ],
+   "a_verifier": [
+    "Compression",
+    "Pièces non d'origine",
+    "Papiers d'import"
+   ],
+   "sources": [
+    "https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer"
+   ],
+   "recherche": "subaru impreza (gt,wrx,sti)"
+  },
+  {
+   "id": "autre",
+   "nom": "Autre youngtimer (hors liste)",
+   "motifs": [],
+   "annees": [
+    1980,
+    2005
+   ],
+   "generations": "",
+   "versions": [],
+   "demande": 3,
+   "provision_eur": 2000,
+   "prix_repere": null,
+   "problemes": [],
+   "rouille": [
+    "bas de caisse",
+    "passages de roues",
+    "plancher",
+    "points de levage"
+   ],
+   "a_verifier": [
+    "Historique et factures",
+    "Correspondance VIN / carte grise",
+    "Compression moteur"
+   ],
+   "sources": [],
+   "recherche": ""
+  }
+ ]
+}
