@@ -58,11 +58,47 @@ def valeur_marche(a, toutes, fiche, conf):
             r = a["km"] / median(kms)
             valeur *= max(0.85, min(1.15, 1 - 0.15 * (r - 1)))
         return round(valeur * conf["decote_negociation"], 0), base
-    rep = (fiche or {}).get("prix_repere")
-    if rep:
-        v = en_eur(rep["valeur"], rep["devise"], conf) * (1 + _bonus(fiche, cle))
-        return round(v * conf["decote_negociation"], 0), "repère de la fiche modèle (" + rep["note"] + ")"
+    valeur, note = repere(fiche, cle, conf)
+    if valeur:
+        return valeur, "repère de la fiche modèle (" + note + ")"
     return None, "pas assez de données : ajouter des annonces de ce modèle"
+
+
+def repere(fiche, version, conf):
+    """Repère de prix de la fiche : (valeur de revente en EUR, note de source) ou (None, None).
+
+    Seule source des repères, pour l'outil comme pour le site. Sur le marché français, `repere_fr`
+    (prix de revente réaliste d'un exemplaire sain à gauche, déjà prudent) passe avant `prix_repere`
+    (cote ou médiane d'enchères, à laquelle on retire la décote de négociation).
+    `version` : clé de version ou None.
+    """
+    fiche = fiche or {}
+    v = next((x for x in fiche.get("versions", []) if x["cle"] == version), None) or {}
+    bonus = v.get("bonus", 0.0)
+    if conf["marche_revente"] == "FR":
+        if v.get("repere_fr"):
+            return round(v["repere_fr"]["valeur"]), v["repere_fr"]["note"]
+        if fiche.get("repere_fr"):
+            return round(fiche["repere_fr"]["valeur"] * (1 + bonus)), fiche["repere_fr"]["note"]
+    rep = fiche.get("prix_repere")
+    if rep:
+        valeur = en_eur(rep["valeur"], rep["devise"], conf)
+        if valeur:
+            return round(valeur * (1 + bonus) * conf["decote_negociation"], 0), rep["note"]
+    return None, None
+
+
+def champ(fiche, version, nom, defaut=None):
+    """Champ de la fiche, redéfini par la version si elle le porte (repere_fr, reserve, verif_rapide)."""
+    v = next((x for x in (fiche or {}).get("versions", []) if x["cle"] == version), None) or {}
+    return v.get(nom, (fiche or {}).get(nom, defaut))
+
+
+def est_collection(a, conf, aujourdhui=None):
+    """Vrai si la voiture a l'âge du régime collection (30 ans). L'année courante ne se lit qu'ici."""
+    if not a.get("annee"):
+        return False
+    return (aujourdhui or date.today()).year - a["annee"] >= conf["age_collection"]
 
 
 def _modifiee(b):
@@ -86,8 +122,7 @@ def cout_rendu(a, fiche, conf):
     pays = a.get("pays") or "autre"
     transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
     detail = {"prix": prix, "transport": transport}
-    age = date.today().year - a["annee"] if a.get("annee") else None
-    collection = age is not None and age >= conf["age_collection"]
+    collection = est_collection(a, conf)
     if pays == "GB":
         assiette = prix + transport
         modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
@@ -98,8 +133,11 @@ def cout_rendu(a, fiche, conf):
             droits = assiette * conf["droits_douane_normal"]
             detail["taxes_import"] = round(droits + (assiette + droits) * conf["tva_import_normale"])
             detail["note_taxes"] = "moins de 30 ans ou modifiée : 10 % de droits + 20 % de TVA"
+    # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute
+    # l'attestation FFVE (collection) ou le certificat de conformité (homologation).
+    detail["immatriculation"] = conf["frais_immatriculation_eur"]
     if pays != conf["marche_revente"]:
-        detail["immatriculation"] = conf["frais_immatriculation_eur"] + (conf["frais_ffve_eur"] if collection else 0)
+        detail["homologation"] = conf["frais_ffve_eur"] if collection else conf["frais_homologation_eur"]
     if a.get("conduite") == "droite":
         detail["adaptation_conduite_droite"] = conf["adaptation_conduite_droite_eur"]
     provision = (fiche or {}).get("provision_eur", 2000)

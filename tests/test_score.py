@@ -185,19 +185,19 @@ class CoutRendu(unittest.TestCase):
 
     def test_france(self):
         total, d = self.cout()
-        self.assertEqual(total, 6250)
-        self.assertEqual(d, {"prix": 5000, "transport": 250, "provision_remise_en_etat": 1000})
+        self.assertEqual(total, 6600)
+        self.assertEqual(d, {"prix": 5000, "transport": 250, "immatriculation": 350, "provision_remise_en_etat": 1000})
 
     def test_espagne_collection(self):
         total, d = self.cout(pays="ES")
         self.assertEqual(total, 7325)
         self.assertEqual(d["transport"], 900)
-        self.assertEqual(d["immatriculation"], 425)
+        self.assertEqual(d["immatriculation"], 350)
         self.assertNotIn("taxes_import", d)
 
     def test_espagne_recente(self):
         total, d = self.cout(pays="ES", annee=2000)
-        self.assertEqual(total, 7250)
+        self.assertEqual(total, 7500)
         self.assertEqual(d["immatriculation"], 350)
 
     def test_gb_collection(self):
@@ -205,7 +205,7 @@ class CoutRendu(unittest.TestCase):
         self.assertEqual(d["transport"], 1200)
         self.assertEqual(d["taxes_import"], 616)
         self.assertIn("5,5", d["note_taxes"])
-        self.assertEqual(d["immatriculation"], 425)
+        self.assertEqual(d["immatriculation"], 350)
         self.assertEqual(d["adaptation_conduite_droite"], 300)
         self.assertEqual(total, 13541)
 
@@ -214,7 +214,7 @@ class CoutRendu(unittest.TestCase):
         self.assertEqual(d["taxes_import"], 3584)
         self.assertIn("10 %", d["note_taxes"])
         self.assertEqual(d["immatriculation"], 350)
-        self.assertEqual(total, 16434)
+        self.assertEqual(total, 16684)
 
     def test_gb_seuil_30_ans(self):
         self.assertEqual(self.cout(pays="GB", prix_eur=10000, annee=1995)[1]["taxes_import"], 616)
@@ -234,7 +234,7 @@ class CoutRendu(unittest.TestCase):
     def test_conduite_droite_hors_gb(self):
         total, d = self.cout(conduite="droite")
         self.assertEqual(d["adaptation_conduite_droite"], 300)
-        self.assertEqual(total, 6550)
+        self.assertEqual(total, 6900)
 
     def test_conduite_gauche_sans_adaptation(self):
         self.assertNotIn("adaptation_conduite_droite", self.cout(pays="GB")[1])
@@ -242,7 +242,7 @@ class CoutRendu(unittest.TestCase):
     def test_provision_par_defaut(self):
         total, d = self.cout(fiche=None)
         self.assertEqual(d["provision_remise_en_etat"], 2000)
-        self.assertEqual(total, 7250)
+        self.assertEqual(total, 7600)
 
     def test_surcouts(self):
         attendus = {"non-roulante": 4000, "joint-culasse": 2500, "rouille": 2000, "accident": 2000,
@@ -254,21 +254,21 @@ class CoutRendu(unittest.TestCase):
     def test_surcouts_cumules(self):
         total, d = self.cout(_alertes=[{"code": "rouille"}, {"code": "joint-culasse"}, {"code": "rouille"}])
         self.assertEqual(d["provision_remise_en_etat"], 3500)
-        self.assertEqual(total, 8750)
+        self.assertEqual(total, 9100)
 
     def test_pays_inconnu(self):
         for pays in ("DE", None):
             with self.subTest(pays=pays):
                 total, d = self.cout(pays=pays)
                 self.assertEqual(d["transport"], 1500)
-                self.assertEqual(d["immatriculation"], 425)
+                self.assertEqual(d["immatriculation"], 350)
                 self.assertNotIn("taxes_import", d)
                 self.assertEqual(total, 7925)
 
     def test_prix_absent(self):
         total, d = self.cout(prix_eur=None)
         self.assertEqual(d["prix"], 0)
-        self.assertEqual(total, 1250)
+        self.assertEqual(total, 1600)
 
 
 class Evaluation(unittest.TestCase):
@@ -310,9 +310,9 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(r["codes"], [])
         self.assertEqual(r["base_valeur"], "médiane de 4 annonces comparables (conduite à gauche)")
         self.assertEqual(r["valeur_marche_eur"], 9200)
-        self.assertEqual(r["cout_rendu_eur"], 7750)
-        self.assertEqual(r["marge_eur"], 1450)
-        self.assertEqual(r["score_opportunite"], 72)
+        self.assertEqual(r["cout_rendu_eur"], 8100)
+        self.assertEqual(r["marge_eur"], 1100)
+        self.assertEqual(r["score_opportunite"], 66)
         self.assertEqual(r["score_risque"], 0)
         self.assertEqual(r["verdict"], "a-creuser")
         self.assertNotIn("note_revente", r["detail_cout"])
@@ -320,26 +320,26 @@ class Evaluation(unittest.TestCase):
     def test_neutre(self):
         self.marche()
         r = self.evaluer(self.ajouter(8000))
-        self.assertEqual(r["marge_eur"], -50)
-        self.assertEqual(r["score_opportunite"], 49)
+        self.assertEqual(r["marge_eur"], -400)
+        self.assertEqual(r["score_opportunite"], 45)
         self.assertEqual(r["verdict"], "neutre")
 
     def test_trop_cher(self):
         self.marche()
         r = self.evaluer(self.ajouter(12000))
-        self.assertEqual(r["marge_eur"], -4050)
-        self.assertEqual(r["score_opportunite"], 13)
+        self.assertEqual(r["marge_eur"], -4400)
+        self.assertEqual(r["score_opportunite"], 11)
         self.assertEqual(r["verdict"], "trop-cher")
 
     def test_opportunite_bornee(self):
         self.marche()
-        self.assertEqual(self.evaluer(self.ajouter(5000))["score_opportunite"], 100)
+        self.assertEqual(self.evaluer(self.ajouter(5000))["score_opportunite"], 97)
         self.assertEqual(self.evaluer(self.ajouter(40000))["score_opportunite"], 0)
 
     def test_demande_du_modele(self):
         self.marche()
         aid = self.ajouter(8000)
-        for demande, opp, verdict in ((5, 59, "neutre"), (2, 44, "neutre"), (1, 39, "trop-cher")):
+        for demande, opp, verdict in ((5, 55, "neutre"), (2, 40, "neutre"), (1, 35, "trop-cher")):
             with self.subTest(demande=demande):
                 r = self.evaluer(aid, fiche=dict(FICHE, demande=demande))
                 self.assertEqual((r["score_opportunite"], r["verdict"]), (opp, verdict))
@@ -349,7 +349,7 @@ class Evaluation(unittest.TestCase):
         self.assertIsNone(r["valeur_marche_eur"])
         self.assertIsNone(r["marge_eur"])
         self.assertIsNone(r["score_opportunite"])
-        self.assertEqual(r["cout_rendu_eur"], 7250)
+        self.assertEqual(r["cout_rendu_eur"], 7600)
         self.assertEqual(r["score_risque"], 0)
         self.assertEqual(r["verdict"], "a-estimer")
 
@@ -370,11 +370,11 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(r["codes"], ["modifiee"])
         self.assertEqual(r["valeur_marche_eur"], 6900)
         self.assertIn("décote de 25 %", r["detail_cout"]["note_revente"])
-        self.assertEqual(r["cout_rendu_eur"], 6250)
-        self.assertEqual(r["marge_eur"], 650)
-        self.assertEqual(r["score_opportunite"], 62)
+        self.assertEqual(r["cout_rendu_eur"], 6600)
+        self.assertEqual(r["marge_eur"], 300)
+        self.assertEqual(r["score_opportunite"], 55)
         self.assertEqual(r["score_risque"], 15)
-        self.assertEqual(r["verdict"], "a-creuser")
+        self.assertEqual(r["verdict"], "neutre")
 
     def test_droite_et_modifiee(self):
         self.marche()
@@ -391,8 +391,8 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(sorted(r["codes"]), ["accident", "rouille", "urgence"])
         self.assertEqual([f["code"] for f in r["points_forts"]], ["historique"])
         self.assertEqual(r["score_risque"], 32)
-        self.assertEqual(r["cout_rendu_eur"], 8250)
-        self.assertEqual(r["score_opportunite"], 64)
+        self.assertEqual(r["cout_rendu_eur"], 8600)
+        self.assertEqual(r["score_opportunite"], 58)
         self.assertEqual(r["verdict"], "neutre")
 
     def test_risque_borne_basse(self):
@@ -414,7 +414,7 @@ class Evaluation(unittest.TestCase):
         r = self.evaluer(self.ajouter(6500, "Paiement par mandat cash."))
         self.assertEqual(r["codes"], ["paiement-douteux"])
         self.assertEqual(r["score_risque"], 60)
-        self.assertEqual(r["score_opportunite"], 72)
+        self.assertEqual(r["score_opportunite"], 66)
         self.assertEqual(r["verdict"], "ecarter")
 
     def test_ecarter_statut(self):
@@ -449,7 +449,7 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(r["valeur_marche_eur"], 9200)
         self.assertTrue(r["base_valeur"].startswith("repère de la fiche modèle (cote test)"))
         self.assertTrue(r["base_valeur"].endswith("confiance faible, ajoute des annonces de ce modèle"))
-        self.assertEqual(r["marge_eur"], 4950)
+        self.assertEqual(r["marge_eur"], 4600)
         self.assertEqual(r["score_opportunite"], 70)
         self.assertEqual(r["verdict"], "a-creuser")
 
@@ -463,7 +463,7 @@ class Evaluation(unittest.TestCase):
 
     def test_repere_sous_le_plafond(self):
         r = self.evaluer(self.ajouter(8000))
-        self.assertEqual(r["score_opportunite"], 49)
+        self.assertEqual(r["score_opportunite"], 45)
         self.assertEqual(r["verdict"], "neutre")
 
     def test_prix_bas_selon_confiance(self):
@@ -488,9 +488,9 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(r["codes"], ["mot-rouille"])
         self.assertEqual(r["score_risque"], 18)
         self.assertEqual(r["detail_cout"]["provision_remise_en_etat"], 2000)
-        self.assertEqual(r["cout_rendu_eur"], 8750)
-        self.assertEqual(r["marge_eur"], 450)
-        self.assertEqual(r["score_opportunite"], 56)
+        self.assertEqual(r["cout_rendu_eur"], 9100)
+        self.assertEqual(r["marge_eur"], 100)
+        self.assertEqual(r["score_opportunite"], 51)
         self.assertEqual(r["verdict"], "neutre")
 
     def test_verification_bloquante(self):
