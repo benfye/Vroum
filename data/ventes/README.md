@@ -30,6 +30,7 @@ Ajouter une ligne à la main dans `ventes.csv` (une vente vue sur une page publi
 6. La décote de négociation (`decote_negociation`, 0,92) reste appliquée à la revente tirée d'un repère, comme avant : marge prudente, à rediscuter puisque ce sont déjà des prix conclus.
 7. **Seuil de confiance** : un repère est « fragile » s'il repose sur moins de 5 ventes, sur des ventes britanniques ou sur des versions mélangées. Un repère fragile plafonne le score d'opportunité à 59 : il ne peut pas, à lui seul, donner le verdict « à creuser », et `site/build.py` ne l'utilise pas. Repères non fragiles au 10/12/2026 : Mercedes SL (R129) (base), BMW Série 3 (E30) (325i), Audi 80 Coupé / S2 / RS2 (rs2), Porsche 944 / 968 (turbo-s2).
 8. **Ordre des repères** (`score.repere`, revente en France) : repère de ventes non fragile, puis `repere_fr` de la fiche (prix français relevé à la main), puis repère de ventes fragile. Une fiche sans ventes garde son `prix_repere` écrit dans `data/modeles.json` s'il existe.
+9. **Kilométrage** : quand au moins 3 ventes du repère ont un kilométrage, la revente d'une annonce est ajustée de son kilométrage contre le kilométrage médian des ventes (−15 % par doublement, borné à ±15 %, même règle que pour les annonces comparables).
 
 ## Repères au 10 décembre 2026
 Entre parenthèses : nombre de ventes dans la médiane. Écart = nouveau repère contre l'ancien repère codé en dur (converti à 1 £ = 1,17 €).
@@ -69,6 +70,18 @@ Entre parenthèses : nombre de ventes dans la médiane. Écart = nouveau repère
 | Subaru Impreza GT / WRX / STI (GC8) | 9 | 0 | 19 000 € | 10 951 € (5) | −42% | dont Royaume-Uni | sti 27 294 € (3) |
 
 Sur les 8 modèles qui avaient un ancien repère et en ont un nouveau, l'écart médian est de 28% (de 3% à 42%).
+
+## Écart estimé / réel (mesuré le 10 décembre 2026)
+`python3 -m vroum_lib.ventes` met chaque vente de côté, l'estime à partir des autres ventes du modèle (kilométrage compris, comme dans `score.py`) et compare au prix réel.
+
+| Mesure | Résultat | Cible du credo |
+|---|---|---|
+| Ventes estimées | 196 | – |
+| Écart médian estimé / réel | 26 % | ±10 % |
+| Ventes estimées à ±15 % | 30 % | – |
+| Ventes estimées à ±30 % | 55 % | – |
+
+Leviers essayés sur cette mesure : ajustement du kilométrage (28 % → 26 %, gardé), majoration de 15 % des prix hors frais (25 %, non gardé : taux de frais non sourcé par maison), lignes `page` seules (31 %, 46 ventes), sans `frais = inconnu` (28 %). L'écart vient surtout de l'état de chaque voiture et du petit nombre de ventes par version, pas du calcul : d'où la fourchette (plus basse et plus haute vente) écrite dans la note de chaque repère.
 
 ## Limites connues
 - **Peu de ventes françaises** : 4 modèles seulement ont un repère de niveau « France ». Benzin.fr, Interenchères, Collecting Cars et CarJager masquent leurs prix sans compte : c'est là que se trouvent les ventes françaises manquantes, à saisir à la main.

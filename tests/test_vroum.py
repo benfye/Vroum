@@ -141,7 +141,28 @@ class VentesReelles(unittest.TestCase):
         fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
         valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
         self.assertEqual(valeur, 8280)  # 9 000 × 0,92 : la décote de négociation reste appliquée
-        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France) · " + ventes.FRAGILE + ")")
+        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base "
+                               "(France, de 9 000 à 9 000 €) · " + ventes.FRAGILE + ")")
+
+    def test_revente_ajustee_du_kilometrage(self):
+        v = [dict(_vente(p), km=k) for p, k in ((8000, 150000), (10000, 100000), (12000, 50000))]
+        fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, v, CONF))
+        self.assertEqual((fiche["prix_repere"]["mini"], fiche["prix_repere"]["maxi"], fiche["prix_repere"]["km_median"]), (8000, 12000, 100000))
+        cible = {"id": 1, "modele_id": "m", "km": 200000}
+        valeur, base = score.valeur_marche(cible, [], fiche, CONF)
+        self.assertEqual(valeur, 7820)  # 10 000 × 0,92 × 0,85 (deux fois le km médian : −15 %)
+        self.assertIn("ajustée du kilométrage (médiane des ventes : 100 000 km)", base)
+        self.assertEqual(score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)[0], 9200)  # km inconnu : pas d'ajustement
+
+    def test_ecart_estime_reel(self):
+        # une vente de côté, estimée par les autres : 3 ventes à 9 000 et une à 12 000
+        v = [_vente(9000)] * 4 + [_vente(12000)]
+        e = sorted(ventes.controle([self.FICHE], CONF, v))
+        self.assertEqual(len(e), 5)
+        self.assertEqual((e[0], e[-1]), (0, 0.25))
+        # sur le vrai fichier : garde-fou contre une dégradation du calcul (26 % mesuré le 10/12/2026)
+        from statistics import median
+        self.assertLessEqual(median(ventes.controle(FICHES, CONF)), 0.30)
 
     def test_repere_fragile_jamais_a_creuser(self):
         def verdict(n_ventes):

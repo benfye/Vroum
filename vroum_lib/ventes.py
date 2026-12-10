@@ -61,6 +61,10 @@ def _mediane_par_niveau(prix_niveaux):
     return None
 
 
+def _fourchette(r):
+    return f"de {r['mini']:,} à {r['maxi']:,} €".replace(",", " ")
+
+
 def _fragile(n, niveau):
     return n < VENTES_SOLIDES or niveau == 3
 
@@ -81,18 +85,22 @@ def repere(fiche, ventes, conf):
             continue
         prix = prix_eur_gauche(v, conf)
         if prix:
-            utiles.append((v["version_cle"], prix, _niveau(v)))
+            utiles.append((v["version_cle"], prix, _niveau(v), int(v["km"]) if v.get("km") else None))
     par_version = {}
     for cle in bonus:
-        r = _mediane_par_niveau([(p, n) for c, p, n in utiles if c == cle])
+        r = _mediane_par_niveau([(p, n) for c, p, n, _ in utiles if c == cle])
         if r:
-            par_version[cle] = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": _fragile(r[1], r[2])}
+            retenues = [(p, k) for c, p, n, k in utiles if c == cle and n <= r[2]]
+            kms = [k for _, k in retenues if k]
+            par_version[cle] = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": _fragile(r[1], r[2]),
+                                "mini": round(min(p for p, _ in retenues)), "maxi": round(max(p for p, _ in retenues)),
+                                "km_median": round(median(kms)) if len(kms) >= 3 else None}
     base = par_version.pop("base", None)
     melange = not base
     if base:
-        note = f"médiane de {base['n']} ventes réelles de la version de base ({base['niveau']})"
+        note = f"médiane de {base['n']} ventes réelles de la version de base ({base['niveau']}, {_fourchette(base)})"
     else:
-        r = _mediane_par_niveau([(p / (1 + bonus[c]), n) for c, p, n in utiles if bonus[c] <= BONUS_MAX_MELANGE])
+        r = _mediane_par_niveau([(p / (1 + bonus[c]), n) for c, p, n, _ in utiles if bonus[c] <= BONUS_MAX_MELANGE])
         if not r and par_version:
             # ni base ni mélange possible : on part de la version la mieux fournie, ramenée à la base
             cle = max(par_version, key=lambda c: par_version[c]["n"])
@@ -103,7 +111,8 @@ def repere(fiche, ventes, conf):
         base = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": True}
         note = f"médiane de {r[1]} ventes réelles toutes versions, ramenées à la version de base ({base['niveau']})"
     return {"valeur": base["valeur"], "devise": "EUR", "note": note, "source": "data/ventes/ventes.csv",
-            "n": base["n"], "niveau": base["niveau"], "melange": melange, "fragile": base["fragile"], "versions": par_version}
+            "n": base["n"], "niveau": base["niveau"], "melange": melange, "fragile": base["fragile"], "mini": base.get("mini"), "maxi": base.get("maxi"),
+            "km_median": base.get("km_median"), "versions": par_version}
 
 
 def appliquer(fiches, conf, ventes=None):
@@ -121,8 +130,51 @@ def valeur_repere(fiche, cle):
         return None, None
     v = rep.get("versions", {}).get(cle)
     if v:
-        note = f"médiane de {v['n']} ventes réelles de cette version ({v['niveau']})"
+        note = f"médiane de {v['n']} ventes réelles de cette version ({v['niveau']}, {_fourchette(v)})"
         return v["valeur"], note + (" · " + FRAGILE if v["fragile"] else "")
     b = next((x["bonus"] for x in fiche.get("versions", []) if x["cle"] == cle), 0.0)
     fragile = rep.get("fragile") or (b and "versions" in rep)  # écart de version estimé, pas mesuré
     return rep["valeur"] * (1 + b), rep["note"] + (" · " + FRAGILE if fragile else "")
+
+
+def km_repere(fiche, cle, note):
+    """Kilométrage médian des ventes derrière le repère de cette version, ou None (repère non tiré des ventes, trop peu de km)."""
+    rep = (fiche or {}).get("prix_repere") or {}
+    if "versions" not in rep or not note.startswith("médiane de"):
+        return None
+    v = rep["versions"].get(cle)
+    if v:
+        return v["km_median"]
+    return None if rep["melange"] else rep["km_median"]
+
+
+def controle(fiches, conf, ventes=None):
+    """Écart estimé / réel : chaque vente utile est estimée à partir des autres ventes du modèle (une de côté).
+
+    Renvoie la liste des écarts relatifs |estimé − réel| / réel, kilométrage pris en compte comme dans score.py.
+    """
+    from .score import facteur_km
+    ventes = charger_ventes() if ventes is None else ventes
+    ecarts = []
+    for f in fiches:
+        du_modele = [v for v in ventes if v["modele_id"] == f["id"]]
+        for i, v in enumerate(du_modele):
+            reel = None if v["atypique"] or v["date_vente"] < DEPUIS else prix_eur_gauche(v, conf)
+            if not reel:
+                continue
+            fiche = dict(f, prix_repere=repere(f, du_modele[:i] + du_modele[i + 1:], conf))
+            estime, note = valeur_repere(fiche, v["version_cle"])
+            if not estime:
+                continue
+            km_ref = km_repere(fiche, v["version_cle"], note)
+            if v.get("km") and km_ref:
+                estime *= facteur_km(int(v["km"]), km_ref)
+            ecarts.append(abs(estime - reel) / reel)
+    return ecarts
+
+
+if __name__ == "__main__":
+    from .config import DEFAUT, charger_fiches
+    e = controle(charger_fiches(), DEFAUT)
+    print(f"{len(e)} ventes estimées à partir des autres : écart médian {median(e):.0%}, "
+          f"{sum(x <= 0.15 for x in e) / len(e):.0%} à ±15 %, {sum(x <= 0.30 for x in e) / len(e):.0%} à ±30 %")
