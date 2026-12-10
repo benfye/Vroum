@@ -116,22 +116,47 @@ class Chaine(unittest.TestCase):
         self.assertEqual(score.frais_carte_grise(7, 30, conf), 206)
         conf["frais_immatriculation_eur"] = 350                       # forfait manuel prioritaire
         self.assertEqual(score.frais_carte_grise(7, 30, conf), 350)
-        conf = json.loads(json.dumps(DEFAUT))
-        an = date.today().year
-        es = {"prix_eur": 8000, "pays": "ES", "annee": an - 31, "_alertes": []}
-        _, d = score.cout_rendu(es, {"provision_eur": 0}, conf)
+        with open(os.path.join(os.path.dirname(__file__), "..", "config.example.json"), encoding="utf-8") as f:
+            exemple = json.load(f)
+        for cle, valeur in DEFAUT.items():  # une seule valeur par constante
+            if cle not in ("ebay", "dvsa"):
+                self.assertEqual(exemple.get(cle), valeur, cle)
+
+    def _cout(self, **kw):
+        a = {"prix_eur": 10000, "_alertes": [], **kw}
+        return score.cout_rendu(a, {"provision_eur": 0}, json.loads(json.dumps(DEFAUT)))
+
+    def test_import_espagne(self):
+        total, d = self._cout(prix_eur=8000, pays="ES", annee=date.today().year - 31)
         self.assertNotIn("taxes_import", d)          # Union européenne : pas de douane
         self.assertNotIn("controle_technique", d)    # contrôle fait dans l'UE accepté
         self.assertEqual((d["immatriculation"], d["homologation"]), (284, 90))
-        gb = {"prix_eur": 10000, "pays": "GB", "annee": an - 20, "cv": 10, "_alertes": []}
-        total, d = score.cout_rendu(gb, {"provision_eur": 0}, conf)
+        self.assertEqual(total, 8000 + 900 + 284 + 90)
+
+    def test_import_uk_plus_de_30_ans(self):
+        total, d = self._cout(pays="GB", annee=date.today().year - 31)
+        self.assertEqual(d["taxes_import"], round(11200 * 0.055))  # 616, droits exonérés
+        self.assertNotIn("attention", d["note_taxes"])
+        self.assertEqual(total, 10000 + 1200 + 616 + 284 + 90 + 80)
+
+    def test_import_uk_moins_de_30_ans(self):
+        total, d = self._cout(pays="GB", annee=date.today().year - 20, cv=10)
         self.assertEqual(d["taxes_import"], round(11200 * 0.10 + 11200 * 1.10 * 0.20))  # 10 % puis 20 % : 3 584
-        self.assertEqual(d["immatriculation"], 314)  # 10 x 60 / 2 + 13,76, pas de FFVE avant 30 ans
+        self.assertIn("10 % de droits + 20 % de TVA", d["note_taxes"])
+        self.assertEqual(d["immatriculation"], 314)  # 10 x 60 / 2 + 13,76
         self.assertEqual(total, 10000 + 1200 + 3584 + 314 + 250 + 80)  # 250 : certificat de conformité
-        with open(os.path.join(os.path.dirname(__file__), "..", "config.example.json"), encoding="utf-8") as f:
-            exemple = json.load(f)
-        for cle in ("frais_ffve_eur", "tarif_cheval_fiscal_eur", "frais_controle_technique_eur", "taxe_import_collection"):
-            self.assertEqual(exemple[cle], DEFAUT[cle])  # une seule valeur par constante
+
+    def test_import_uk_cas_limites(self):
+        an = date.today().year
+        _, d = self._cout(pays="GB", annee=an - 30)  # 30 ans dans l'année : taux collection, avec alerte
+        self.assertEqual(d["taxes_import"], 616)
+        self.assertIn("attention", d["note_taxes"])
+        _, d = self._cout(pays="GB", annee=an - 35, _alertes=[{"code": "modifiee"}])
+        self.assertEqual(d["taxes_import"], 3584)    # modifiée : plus de taux collection
+        self.assertEqual(d["homologation"], 250)     # ni d'attestation FFVE
+        _, d = self._cout(pays="GB", annee=2016)
+        self.assertIn("malus", d["note_malus"])      # 2015 ou après : malus possible, signalé
+        self.assertEqual(d["immatriculation"], 284)  # 10 ans tout juste : demi-tarif
 
 
 def _vente(prix, pays="FR", conduite="gauche", version="base", devise="EUR", date="2025-05-01", atypique=False):
