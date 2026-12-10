@@ -12,6 +12,9 @@ from vroum_lib import db, score  # noqa: E402
 from vroum_lib.config import DEFAUT  # noqa: E402
 
 CONF = json.loads(json.dumps(DEFAUT))
+# Frais figés : ces tests vérifient la logique du score, pas les barèmes (testés dans test_vroum.py
+# et sourcés dans docs/baremes-import.md). Changer un barème ne doit pas casser ce fichier.
+CONF.update(frais_immatriculation_eur=350, frais_ffve_eur=75, pays_ct_a_refaire=[])
 
 FICHE = {"id": "coupe-test", "nom": "Coupé test", "annees": [1985, 2005], "demande": 3, "provision_eur": 1000,
          "versions": [{"cle": "sport", "bonus": 0.20}, {"cle": "luxe", "bonus": 0.50}],
@@ -190,14 +193,14 @@ class CoutRendu(unittest.TestCase):
 
     def test_espagne_collection(self):
         total, d = self.cout(pays="ES")
-        self.assertEqual(total, 7325)
+        self.assertEqual(total, 7414)
         self.assertEqual(d["transport"], 900)
         self.assertEqual(d["immatriculation"], 350)
         self.assertNotIn("taxes_import", d)
 
     def test_espagne_recente(self):
         total, d = self.cout(pays="ES", annee=2000)
-        self.assertEqual(total, 7500)
+        self.assertEqual(total, 7589)
         self.assertEqual(d["immatriculation"], 350)
 
     def test_gb_collection(self):
