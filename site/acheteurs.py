@@ -16,7 +16,9 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
 from vroum_lib.config import DEFAUT  # noqa: E402  une seule source pour le taux de change
 
-PAYS = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne"}
+PAYS = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "PT": "Portugal", "HU": "Hongrie",
+        "DE": "Allemagne", "IT": "Italie", "BE": "Belgique", "NL": "Pays-Bas", "autre": "autre pays"}
+VISIBLES = 4  # voitures montrées par demande ; le reste se déplie
 ANCIEN = 2025  # une demande d'avant cette année sert de repère, pas de piste
 
 
@@ -50,7 +52,7 @@ def correspondances(dem, offres, taux=None):
         if a and o.get("annee") and not (a[0] <= o["annee"] <= a[1]):
             continue
         ecart = None if bmax is None else bmax - o["cout"]
-        res.append({"id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": o["cout"],
+        res.append({"id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": o["cout"], "url": o.get("url"),
                     "volant": o.get("volant"), "ecart": ecart,
                     "dans_budget": ecart is not None and ecart >= 0})
     res.sort(key=lambda r: (not r["dans_budget"], -(r["ecart"] if r["ecart"] is not None else -10**9), r["cout"]))
@@ -67,6 +69,34 @@ def ordre(dems, offres):
 
 def eur(v):
     return f"{v:,.0f} €".replace(",", " ")
+
+
+def pluriel(n, mot, pl=None):
+    return f"{n} {mot if n < 2 else (pl or mot + 's')}"
+
+
+def _ligne(r):
+    """Une voiture de la base : titre cliquable vers l'annonce, pays en clair, écart à droite."""
+    e = html.escape
+    if r["ecart"] is None:
+        c = ""
+    else:
+        cl = "pos" if r["ecart"] >= 0 else "neg"
+        c = f'<span class="ac-e {cl}">{"+" if r["ecart"] >= 0 else "−"}{eur(abs(r["ecart"]))}</span>'
+    vol = " · volant à droite" if r.get("volant") == "droite" else ""
+    u = r.get("url") or ""
+    titre = (f'<a href="{e(u)}" target="_blank" rel="noopener noreferrer">{e(r["titre"])}</a>'
+             if u.startswith("https://") else e(r["titre"]))
+    return (f'<li><span class="ac-n">{titre} <small>{e(PAYS.get(r["pays"], r["pays"]))}{vol} · '
+            f'rendu {eur(r["cout"])}</small></span>{c}</li>')
+
+
+def resume(dems, offres):
+    """Ce que la page dit en une ligne : combien de demandes, combien servies par la base."""
+    servies = sum(1 for d in dems if any(r["dans_budget"] for r in correspondances(d, offres)))
+    verif = sum(1 for d in dems if d.get("verifie"))
+    return (f"{pluriel(len(dems), 'demande')}, dont {servies} avec au moins une voiture de ta base dans le budget. "
+            f"{verif} sur {len(dems)} vérifiées à la main.")
 
 
 def _carte(d, offres):
@@ -94,21 +124,19 @@ def _carte(d, offres):
     elif not m:
         lignes = '<p class="ac-v">Aucune voiture de la base ne correspond.</p>'
     else:
-        li = []
-        for r in m[:4]:
-            if r["ecart"] is None:
-                c = ""
-            else:
-                cl = "pos" if r["ecart"] >= 0 else "neg"
-                c = f'<span class="{cl}">{"+" if r["ecart"] >= 0 else "−"}{eur(abs(r["ecart"]))}</span>'
-            vol = " · volant à droite" if r.get("volant") == "droite" else ""
-            li.append(f'<li><span>{e(r["titre"])} <small>{e(r["pays"])}{vol} · rendu {eur(r["cout"])}</small></span>{c}</li>')
-        plus = f'<p class="ac-v">+ {len(m) - 4} autre(s) dans la base.</p>' if len(m) > 4 else ""
+        li = [_ligne(r) for r in m]
         n = sum(r["dans_budget"] for r in m)
-        ent = (f"{n} voiture(s) de ta base dans son budget" if n else
-               "Dans ta base" if b else "Dans ta base (sans budget, à proposer)")
-        leg = '<p class="ac-v">Chiffre = son budget max − coût rendu en France : un plafond, pas un prix promis.</p>' if b else ""
-        lignes = f'<h3>{ent}</h3><ul class="ac-m">{"".join(li)}</ul>{plus}{leg}'
+        if n:
+            ent = f"{pluriel(n, 'voiture')} de ta base dans son budget"
+        elif b:
+            ent = "Aucune dans son budget : les plus proches"
+        else:
+            ent = "À proposer (budget non dit)"
+        lignes = f'<h3>{ent}</h3><ul class="ac-m">{"".join(li[:VISIBLES])}</ul>'
+        if len(m) > VISIBLES:
+            reste = len(m) - VISIBLES
+            lignes += (f'<details class="ac-x"><summary>Voir {pluriel(reste, "autre voiture", "autres voitures")}</summary>'
+                       f'<ul class="ac-m">{"".join(li[VISIBLES:])}</ul></details>')
     return (f'<article class="ac">'
             f'<a class="ac-t" href="{e(d["url"])}" target="_blank" rel="noopener noreferrer">{e(d["titre"])}</a>'
             f'<div class="m">{"".join(tags)}{e(d["source"])} · {e(quand)}</div>'
@@ -120,7 +148,7 @@ CSS = """<style>
 .tabs{display:flex;gap:6px;margin:14px 0 4px}
 .tabs button{font:inherit;font-size:15px;min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.ac-list{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.ac-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .ac{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .ac-t{font-weight:500;font-size:17px;color:var(--ink);text-decoration:none}.ac-t:hover{text-decoration:underline}
 .ac-b{font-size:20px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
@@ -128,10 +156,15 @@ CSS = """<style>
 .ac h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:12px 0 6px;font-weight:500}
 .ac-m{list-style:none;padding:0;margin:0}
 .ac-m li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.ac-m li:last-child{border:0}.ac-m small{color:var(--mut);font-size:13px}.ac-m li>span:last-child{font-weight:700;white-space:nowrap}
+.ac-m li:last-child{border:0}.ac-m small{color:var(--mut);font-size:13px;display:block}
+.ac-n{flex:1;min-width:0;overflow-wrap:anywhere}.ac-n a{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.ac-n a:hover{text-decoration-color:currentColor}.ac-e{font-weight:700;white-space:nowrap}
+.ac-x summary{cursor:pointer;color:var(--mut);font-size:14px;padding:10px 0 4px;min-height:40px}
+.ac-x[open] summary{border-bottom:1px solid var(--line)}
+.ac-r{margin:14px 0 0;font-size:15px}.ac-l{color:var(--mut);font-size:13px;margin:4px 0 0}
+.ac a:focus-visible,.ac-x summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ac-v{font-size:13px;color:var(--mut);margin:6px 0 0}
 [hidden]{display:none!important}
-.ac-m li>span:first-child{flex:1;min-width:0}
 .ac-note{color:var(--mut);font-size:14px;margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 </style>"""
 
@@ -140,9 +173,15 @@ NOTE = ("Demandes publiques trouvées sur des forums (FR, UK, ES), consultées �
         "et les annonces « recherche » de leboncoin demandent un compte : ils ne sont pas couverts ici.")
 
 
+LEGENDE = ("Chiffre à droite = son budget max − coût rendu en France : "
+           "ce qu'il te resterait au plus, pas un prix promis.")
+
+
 def section(dems, offres):
     cartes = "".join(_carte(d, offres) for d in ordre(dems, offres))
-    return (f'<section id="acheteurs" hidden><div class="ac-list">{cartes}</div>'
+    tete = (f'<p class="ac-r">{html.escape(resume(dems, offres))}</p>'
+            f'<p class="ac-l">{html.escape(LEGENDE)}</p>')
+    return (f'<section id="acheteurs" hidden>{tete}<div class="ac-list">{cartes}</div>'
             f'<p class="ac-note">{html.escape(NOTE)}</p></section>')
 
 
