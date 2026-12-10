@@ -44,9 +44,16 @@ def charger_annonces(dossier=ICI):
     chemin_v2 = os.path.join(dossier, "data_v2.json")
     if not os.path.exists(chemin_v2):
         return annonces
-    with open(chemin_v2, encoding="utf-8") as f:
-        v2 = json.load(f)
+    try:
+        with open(chemin_v2, encoding="utf-8") as f:
+            v2 = json.load(f)
+    except ValueError as err:
+        return annonces + [{"titre": "data_v2.json", "_invalide": f"JSON illisible ({err})"}]
+    if not isinstance(v2, list):
+        return annonces + [{"titre": "data_v2.json", "_invalide": "attendu une liste d'annonces"}]
     for d in v2:
+        if not isinstance(d, dict):
+            continue
         cid = identifiant(d.get("url"))
         if not cid or cid in vus or d.get("annee") is None:
             continue
@@ -58,12 +65,15 @@ def charger_annonces(dossier=ICI):
 
 
 def date_releve(annonces):
-    """Date du relevé le plus récent (champ `releve` des annonces), en clair ; None si aucune n'est datée."""
-    dates = [a["releve"] for a in annonces if isinstance(a.get("releve"), str) and a["releve"].count("-") == 2]
-    try:
-        return offres.date_fr(max(dates)) if dates else None
-    except ValueError:
-        return None
+    """Date du relevé le plus récent (champ `releve` des annonces), en clair ; None si aucune date valide."""
+    dates = []
+    for a in annonces:
+        try:
+            offres.date_fr(a["releve"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+        dates.append(a["releve"])
+    return offres.date_fr(max(dates)) if dates else None
 
 
 def photo(ident, dossier=ICI):
@@ -82,7 +92,7 @@ def construire(annonces, fiches, conf):
     Aucune annonce ne peut faire échouer la génération : une erreur imprévue écarte l'annonce
     et sa raison nomme l'erreur, pour qu'on la corrige.
     """
-    out, ecartees = [], []
+    out, ecartees, vus = [], [], set()
     for a in annonces:
         titre = str(a.get("titre") or "?") if isinstance(a, dict) else "?"
         try:
@@ -93,6 +103,10 @@ def construire(annonces, fiches, conf):
         except Exception as err:  # dernier filet : le site se génère quand même
             ecartees.append((titre, f"erreur imprévue ({type(err).__name__} : {err})"))
             continue
+        if o["id"] in vus:
+            ecartees.append((titre, f"doublon de l'annonce {o['id']}"))
+            continue
+        vus.add(o["id"])
         if o["prix_eur"] <= offres.PLAFOND_EUR:
             o["photo"] = photo(o["id"])
             out.append(o)
@@ -117,11 +131,14 @@ def main(argv=None):
     plafond = f"{offres.PLAFOND_EUR:,}".replace(",", " ")
     taux = f"{conf['taux_change']['GBP']:g}".replace(".", ",")
     print(f"{len(out)} annonces sous {plafond} € · 1 £ = {taux} €")
+    trop_cheres = len(annonces) - len(out) - len(ecartees)
+    if trop_cheres:
+        print(f"{trop_cheres} annonces au-dessus de {plafond} € non montrées")
     for titre, raison in ecartees:
         print(f"ÉCARTÉE : {titre} : {raison}", file=sys.stderr)
     with open(os.path.join(ICI, "page.html"), encoding="utf-8") as f:
         page = f.read()
-    page = (page.replace("__DATA__", json.dumps(out, ensure_ascii=False).replace("</", "<\\/"))
+    page = (page.replace("__DATA__", json.dumps(out, ensure_ascii=False).replace("<", "\\u003c"))
             .replace("__MAJ__", date_releve(annonces) or "date non renseignée")
             .replace("__PLAFOND__", plafond).replace("__TAUX__", taux))
     with open(os.path.join(ICI, "index.html"), "w", encoding="utf-8") as f:

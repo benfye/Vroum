@@ -128,6 +128,8 @@ HOSTILES = {
     "année texte illisible": annonce(annee="vers 1995"),
     "année absente du titre": annonce(titre="Honda Prelude S"),
     "modèle inconnu": annonce(titre="1991 Trabant 601"),
+    "pays hors Union européenne": annonce(pays="JP", devise="EUR"),
+    "année hors bornes": annonce(annee=9999),
     "ligne JSON illisible": {"titre": "listings.jsonl ligne 3", "_invalide": "JSON illisible"},
 }
 
@@ -139,7 +141,7 @@ TOLEREES = {
     "prix en texte numérique": annonce(prix="6850"),
     "devise en minuscules": annonce(devise="gbp"),
     "plus en texte simple": annonce(plus="Carnet complet"),
-    "pays inattendu": annonce(pays="JP", devise="EUR"),
+    "pays en minuscules": annonce(pays=" gb "),
     "identifiant avec chemin": annonce(id="../../etc/passwd"),
 }
 
@@ -171,7 +173,8 @@ class Robustesse(unittest.TestCase):
                 self.assertIsInstance(o["marge"], int)
 
     def test_la_generation_ne_tombe_jamais(self):
-        lot = list(HOSTILES.values()) + list(TOLEREES.values()) + [annonce(id="ok")]
+        tolerees = [dict(a, id=f"tol{i}") for i, a in enumerate(TOLEREES.values())]
+        lot = list(HOSTILES.values()) + tolerees + [annonce(id="ok")]
         out, ecartees = BUILD.construire(lot, FICHES, CONF)
         self.assertEqual(len(ecartees), len(HOSTILES))
         self.assertEqual(len(out), len(TOLEREES) + 1)
@@ -194,10 +197,44 @@ class Robustesse(unittest.TestCase):
         self.assertEqual(len(out), 1)
         self.assertEqual([titre for titre, _ in ecartees], ["listings.jsonl ligne 3", "listings.jsonl ligne 4"])
 
+    def test_pays_normalise(self):
+        reference = offres.evaluer(annonce(), FICHES, CONF)
+        for ecrit in ("gb", "UK", " Gb "):
+            self.assertEqual(offres.evaluer(annonce(pays=ecrit), FICHES, CONF)["cout"], reference["cout"], ecrit)
+        self.assertEqual(offres.evaluer(dict(CAS["France"], pays="fr"), FICHES, CONF)["etapes"], [])
+
+    def test_doublons_ecartes(self):
+        out, ecartees = BUILD.construire([annonce(), annonce(prix=7000)], FICHES, CONF)
+        self.assertEqual([o["prix"] for o in out], [6850])
+        self.assertIn("doublon", ecartees[0][1])
+
+    def test_releve_precedent_abime(self):
+        for contenu in ("", "{pas du json", "[1]", '{"a": 1}'):
+            with self.subTest(contenu), tempfile.TemporaryDirectory() as dossier:
+                with open(os.path.join(dossier, "listings.jsonl"), "w", encoding="utf-8") as f:
+                    f.write(json.dumps(annonce()) + "\n")
+                with open(os.path.join(dossier, "data_v2.json"), "w", encoding="utf-8") as f:
+                    f.write(contenu)
+                out, _ = BUILD.construire(BUILD.charger_annonces(dossier), FICHES, CONF)
+                self.assertEqual(len(out), 1)
+
+    def test_defaut_annonce_releve_la_reserve_comme_dans_l_outil(self):
+        saine = offres.evaluer(annonce(), FICHES, CONF)
+        rouillee = offres.evaluer(annonce(moins=["Rouille perforante sur les bas de caisse"]), FICHES, CONF)
+        self.assertEqual(rouillee["travaux"], saine["travaux"] + score.SURCOUTS["rouille"])
+        self.assertEqual(rouillee["cout"], saine["cout"])
+        fixee = offres.evaluer(annonce(moins=["Rouille perforante"], prov=5000), FICHES, CONF)
+        self.assertEqual(fixee["travaux"], 5000)
+
+    def test_phrases_justes(self):
+        au_prix = offres.evaluer(annonce(titre="1984 Mercedes 190 D (W201)", spec="Diesel · 168,000 km · Manual · LHD", prix=7000, devise="EUR", pays="FR"), FICHES, CONF)
+        self.assertIn("au niveau du marché", au_prix["raisons"][0][1])
+        self.assertTrue(offres.evaluer(CAS["France"], FICHES, CONF)["phrase"].startswith("Achetée en France"))
+
     def test_fichier_vide_et_dates(self):
         self.assertEqual(BUILD.construire([], FICHES, CONF), ([], []))
         self.assertIsNone(BUILD.date_releve([{"releve": "hier"}, {"releve": 20261210}, {}]))
-        self.assertEqual(BUILD.date_releve([{"releve": "2026-12-01"}, {"releve": "pas-une-date"}]), None)
+        self.assertEqual(BUILD.date_releve([{"releve": "2026-12-01"}, {"releve": "pas-une-date"}, {"releve": "2026-13-01"}, {"releve": "2026-02-30"}]), "1er décembre 2026")
         self.assertEqual(BUILD.date_releve([{"releve": "2026-03-01"}]), "1er mars 2026")
 
     def test_photo_ne_sort_pas_du_dossier(self):

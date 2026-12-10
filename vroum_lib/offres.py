@@ -5,6 +5,7 @@ Tous les chiffres viennent de la configuration (taux, transport, taxes, frais), 
 Ce module n'ajoute que les règles propres au site, nommées ci-dessous, et les phrases affichées.
 """
 import re
+from datetime import date
 
 from . import extract, score, signaux
 
@@ -14,8 +15,14 @@ DECOTE_KM_TRES_ELEVE = 0.15
 KM_FAIBLE = 100000
 PRIME_KM_FAIBLE = 0.08
 PLAFOND_EUR = 9000  # le site ne montre que les annonces sous ce prix d'achat
+SOUS_LE_MARCHE_PCT = 20  # écart au repère à partir duquel le prix d'achat compte comme un atout
 ANNEE_MIN = 1950  # bornes de l'année lue dans un titre
 ANNEE_MAX = 2030
+# Pays chiffrables : la France, le Royaume-Uni (douane) et l'Union européenne (quitus fiscal, sans douane).
+# « autre » = pays de l'Union non précisé dans un ancien relevé. Tout autre pays est écarté : le calcul ne sait pas le dédouaner.
+PAYS_UE = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL",
+           "PL", "PT", "RO", "SE", "SI", "SK", "autre"}
+PAYS_ALIAS = {"UK": "GB", "AUTRE": "autre"}
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 
@@ -25,9 +32,9 @@ class AnnonceEcartee(ValueError):
 
 
 def date_fr(iso):
-    """Date ISO (année-mois-jour) écrite en français, jour puis mois en lettres puis année."""
-    an, mois, jour = (int(x) for x in iso.split("-"))
-    return f"{jour if jour > 1 else '1er'} {MOIS[mois - 1]} {an}"
+    """Date ISO (année-mois-jour) écrite en français, jour puis mois en lettres puis année. ValueError si la date n'existe pas."""
+    d = date.fromisoformat(iso)
+    return f"{d.day if d.day > 1 else '1er'} {MOIS[d.month - 1]} {d.year}"
 
 
 def _eur(x):
@@ -97,9 +104,15 @@ def valider(a):
     b["prix"] = _nombre(a["prix"], "prix")
     b["spec"] = a.get("spec") if isinstance(a.get("spec"), str) else ""
     b["lieu"] = a.get("lieu") if isinstance(a.get("lieu"), str) else ""
-    b["devise"] = a["devise"].upper()
+    b["devise"] = a["devise"].strip().upper()
+    pays = a["pays"].strip().upper()
+    b["pays"] = PAYS_ALIAS.get(pays, pays)
+    if b["pays"] != "GB" and b["pays"] not in PAYS_UE:
+        raise AnnonceEcartee(f"pays {a['pays']!r} non géré : seuls la France, le Royaume-Uni et l'Union européenne sont chiffrés")
     if a.get("annee") not in (None, ""):
         b["annee"] = int(_nombre(a["annee"], "année"))
+        if not ANNEE_MIN <= b["annee"] <= ANNEE_MAX:
+            raise AnnonceEcartee(f"année {b['annee']} hors des bornes {ANNEE_MIN}-{ANNEE_MAX}")
     if a.get("prov") not in (None, ""):
         b["prov"] = _nombre(a["prov"], "réserve de travaux (prov)")
     for c in ("plus", "moins"):
@@ -108,11 +121,12 @@ def valider(a):
     return b
 
 
-def _modifiee(a, fiche):
-    """Alertes « voiture modifiée » de vroum_lib.signaux : elles font perdre le régime collection."""
+def _alertes(a, fiche):
+    """Alertes de vroum_lib.signaux qui pèsent sur le coût : voiture modifiée (plus de régime collection)
+    et défauts annoncés (rouille, non roulante…) qui gonflent la provision, comme dans l'outil."""
     texte = " . ".join([a["spec"], *a["plus"], *a["moins"], str(a.get("travaux_connus") or "")])
     alertes, _ = signaux.analyser({"titre": a["titre"], "description": texte, "annee": a.get("annee"), "pays": a["pays"]}, fiche)
-    return [x for x in alertes if x["code"] == "modifiee"]
+    return [x for x in alertes if x["code"] == "modifiee" or x["code"] in score.SURCOUTS]
 
 
 def evaluer(a, fiches, conf):
@@ -172,8 +186,9 @@ def evaluer(a, fiches, conf):
         raisons.append(("!", f"Année {annee} hors de la période de la fiche ({debut}-{fin}) : repère de prix peu fiable"))
 
     # --- Coût rendu : le calcul de l'outil, provision mise à part
-    modifiee = _modifiee(a, fiche)
-    voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": modifiee}
+    alertes = _alertes(a, fiche)
+    modifiee = any(x["code"] == "modifiee" for x in alertes)
+    voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": alertes}
     total, detail = score.cout_rendu(voiture, fiche, conf)
     reserve_defaut = detail["provision_remise_en_etat"]
     cout = total - reserve_defaut
@@ -189,21 +204,27 @@ def evaluer(a, fiches, conf):
             raisons.append(("-", f"{cause} : environ {taux} % de taxes d'import"))
     elif pays == conf["marche_revente"]:
         raisons.append(("=", f"Achat en France : {_eur(detail['transport'])} € de déplacement et {_eur(detail['immatriculation'])} € de carte grise comptés"))
+    surcout = reserve_defaut - fiche.get("provision_eur", reserve_defaut)
+    if surcout > 0 and "prov" not in a:
+        raisons.append(("-", f"Réserve de travaux relevée de {_eur(surcout)} € : défaut signalé dans l'annonce"))
     etapes = _etapes(pays, collection, droite, detail, conf)
 
     benefice = revente - cout
     ecart = (prix_eur - repere) / repere * 100
-    signe = "+" if ecart < -20 else "-" if ecart > 0 else "="
-    raisons.insert(0, (signe, f"Prix d'achat {abs(round(ecart))} % {'sous le' if ecart < 0 else 'au-dessus du'} marché français ({_eur(repere)}\u00a0€)"))
+    if round(ecart) == 0:
+        raisons.insert(0, ("=", f"Prix d'achat au niveau du marché français ({_eur(repere)}\u00a0€)"))
+    else:
+        signe = "+" if ecart < -SOUS_LE_MARCHE_PCT else "-" if ecart > 0 else "="
+        raisons.insert(0, (signe, f"Prix d'achat {abs(round(ecart))} % {'sous le' if ecart < 0 else 'au-dessus du'} marché français ({_eur(repere)}\u00a0€)"))
     reserve = a.get("prov", reserve_defaut)
     net = benefice - reserve
     verdict = "a-creuser" if net >= 0 else "neutre" if benefice >= 0 else "trop-cher"
     if net >= 0:
-        phrase = f"Rendue en France pour {_eur(cout)} €, revendable vers {_eur(revente)} € : bénéfice même en gardant {_eur(reserve)} € de côté par précaution."
+        phrase = f"{'Achetée' if pays == conf['marche_revente'] else 'Rendue'} en France pour {_eur(cout)} € tout compris, revendable vers {_eur(revente)} € : bénéfice même en gardant {_eur(reserve)} € de côté par précaution."
     elif benefice >= 0:
         phrase = "Bénéfice possible si le contrôle technique ne révèle rien. S'il faut réparer, la marge peut disparaître."
     else:
-        phrase = f"Rendue en France elle coûte {_eur(cout)} €, plus que ce qu'elle vaut ici ({_eur(revente)} €)."
+        phrase = f"{'Achetée' if pays == conf['marche_revente'] else 'Rendue'} en France elle coûte {_eur(cout)} €, plus que ce qu'elle vaut ici ({_eur(revente)} €)."
     if not etapes:
         imp = None
     elif benefice >= 0:
