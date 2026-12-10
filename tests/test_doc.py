@@ -70,6 +70,14 @@ class DocEtCode(unittest.TestCase):
         self.assertEqual(titres, ["## Essais", "## Échecs", "## Calibrage", "## Règles", "## Prompts", "## Décisions"],
                          "amelioration/journal.md : une entrée va dans sa rubrique, pas sous un nouveau titre")
 
+    def test_profil_cible_identique_partout(self):
+        """CLAUDE.md et les agents renvoient à `profil_cible` : l'exemple de réglage doit donner les mêmes seuils."""
+        from vroum_lib.config import DEFAUT
+        with open(os.path.join(RACINE, "config.example.json"), encoding="utf-8") as f:
+            exemple = json.load(f)["profil_cible"]
+        self.assertEqual(exemple, DEFAUT["profil_cible"], "config.example.json et vroum_lib/config.py divergent sur profil_cible")
+        self.assertTrue("`profil_cible`" in lire("CLAUDE.md"))
+
     def test_valeurs_citees_dans_le_readme(self):
         with open(os.path.join(RACINE, "config.example.json"), encoding="utf-8") as f:
             conf = json.load(f)

@@ -67,6 +67,11 @@ DEFAUT = {
     "tva_import_normale": 0.20,
     "comparables_min": 4,
     "prix_min_eur": 1500,
+    # Profil d'annonce que fye veut voir en premier (10/12/2026 : « pas ou peu de frais à prévoir, bon véhicule,
+    # grosse marge »). Il n'a donné aucun chiffre : ces seuils sont des hypothèses à faire valider par lui.
+    # marge_min_eur : bénéfice avant travaux ; reserve_travaux_max_eur : provision de remise en état de la fiche
+    # (la médiane des 37 fiches est 2 000 €) ; risque_max : même seuil que le verdict « à creuser » de score.py.
+    "profil_cible": {"marge_min_eur": 2000, "reserve_travaux_max_eur": 2000, "risque_max": 30},
     "ebay": {"client_id": "", "client_secret": "", "marches": ["EBAY_FR", "EBAY_GB", "EBAY_ES"],
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
              "max_par_recherche": 100, "details_max_par_lancement": 60,

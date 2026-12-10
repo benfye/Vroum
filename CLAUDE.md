@@ -4,7 +4,7 @@ Vroum trouve et note des annonces de youngtimers en France, au Royaume-Uni et en
 
 ## Façon de travailler
 - **Ton** : français, tutoiement, court. Partir de l'interprétation la plus probable et écrire ses hypothèses au lieu de demander.
-- **Un chantier à la fois** (fye, 10/12/2026) : d'abord le tableau de bord de gestion (issue #55 et ses lots #59 à #66 : suivi de chaque voiture, comptes, achats et reventes, photos sur le site). Pas d'autre chantier avant sa fusion, sauf correctif bloquant.
+- **Un chantier à la fois** (fye, 10/12/2026) : d'abord le tableau de bord de gestion (issue #55 et ses lots #59 à #66). Son accueil montre dans l'ordre : la meilleure offre selon `profil_cible` (`vroum_lib/config.py` : peu ou pas de frais à prévoir, bon véhicule, grosse marge), l'acheteur le plus compatible avec une annonce trouvée, le graphique des voitures par étape, le graphique prix d'achat contre revente par modèle. Pas d'autre chantier avant sa fusion, sauf correctif bloquant.
 - **Décider seul** : les choix métier, de design et techniques courants se tranchent sans fye ni sous-agent. Un sous-agent Fable (`claude-fable-5-2`) seulement pour l'exceptionnel : prix d'achat ou de revente d'une vraie voiture, choix d'une voiture à acheter, changement d'architecture. fye peut renverser toute décision.
 - **Traces** : chaque décision et sa raison, en 2-3 lignes, dans l'issue GitHub concernée et nulle part ailleurs. `amelioration/` et `coffre/regles/` ne reçoivent que des règles durables (une cause vue deux fois).
 - **Messages à fye** : seulement quand tu as besoin de lui. Pas de compte rendu de progression.
@@ -24,6 +24,12 @@ Vroum trouve et note des annonces de youngtimers en France, au Royaume-Uni et en
 - Sous-agent seulement pour une vraie tâche à part ou un regard neuf ; consigne de 10 lignes au plus : objectif, fichiers à lire, format du retour. Jamais l'historique.
 - Skill `amelioration-continue` seulement pour un résultat qui compte (calcul du score, page « Meilleures offres », tableau de bord, nouvelle source) : 1 tour, 2 si un axe reste sous 6.
 - Une PR par tâche, poussée quand elle est prête (chaque push consomme des minutes GitHub Actions).
+
+## Tour d'amélioration (sans demande précise de fye)
+1. Choisir dans le chantier en cours l'agent dont la mesure est la plus loin de sa cible (`.claude/agents/`, ligne **But** de chacun).
+2. Le lancer avec une consigne de 5 lignes : le but chiffré, le « Fini quand », les 2-3 fichiers à lire, la zone, une vraie annonce ou vente de départ.
+3. Un tour = un changement = une petite PR. Son rapport tient en 3 lignes (Changement · Preuve · Prochaine amélioration), recopié dans la PR.
+4. Sans preuve (test, capture avant/après ou chiffre avant → après), pas de PR.
 
 ## Règles du métier
 - **Le vrai avant l'inventé** : vraies annonces, vrais prix de vente, barèmes officiels. Un chiffre réglementaire ou fiscal vient d'une source officielle datée, sinon « non vérifié ».

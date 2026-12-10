@@ -23,7 +23,7 @@ But : un résultat qui compte n'est montré qu'à 7/10 sur chaque axe, mesuré, 
 6. **Regard neuf**, puis arrêt : tous les axes à 7, ou fin du 2e tour.
 
 ## Livrer et apprendre
-- Dans la PR : avant/après, note par axe, ce qui reste. Dans l'issue : la décision et sa raison en 2-3 lignes.
+- Dans la PR : rapport en 3 lignes (Changement · Preuve : test, capture avant/après ou chiffre · Prochaine amélioration) et la note par axe. Dans l'issue : la décision et sa raison en 2-3 lignes.
 - Le verdict de fye prime ; s'il note plus bas, sa remarque devient le premier écart du tour suivant. Claude note souvent environ 1 point trop sévèrement.
 - Une cause d'échec vue deux fois devient une règle : `coffre/regles/` (skill `coffre-lecons`) et une ligne dans la rubrique Règles de `amelioration/journal.md`. Une recette qui a fait monter la note : `amelioration/methodes/<domaine>-<sujet>.md` (pour quoi, recette, avant → après, source, limites).
 - Rien d'autre à écrire : pas de ligne de journal par essai.
