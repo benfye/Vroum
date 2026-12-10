@@ -38,12 +38,33 @@ class Acheteurs(unittest.TestCase):
         self.assertIsNone(r[0]["ecart"])
 
     def test_fusion_ajoute_onglet(self):
-        page = '<html><head></head><body><div class="brand">Vroum</div><h1>x</h1><main id="main"></main></body></html>'
-        out = A.fusion(page, [{"id": "z", "titre": "WTB <MX5>", "source": "s", "url": "https://e.x/1", "pays": "GB",
-                              "date": "2025-01-02", "modeles": ["Mazda MX-5"], "budget": None, "detail": "d", "verifie": "x"}], OFFRES)
-        self.assertIn('data-t="acheteurs"', out)
-        self.assertIn('id="acheteurs" hidden', out)
+        page = '<html><body><main></main><!--ACHETEURS--></body></html>'
+        d = {"id": "z", "titre": "WTB <MX5>", "source": "s", "url": "https://e.x/1", "pays": "GB",
+             "date": "2026-01-02", "modeles": ["Mazda MX-5"], "budget": None, "detail": "d", "verifie": "x"}
+        out = A.fusion(page, [d], OFFRES)
+        self.assertIn('id="acheteurs"', out)
         self.assertIn("WTB &lt;MX5&gt;", out)  # texte des forums échappé
+        self.assertIn('data-offre="a"', out)  # lien vers la voiture de la base
+        self.assertIn('href="https://e.x/1"', out)  # lien vers le post
+        self.assertNotIn("<!--ACHETEURS-->", out)
+        with self.assertRaises(ValueError):
+            A.fusion("<html></html>", [d], OFFRES)
+
+    def test_meme_pays_sans_import(self):
+        o = [{"id": "u", "titre": "t", "modele": "Mazda MX-5", "annee": 1990, "pays": "GB", "prix_eur": 2500, "cout": 5000}]
+        r = A.correspondances({"modeles": ["Mazda MX-5"], "pays": "GB", "budget": [None, 3000], "devise": "EUR"}, o, TAUX)
+        self.assertEqual(r[0]["ecart"], 500)
+        self.assertTrue(r[0]["sur_place"])
+        r = A.correspondances({"modeles": ["Mazda MX-5"], "pays": "FR", "budget": [None, 3000], "devise": "EUR"}, o, TAUX)
+        self.assertEqual(r[0]["ecart"], -2000)
+
+    def test_seulement_2026(self):
+        dems = [{"date": "2025-12-31"}, {"date": "2026-01-01"}, {"date": None}]
+        self.assertEqual(A.recentes(dems), [{"date": "2026-01-01"}])
+
+    def test_page_prevoit_emplacement(self):
+        with open(os.path.join(os.path.dirname(A.__file__), "page.html"), encoding="utf-8") as f:
+            self.assertIn(A.REPERE, f.read())
 
     def test_ligne_lien_et_pays_en_clair(self):
         offres = [dict(OFFRES[0], url="https://e.x/a"), dict(OFFRES[2], url="javascript:alert(1)")]
