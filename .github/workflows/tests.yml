@@ -1,0 +1,21 @@
+name: Tests
+
+# Le contrôle que la fusion automatique attend : sans lui, une PR n'aurait aucun contrôle et serait fusionnée tout de suite.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      # Python 3 du runner : aucune dépendance à installer (setup-python n'a plus 3.9 sur les runners récents).
+      - name: Tests unitaires
+        run: python3 --version && python3 -m unittest discover -s tests -v
