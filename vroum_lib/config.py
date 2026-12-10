@@ -11,14 +11,49 @@ DEFAUT = {
     "marche_revente": "FR",
     "taux_change": {"EUR": 1.0, "GBP": 1.17},
     "taux_auto_bce": True,
+    # --- Coût rendu en France : chaque frais a sa source et sa date (vérifié le 10/12/2026) ---
+    # Transport : devis de marché, pas de barème officiel. NON VÉRIFIÉ, à remplacer par tes devis.
     "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "autre": 1500},
-    "frais_immatriculation_eur": 350,
-    "frais_ffve_eur": 75,
+    # Carte grise = tarif régional x chevaux fiscaux (+ taxes fixes). Tarif plafonné à 60 EUR/CV par la loi
+    # (CIBS art. L. 421-42, BOFiP BOI-AIS-MOB-10-20-30 § 130) ; 60 = plafond, appliqué en 2026 par 7 régions
+    # sur 13 (Île-de-France 54,95, Auvergne-Rhône-Alpes 43 : relevé Que Choisir du 30/01/2026, non officiel).
+    "tarif_cheval_fiscal_eur": 60.0,
+    # Demi-tarif régional si la 1re immatriculation (même à l'étranger) a 10 ans ou plus :
+    # CIBS art. L. 421-45, BOFiP BOI-AIS-MOB-10-20-30 § 160.
+    "age_demi_tarif_carte_grise": 10,
+    # Chevaux fiscaux pris quand ni l'annonce ni la fiche modèle ne les donnent : HYPOTHÈSE (youngtimer 7 à 11 CV).
+    "cv_fiscaux_defaut": 9,
+    # Taxe fixe 11 EUR + redevance d'acheminement 2,76 EUR : NON VÉRIFIÉ sur source officielle
+    # (simulateur service-public en maintenance le 10/12/2026 ; montants repris de Que Choisir, 30/01/2026).
+    "taxes_fixes_carte_grise_eur": 13.76,
+    # Forfait manuel : s'il est renseigné, il remplace le calcul ci-dessus.
+    "frais_immatriculation_eur": None,
+    # Malus CO2 : nul pour un véhicule immatriculé pour la 1re fois avant le 1er janvier 2015 (et décote de 100 %
+    # à partir de 181 mois) : fiche service-public F35947, mise à jour du 21/02/2026. Aucun malus compté.
+    "annee_fin_exoneration_malus": 2015,
+    # Attestation FFVE pour un véhicule importé ou sans carte grise française : 90 EUR TTC depuis le 01/10/2026
+    # (75 EUR seulement avec carte grise française, en ligne). Source : ffve.org, « Ce qui change au 1er octobre », 08/09/2026.
+    "frais_ffve_eur": 90,
+    # Contrôle technique : à faire en France sauf s'il a été fait dans un pays de l'UE (fiche service-public
+    # « Peut-on faire le contrôle technique à l'étranger ? », 29/04/2026) : le MOT anglais ne vaut donc pas.
+    # Exigé pour la carte grise collection des voitures de 1960 ou après (service-public F1925, 19/06/2026).
+    # Prix libre : 80 EUR est un ordre de grandeur NON VÉRIFIÉ. Le délai « moins de 6 mois » n'a pas pu être confirmé.
+    "frais_controle_technique_eur": 80,
+    "pays_ct_reconnu": ["FR", "ES"],
+    # Volant à droite : l'immatriculation ne peut pas être refusée (réponse ministérielle, JO du 06/02/2007, QE 112864).
+    # Aucun barème : 300 EUR (phares pour la circulation à droite) est un devis NON VÉRIFIÉ.
     "adaptation_conduite_droite_eur": 300,
     "decote_conduite_droite": 0.25,
     "decote_negociation": 0.92,
+    # Collection en douane (position 9705) : plus de 30 ans, caractéristiques d'origine conservées ET modèle dont la
+    # production a cessé (réponse ministérielle, JO du 13/08/2013, QE 27094). Droits de douane exonérés, TVA à 5,5 %
+    # (CGI art. 278-0 bis, I ; BOFiP BOI-TVA-SECT-90-40 § 20, 14/05/2025). C'est la douane qui tranche, au cas par cas.
     "age_collection": 30,
     "taxe_import_collection": 0.055,
+    # Hors collection, pays tiers : 10 % de droits sur les voitures puis 20 % de TVA (douane.gouv.fr, « Achat d'un
+    # véhicule à l'étranger », mise à jour du 05/02/2021). Droits réduits ou nuls seulement avec une preuve d'origine
+    # préférentielle (voiture fabriquée au Royaume-Uni ou dans l'UE) : non appliqué ici, par prudence.
+    # Assiette : valeur en douane + frais accessoires dont le transport (CGI art. 292).
     "droits_douane_normal": 0.10,
     "tva_import_normale": 0.20,
     "comparables_min": 4,
