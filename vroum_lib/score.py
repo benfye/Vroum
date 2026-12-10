@@ -74,23 +74,32 @@ def repere(fiche, version, conf):
     Seule source des repères, pour l'outil comme pour le site. Ordre sur le marché français :
     1. `prix_repere` calé sur des ventes réelles et solide (vroum_lib/ventes.py : au moins 5 ventes en France
        ou en Europe à conduite à gauche, version non mélangée) ;
-    2. `repere_fr` (prix de revente réaliste d'un exemplaire sain à gauche, déjà prudent) ;
-    3. `prix_repere` fragile (peu de ventes, ventes britanniques) : la note le dit et le verdict est bridé.
-    La décote de négociation est retirée de `prix_repere`, pas de `repere_fr`.
+    2. `repere_fr` de la version ;
+    3. ventes réelles de cette version en France ou en Europe à gauche, même peu nombreuses (mieux qu'un écart
+       de version estimé) ;
+    4. `repere_fr` de la fiche × écart de version ;
+    5. `prix_repere` fragile (peu de ventes, ventes britanniques) : la note le dit et le verdict est bridé.
+    La décote de négociation est retirée d'un `prix_repere` écrit à la main (cote, prix affichés), pas d'un
+    repère calculé sur des ventes conclues ni de `repere_fr`.
     `version` : clé de version ou None.
     """
     fiche = fiche or {}
     v = next((x for x in fiche.get("versions", []) if x["cle"] == version), None) or {}
     bonus = v.get("bonus", 0.0)
-    rep = fiche.get("prix_repere")
+    rep = fiche.get("prix_repere") or {}
+    des_ventes = "versions" in rep  # repère calculé par vroum_lib/ventes.py, pas écrit à la main dans la fiche
     brut, note = ventes.valeur_repere(fiche, version or "base")
     valeur = en_eur(brut, rep.get("devise") or "EUR", conf) if brut else None
-    valeur = round(valeur * conf["decote_negociation"], 0) if valeur else None
-    solide = bool(valeur) and "fragile" in rep and ventes.FRAGILE not in note
+    if valeur:
+        # prix conclus : pas de décote de négociation (biais mesuré −10 % avec, −2 % sans : data/ventes/README.md)
+        valeur = round(valeur * (1 if des_ventes else conf["decote_negociation"]), 0)
+    solide = bool(valeur) and des_ventes and ventes.FRAGILE not in note
+    ventes_de_la_version = (bool(valeur) and bool(version)
+                            and rep.get("versions", {}).get(version, {}).get("niveau", ventes.NIVEAUX[3]) != ventes.NIVEAUX[3])
     if conf["marche_revente"] == "FR" and not solide:
         if v.get("repere_fr"):
             return round(v["repere_fr"]["valeur"]), v["repere_fr"]["note"]
-        if fiche.get("repere_fr"):
+        if fiche.get("repere_fr") and not ventes_de_la_version:
             return round(fiche["repere_fr"]["valeur"] * (1 + bonus)), fiche["repere_fr"]["note"]
     if valeur:
         return valeur, note
