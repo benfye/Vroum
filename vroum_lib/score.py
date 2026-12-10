@@ -3,7 +3,7 @@ import json
 from datetime import date
 from statistics import median
 
-from . import signaux, ventes
+from . import espagne, signaux, ventes
 from .db import lignes
 
 
@@ -158,6 +158,9 @@ def cout_rendu(a, fiche, conf):
     pays = a.get("pays") or "autre"
     transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
     detail = {"prix": prix, "transport": transport}
+    if pays == "ES" and pays != conf["marche_revente"]:
+        detail.update(espagne.couts(a, conf, transport))
+        transport = detail["transport"]
     collection = est_collection(a, conf)
     modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
     pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
@@ -204,6 +207,8 @@ def evaluer_tout(con, fiches, conf):
         fiche = par_id.get(a.get("modele_id"))
         valeur, base = valeur_marche(a, toutes, fiche, conf)
         alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
+        if a.get("pays") == "ES":
+            alertes += espagne.alertes(a)
         verif = con.execute("SELECT alertes FROM verifications WHERE annonce_id=? ORDER BY id DESC LIMIT 1", (a["id"],)).fetchone()
         if verif:
             alertes += json.loads(verif[0] or "[]")

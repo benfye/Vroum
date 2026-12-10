@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.milanuncios.com/mercedes-benz-de-segunda-mano/mercedes-190e-2-6-512345678.htm",
+  "url": "https://www.milanuncios.com/mercedes-benz-de-segunda-mano/mercedes-190e-2-6-512345678.htm",
+  "onglet": "MIL ANUNCIOS.COM - Mercedes 190E 2.6",
+  "titre": "MERCEDES-BENZ - 190 E 2.6",
+  "jsonld": [],
+  "photos": 9,
+  "texte": "MERCEDES-BENZ - 190 E 2.6\nMarbella (Málaga)\nPrecio al contado IVA Incluido\n7.900 €\nDatos básicos\nKilómetros\n214.300 kms\nAño\n1991\nCombustible\ngasolina\nCambio\nAUTOMATIC\nCV\n160 CV\nPuertas\n4\nColor\ngris\nVer todo\nDescripción\nMercedes 190E 2.6 W201 en buen estado, siempre en garaje. ITV al día. Se entrega con facturas de mantenimiento. Solo whatsapp no, llamadas por favor.\nReferencia: 512345678\nPublicado el 02/12/2026\nTienda profesional"
+ },
+ "attendu": {
+  "prix": 7900,
+  "annee": 1991,
+  "km": 214300,
+  "conduite": "gauche",
+  "modele_id": "mercedes-190",
+  "localisation": "Marbella (Málaga)",
+  "vendeur_type": "pro",
+  "zone": "sud"
+ }
+}

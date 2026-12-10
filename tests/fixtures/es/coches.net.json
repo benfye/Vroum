@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.coches.net/bmw-serie-3-325i-e30-2p-gasolina-1989-en-barcelona-61234567-covo.aspx",
+  "url": "https://www.coches.net/bmw-serie-3-325i-e30-2p-gasolina-1989-en-barcelona-61234567-covo.aspx",
+  "onglet": "BMW Serie 3 325i E30 (1990) - 24.500 € en Barcelona | Coches.net",
+  "titre": "BMW Serie 3 325i E30",
+  "jsonld": [],
+  "photos": 18,
+  "texte": "BMW Serie 3 325i E30\nContado\n24.500 €\nFinanciado\n22.900 €\nPrecio justo\nKilómetros\n168.000 km\nAño de fabricación\n1990\nCombustible\nGasolina\nProvincia\nBarcelona\nCambio\nManual\nPotencia\n170 cv\nCilindrada\n2494 cc\n¿Quién vende este vehículo?\nProfesional\nClásicos BCN\nComentarios del anunciante\nBMW 325i E30 coupé, nacional, libro de revisiones y facturas. ITV hasta octubre de 2027. Totalmente original, sin óxido.\nMostrar más\nMás vehículos del anunciante\nBMW Serie 5 2015 12.900 € 105,276 km\nMercedes Clase C 2012 9.500 € 201,000 km"
+ },
+ "attendu": {
+  "prix": 24500,
+  "annee": 1990,
+  "km": 168000,
+  "conduite": "gauche",
+  "modele_id": "bmw-e30",
+  "localisation": "Barcelona",
+  "vendeur_type": "pro",
+  "zone": "nord-est"
+ }
+}

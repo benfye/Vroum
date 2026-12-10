@@ -57,6 +57,7 @@ scripts/
 site/
   photos/
 tests/
+  fixtures/
 vroum_lib/
 web/
 .equipe.conf
