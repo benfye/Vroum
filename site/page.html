@@ -91,7 +91,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ')+' €';
 const sig=v=>v==null?'—':(v>0?'+':v<0?'−':'')+eur(Math.abs(v));
 const SYM={'+':['p','+'],'-':['n','−'],'!':['w','!'],'=':['e','=']};
-const PAYS={GB:'Royaume-Uni',FR:'France',ES:'Espagne',autre:'Europe'};
+const PAYS={GB:'Royaume-Uni',FR:'France',ES:'Espagne',PT:'Portugal',HU:'Hongrie',autre:'Europe'};
 let filtre='Tous',ouvert=null,voirTout=false;
 const modeles=['Tous',...new Set(D.map(a=>a.modele))];
 const chips=document.getElementById('chips');
