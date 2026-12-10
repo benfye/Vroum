@@ -44,8 +44,11 @@ data/
   releves/
   ventes/
 docs/
+  logistique/
   methode/
 exemples/
+outputs/
+  top-hebdo/
 recherche/
 scripts/
 site/

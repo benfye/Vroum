@@ -137,6 +137,8 @@ def evaluer_tout(con, fiches, conf):
             opp = 50 + 120 * (marge / cout) + ((fiche or {}).get("demande", 3) - 3) * 5
             if base and base.startswith("repère"):
                 opp = min(opp, 70)  # estimation fragile : jamais « excellente » sans annonces comparables
+                if ventes.FRAGILE in base:
+                    opp = min(opp, 59)  # repère fragile : jamais « à creuser » sur ce seul repère
                 base += " · confiance faible, ajoute des annonces de ce modèle"
             opp = round(max(0, min(100, opp)))
         else:

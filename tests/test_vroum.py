@@ -6,8 +6,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, extract, mot, score, signaux, ventes  # noqa: E402
-from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
+from vroum_lib import db, extract, mot, quotidien, score, signaux, ventes  # noqa: E402
+from vroum_lib.config import DEFAUT, charger_config, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
 FICHES = charger_fiches()
@@ -138,7 +138,23 @@ class VentesReelles(unittest.TestCase):
         fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
         valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
         self.assertEqual(valeur, 8280)  # 9 000 × 0,92 : la décote de négociation reste appliquée
-        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France))")
+        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France) · " + ventes.FRAGILE + ")")
+
+    def test_repere_fragile_jamais_a_creuser(self):
+        def verdict(n_ventes):
+            conf = dict(CONF, base=os.path.join(tempfile.mkdtemp(), "t.db"))
+            con = db.connecter(conf["base"])
+            fiche = {"id": "m", "nom": "M", "motifs": ["zzmodele"], "annees": [1985, 2005], "versions": [], "demande": 3, "provision_eur": 0}
+            fiche["prix_repere"] = ventes.repere(fiche, [_vente(20000)] * n_ventes, CONF)
+            a = normaliser_annonce({"url": "https://x.invalid/1", "titre": "zzmodele 1994 150000 km", "prix": 9000, "pays": "FR",
+                                    "description": "1994, 150 000 km, factures, bel état d'origine " * 3}, [fiche], conf)
+            db.enregistrer(con, a)
+            score.evaluer_tout(con, [fiche], conf)
+            r = db.lignes(con)[0]
+            con.close()
+            return r["score_opportunite"], r["verdict"], fiche["prix_repere"]["fragile"]
+        self.assertEqual(verdict(3), (59, "neutre", True))      # 3 ventes : plafonné sous le seuil « à creuser »
+        self.assertEqual(verdict(5), (70, "a-creuser", False))  # 5 ventes françaises : plafond habituel des repères
 
     def test_fichier_des_ventes(self):
         lignes = ventes.charger_ventes()
@@ -152,6 +168,65 @@ class VentesReelles(unittest.TestCase):
             self.assertIn(v["verifie"], ("page", "extrait"))
             self.assertGreater(v["prix"], 0)
         self.assertGreaterEqual(sum(1 for f in FICHES if f["prix_repere"]), 27)
+class Quotidien(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.conf = json.loads(json.dumps(DEFAUT))
+        self.conf["releves"] = os.path.join(self.tmp.name, "releves")
+        os.makedirs(self.conf["releves"])
+        self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
+
+    def tearDown(self):
+        self.con.close()
+        self.tmp.cleanup()
+
+    def _releve(self, nom, lignes_csv):
+        with open(os.path.join(self.conf["releves"], nom), "w", encoding="utf-8") as f:
+            f.write("url,titre,prix,devise,pays,annee,km,description\n" + "\n".join(lignes_csv) + "\n")
+
+    def _faux_ebay(self, prix, erreurs=0):
+        def collecteur(con, fiches, conf, modeles, log):
+            a = normaliser_annonce({"url": "https://www.ebay.fr/itm/1", "source": "ebay", "pays": "FR", "prix": prix,
+                                    "devise": "EUR", "titre": "Honda Prelude 2.2 VTi 1994 150000 km"}, fiches, conf)
+            _, etat = db.enregistrer(con, a)
+            return {"vues": 1, "gardees": 1, "nouvelles": etat == "nouvelle", "baisses": etat == "baisse", "erreurs": erreurs}
+        return collecteur
+
+    def test_releve_importe_une_seule_fois_et_note(self):
+        self._releve("a.csv", ["https://x.invalid/1,Honda Prelude 2.2 VTi 1994,6900,EUR,FR,1994,168000,factures"])
+        b1 = quotidien.lancer(self.con, FICHES, self.conf, log=lambda *_: None)
+        self.assertEqual(b1["ebay_etat"][:11], "non branché")
+        self.assertEqual(len(b1["nouvelles"]), 1)
+        self.assertIsNotNone(b1["nouvelles"][0]["cout_rendu_eur"])  # notée avant d'être annoncée
+        self.assertIn("x.invalid/1", quotidien.rapport_md(b1, self.conf))
+        b2 = quotidien.lancer(self.con, FICHES, self.conf, log=lambda *_: None)
+        self.assertEqual((b2["releves"], b2["nouvelles"]), ([], []))
+
+    def test_baisse_de_prix_et_disparition(self):
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        calme = lambda *_: None  # noqa: E731
+        b = quotidien.lancer(self.con, FICHES, self.conf, calme, self._faux_ebay(7000))
+        self.assertEqual((len(b["nouvelles"]), b["ebay_etat"]), (1, "ok"))
+        b = quotidien.lancer(self.con, FICHES, self.conf, calme, self._faux_ebay(6500))
+        self.assertEqual(len(b["nouvelles"]), 0)
+        self.assertEqual([(a["prix"], avant) for a, avant in b["baisses"]], [(6500.0, 7000.0)])
+        self.assertIn("-7%", quotidien.rapport_md(b, self.conf))
+        # non revue depuis longtemps : inactive, sauf si une recherche a échoué ce jour-là
+        vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 1}  # noqa: E731
+        self.con.execute("UPDATE annonces SET derniere_vue='2000-01-01T00:00:00'")
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 0)
+        vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 0}  # noqa: E731
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 1)
+        self.assertEqual(self.con.execute("SELECT actif FROM annonces").fetchone()[0], 0)
+
+    def test_cles_depuis_environnement(self):
+        os.environ.update(EBAY_CLIENT_ID="id-env", EBAY_CLIENT_SECRET="secret-env", VROUM_BASE="/tmp/v.db")
+        try:
+            conf = charger_config(os.path.join(self.tmp.name, "absent.json"))
+        finally:
+            for k in ("EBAY_CLIENT_ID", "EBAY_CLIENT_SECRET", "VROUM_BASE"):
+                del os.environ[k]
+        self.assertEqual((conf["ebay"]["client_id"], conf["ebay"]["client_secret"], conf["base"]), ("id-env", "secret-env", "/tmp/v.db"))
 
 
 if __name__ == "__main__":

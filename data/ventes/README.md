@@ -28,6 +28,7 @@ Ajouter une ligne à la main dans `ventes.csv` (une vente vue sur une page publi
 4. Une version qui a ses 3 ventes a son propre repère. Sinon : repère de base × (1 + écart de version de la fiche).
 5. Si la version de base n'a pas 3 ventes, le repère de base vient de toutes les versions ramenées à la base (« versions mélangées »), sauf celles à plus de +100 % (M3, Evolution, 500 E).
 6. La décote de négociation (`decote_negociation`, 0,92) reste appliquée à la revente tirée d'un repère, comme avant : marge prudente, à rediscuter puisque ce sont déjà des prix conclus.
+7. **Seuil de confiance** : un repère est « fragile » s'il repose sur moins de 5 ventes, sur des ventes britanniques ou sur des versions mélangées. Un repère fragile plafonne le score d'opportunité à 59 : il ne peut pas, à lui seul, donner le verdict « à creuser », et `site/build.py` ne l'utilise pas. Repères non fragiles au 10/12/2026 : Mercedes SL (R129) (base), BMW Série 3 (E30) (325i), Audi 80 Coupé / S2 / RS2 (rs2), Porsche 944 / 968 (turbo-s2).
 
 ## Repères au 10 décembre 2026
 Entre parenthèses : nombre de ventes dans la médiane. Écart = nouveau repère contre l'ancien repère codé en dur (converti à 1 £ = 1,17 €).

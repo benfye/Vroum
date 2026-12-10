@@ -18,7 +18,7 @@ MARCHE={
  '350z':(15500,'Car & Classic : 350Z volant à gauche en vente en France dès 15 500 €'),
 }
 # Source unique des repères : quand vroum_lib a un repère calé sur des ventes réelles de la version de base,
-# vendues en France ou en Europe à conduite à gauche, il remplace la valeur ci-dessus (data/ventes/ventes.csv).
+# non fragile (au moins 5 ventes, en France ou en Europe à conduite à gauche), il remplace la valeur ci-dessus (data/ventes/ventes.csv).
 import sys
 sys.path.insert(0,os.path.dirname(ICI))
 from vroum_lib.config import charger_fiches
@@ -26,7 +26,7 @@ FICHE={'prelude':'honda-prelude','190e':'mercedes-190','mx5na':'mazda-mx5-na','m
 _rep={f['id']:f['prix_repere'] for f in charger_fiches()}
 for _k,_id in FICHE.items():
     _r=_rep.get(_id)
-    if _r and not _r['melange'] and _r['niveau']!='dont Royaume-Uni':
+    if _r and not _r['fragile']:
         MARCHE[_k]=(_r['valeur'],f"Vroum : {_r['note']}, voir data/ventes/ventes.csv")
 PROV={'prelude':2000,'190e':2000,'190d':2000,'190d25':2000,'mx5na':1500,'mx5nb':1500,'mr2':2000,'e30':2500,'350z':2000,'supra':3000,'celica':2500,'corolla':1500,'civic':1500}
 NOM={'prelude':'Honda Prelude','190e':'Mercedes 190','190d':'Mercedes 190','190d25':'Mercedes 190','mx5na':'Mazda MX-5','mx5nb':'Mazda MX-5','mr2':'Toyota MR2','e30':'BMW E30','350z':'Nissan 350Z','supra':'Toyota Supra','celica':'Toyota Celica','corolla':'Toyota Corolla','civic':'Honda Civic'}
