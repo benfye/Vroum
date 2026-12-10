@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.autoscout24.es/anuncios/peugeot-205-gti-1-9-gasolina-rojo-0a1b2c3d-1111-2222-3333-444455556666",
+  "url": "https://www.autoscout24.es/anuncios/peugeot-205-gti-1-9-gasolina-rojo-0a1b2c3d-1111-2222-3333-444455556666",
+  "onglet": "Peugeot 205 GTI 1.9 de segunda mano | AutoScout24",
+  "titre": "Peugeot 205 GTI 1.9",
+  "jsonld": [],
+  "photos": 22,
+  "texte": "Peugeot 205 GTI 1.9\n€ 17.900\nBuen precio\n08/1988\n142.000 km\nGasolina\n93 kW (126 CV)\nParticular ES-46183 l' Eliana\nPeugeot 205 GTI 1.9 en estado original, único propietario, ITV recién pasada."
+ },
+ "attendu": {
+  "prix": 17900,
+  "annee": 1988,
+  "km": 142000,
+  "conduite": "gauche",
+  "modele_id": "peugeot-205-gti",
+  "localisation": "ES-46183 (Valencia)",
+  "vendeur_type": "particulier",
+  "zone": "nord-est"
+ }
+}

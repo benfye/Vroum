@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://es.wallapop.com/item/honda-prelude-2-2-vtec-1312345678",
+  "url": "https://es.wallapop.com/item/honda-prelude-2-2-vtec-1312345678",
+  "onglet": "Honda Prelude 2.2 VTEC de segunda mano por 6.000 EUR en Torrent | Wallapop",
+  "titre": "Honda Prelude 2.2 VTEC",
+  "jsonld": [],
+  "photos": 7,
+  "texte": "Honda Prelude 2.2 VTEC\n6000 €\nCaracterísticas\nAño\n1994\nKm\n185000 km\nMotor\nGasolina\nMarca\nHonda\nModelo\nPrelude\nDescripción\nVendo Honda Prelude 2.2 VTEC cuarta generación. Sin ITV, lleva parado dos años. Volante a la izquierda, nacional.\nHonda Prelude en Torrent\nPerfil verificado"
+ },
+ "attendu": {
+  "prix": 6000,
+  "annee": 1994,
+  "km": 185000,
+  "conduite": "gauche",
+  "modele_id": "honda-prelude",
+  "localisation": "Valencia",
+  "vendeur_type": null,
+  "zone": "nord-est"
+ }
+}

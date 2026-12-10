@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.motor.es/segunda-mano/anuncio/23999001",
+  "url": "https://www.motor.es/segunda-mano/anuncio/23999001",
+  "onglet": "Renault Clio Williams de segunda mano en Madrid | Motor.es",
+  "titre": "Renault Clio Williams 2.0 16V",
+  "jsonld": [],
+  "photos": 11,
+  "texte": "Renault Clio Williams 2.0 16V\nMadrid\nPrecio al contado\n29.490 €\nAntes 31.490 €\nPrecio financiado\n27.595 €\nIVA incluido\n10 / 1994\nMatriculación\n98.117 km\nKilometraje\n150 CV Gasolina"
+ },
+ "attendu": {
+  "prix": 29490,
+  "annee": 1994,
+  "km": 98117,
+  "conduite": "gauche",
+  "modele_id": "renault-clio-sport",
+  "localisation": "Madrid",
+  "vendeur_type": null,
+  "zone": "centre"
+ }
+}

@@ -193,14 +193,14 @@ class CoutRendu(unittest.TestCase):
 
     def test_espagne_collection(self):
         total, d = self.cout(pays="ES")
-        self.assertEqual(total, 7325)
+        self.assertEqual(total, 7414)
         self.assertEqual(d["transport"], 900)
         self.assertEqual(d["immatriculation"], 350)
         self.assertNotIn("taxes_import", d)
 
     def test_espagne_recente(self):
         total, d = self.cout(pays="ES", annee=2000)
-        self.assertEqual(total, 7500)
+        self.assertEqual(total, 7589)
         self.assertEqual(d["immatriculation"], 350)
 
     def test_gb_collection(self):

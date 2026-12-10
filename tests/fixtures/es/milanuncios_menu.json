@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.milanuncios.com/honda-de-segunda-mano/honda-prelude-2-0-498765432.htm",
+  "url": "https://www.milanuncios.com/honda-de-segunda-mano/honda-prelude-2-0-498765432.htm",
+  "onglet": "Honda Prelude 2.0",
+  "titre": "HONDA - PRELUDE 2.0",
+  "jsonld": [],
+  "photos": 5,
+  "texte": "HONDA - PRELUDE 2.0\nGijón (Asturias)\n4.500 €\nDatos básicos\nKilómetros\n201.000 kms\nAño\n1993\nDescripción\nHonda Prelude 2.0i, ITV hasta 05/2027, particular.\nAnuncios similares\nHonda Prelude 2.2 3.200 € 1996 250.000 kms"
+ },
+ "attendu": {
+  "prix": 4500,
+  "annee": 1993,
+  "km": 201000,
+  "conduite": "gauche",
+  "modele_id": "honda-prelude",
+  "localisation": "Gijon (Asturias)",
+  "vendeur_type": null,
+  "zone": "nord-ouest"
+ }
+}

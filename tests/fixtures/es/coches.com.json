@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.coches.com/coches-segunda-mano/ocasion-mazda-mx-5-16-16v.htm?id=3K7LiBkoqT8I",
+  "url": "https://www.coches.com/coches-segunda-mano/ocasion-mazda-mx-5-16-16v.htm",
+  "onglet": "Mazda MX-5 1.6 16V 4f6a1c2e-aaaa-bbbb-cccc-0123456789ab Precioso MX-5 NA",
+  "titre": "Mazda MX-5 1.6 16V",
+  "jsonld": [],
+  "photos": 14,
+  "texte": "Mazda MX-5 1.6 16V\nOurense\nAl contado\n11.890 €\nFinanciando\n10.790 €\nAño\n6/1992\nKms\n104.697 km\nCombustible\nGasolina\nCambio\nManual\nPotencia\n115 cv\nVendedor\nProfesional\nGARANTÍA 1 AÑO\nMazda MX-5 NA 1.6 con faros escamoteables, capota nueva.\nDatos del vendedor\nPROFESIONAL\nInforme DGT: comprueba la ITV y las cargas de este coche"
+ },
+ "attendu": {
+  "prix": 11890,
+  "annee": 1992,
+  "km": 104697,
+  "conduite": "gauche",
+  "modele_id": "mazda-mx5-na",
+  "localisation": "Ourense",
+  "vendeur_type": "pro",
+  "zone": "nord-ouest"
+ }
+}
