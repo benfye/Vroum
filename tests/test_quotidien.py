@@ -47,7 +47,7 @@ class CasLimites(unittest.TestCase):
         self.assertEqual([r["nom"] for r in b["releves"] if "erreur" in r], ["1_prix_texte.csv", "2_binaire.csv"])
         self.assertEqual(len(b["nouvelles"]), 1)
         texte = quotidien.rapport_md(b, self.conf)
-        self.assertIn("! Relevé 1_prix_texte.csv illisible", texte)
+        self.assertIn("! Relevé 1_prix_texte.csv à corriger", texte)
         # corrigé, le fichier est réessayé à la passe suivante ; le bon n'est pas réimporté
         self._ecrire("1_prix_texte.csv", ENTETE + BONNE.format(n=2, prix=7200))
         os.remove(os.path.join(self.conf["releves"], "2_binaire.csv"))
@@ -94,6 +94,86 @@ class CasLimites(unittest.TestCase):
         p = quotidien.derniere_passe(self.con)
         self.assertEqual((p["id"], p["etat"], p["nouvelles"], p["actives"], p["releves_en_echec"]), (2, "ok", 0, 1, 0))
         self.assertEqual(self.con.execute("SELECT nouvelles FROM passes WHERE id=1").fetchone()[0], 1)
+
+    def test_passe_interrompue_ne_perd_pas_les_nouveautes(self):
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        self._ecrire("a.csv", ENTETE + BONNE.format(n=1, prix=7000))
+
+        def coupure(*_):
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self._passe(coupure)
+        self.assertIsNone(quotidien.derniere_passe(self.con))  # la passe coupée reste « en-cours »
+        b = self._passe(lambda *_: {"vues": 0, "gardees": 0, "erreurs": 0})
+        self.assertEqual((len(b["nouvelles"]), b["interrompues"]), (1, 1))
+        self.assertIn("interrompue", quotidien.rapport_md(b, self.conf))
+        self.assertEqual(len(self._passe(lambda *_: {"vues": 0, "gardees": 0, "erreurs": 0})["nouvelles"]), 0)
+
+    def test_panne_inattendue_d_ebay_laisse_un_rapport(self):
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        self._ecrire("a.csv", ENTETE + BONNE.format(n=1, prix=7000))
+        for panne in (TimeoutError("délai"), KeyError("access_token"), ValueError("pas du JSON")):
+            def collecteur(*_, e=panne):
+                raise e
+            b = self._passe(collecteur)
+            self.assertEqual(b["etat"], "echec")
+            self.assertEqual(quotidien.derniere_passe(self.con)["etat"], "echec")
+        self.assertEqual(self.con.execute("SELECT SUM(nouvelles) FROM passes").fetchone()[0], 1)
+
+    def test_requete_ebay_convertit_les_pannes_reseau(self):
+        import urllib.request
+        vrai = urllib.request.urlopen
+
+        def coupe(*a, **k):
+            raise TimeoutError("délai dépassé")
+        urllib.request.urlopen = coupe
+        try:
+            with self.assertRaises(ebay.ErreurEbay):
+                ebay._requete("https://api.ebay.com/x?y=1", {})
+        finally:
+            urllib.request.urlopen = vrai
+
+    def test_csv_sans_colonne_url_ou_vide_est_signale(self):
+        self._ecrire("excel.csv", "url;titre;prix\nhttps://x.invalid/1;Honda Prelude;5000\n")
+        self._ecrire("vide.csv", ENTETE)
+        b = self._passe()
+        self.assertEqual(b["etat"], "partiel")
+        texte = quotidien.rapport_md(b, self.conf)
+        self.assertIn("colonne « url » absente", texte)
+        self.assertIn("! Relevé vide.csv : aucune annonce importée", texte)
+        self.assertEqual([r["nom"] for r in self._passe()["releves"]], ["excel.csv"])  # réessayé tant qu'il n'est pas corrigé
+
+    def test_lignes_ignorees_expliquees(self):
+        self._ecrire("a.csv", ENTETE + "https://x.invalid/9,Peugeot 205 Junior,3000,EUR,FR,1990,90000,ok\n")
+        texte = quotidien.rapport_md(self._passe(), self.conf)
+        self.assertIn("ignorée : Peugeot 205 Junior : modèle non reconnu", texte)
+
+    def test_changement_de_devise_n_est_pas_une_baisse(self):
+        self._ecrire("a.csv", ENTETE + BONNE.format(n=1, prix=8000))
+        self._passe()
+        self._ecrire("a.csv", ENTETE + BONNE.format(n=1, prix=7500).replace("EUR", "GBP"))
+        self.assertEqual(self._passe()["baisses"], [])
+
+    def test_note_stable_d_une_passe_a_l_autre(self):
+        import shutil
+        racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        shutil.copy(os.path.join(racine, "data", "releves", "carandclassic_2026-12-10.csv"), self.conf["releves"])
+        self._passe()
+        avant = self.con.execute("SELECT id, verdict, marge_eur FROM annonces ORDER BY id").fetchall()
+        b = self._passe()
+        apres = self.con.execute("SELECT id, verdict, marge_eur FROM annonces ORDER BY id").fetchall()
+        self.assertEqual([tuple(r) for r in avant], [tuple(r) for r in apres])
+        self.assertEqual(len(json.loads(self.con.execute("SELECT nouvelles_ids FROM passes WHERE id=1").fetchone()[0])), 35)
+        self.assertEqual(sum(json.loads(quotidien.derniere_passe(self.con)["actives_par_pays"]).values()), b["actives"])
+
+    def test_disparition_ebay_ignoree_si_recherche_saturee_et_csv_perime(self):
+        self.conf["ebay"].update(client_id="x", client_secret="y")
+        for n, src in ((1, "ebay"), (2, "ebay"), (3, "carandclassic.com")):
+            self.con.execute("INSERT INTO annonces (url, source, pays, modele_id, titre, derniere_vue, actif) VALUES (?,?,?,?,?,?,1)",
+                             (f"https://x.invalid/{n}", src, "FR" if n == 1 else "GB", "honda-prelude", "Honda Prelude", "2000-01-01T00:00:00"))
+        b = self._passe(lambda *_: {"vues": 100, "gardees": 0, "erreurs": 0, "satures": [("honda-prelude", "FR")]})
+        self.assertEqual((b["desactivees"], b["perimees"]), (1, 1))
+        self.assertEqual([r[0] for r in self.con.execute("SELECT actif FROM annonces ORDER BY id")], [1, 0, 0])
 
     def test_doublons_probables_et_taux_de_bonnes_affaires(self):
         entete = "url,titre,prix,devise,pays,annee,km,description,localisation\n"

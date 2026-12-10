@@ -66,6 +66,8 @@ def main(argv=None):
         texte = quotidien.rapport_md(bilan, conf)
         os.makedirs(args.rapport, exist_ok=True)
         chemin = os.path.join(args.rapport, bilan["debut"][:10] + ".md")
+        if os.path.exists(chemin):  # deuxième passe du jour : ne pas écraser le rapport du matin
+            chemin = chemin[:-3] + "_" + bilan["debut"][11:16].replace(":", "h") + f"_passe{bilan['id']}.md"
         with open(chemin, "w", encoding="utf-8") as f:
             f.write(texte)
         print(texte)

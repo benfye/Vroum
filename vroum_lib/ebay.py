@@ -6,6 +6,7 @@ import base64
 import json
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -28,6 +29,8 @@ def _requete(url, headers, data=None):
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         raise ErreurEbay(f"HTTP {e.code} sur {url.split('?')[0]} : {e.read().decode()[:300]}")
+    except (OSError, ValueError) as e:  # réseau coupé, délai dépassé, réponse qui n'est pas du JSON
+        raise ErreurEbay(f"{type(e).__name__} sur {url.split('?')[0]} : {e}")
 
 
 def jeton(conf):
@@ -53,7 +56,7 @@ def rechercher(tok, marche, q, conf, limite=100):
     # sort=newlyListed : les annonces récentes d'abord ; sans tri, eBay classe par « Best Match » et une
     # nouvelle annonce peut rester hors des `limite` premiers résultats (doc Browse API lue le 10/12/2026).
     params = {"q": q, "limit": str(min(200, limite)), "sort": "newlyListed",
-              "filter": f"price:[{conf['prix_min_eur']}..],priceCurrency:{DEVISE[marche]},itemLocationCountry:{PAYS[marche]},buyingOptions:{{FIXED_PRICE|AUCTION|BEST_OFFER|CLASSIFIED_AD}}"}
+              "filter": f"price:[{round(conf['prix_min_eur'] / conf['taux_change'].get(DEVISE[marche], 1))}..],priceCurrency:{DEVISE[marche]},itemLocationCountry:{PAYS[marche]},buyingOptions:{{FIXED_PRICE|AUCTION|BEST_OFFER|CLASSIFIED_AD}}"}
     cat = conf["ebay"].get("category_ids", {}).get(marche)
     if cat:
         params["category_ids"] = cat
@@ -81,6 +84,7 @@ def collecter(con, fiches, conf, modeles=None, log=print):
     connues = {r[0] for r in con.execute("SELECT url FROM annonces WHERE source='ebay'")}
     deja_vues = set()  # une même annonce ressort sur plusieurs marchés eBay (même numéro, adresse différente)
     stats["doublons"] = 0
+    stats["satures"] = []  # (modèle, pays) dont la recherche a rempli la limite : la liste vue n'est pas complète
     for fiche in fiches:
         if fiche["id"] == "autre":
             continue
@@ -94,6 +98,8 @@ def collecter(con, fiches, conf, modeles=None, log=print):
                 log(f"  ! {marche} « {q} » : {e}")
                 stats["erreurs"] += 1
                 continue
+            if len(items) >= min(200, conf["ebay"]["max_par_recherche"]):
+                stats["satures"].append((fiche["id"], PAYS[marche]))
             for it in items:
                 stats["vues"] += 1
                 numero = it.get("legacyItemId") or it.get("itemId")

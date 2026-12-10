@@ -19,11 +19,18 @@ ORDRE = ["a-creuser", "neutre", "a-estimer", "prudence", "trop-cher", "ecarter"]
 
 
 PASSES = """CREATE TABLE IF NOT EXISTS passes (
-  id INTEGER PRIMARY KEY, debut TEXT, fin TEXT, etat TEXT, ebay_etat TEXT,
-  ebay_vues INTEGER, ebay_gardees INTEGER, nouvelles INTEGER, baisses INTEGER, desactivees INTEGER,
-  actives INTEGER, releves_importes INTEGER, releves_en_echec INTEGER, taux_gbp REAL, a_creuser INTEGER,
-  a_creuser_actives INTEGER, doublons_probables INTEGER
+  id INTEGER PRIMARY KEY, debut TEXT, fin TEXT,
+  etat TEXT,                 -- en-cours (passe interrompue si elle le reste), ok, partiel, echec
+  ebay_etat TEXT, ebay_vues INTEGER, ebay_gardees INTEGER,
+  nouvelles INTEGER, baisses INTEGER, desactivees INTEGER, actives INTEGER,
+  releves_importes INTEGER, releves_en_echec INTEGER, taux_gbp REAL,
+  a_creuser INTEGER,         -- parmi les nouvelles
+  a_creuser_actives INTEGER, doublons_probables INTEGER,
+  nouvelles_ids TEXT,        -- JSON : identifiants des annonces nouvelles de cette passe
+  actives_par_pays TEXT,     -- JSON : {"GB": 22, "FR": 7, ...}
+  repere_annonce INTEGER, repere_prix INTEGER  -- où reprendre : dernière annonce et dernier relevé de prix déjà rapportés
 )"""
+TERMINEE = ("ok", "partiel", "echec")
 
 
 def importer_releves(con, fiches, conf, log=print):
@@ -42,26 +49,36 @@ def importer_releves(con, fiches, conf, log=print):
             con.commit()
             continue
         try:
+            with open(chemin, encoding="utf-8-sig", newline="") as f:
+                entete = f.readline()
+            if "url" not in [c.strip().strip('"').lower() for c in entete.split(",")]:
+                raise ValueError("colonne « url » absente (séparateur attendu : la virgule ; colonnes : url, titre, prix, devise, pays…)")
             n, ignores = importer_csv(con, chemin, fiches, conf)
-        except Exception as e:  # ligne ou fichier illisible : on le signale et on continue, il sera réessayé une fois corrigé
+        except Exception as e:  # on le signale et on continue ; le fichier sera repris en entier une fois corrigé
             con.rollback()
             bilan.append({"nom": nom, "erreur": f"{type(e).__name__} : {e}"[:200]})
             log(f"  ! relevé {nom} illisible : {e}")
             continue
         con.execute("INSERT INTO releves_importes VALUES (?,?,?)", (cle, maintenant(), n))
         con.commit()
-        bilan.append({"nom": nom, "importees": n, "ignorees": len(ignores), "corrige": corrige})
+        bilan.append({"nom": nom, "importees": n, "ignorees": len(ignores), "corrige": corrige,
+                      "raisons": [f"{(t or '?')[:40]} : {r}" for t, r in ignores[:3]]})
         log(f"  relevé {nom} : {n} importées, {len(ignores)} ignorées")
     return bilan
 
 
-def desactiver_disparues(con, conf, maintenant_dt=None):
-    """Annonces eBay non revues depuis N jours : inactives (ou supprimées si ebay.purger_disparues).
+def desactiver_disparues(con, conf, satures=(), maintenant_dt=None):
+    """Annonces non revues depuis longtemps : inactives (annonces eBay supprimées si ebay.purger_disparues).
 
-    La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public.
+    eBay : N jours sans la revoir, sauf pour un (modèle, pays) dont la recherche a rempli sa limite : l'annonce
+    peut être encore en ligne, hors des résultats lus. La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026)
+    demande d'effacer un contenu qui n'est plus public.
+    Autres sources (CSV, marque-page) : inactives après `releves_jours_avant_inactive` jours (45 par défaut).
     """
-    limite = ((maintenant_dt or datetime.now()) - timedelta(days=conf["ebay"]["jours_avant_inactive"])).isoformat(timespec="seconds")
-    ids = [r[0] for r in con.execute("SELECT id FROM annonces WHERE source='ebay' AND actif=1 AND derniere_vue < ?", (limite,))]
+    t = maintenant_dt or datetime.now()
+    limite = (t - timedelta(days=conf["ebay"]["jours_avant_inactive"])).isoformat(timespec="seconds")
+    ids = [r[0] for r in con.execute("SELECT id, modele_id, pays FROM annonces WHERE source='ebay' AND actif=1 AND derniere_vue < ?", (limite,))
+           if (r[1], r[2]) not in {tuple(x) for x in satures}]
     for aid in ids:
         if conf["ebay"].get("purger_disparues"):
             for table, col in (("historique_prix", "annonce_id"), ("verifications", "annonce_id"), ("annonces", "id")):
@@ -72,13 +89,24 @@ def desactiver_disparues(con, conf, maintenant_dt=None):
     return len(ids)
 
 
+def desactiver_perimees(con, conf, maintenant_dt=None):
+    """Annonces hors eBay non revues depuis `releves_jours_avant_inactive` jours : inactives (rien n'est supprimé)."""
+    jours = conf.get("releves_jours_avant_inactive", 45)
+    limite = ((maintenant_dt or datetime.now()) - timedelta(days=jours)).isoformat(timespec="seconds")
+    cur = con.execute("UPDATE annonces SET actif=0 WHERE COALESCE(source,'') != 'ebay' AND actif=1 AND derniere_vue < ? "
+                      "AND COALESCE(statut,'nouvelle') = 'nouvelle'", (limite,))
+    con.commit()
+    return cur.rowcount
+
+
 def baisses_depuis(con, dernier_releve_prix):
     """Annonces dont le prix a baissé depuis le relevé de prix n° `dernier_releve_prix` : [(annonce, ancien_prix)]."""
     out = []
     for a in lignes(con, "id IN (SELECT annonce_id FROM historique_prix WHERE rowid > ?)", (dernier_releve_prix,)):
-        avant = con.execute("SELECT prix FROM historique_prix WHERE annonce_id=? AND rowid <= ? ORDER BY rowid DESC LIMIT 1",
+        avant = con.execute("SELECT prix, devise FROM historique_prix WHERE annonce_id=? AND rowid <= ? ORDER BY rowid DESC LIMIT 1",
                             (a["id"], dernier_releve_prix)).fetchone()
-        if avant and avant[0] and a["prix"] and a["prix"] < avant[0]:
+        # même devise seulement : 8 000 EUR puis 7 500 GBP n'est pas une baisse
+        if avant and avant[0] and a["prix"] and a["prix"] < avant[0] and (avant[1] or a["devise"]) == a["devise"]:
             out.append((a, avant[0]))
     return out
 
@@ -102,18 +130,41 @@ def doublons_probables(con):
     return out
 
 
+def _evaluer_jusqu_a_stabilite(con, fiches, conf, tours=4):
+    """Les comparables d'une annonce dépendent des notes des autres : on réévalue jusqu'à ce que plus rien ne bouge."""
+    avant = None
+    for _ in range(tours):
+        n = score.evaluer_tout(con, fiches, conf)
+        apres = con.execute("SELECT id, verdict, marge_eur FROM annonces ORDER BY id").fetchall()
+        apres = [tuple(r) for r in apres]
+        if apres == avant:
+            break
+        avant = apres
+    return n
+
+
 def lancer(con, fiches, conf, log=print, collecteur=None):
     """Une passe complète. Renvoie un bilan (dict) ; bilan['nouvelles'] et bilan['baisses'] sont déjà notées.
 
     bilan['etat'] : 'ok', 'partiel' (un relevé ou une recherche eBay en échec) ou 'echec' (eBay injoignable).
+    Les nouveautés se comptent depuis la dernière passe terminée : une passe interrompue ne fait rien perdre.
     """
     con.execute(PASSES)
     debut = maintenant()
     # repères par numéro de ligne plutôt que par heure : deux passes dans la même seconde restent distinctes
-    dernier_id = con.execute("SELECT COALESCE(MAX(id), 0) FROM annonces").fetchone()[0]
-    dernier_prix = con.execute("SELECT COALESCE(MAX(rowid), 0) FROM historique_prix").fetchone()[0]
-    bilan = {"debut": debut, "releves": importer_releves(con, fiches, conf, log), "ebay": None, "ebay_etat": "",
-             "desactivees": 0, "etat": "ok"}
+    prec = con.execute("SELECT repere_annonce, repere_prix FROM passes WHERE etat IN (?,?,?) ORDER BY id DESC LIMIT 1", TERMINEE).fetchone()
+    if prec:
+        dernier_id, dernier_prix = prec
+    elif con.execute("SELECT COUNT(*) FROM passes").fetchone()[0]:
+        dernier_id = dernier_prix = 0  # seules des passes interrompues : tout est encore à rapporter
+    else:  # toute première passe sur une base peut-être déjà remplie à la main
+        dernier_id = con.execute("SELECT COALESCE(MAX(id), 0) FROM annonces").fetchone()[0]
+        dernier_prix = con.execute("SELECT COALESCE(MAX(rowid), 0) FROM historique_prix").fetchone()[0]
+    interrompues = con.execute("SELECT COUNT(*) FROM passes WHERE etat='en-cours'").fetchone()[0]
+    passe_id = con.execute("INSERT INTO passes (debut, etat) VALUES (?, 'en-cours')", (debut,)).lastrowid
+    con.commit()
+    bilan = {"id": passe_id, "debut": debut, "releves": importer_releves(con, fiches, conf, log), "ebay": None,
+             "ebay_etat": "", "desactivees": 0, "etat": "ok", "interrompues": interrompues}
     if any("erreur" in r for r in bilan["releves"]):
         bilan["etat"] = "partiel"
     if conf["ebay"].get("client_id") and conf["ebay"].get("client_secret"):
@@ -124,12 +175,14 @@ def lancer(con, fiches, conf, log=print, collecteur=None):
             if err:
                 bilan["etat"] = "partiel"
             else:  # une recherche en échec ne doit pas faire passer des annonces pour disparues
-                bilan["desactivees"] = desactiver_disparues(con, conf)
-        except ebay.ErreurEbay as e:
-            bilan["ebay_etat"], bilan["etat"] = f"erreur : {e}", "echec"
+                bilan["desactivees"] = desactiver_disparues(con, conf, bilan["ebay"].get("satures", ()))
+        except Exception as e:  # eBay injoignable ou réponse inattendue : les relevés déjà importés sont quand même rapportés
+            con.rollback()
+            bilan["ebay_etat"], bilan["etat"] = f"erreur : {type(e).__name__} : {e}"[:300], "echec"
     else:
         bilan["ebay_etat"] = "non branché (clés absentes : EBAY_CLIENT_ID et EBAY_CLIENT_SECRET, ou config.json)"
-    bilan["evaluees"] = score.evaluer_tout(con, fiches, conf)
+    bilan["perimees"] = desactiver_perimees(con, conf)
+    bilan["evaluees"] = _evaluer_jusqu_a_stabilite(con, fiches, conf)
     bilan["nouvelles"] = sorted(lignes(con, "id > ?", (dernier_id,)),
                                 key=lambda r: (ORDRE.index(r["verdict"]) if r["verdict"] in ORDRE else 9,
                                                -(r["score_opportunite"] or -1), r["score_risque"] or 0))
@@ -140,22 +193,29 @@ def lancer(con, fiches, conf, log=print, collecteur=None):
     bilan["doublons"] = doublons_probables(con)
     bilan["a_creuser_actives"] = con.execute("SELECT COUNT(*) FROM annonces WHERE actif=1 AND verdict='a-creuser'").fetchone()[0]
     eb = bilan["ebay"] or {}
-    con.execute("INSERT INTO passes (debut, fin, etat, ebay_etat, ebay_vues, ebay_gardees, nouvelles, baisses, desactivees, "
-                "actives, releves_importes, releves_en_echec, taux_gbp, a_creuser, a_creuser_actives, doublons_probables) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (debut, maintenant(), bilan["etat"], bilan["ebay_etat"], eb.get("vues"), eb.get("gardees"),
-                 len(bilan["nouvelles"]), len(bilan["baisses"]), bilan["desactivees"], bilan["actives"],
+    con.execute("UPDATE passes SET fin=?, etat=?, ebay_etat=?, ebay_vues=?, ebay_gardees=?, nouvelles=?, baisses=?, desactivees=?, "
+                "actives=?, releves_importes=?, releves_en_echec=?, taux_gbp=?, a_creuser=?, a_creuser_actives=?, "
+                "doublons_probables=?, nouvelles_ids=?, actives_par_pays=?, repere_annonce=?, repere_prix=? WHERE id=?",
+                (maintenant(), bilan["etat"], bilan["ebay_etat"], eb.get("vues"), eb.get("gardees"),
+                 len(bilan["nouvelles"]), len(bilan["baisses"]), bilan["desactivees"] + bilan["perimees"], bilan["actives"],
                  sum("erreur" not in r for r in bilan["releves"]), sum("erreur" in r for r in bilan["releves"]),
                  conf["taux_change"]["GBP"], sum(a["verdict"] == "a-creuser" for a in bilan["nouvelles"]),
-                 bilan["a_creuser_actives"], len(bilan["doublons"])))
+                 bilan["a_creuser_actives"], len(bilan["doublons"]), json.dumps([a["id"] for a in bilan["nouvelles"]]),
+                 json.dumps(bilan["actives_par_pays"]),
+                 con.execute("SELECT COALESCE(MAX(id), 0) FROM annonces").fetchone()[0],
+                 con.execute("SELECT COALESCE(MAX(rowid), 0) FROM historique_prix").fetchone()[0], passe_id))
     con.commit()
     return bilan
 
 
 def derniere_passe(con):
-    """Dernière passe enregistrée (dict) ou None : pour le tableau de bord (« à jour au … », état d'eBay, nouveautés)."""
+    """Dernière passe terminée (dict) ou None : pour le tableau de bord (« à jour au … », état d'eBay, nouveautés).
+
+    Pour retrouver la dernière passe qui a apporté quelque chose : `SELECT * FROM passes WHERE nouvelles > 0 ORDER BY id DESC`.
+    Les annonces d'une passe : `nouvelles_ids` (JSON). Une passe restée « en-cours » a été interrompue.
+    """
     con.execute(PASSES)
-    cur = con.execute("SELECT * FROM passes ORDER BY id DESC LIMIT 1")
+    cur = con.execute("SELECT * FROM passes WHERE etat IN (?,?,?) ORDER BY id DESC LIMIT 1", TERMINEE)
     ligne = cur.fetchone()
     return dict(zip([c[0] for c in cur.description], ligne)) if ligne else None
 
@@ -177,8 +237,12 @@ def _court(message, n=110):
 
 
 def _a_detailler(a):
-    """À creuser et à estimer toujours ; neutre et prudence seulement si la marge estimée est positive."""
-    return a["verdict"] in ("a-creuser", "a-estimer") or (a["verdict"] in ("neutre", "prudence") and (a["marge_eur"] or 0) > 0)
+    """À creuser et à estimer toujours ; neutre seulement si la marge estimée est positive."""
+    return a["verdict"] in ("a-creuser", "a-estimer") or (a["verdict"] == "neutre" and (a["marge_eur"] or 0) > 0)
+
+
+def _pays(p):
+    return "hors FR/UK/ES" if p in (None, "", "autre", "?") else p
 
 
 def _bloc(a):
@@ -188,7 +252,7 @@ def _bloc(a):
     km = f"{a['km']:,} km".replace(",", " ") if a.get("km") else "km ?"
     faible = " (confiance faible)" if "confiance faible" in (a.get("base_valeur") or "") else ""
     L = [f"- **{VERDICTS.get(a['verdict'], a['verdict'] or '?')}, marge {_eur(a['marge_eur'])}**{faible} : [{titre}]({a['url']})",
-         f"  - {a['pays'] or '?'}, {a['annee'] or 'année ?'}, {km} · coût rendu {_eur(a['cout_rendu_eur'])}, revente {_eur(a['valeur_marche_eur'])} · "
+         f"  - {_pays(a['pays'])}, {a['annee'] or 'année ?'}, {km} · coût rendu {_eur(a['cout_rendu_eur'])}, revente {_eur(a['valeur_marche_eur'])} · "
          f"opportunité {_note(a['score_opportunite'])}/100, risque {_note(a['score_risque'])}/100"]
     if alertes:
         L.append("  - À vérifier : " + " ; ".join(_court(x) for x in alertes))
@@ -205,14 +269,20 @@ def rapport_md(bilan, conf):
          f"**{par_verdict['a-creuser']} à creuser** sur {len(nouv)} nouvelles annonces, {len(bilan['baisses'])} baisses de prix ({etat}).", "",
          f"- eBay : {bilan['ebay_etat']}" + (f" ({bilan['ebay']['vues']} résultats vus, {bilan['ebay']['gardees']} gardés, "
                                             f"{bilan['ebay'].get('doublons', 0)} doublons entre marchés)" if bilan["ebay"] else "")]
+    if bilan.get("interrompues"):
+        L.append(f"- ! {bilan['interrompues']} passe(s) précédente(s) interrompue(s) : leurs nouveautés sont reprises ici")
     for r in bilan["releves"]:
         if "erreur" in r:
-            L.append(f"- ! Relevé {r['nom']} illisible, non importé : {r['erreur']}")
+            L.append(f"- ! Relevé {r['nom']} à corriger ({r['erreur']}). Les lignes d'avant l'erreur sont en base, le fichier sera repris en entier une fois corrigé.")
         else:
-            L.append(f"- Relevé {r['nom']} : {r['importees']} importées, {r['ignorees']} ignorées" + (" (fichier corrigé, réimporté)" if r.get("corrige") else ""))
-    pays = ", ".join(f"{p} {n}" for p, n in bilan.get("actives_par_pays", {}).items()) or "aucune"
+            L.append(f"- Relevé {r['nom']} : {r['importees']} importées, {r['ignorees']} ignorées" + (" (fichier corrigé, réimporté)" if r.get("corrige") else "")
+                     + ("".join(f"\n  - ignorée : {x}" for x in r.get("raisons", []))))
+            if not r["importees"]:
+                L.append(f"- ! Relevé {r['nom']} : aucune annonce importée, vérifie son contenu")
+    pays = ", ".join(f"{_pays(p)} {n}" for p, n in bilan.get("actives_par_pays", {}).items()) or "aucune"
     part = f"{bilan.get('a_creuser_actives', 0) / bilan['actives']:.0%}" if bilan["actives"] else "0 %"
-    L += [f"- En base : {bilan['actives']} annonces actives ({pays}), {bilan['desactivees']} annonces eBay disparues",
+    L += [f"- En base : {bilan['actives']} annonces actives ({pays}), {bilan['desactivees']} annonces eBay disparues, "
+          f"{bilan.get('perimees', 0)} annonces hors eBay périmées",
           f"- Taux de bonnes affaires : {bilan.get('a_creuser_actives', 0)} « À creuser » sur {bilan['actives']} annonces actives ({part})",
           f"- 1 £ = {conf['taux_change']['GBP']} €. Marge = revente estimée moins coût rendu en France, avant travaux imprévus.", ""]
     detail = [a for a in nouv if _a_detailler(a)]
@@ -223,9 +293,17 @@ def rapport_md(bilan, conf):
         if len(detail) > DETAIL_MAX:
             L.append(f"- et {len(detail) - DETAIL_MAX} autres dans le tableau de bord")
         L.append("")
+    prudence = [a for a in nouv if a["verdict"] == "prudence" and (a["marge_eur"] or 0) > 0]
+    if prudence:
+        L += ["## Marge affichée mais risque élevé (à ne pas prendre pour une affaire)", ""]
+        for a in prudence[:5]:
+            alerte = [x.get("message", "") for x in json.loads(a.get("alertes") or "[]")][:1]
+            L.append(f"- [{(a['titre'] or '').replace('[', '(').replace(']', ')')[:60]}]({a['url']}) : risque {_note(a['score_risque'])}/100"
+                     + (f", {_court(alerte[0], 90)}" if alerte else ""))
+        L.append("")
     reste = {}
     for a in nouv:
-        if not _a_detailler(a):
+        if not _a_detailler(a) and a not in prudence:
             reste[VERDICTS.get(a["verdict"], "?")] = reste.get(VERDICTS.get(a["verdict"], "?"), 0) + 1
     if reste:
         L += ["Non détaillées (marge négative ou à écarter) : " + ", ".join(f"{n} « {nom} »" for nom, n in reste.items())
@@ -244,8 +322,9 @@ def rapport_md(bilan, conf):
     if bilan["baisses"]:
         L += ["## Baisses de prix", ""]
         for a, avant in bilan["baisses"]:
-            L.append(f"- [{(a['titre'] or '')[:70]}]({a['url']}) : {avant:,.0f} → {a['prix']:,.0f} {a['devise']} "
+            prix = f"{avant:,.0f} → {a['prix']:,.0f}".replace(",", " ")
+            L.append(f"- [{(a['titre'] or '')[:70]}]({a['url']}) : {prix} {a['devise']} "
                      f"({(a['prix'] - avant) / avant:+.0%}), marge {_eur(a['marge_eur'])}, "
-                     f"{VERDICTS.get(a['verdict'], a['verdict'] or '')}".replace(",", " "))
+                     f"{VERDICTS.get(a['verdict'], a['verdict'] or '')}")
         L.append("")
     return "\n".join(L)
