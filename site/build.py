@@ -11,10 +11,14 @@ MARCHE={
  'mx5nb':(5000,'estimation sans source (NB moins recherchée que la NA)'),
  'mr2':(9500,'Classic Trader, médiane 10 500 € des SW20 en Europe'),
  'e30':(9000,'estimation prudente, 318i sans source française chiffrée'),
+ 'supra':(12000,'estimation : Supra MK3 turbo à gauche vendues 25 000 à 28 000 € (Car & Classic, Italie), une 3.0i auto vaut bien moins'),
+ 'celica':(9000,'estimation prudente : Celica ST162 de 1987 en vente 12 500 € à Pau (Car & Classic), une AT160 1.6 vaut moins'),
+ 'corolla':(6000,'estimation sans source française chiffrée (KE70 anglaise à 8 995 £ sur Car & Classic)'),
+ 'civic':(6000,'estimation sans source française chiffrée (Civic 1re génération rare en France)'),
  '350z':(15500,'Car & Classic : 350Z volant à gauche en vente en France dès 15 500 €'),
 }
-PROV={'prelude':2000,'190e':2000,'190d':2000,'190d25':2000,'mx5na':1500,'mx5nb':1500,'mr2':2000,'e30':2500,'350z':2000}
-NOM={'prelude':'Honda Prelude','190e':'Mercedes 190','190d':'Mercedes 190','190d25':'Mercedes 190','mx5na':'Mazda MX-5','mx5nb':'Mazda MX-5','mr2':'Toyota MR2','e30':'BMW E30','350z':'Nissan 350Z'}
+PROV={'prelude':2000,'190e':2000,'190d':2000,'190d25':2000,'mx5na':1500,'mx5nb':1500,'mr2':2000,'e30':2500,'350z':2000,'supra':3000,'celica':2500,'corolla':1500,'civic':1500}
+NOM={'prelude':'Honda Prelude','190e':'Mercedes 190','190d':'Mercedes 190','190d25':'Mercedes 190','mx5na':'Mazda MX-5','mx5nb':'Mazda MX-5','mr2':'Toyota MR2','e30':'BMW E30','350z':'Nissan 350Z','supra':'Toyota Supra','celica':'Toyota Celica','corolla':'Toyota Corolla','civic':'Honda Civic'}
 RES={'prelude':["courroie de distribution et d'équilibrage si pas de facture récente","4WS : crémaillère arrière qui fuit ou grippe","rouille des arches arrière et bas de caisse"],
  '190e':["rouille des points de levage avant et des ailes arrière","jeu de direction (biellettes, boîtier)","tendeur et guides de chaîne, injection à chaud"],
  '190d':["rouille des points de levage avant et des ailes arrière","jeu de direction (biellettes, boîtier)","entretien complet en retard (freins, silentblocs)"],
@@ -23,8 +27,12 @@ RES={'prelude':["courroie de distribution et d'équilibrage si pas de facture r�
  'mx5nb':["rouille des longerons avant et bas de caisse","capote","entretien en retard"],
  'mr2':["rouille des arches arrière et bas de caisse","toit en T qui fuit","boîte et embrayage fatigués"],
  'e30':["courroie de distribution (tous les 4 ans environ)","rouille des arches, bas de caisse, baie de pare-brise","silentblocs du train arrière"],
+ 'supra':["joint de culasse du 7M-GE (point faible connu)","boîte auto et carrosserie à reprendre","rouille du bas de caisse et du hayon"],
+ 'celica':["rouille des passages de roue et bas de caisse","joints et durites après des années à l'arrêt","freins et pneus"],
+ 'corolla':["rouille superficielle et peinture","ciel de toit et sellerie","entretien complet après immobilisation"],
+ 'civic':["rouille (carrosserie d'origine)","boîte Hondamatic et carburateur","pièces rares en France"],
  '350z':["embrayage et volant moteur","consommation d'huile du V6 VQ35","rouille légère des arches et du berceau (voitures UK salées)"]}
-VERIF={'prelude':'4WS : direction arrière et rouille des passages de roue','190e':'rouille des cric et du plancher, chaîne de distribution','190d':'rouille des points de cric, démarrage à froid','190d25':'rouille des points de cric, joint de culasse','mx5na':'rouille des bas de caisse et capote','mx5nb':'rouille des longerons avant','mr2':'rouille du bas de caisse et état de la boîte','e30':'rouille des ailes et du plancher, joint de culasse','350z':"niveau d'huile, embrayage, capote électrique"}
+VERIF={'prelude':'4WS : direction arrière et rouille des passages de roue','190e':'rouille des cric et du plancher, chaîne de distribution','190d':'rouille des points de cric, démarrage à froid','190d25':'rouille des points de cric, joint de culasse','mx5na':'rouille des bas de caisse et capote','mx5nb':'rouille des longerons avant','mr2':'rouille du bas de caisse et état de la boîte','e30':'rouille des ailes et du plancher, joint de culasse','supra':'joint de culasse (fumée blanche, niveau de liquide), rouille','celica':'rouille et état du moteur 4A-GE après arrêt','corolla':'rouille du plancher, papiers hongrois','civic':'rouille, papiers et historique','350z':"niveau d'huile, embrayage, capote électrique"}
 
 def cle(t):
     t=t.lower().replace('é','e')
@@ -33,6 +41,10 @@ def cle(t):
     if 'mr2' in t: return 'mr2'
     if 'e30' in t: return 'e30'
     if '350z' in t: return '350z'
+    if 'supra' in t: return 'supra'
+    if 'celica' in t: return 'celica'
+    if 'corolla' in t: return 'corolla'
+    if 'civic' in t: return 'civic'
     if '190' in t:
         if re.search(r'\bd\b|diesel',t): return '190d25' if '2.5' in t else '190d'
         return '190e'
@@ -53,6 +65,7 @@ def calc(a):
     elif km and km<100000: rev*=1.08; R.append(('+',f'{km//1000} 000 km seulement'))
     if not km: R.append(('!','Kilométrage non indiqué'))
     for p in a.get('plus',[]): R.append(('+',p))
+    for p in a.get('moins',[]): R.append(('-',p))
     if auto and k in('prelude','mx5na','mx5nb','mr2','e30'): rev*=0.9; R.append(('-','Boîte auto : moins recherchée sur ce modèle'))
     transport={'FR':250,'GB':1200}.get(pays,1500)
     coll=ANNEE-an>=30
@@ -83,7 +96,7 @@ def calc(a):
     ben=rev-cout
     ecart=(pe-ref)/ref*100
     R.insert(0,('+' if ecart<-20 else '-' if ecart>0 else '=',f"Prix d'achat {abs(round(ecart))} % {'sous' if ecart<0 else 'au-dessus du'} le marché français ({round(ref):,} €)".replace(',',' ').replace('au-dessus du le','au-dessus du')))
-    pv=PROV[k]; net=ben-pv
+    pv=a.get('prov',PROV[k]); net=ben-pv
     v='a-creuser' if net>=0 else 'neutre' if ben>=0 else 'trop-cher'
     f=lambda x:('−' if x<0 else '')+f"{abs(round(x)):,}".replace(',','\u00a0')
     if net>=0: ph=f"Rendue en France pour {f(cout)} €, revendable vers {f(rev)} € : bénéfice même en gardant {f(pv)} € de côté par précaution."
@@ -95,9 +108,9 @@ def calc(a):
     return dict(id=a['id'],modele=NOM[k],titre=a['titre'],annee=an,km=km,pays=pays,lieu=a['lieu'],prix=a['prix'],devise=a['devise'],
         prix_eur=round(pe),cout=round(cout),revente=round(rev),marge=round(ben),marche=ref,source=src,verdict=v,phrase=ph,raisons=R,
         verifier=[VERIF[k]],url=a['url'],volant='droite' if rhd else 'gauche',photo=photo,
-        travaux=PROV[k],reserve=RES[k],connus=a.get('travaux_connus') or "L'annonce ne signale aucun travaux.",net=round(ben-PROV[k]),frais=dict(transport=transport,taxes=round(taxes),immat=350+(300 if rhd else 0)+ffve),
+        travaux=pv,reserve=RES[k],connus=a.get('travaux_connus') or "L'annonce ne signale aucun travaux.",net=round(ben-pv),frais=dict(transport=transport,taxes=round(taxes),immat=350+(300 if rhd else 0)+ffve),
         etapes=[[t,d,round(c) if c else None] for t,d,c in E],
-        imp=(None if not E else ((f"Oui, l'import est couvert : il reste {f0(ben)} une fois la voiture immatriculée en France"+("." if ben>=PROV[k] else f", mais peu de marge si le contrôle technique demande des réparations.")) if ben>=0 else f"Non, l'import ne couvre pas : la voiture coûte {f0(-ben)} de plus que ce qu'elle vaut en France.")))
+        imp=(None if not E else ((f"Oui, l'import est couvert : il reste {f0(ben)} une fois la voiture immatriculée en France"+("." if ben>=pv else f", mais peu de marge si le contrôle technique demande des réparations.")) if ben>=0 else f"Non, l'import ne couvre pas : la voiture coûte {f0(-ben)} de plus que ce qu'elle vaut en France.")))
 
 L=[json.loads(l) for l in open(os.path.join(ICI,'listings.jsonl')) if l.strip()]
 # annonces V2 sous 9 000 € qui ne sont pas déjà dans la liste
