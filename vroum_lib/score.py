@@ -116,6 +116,19 @@ def _bloquee(b):
 SURCOUTS = {"non-roulante": 3000, "joint-culasse": 1500, "rouille": 1000, "accident": 1000, "ct-defavorable": 600, "mot-rouille": 1000}
 
 
+def frais_carte_grise(cv, age, conf):
+    """Carte grise : tarif régional x chevaux fiscaux, moitié prix à partir de 10 ans, plus les taxes fixes.
+
+    Sources et dates dans vroum_lib/config.py. Pas de malus CO2 avant 2015.
+    """
+    if conf.get("frais_immatriculation_eur") is not None:
+        return conf["frais_immatriculation_eur"]
+    regionale = cv * conf["tarif_cheval_fiscal_eur"]
+    if age is not None and age >= conf["age_demi_tarif_carte_grise"]:
+        regionale /= 2
+    return round(regionale + conf["taxes_fixes_carte_grise_eur"])
+
+
 def cout_rendu(a, fiche, conf):
     """Coût total pour avoir la voiture immatriculée en France, provision de remise en état comprise."""
     prix = a.get("prix_eur") or 0
@@ -135,9 +148,17 @@ def cout_rendu(a, fiche, conf):
             detail["note_taxes"] = "moins de 30 ans ou modifiée : 10 % de droits + 20 % de TVA"
     # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute
     # l'attestation FFVE (collection) ou le certificat de conformité (homologation).
-    detail["immatriculation"] = conf["frais_immatriculation_eur"]
+    age = date.today().year - a["annee"] if a.get("annee") else None
+    cv = a.get("cv") or (fiche or {}).get("cv") or conf["cv_fiscaux_defaut"]
+    detail["immatriculation"] = frais_carte_grise(cv, age, conf)
+    if conf.get("frais_immatriculation_eur") is None:
+        detail["note_immatriculation"] = f"carte grise pour {cv} CV"
+    if a.get("annee") and a["annee"] >= conf["annee_fin_exoneration_malus"] and pays != conf["marche_revente"]:
+        detail["note_malus"] = "malus CO2 possible (1re immatriculation en 2015 ou après) : non compté"
     if pays != conf["marche_revente"]:
         detail["homologation"] = conf["frais_ffve_eur"] if collection else conf["frais_homologation_eur"]
+        if pays in conf["pays_ct_a_refaire"]:
+            detail["controle_technique"] = conf["frais_controle_technique_eur"]
     if a.get("conduite") == "droite":
         detail["adaptation_conduite_droite"] = conf["adaptation_conduite_droite_eur"]
     provision = (fiche or {}).get("provision_eur", 2000)
