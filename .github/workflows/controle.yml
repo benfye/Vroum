@@ -1,0 +1,37 @@
+name: Contrôle tous les 2 jours
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # chaque jour à 8 h UTC ; l'étape « Un jour sur deux » en saute un sur deux
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Un jour sur deux
+        id: jour
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ $(( $(date -u +%s) / 86400 % 2 )) -ne 0 ]; then
+            echo "lancer=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "lancer=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.jour.outputs.lancer == 'oui'
+      - name: Contrôler le dépôt et la coordination
+        if: steps.jour.outputs.lancer == 'oui'
+        run: scripts/controle.sh | tee "$RUNNER_TEMP/rapport.txt" || true
+      - name: Poster le rapport dans Discord
+        if: steps.jour.outputs.lancer == 'oui' && env.DISCORD_WEBHOOK_URL != ''
+        run: |
+          jq -n --rawfile c "$RUNNER_TEMP/rapport.txt" '{content: ($c | .[0:1900]), allowed_mentions: {parse: []}}' > payload.json
+          curl -fsS -o /dev/null -H "Content-Type: application/json" -d @payload.json "$DISCORD_WEBHOOK_URL"

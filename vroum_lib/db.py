@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS historique_prix (
 CREATE TABLE IF NOT EXISTS verifications (
   id INTEGER PRIMARY KEY, annonce_id INTEGER, type TEXT, date TEXT, resultat TEXT, alertes TEXT
 );
+CREATE TABLE IF NOT EXISTS releves_importes (
+  nom TEXT PRIMARY KEY, date TEXT, annonces INTEGER
+);
 CREATE INDEX IF NOT EXISTS idx_modele ON annonces(modele_id);
 """
 

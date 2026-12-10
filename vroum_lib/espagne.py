@@ -13,7 +13,7 @@ from .extract import _NOMBRE, _to_number, normaliser, parse_km
 # --- Sources des chiffres (une seule source par constante : les valeurs vivent dans config.DEFAUT["espagne"]) ---
 SOURCES = {
     "controle_technique_fr_eur": "médiane 80 € (prix-ct.com sur données ouvertes DGCCRF du 01/12/2026) : source non officielle",
-    "ct_ue_age_max_mois": "contrôle technique fait dans l'UE accepté s'il a moins de 6 mois (service-public.gouv.fr F16539 et F31649, vu le 10/12/2026) : officiel",
+    "ct_ue_age_max_mois": "contrôle technique fait dans l'UE accepté s'il a moins de 6 mois au dépôt de la carte grise (service-public.gouv.fr F34300, vérifiée le 06/02/2026 ; reconnaissance UE : F16539) : officiel ; seuil de 4 mois à l'annonce = hypothèse prudente",
     "informe_dgt_eur": "informe completo DGT, taxe 4.1 : 8,67 € en 2026 (sede.dgt.gob.es, vu le 10/12/2026) : officiel",
     "baja_export": "baja definitiva por traslado a otro país : 0 € si immatriculé en Espagne depuis 15 ans ou plus, sinon 8,67 € (sede.dgt.gob.es, 2026) : officiel",
     "itv_periodicite": "ITV annuelle au-delà de 10 ans (RD 920/2017, administracion.gob.es) ; véhicule « histórico » : tous les 2 à 4 ans (RD 892/2024) : officiel",
@@ -226,15 +226,16 @@ def lire_fiche(titre, description):
 
 # --- Coûts propres à l'Espagne ---
 def _itv_reconnue_en_france(itv, aujourdhui):
-    """L'ITV est annuelle après 10 ans : une échéance à plus de 7 mois veut dire un contrôle de moins de 5 mois,
-    donc encore de moins de 6 mois au dépôt du dossier un mois plus tard."""
+    """L'ITV est annuelle après 10 ans. Le contrôle doit avoir moins de 6 mois au dépôt de la carte grise
+    (service-public F34300). Décision du 10/12/2026 (expert import) : exonérer seulement si l'ITV a 4 mois ou moins
+    à la date de l'annonce (échéance à 8 mois ou plus), pour laisser le temps de l'achat, du transport et du quitus."""
     if not itv:
         return False
     if itv["etat"] == "recente":
         return True
     if itv["etat"] == "valide" and itv["echeance"] and itv["echeance"][1]:
         an, mois = itv["echeance"]
-        return (an - aujourdhui.year) * 12 + (mois - aujourdhui.month) >= 7
+        return (an - aujourdhui.year) * 12 + (mois - aujourdhui.month) >= 8
     return False
 
 

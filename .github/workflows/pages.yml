@@ -1,0 +1,74 @@
+# Publie la page « Meilleures offres » (site/) sur GitHub Pages.
+#
+# ATTENTION : une page GitHub Pages est PUBLIQUE, même si ce dépôt est privé
+# (l'accès restreint n'existe que pour les organisations Enterprise Cloud).
+# Tout ce qui part dans _site/ est lisible par n'importe qui ayant l'adresse.
+#
+# Ce qui est publié : uniquement index.html (page autonome) et robots.txt.
+# Ce qui ne l'est jamais : la base, config.json, listings.jsonl, le code.
+# Les vignettes des annonces ne sont PAS publiées par défaut (photos des
+# vendeurs, à ne pas republier). Pour les inclure quand même : créer la
+# variable de dépôt PAGES_PHOTOS = 1 (Settings > Secrets and variables > Actions > Variables).
+#
+# Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "vroum_lib/**"
+      - "data/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tests
+        run: python3 -m unittest tests/test_vroum.py
+      - name: Retirer les vignettes des annonces
+        if: vars.PAGES_PHOTOS != '1'
+        run: rm -rf site/photos
+      - name: Générer la page
+        run: python3 site/build.py
+      - name: Assembler ce qui sera public
+        run: |
+          mkdir _site
+          # Demande aux moteurs de recherche de ne pas référencer la page
+          # (discrétion, pas une protection : l'adresse reste ouverte à tous).
+          sed '0,/<head>/s//<head>\n<meta name="robots" content="noindex,nofollow">/' site/index.html > _site/index.html
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          touch _site/.nojekyll
+          grep -q 'name="robots"' _site/index.html
+          if [ "${{ vars.PAGES_PHOTOS }}" != "1" ] && grep -q 'data:image/' _site/index.html; then
+            echo "Des photos sont encore dans la page alors qu'elles ne doivent pas être publiées." >&2
+            exit 1
+          fi
+          ls -la _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
