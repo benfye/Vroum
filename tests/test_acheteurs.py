@@ -109,8 +109,9 @@ class Acheteurs(unittest.TestCase):
                dict(BASE, modeles=None), dict(BASE, url="javascript:alert(1)"), dict(BASE, titre=""), "pas un objet", {}]
         bonnes, rejets = A.preparer(cas, TAUX, AUJ)
         self.assertEqual(len(bonnes), 15)
-        self.assertEqual(len(rejets), 5)  # sans modèle, lien non https, sans titre, pas un objet, vide
-        self.assertEqual(len(A.recentes(bonnes)), 12)  # date illisible, future ou absente : non retenue
+        self.assertEqual(sum(r.startswith("manque") for _, r in rejets), 5)  # sans modèle, lien non https, sans titre, pas un objet, vide
+        self.assertEqual(len(A.recentes(bonnes)), 12)  # date illisible, future ou absente : non retenue...
+        self.assertEqual(sum("date absente" in r for _, r in rejets[:]), 3)  # ...mais dite
         page = "".join(A._carte(d, OFFRES) for d in A.ordre(A.recentes(bonnes), OFFRES))  # 20 cas, aucun plantage
         self.assertNotIn("javascript:", page)
         self.assertNotIn("<script>", page)
@@ -131,7 +132,9 @@ class Acheteurs(unittest.TestCase):
         self.assertEqual(r["a"]["ecart"], round(4000 * (1 - dec)) - 3000)  # volant à droite, rendue en France
         self.assertEqual(r["c"]["ecart"], 0)                                # volant à gauche : budget entier
         self.assertEqual(A.decote_volant({"pays": "GB"}, OFFRES[0]), 0)     # acheteur anglais : pas de décote
-        self.assertIn("% sur son budget", A._ligne(r["a"]))
+        self.assertIn("budget compté 3\u202f000 €", A._ligne(r["a"]))
+        carte = A._carte(dict(BASE, budget=[None, 4000]), OFFRES)
+        self.assertIn("à proposer 3\u202f000 € au plus (4\u202f000 € volant à gauche)", carte)  # plafond écrit, pas à calculer
 
     def test_rendu_hors_de_france_pas_invente(self):
         d = dict(BASE, pays="ES", budget=[None, 9000])
@@ -139,8 +142,36 @@ class Acheteurs(unittest.TestCase):
         self.assertIsNone(r["ecart"])
         l = A._ligne(r)
         self.assertIn("rendu chez lui non calculé", l)
-        self.assertIn("hors travaux estimés 2\u202f000 €", l)
+        self.assertIn("+ travaux estimés 2\u202f000 €", l)
         self.assertNotIn("ac-e", l)
+
+    def test_vert_seulement_si_le_budget_tient_travaux_compris(self):
+        offres = [dict(OFFRES[2], travaux=1500), dict(OFFRES[2], id="e", cout=3000, travaux=500)]
+        d = dict(BASE, budget=[None, 4500])
+        r = {x["id"]: x for x in A.correspondances(d, offres, TAUX)}
+        self.assertEqual(r["c"]["ecart"], 500)            # l'écart reste avant travaux (règle du projet)
+        self.assertIn('class="ac-e juste"', A._ligne(r["c"]))  # 500 € de reste, 1 500 € de travaux : pas de vert
+        self.assertIn('class="ac-e pos"', A._ligne(r["e"]))
+        self.assertIn("2 voitures dans son budget avant travaux, 1 travaux compris", A._carte(d, offres))
+
+    def test_saisies_fautives_du_second_regard(self):
+        cas = [dict(BASE, special=123), dict(BASE, special=["a"]), dict(BASE, budget=float("inf")),
+               dict(BASE, budget=[9000, 7000]), dict(BASE, pays="fr"), dict(BASE, pays="DE"), dict(BASE, date="2026-05-01T10:00:00"),
+               dict(BASE, annees=["1989", "1997"]), dict(BASE, devise="gbp"), dict(BASE, budget=9), dict(BASE, budget=9000000)]
+        bonnes, rejets = A.preparer(cas, TAUX, AUJ)
+        self.assertEqual(len(bonnes), 11)
+        page = [A._carte(d, OFFRES) for d in bonnes]  # aucun plantage
+        self.assertIsNone(bonnes[2]["budget"])
+        self.assertEqual(bonnes[3]["budget"], [7000, 9000])       # bornes remises dans l'ordre
+        self.assertEqual(bonnes[4]["pays"], "FR")
+        self.assertIn("rendu chez lui non calculé", page[5])        # acheteur en Allemagne : rien de comparé, et c'est dit
+        self.assertNotIn("Aucune dans son budget", page[5])
+        self.assertEqual(bonnes[6]["date"], "2026-05-01")          # date avec heure : gardée
+        self.assertEqual(bonnes[7]["annees"], [1989, 1997])
+        self.assertEqual(A.budget_eur(bonnes[8], TAUX), (None, 6000))
+        self.assertIn("Budget invraisemblable", page[9])
+        self.assertIn("Budget invraisemblable", page[10])
+        self.assertNotIn("ac-e", page[10])
 
     def test_donnees_sans_coordonnees(self):
         import re

@@ -10,6 +10,7 @@ jamais de nom ni de coordonnées). Offres : site/data.json, produit par build.py
 import datetime
 import html
 import json
+import math
 import os
 import sys
 
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.dirname(ICI))
 from vroum_lib.config import DEFAUT  # noqa: E402  une seule source pour le taux de change
 
 PAYS = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne"}
+BUDGET_PLAUSIBLE = (500, 2_000_000)  # en monnaie de la demande ; en dehors, c'est une faute de frappe
 ANNEE_MIN = 2026  # jérém : les demandes d'avant 2026 ne l'intéressent pas
 
 
@@ -31,6 +33,10 @@ def _date(v):
         return datetime.date.fromisoformat(v)
     except (TypeError, ValueError):
         return None
+
+
+def _nombre(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
 
 
 def preparer(dems, taux=None, auj=None):
@@ -50,21 +56,40 @@ def preparer(dems, taux=None, auj=None):
         if manque:
             rejets.append((nom, "manque : " + ", ".join(manque)))
             continue
-        if not isinstance(d.get("pays"), str):
+        d["pays"] = d["pays"].strip().upper() if isinstance(d.get("pays"), str) and d["pays"].strip() else "autre"
+        if d["pays"] == "AUTRE":
             d["pays"] = "autre"
-        j = _date(d.get("date"))
-        d["date"] = j.isoformat() if j and j <= auj else None  # illisible ou future : inconnue, donc non retenue
+        if d.get("special") is not None and not isinstance(d["special"], str):
+            d["special"] = "version spéciale, hors comparables"  # le drapeau compte, le texte illisible non
+        brute = d.get("date")
+        j = _date(brute[:10] if isinstance(brute, str) else brute)
+        d["date"] = j.isoformat() if j and j <= auj else None
+        if d["date"] is None:  # dite, pour qu'une demande ne disparaisse pas sans bruit
+            rejets.append((nom, f"date absente, illisible ou future ({brute!r}) : attendu AAAA-MM-JJ, demande non montrée"))
         b = d.get("budget")
-        if isinstance(b, (int, float)) and not isinstance(b, bool):
+        if _nombre(b):
             b = [None, b]
-        ok = (isinstance(b, (list, tuple)) and len(b) == 2 and b[1] is not None
-              and all(v is None or (isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0) for v in b))
+        ok = (isinstance(b, (list, tuple)) and len(b) == 2 and _nombre(b[1])
+              and (b[0] is None or _nombre(b[0])))
+        if ok:
+            lo, hi = b
+            if lo is not None and lo > hi:
+                lo, hi = hi, lo
+            ok = BUDGET_PLAUSIBLE[0] <= hi <= BUDGET_PLAUSIBLE[1] and (lo is None or lo >= BUDGET_PLAUSIBLE[0])
+            if not ok:
+                d["budget_note"] = "Budget invraisemblable : à ressaisir"
+            b = [lo, hi]
         d["budget"] = list(b) if ok else None
-        devise = d.get("devise") or "EUR"
-        if d["budget"] and devise not in taux:
-            d["budget"], d["budget_note"] = None, f"Budget en {devise} : devise non convertie"
+        d["devise"] = d["devise"].strip().upper() if isinstance(d.get("devise"), str) and d["devise"].strip() else "EUR"
+        if d["budget"] and d["devise"] not in taux:
+            d["budget"], d["budget_note"] = None, f"Budget en {d['devise']} : devise non convertie"
         a = d.get("annees")
-        d["annees"] = sorted(a) if isinstance(a, (list, tuple)) and len(a) == 2 and all(isinstance(v, int) for v in a) else None
+        try:
+            d["annees"] = sorted(int(v) for v in a) if isinstance(a, (list, tuple)) and len(a) == 2 else None
+        except (TypeError, ValueError):
+            d["annees"] = None
+        if a and d["annees"] is None:
+            rejets.append((nom, f"annees illisibles ({a!r}) : filtre des années ignoré"))
         bonnes.append(d)
     return bonnes, rejets
 
@@ -73,7 +98,7 @@ def budget_eur(dem, taux=None):
     """(min, max) du budget en euros ; None si non dit."""
     taux = taux or DEFAUT["taux_change"]
     b = dem.get("budget")
-    if not b:
+    if not b or not all(v is None or _nombre(v) for v in b):
         return None
     t = taux.get(dem.get("devise") or "EUR")
     if t is None:
@@ -111,10 +136,12 @@ def correspondances(dem, offres, taux=None):
         chiffrable = sur_place or dem.get("pays", "FR") == "FR"
         dec = decote_volant(dem, o)
         ecart = None if bmax is None or not chiffrable else round(bmax * (1 - dec)) - base
-        res.append({"chiffrable": chiffrable, "decote": dec if ecart is not None else 0, "travaux": o.get("travaux") or 0,
+        res.append({"chiffrable": chiffrable, "decote": dec if ecart is not None else 0,
+                    "plafond": None if ecart is None else round(bmax * (1 - dec)), "travaux": o.get("travaux") or 0,
                     "id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": base, "sur_place": sur_place, "url": o.get("url"),
                     "volant": o.get("volant"), "ecart": ecart,
-                    "dans_budget": ecart is not None and ecart >= 0})
+                    "dans_budget": ecart is not None and ecart >= 0,
+                    "tient_avec_travaux": ecart is not None and ecart - (o.get("travaux") or 0) >= 0})
     res.sort(key=lambda r: (not r["dans_budget"], -(r["ecart"] if r["ecart"] is not None else -10**9), r["cout"]))
     return res
 
@@ -159,20 +186,21 @@ def _ligne(r):
     e = html.escape
     c = ""
     if r["ecart"] is not None:
-        cl = "pos" if r["ecart"] >= 0 else "neg"
+        # Vert seulement si le budget tient encore travaux compris ; l'écart, lui, reste avant travaux.
+        cl = "neg" if r["ecart"] < 0 else "pos" if r.get("tient_avec_travaux", True) else "juste"
         c = f'<span class="ac-e {cl}">{"+" if r["ecart"] > 0 else "−" if r["ecart"] < 0 else ""}{eur(abs(r["ecart"]))}</span>'
     vol = " · volant à droite" if r.get("volant") == "droite" else ""
     if r.get("decote"):
-        vol += f" (−{r['decote'] * 100:g} % sur son budget)"
+        vol += f" (budget compté {eur(r['plafond'])})"
     u = r.get("url") or ""
     titre = (f'<a href="{e(u)}" target="_blank" rel="noopener noreferrer">{e(r["titre"])} ↗</a>'
              if u.startswith("https://") else e(r["titre"]))
-    prix = "prix sur place" if r.get("sur_place") else "rendu en France"
+    prix = "sur place" if r.get("sur_place") else "rendu en France"
     prix = f"{prix} {eur(r['cout'])}"
-    if not r.get("chiffrable", True):
-        prix += " (rendu chez lui non calculé)"
     if r.get("travaux"):
-        prix += f" · hors travaux estimés {eur(r['travaux'])}"
+        prix += f" + travaux estimés {eur(r['travaux'])}"
+    if not r.get("chiffrable", True):
+        prix += " · rendu chez lui non calculé"
     return (f'<li><span class="ac-n">{titre}<small>{e(PAYS.get(r["pays"], r["pays"]))}{vol} · {e(prix)} · '
             f'<button type="button" class="fiche-lien" data-offre="{e(r["id"])}">voir la fiche</button></small></span>{c}</li>')
 
@@ -195,10 +223,16 @@ def _carte(d, offres):
         bas = '<p class="note">Aucune voiture de ta base ne correspond pour l\'instant.</p>'
     else:
         n = sum(r["dans_budget"] for r in m)
-        if not budget_eur(d):
+        b = budget_eur(d)
+        if not b:
             ent = f"À proposer (budget non dit) : {pluriel(len(m), 'voiture')}"
+        elif not any(r["chiffrable"] for r in m):
+            ent = f"À proposer (rendu chez lui non calculé) : {pluriel(len(m), 'voiture')}"
         elif n:
-            ent = f"{pluriel(n, 'voiture')} dans son budget"
+            nt = sum(r["tient_avec_travaux"] for r in m)
+            ent = f"{pluriel(n, 'voiture')} dans son budget" + ("" if nt == n else f" avant travaux, {nt} travaux compris")
+            plafonds = sorted({r["plafond"] for r in m if r["dans_budget"]})
+            ent += f" · à proposer {eur(plafonds[0])} au plus" + (f" ({eur(plafonds[-1])} volant à gauche)" if len(plafonds) > 1 else "")
         else:
             ent = "Aucune dans son budget : les plus proches"
         bas = f'<div class="ent">{e(ent)}</div><ul class="corresp">{"".join(_ligne(r) for r in m[:4])}</ul>'
@@ -226,7 +260,7 @@ def section(dems, offres):
     cartes = "".join(_carte(d, offres) for d in ordre(dems, offres))
     return (f'<section id="acheteurs" class="vue" hidden>'
             f'<div class="rubrique"><span class="num">{len(dems):02d}</span><h2>Ils cherchent</h2>'
-            f'<p>{html.escape(resume(dems, offres))} Chiffre vert ou rouge = son budget max − prix de la voiture (sur place, ou rendue en France), hors travaux : un plafond, pas un prix promis. Volant à droite pour un acheteur en France ou en Espagne : budget compté {DEFAUT["decote_conduite_droite"] * 100:g} % plus bas, comme pour la revente.</p></div>'
+            f'<p>{html.escape(resume(dems, offres))} Chiffre = son budget max − prix de la voiture (sur place, ou rendue en France), avant travaux : un plafond, pas un prix promis. Vert quand il tient encore travaux compris, rouge quand il est dépassé. Volant à droite pour un acheteur en France ou en Espagne : budget compté {DEFAUT["decote_conduite_droite"] * 100:g} % plus bas, comme pour la revente.</p></div>'
             f'<div class="annonces">{cartes}</div><p class="mention">{html.escape(NOTE)}</p></section>')
 
 
