@@ -72,5 +72,6 @@
     "api_key": ""
   },
   "port": 8765,
-  "releves": "data/releves"
+  "releves": "data/releves",
+  "garder_captures": false
 }

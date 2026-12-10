@@ -135,7 +135,7 @@ class Chaine(unittest.TestCase):
         self.assertEqual(d["controle_technique"], 80) # ITV non prouvée de moins de 4 mois : CT français compté (F34300)
         self.assertEqual(d["demarches_espagne"], 9)
         self.assertEqual((d["immatriculation"], d["homologation"]), (284, 90))
-        self.assertEqual(total, 8000 + 900 + 284 + 90)
+        self.assertEqual(total, 8000 + 900 + 80 + 9 + 284 + 90)
 
     def test_import_uk_plus_de_30_ans(self):
         total, d = self._cout(pays="GB", annee=date.today().year - 31)
