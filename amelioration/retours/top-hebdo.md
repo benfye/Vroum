@@ -37,7 +37,6 @@ Référence : grille de `experts/achat-revente-youngtimer.md` (marchand qui chif
 - Revente : aucun écart mesuré entre estimation et ventes réelles sur un échantillon ; délai de revente non chiffré. Bloque l'axe revente à 6. Dépend de #6 et #21.
 - Fraîcheur : une seule source (Car & Classic), 0 annonce d'Espagne, pas d'eBay. Bloque l'axe fraîcheur à 6. Dépend de #28, #9, #11.
 - Suivi d'une semaine sur l'autre : base posée, le premier vrai comparatif sera celui du 14/12.
-- Seuils de la règle de tri (2 000 €, risque 30) : hypothèses, en attente de fye.
 - 16 plaques anglaises non croisées avec l'historique MOT (#13).
 
 ## Défauts de l'outil vus en faisant le rapport (hors de ma zone)
@@ -45,3 +44,6 @@ Référence : grille de `experts/achat-revente-youngtimer.md` (marchand qui chif
 - `score` : une réplique d'Evolution II est comparée aux vraies (#41).
 - `import` puis `score` : 13 annonces changent entre le premier et le second passage (#41).
 - `top` n'affiche ni la revente ni le coût rendu : le rapport doit lire la base pour ces colonnes.
+
+## Décisions
+2026-12-10 | Règle de tri du top hebdo | tranchée par un sous-agent expert-cote (modèle Fable), fye ayant demandé de ne plus lui soumettre les choix métier | Retenu : « à suivre » = marge avant travaux ≥ 2 000 € et ≥ 20 % du coût rendu, revente sur ≥ 4 annonces comparables ou ≥ 3 ventes conclues, risque < 30, annonce relue dans la semaine ; « à acheter » = en plus, prix sous le plafond prudent (marge avant travaux ≥ 0 avec la médiane des ventes conclues) | Raisons : les deux reventes divergent du simple au double ; 20 % couvre les frais de revente non comptés et l'erreur de ±20 % des repères « dont Royaume-Uni » ; la clause « comparables réels » exclut la Celica sans jugement au cas par cas | Écarté : ne montrer que les « à acheter » (top vide, plafond fondé sur 4 ventes surtout de 1.8) ; seuil à 1 000 € (dans le bruit des prix d'annonces) ; déduire la provision (contraire à la règle « bénéfice avant travaux ») | À revoir si : un modèle atteint 5 ventes françaises à gauche, « à acheter » vide 4 lundis de suite, première revente réelle à plus de 10 % de l'estimation, frais de revente comptés par l'outil.
