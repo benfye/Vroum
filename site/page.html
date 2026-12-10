@@ -18,26 +18,60 @@
 body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.5 var(--cond);font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .page{max-width:1180px;margin:0 auto;padding:0 max(3vw,16px) 72px}
-:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px;box-shadow:0 0 0 5px var(--jaune)}
 
 /* En-tête façon couverture */
 .barre{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--encre);padding:14px 0 10px;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
-.logo{font-family:var(--cond);font-stretch:62%;font-weight:900;font-size:clamp(92px,21vw,260px);line-height:.8;letter-spacing:-.01em;margin:18px 0 0;text-transform:uppercase}
+.tete{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 40px;align-items:end;border-bottom:3px solid var(--encre);padding:14px 0 16px}
+.logo{font-family:var(--cond);font-stretch:62%;font-weight:900;font-size:clamp(64px,12vw,148px);line-height:.8;letter-spacing:-.01em;margin:0;text-transform:uppercase}
 .logo span{display:inline-block;width:.2em;height:.2em;background:var(--jaune);margin-left:.05em}
-.accroche{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:3px solid var(--encre);padding:16px 0 18px}
-.accroche p{margin:0;font-size:clamp(19px,2.2vw,25px);line-height:1.25;font-weight:500;max-width:34ch;text-wrap:balance}
-.compteur{text-align:right;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
-.compteur b{display:block;font:900 clamp(40px,6vw,64px)/.9 var(--cond);font-stretch:75%;color:var(--encre);letter-spacing:0}
+.accroche{margin:0;font-size:clamp(17px,2vw,23px);line-height:1.25;font-weight:500;max-width:36ch;text-wrap:balance;justify-self:end}
+
+/* Tableau de bord : chiffres clés et graphique du marché */
+.tuiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--encre)}
+.tuile{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:14px 16px 14px 0;border-left:1px solid var(--trait);padding-left:16px}
+.tuile:first-child{border-left:0;padding-left:0}
+button.tuile{cursor:pointer}
+button.tuile:hover .t-v{text-decoration:underline 3px var(--jaune);text-underline-offset:5px}
+button.tuile:focus-visible{outline:3px solid var(--encre);outline-offset:-3px}
+.t-l{font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
+.t-v{font:900 clamp(30px,4.2vw,50px)/1 var(--cond);font-stretch:75%;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-v small{font:500 .42em var(--mono);color:var(--gris);margin-left:3px}
+.t-c{font-size:13px;line-height:1.3;color:var(--gris)}
+.marche{margin:0;padding:16px 0 4px}
+.marche figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;align-items:baseline}
+.marche h2{margin:0;font:800 19px/1.2 var(--cond);font-stretch:85%}
+.marche figcaption span{font-size:13px;color:var(--gris)}
+.trace{position:relative;height:168px;margin:22px 0 4px 50px}
+.trace .axe{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--trait);pointer-events:none}
+.trace .axe.zero{border-color:var(--encre)}
+.trace .axe i{position:absolute;left:-50px;top:-9px;font:normal 12px/1.4 var(--mono);color:var(--gris)}
+.cols{position:absolute;inset:0;display:flex;gap:2px}
+.col{all:unset;box-sizing:border-box;flex:1;position:relative;cursor:pointer;height:100%}
+.col b{position:absolute;left:50%;width:min(100%,24px);transform:translateX(-50%);background:var(--vert);border-radius:4px 4px 0 0;transition:opacity .2s}
+.col.neg b{background:color-mix(in srgb,var(--rouge) 72%,var(--papier));border-radius:0 0 4px 4px}
+.col:hover b,.col:focus-visible b,.col.on b{outline:2px solid var(--encre);outline-offset:1px}
+.col:focus-visible{outline:none;box-shadow:none}
+.col.hors b{opacity:.18}
+.col em{position:absolute;left:50%;transform:translateX(-50%);font:normal 500 12px/1 var(--mono);white-space:nowrap;color:var(--encre)}
+.bulle{position:absolute;z-index:2;pointer-events:none;background:var(--encre);color:var(--papier);padding:8px 10px;font-size:13px;line-height:1.35;max-width:230px;white-space:nowrap}
+.bulle b{display:block;font-weight:700}.bulle span{font:12px var(--mono)}
+.legende{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--gris);margin:8px 0 0 50px}
+.legende i{display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--vert);border-radius:2px 2px 0 0}
+.legende i.n{background:color-mix(in srgb,var(--rouge) 72%,var(--papier));border-radius:0 0 2px 2px}
 
 /* Onglets et filtres */
 .onglets{display:flex;gap:28px;border-bottom:1px solid var(--trait);margin-top:6px}
 .onglets button{font:800 clamp(22px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;background:none;border:0;color:var(--gris);padding:16px 0 12px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1px}
 .onglets button[aria-selected=true]{color:var(--encre);border-color:var(--encre)}
 .onglets sup{font:500 12px var(--mono);margin-left:4px;vertical-align:top}
-.filtres{display:flex;flex-wrap:wrap;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--trait);font-size:15px}
-.filtres button{font:inherit;background:none;border:0;padding:6px 0;color:var(--gris);cursor:pointer;min-height:36px}
+.filtres,.tri{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0;border-bottom:1px solid var(--trait);font-size:15px;align-items:center}
+.filtres{border-top:1px solid var(--encre);margin-top:14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;gap:0 13px;font-size:14px}
+.tri>span{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
+.filtres button,.tri button{font:inherit;background:none;border:0;padding:6px 0;color:var(--gris);cursor:pointer;min-height:44px}
+.filtres button:hover,.tri button:hover{color:var(--encre)}
 .filtres button small{font:12px var(--mono)}
-.filtres button[aria-pressed=true]{color:var(--encre);font-weight:700;text-decoration:underline 2px;text-underline-offset:6px}
+.filtres button[aria-pressed=true],.tri button[aria-pressed=true]{color:var(--encre);font-weight:700;text-decoration:underline 2px;text-underline-offset:6px}
 
 /* Rubriques */
 .rubrique{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline;margin:44px 0 16px;border-top:3px solid var(--encre);padding-top:10px}
@@ -50,18 +84,30 @@ a{color:inherit}
 .fiche{display:flex;flex-direction:column;border-top:1px solid var(--encre);padding-top:12px}
 .fiche .ouvrir{all:unset;cursor:pointer;display:block}
 .photo{position:relative;aspect-ratio:16/10;background:var(--trait);overflow:hidden}
-.photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92) contrast(1.03)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92) contrast(1.03);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.fiche:not(.ouverte):hover .photo img{transform:scale(1.04)}
+.photo.sans{aspect-ratio:auto;height:64px;background:var(--carte);border:1px solid var(--trait);overflow:hidden}
+.photo.sans .an{position:absolute;right:112px;top:50%;transform:translateY(-50%);font:900 60px/.8 var(--cond);font-stretch:62%;color:transparent;-webkit-text-stroke:1px var(--gris);opacity:.55}
+.fiche{container-type:inline-size}
 .lot{position:absolute;left:0;top:0;background:var(--encre);color:var(--papier);font:500 12px var(--mono);padding:4px 8px}
+.photo.sans .pastille{bottom:auto;top:50%;margin-top:-14px}
 .pastille{position:absolute;right:10px;bottom:10px;font:800 13px/1 var(--cond);font-stretch:85%;text-transform:uppercase;letter-spacing:.04em;padding:7px 9px;background:var(--jaune);color:#141414;transform:rotate(-2deg)}
 .pastille.b{background:var(--papier);color:var(--encre);border:2px solid var(--encre)}
 .pastille.c{background:var(--trait);color:var(--gris)}
 .fiche h3{margin:12px 0 2px;font:800 23px/1.1 var(--cond);font-stretch:85%;text-wrap:balance}
 .spec{font:13px/1.5 var(--mono);color:var(--gris);margin:0}
 .chiffres{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--trait)}
-.chiffres span{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
+.chiffres span{display:block;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
 .gain{font:900 clamp(30px,3.4vw,38px)/1 var(--cond);font-stretch:80%;font-variant-numeric:tabular-nums}
 .prix{font:500 16px var(--mono);text-align:right}
 .pos{color:var(--vert)}.neg{color:var(--rouge)}
+.jauge{display:flex;gap:2px;height:10px;margin-top:12px;position:relative}
+.jauge i{display:block;height:100%;background:var(--encre)}
+.jauge i.f{background:var(--gris)}.jauge i.g{background:var(--vert)}.jauge i.x{background:var(--rouge)}
+.jauge u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--papier);outline:1px solid var(--encre);outline-offset:0}
+.jauge-l{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:6px 0 0;font:13px/1.5 var(--mono);letter-spacing:-.02em;color:var(--gris)}
+.jauge-l i{display:inline-block;width:8px;height:8px;background:var(--encre);margin-right:2px}.jauge-l i.f{background:var(--gris);margin-right:6px}
+.jauge-l b{font-weight:500;color:var(--encre)}
 .actions{display:flex;gap:8px;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;font:700 15px var(--cond);text-decoration:none;cursor:pointer;border:2px solid var(--encre);background:var(--encre);color:var(--papier)}
 .btn.sec{background:none;color:var(--encre)}
@@ -75,7 +121,7 @@ a{color:inherit}
 .detail h4{margin:0 0 8px;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
 .phrase{font-size:19px;line-height:1.35;font-weight:500;margin:0 0 12px;grid-column:1/-1}
 .compte div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--trait);font-variant-numeric:tabular-nums}
-.compte b{font:500 15px var(--mono)}.compte .tot b{font:900 22px var(--cond);font-stretch:80%}
+.compte small{color:var(--gris);font-size:13px}.compte b{font:500 15px var(--mono)}.compte .tot b{font:900 22px var(--cond);font-stretch:80%}
 .note{font-size:13px;color:var(--gris);margin:6px 0 0}
 .verdict{padding:10px 12px;font-weight:700;margin-bottom:8px;border-left:5px solid var(--vert);background:light-dark(#e7efe7,#15251b)}
 .verdict.non{border-color:var(--rouge);background:light-dark(#f6e6e3,#2a1715)}
@@ -85,7 +131,7 @@ ol.etapes li::before{content:counter(e,decimal-leading-zero);font:500 12px var(-
 ol.etapes p{margin:0;font-size:14px;color:var(--gris)}ol.etapes .c{font:14px var(--mono);white-space:nowrap}
 ul.points{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 ul.points li{display:grid;grid-template-columns:18px minmax(0,1fr);font-size:15px}
-.s{font:700 15px var(--mono)}.s.p{color:var(--vert)}.s.n{color:var(--rouge)}.s.w{color:#b88600}.s.e{color:var(--gris)}
+.s{font:700 15px var(--mono)}.s.p{color:var(--vert)}.s.n{color:var(--rouge)}.s.w{color:light-dark(#8a6200,#e0b440)}.s.e{color:var(--gris)}
 .trav div{padding:7px 0;border-bottom:1px solid var(--trait)}.trav span{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}.trav p{margin:2px 0 0;font-size:15px}
 .plus{margin:28px 0 0;font:700 16px var(--cond);background:none;border:0;border-bottom:2px solid var(--encre);padding:6px 0;cursor:pointer;color:var(--encre)}
 .vide{color:var(--gris);padding:8px 0}
@@ -113,23 +159,44 @@ footer{margin-top:64px;border-top:3px solid var(--encre);padding-top:12px;displa
 footer b{font:900 28px/1 var(--cond);font-stretch:62%;color:var(--encre);text-transform:uppercase}
 footer p{margin:0;max-width:75ch}
 
+@media(min-width:761px){
+  .grille.solo{grid-template-columns:1fr}
+  .grille.solo .fiche:not(.ouverte):has(img){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 32px;align-items:center}
+  .grille.solo .fiche:not(.ouverte):has(img) .actions{grid-column:2}
+  .grille.solo .fiche:not(.ouverte):has(img) .ouvrir{grid-row:span 2}
+  .grille.solo .fiche:not(.ouverte):has(img) h3{font-size:32px}
+  .grille.solo .fiche:not(.ouverte):has(img) .gain{font-size:54px}
+}
 @media(max-width:760px){
-  .accroche{grid-template-columns:1fr}.compteur{text-align:left}
+  .tete{grid-template-columns:1fr}.accroche{justify-self:start}
+  .barre{font-size:11px;gap:2px 12px;padding:10px 0 8px}
+  .tuiles{grid-template-columns:1fr 1fr}
+  .tuile{padding:10px 8px 10px 12px}.t-l{min-height:2.6em}.tuile:nth-child(odd){border-left:0;padding-left:0}
+  .tuile:nth-child(-n+2){border-bottom:1px solid var(--trait)}
+  .trace{height:140px;margin-left:42px}.trace .axe i{left:-42px}.legende{margin-left:0}
+  .filtres{margin-right:calc(-1*max(3vw,16px));padding-right:16px}
   .fiche.ouverte{grid-template-columns:1fr;padding:12px}.fiche.ouverte .actions{grid-column:1}
   .grille{grid-template-columns:1fr}
   footer{grid-template-columns:1fr}
 }
-@media(prefers-reduced-motion:no-preference){.fiche.ouverte{animation:ap .2s ease-out}@keyframes ap{from{opacity:.4}}}
+@media(prefers-reduced-motion:no-preference){
+  .fiche.ouverte{animation:ap .2s ease-out}@keyframes ap{from{opacity:.4}}
+  .anim .fiche{animation:monte .45s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+  @keyframes monte{from{opacity:0;transform:translateY(14px)}}
+  .col b{animation:pousse .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*14ms);transform-origin:50% 100%}
+  .col.neg b{transform-origin:50% 0}
+  @keyframes pousse{from{transform:translateX(-50%) scaleY(0)}}
+  .col em{animation:ap .4s .7s backwards}
+}
 </style>
 </head>
 <body>
 <div class="page">
 <header>
   <div class="barre"><span>Relevé du __MAJ__</span><span>France · Royaume-Uni · Espagne</span><span>Moins de __PLAFOND__ €</span></div>
-  <h1 class="logo">Vroum<span aria-hidden="true"></span></h1>
-  <div class="accroche">
-    <p>Youngtimers et japonaises des années 80 et 90, classées par ce qu'elles peuvent rapporter une fois en France.</p>
-    <div class="compteur" id="compteur"></div>
+  <div class="tete">
+    <h1 class="logo">Vroum<span aria-hidden="true"></span></h1>
+    <p class="accroche">Youngtimers et japonaises des années 80 et 90, classées par ce qu'elles peuvent rapporter une fois en France.</p>
   </div>
   <nav class="onglets" role="tablist">
     <button role="tab" aria-selected="true" data-vue="offres">Offres<sup id="n-offres"></sup></button>
@@ -137,7 +204,11 @@ footer p{margin:0;max-width:75ch}
   </nav>
 </header>
 <section id="offres" class="vue">
+  <div class="tuiles" id="tuiles"></div>
+  <figure class="marche" id="marche"></figure>
   <div class="filtres" id="filtres" role="group" aria-label="Modèle"></div>
+  <div class="tri" id="tri" role="group" aria-label="Ordre des fiches"><span>Trier par</span>
+    <button aria-pressed="true" data-t="net">Verdict</button><button aria-pressed="false" data-t="marge">Bénéfice possible</button><button aria-pressed="false" data-t="cout">Coût rendu le plus bas</button></div>
   <main id="main"></main>
 </section>
 <!--ACHETEURS-->
@@ -157,21 +228,64 @@ const PAYS={GB:'Royaume-Uni',FR:'France',ES:'Espagne',PT:'Portugal',HU:'Hongrie'
 const lien=u=>/^https?:\/\//.test(u||'');
 const classe=a=>a.net>=0?'a':a.marge>=0?'b':'c';
 const ETIQ={a:'À acheter',b:'Si saine',c:'Trop chère'};
-let filtre='Tous',ouvert=null,voirTout=false;
+let filtre='Tous',ouvert=null,voirTout=false,tri='net';
 const ordre=[...D].sort((x,y)=>y.net-x.net);const LOT=Object.fromEntries(ordre.map((a,i)=>[a.id,String(i+1).padStart(2,'0')]));
 
 const compte={};D.forEach(a=>compte[a.modele]=(compte[a.modele]||0)+1);
 const modeles=['Tous',...Object.keys(compte).sort((x,y)=>compte[y]-compte[x])];
 const filtres=document.getElementById('filtres');
 filtres.innerHTML=modeles.map(m=>`<button aria-pressed="${m===filtre}" data-m="${esc(m)}">${esc(m)} <small>${m==='Tous'?D.length:compte[m]}</small></button>`).join('');
-filtres.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filtre=b.dataset.m;filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));rendre()});
+filtres.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filtre=b.dataset.m;filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));marquer();rendre(true)});
+const triEl=document.getElementById('tri');
+triEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tri=b.dataset.t;triEl.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c===b));rendre(true)});
 
-function detail(a){
+/* Chiffres clés */
+const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rentables=D.filter(a=>a.marge>=0),surs=ordre.filter(a=>a.net>=0);
+const meilleure=[...D].sort((x,y)=>y.marge-x.marge)[0],mise=[...rentables].sort((x,y)=>x.cout-y.cout)[0];
+const nb=(v,suf='')=>`<span data-n="${Math.round(v)}" data-suf="${suf}">${suf==='+'?sig(v):suf==='€'?eur(v):Math.round(v)}</span>`;
+document.getElementById('tuiles').innerHTML=[
+  `<div class="tuile"><span class="t-l">Rentables avant travaux</span><b class="t-v">${nb(rentables.length)}<small>/${D.length}</small></b><span class="t-c">annonces sous __PLAFOND__ €</span></div>`,
+  meilleure&&meilleure.marge>0?`<button class="tuile" data-id="${esc(meilleure.id)}"><span class="t-l">Meilleur bénéfice</span><b class="t-v pos">${nb(meilleure.marge,'+')}</b><span class="t-c">avant travaux · ${esc(meilleure.titre)}${meilleure.net<0?', à faire inspecter':''} ↓</span></button>`:`<div class="tuile"><span class="t-l">Meilleur bénéfice</span><b class="t-v">—</b><span class="t-c">aucune annonce rentable</span></div>`,
+  surs.length?`<button class="tuile" data-id="${esc(surs[0].id)}"><span class="t-l">À acheter</span><b class="t-v">${nb(surs.length)}</b><span class="t-c">rentable${surs.length>1?'s':''} même en comptant les travaux ↓</span></button>`:`<div class="tuile"><span class="t-l">À acheter</span><b class="t-v">0</b><span class="t-c">aucune ne couvre la réserve de travaux</span></div>`,
+  mise?`<button class="tuile" data-id="${esc(mise.id)}"><span class="t-l">Coût rendu le plus bas</span><b class="t-v">${nb(mise.cout,'€')}</b><span class="t-c">achat + transport + papiers, parmi les rentables ↓</span></button>`:`<div class="tuile"><span class="t-l">Coût rendu le plus bas</span><b class="t-v">—</b><span class="t-c">aucune annonce rentable</span></div>`].join('');
+document.getElementById('tuiles').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){ouvert=null;aller(b.dataset.id)}});
+if(!calme)document.querySelectorAll('#tuiles [data-n]').forEach(el=>{const n=+el.dataset.n,suf=el.dataset.suf,t0=performance.now();
+  const pas=t=>{const k=Math.min(1,(t-t0)/700),v=n*(1-Math.pow(1-k,3));el.textContent=suf==='+'?sig(v):suf==='€'?eur(v):Math.round(v);if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)});
+
+/* Graphique : une colonne par annonce, de la plus rentable à la moins rentable */
+const marche=document.getElementById('marche');
+function tracer(){
+  const T=[...D].sort((x,y)=>y.marge-x.marge);if(!T.length){marche.hidden=true;return}
+  const haut=Math.max(0,T[0].marge),bas=Math.min(0,T[T.length-1].marge),et=(haut-bas)||1;
+  const pasAxe=[500,1000,2000,2500,5000,10000,20000].find(p=>et/p<=5)||50000;
+  let axes='';for(let v=Math.ceil(bas/pasAxe)*pasAxe;v<=haut;v+=pasAxe)axes+=`<div class="axe${v===0?' zero':''}" style="top:${(haut-v)/et*100}%"><i>${v===0?'0 €':(v>0?'+':'−')+Math.abs(v)/1000+' k€'}</i></div>`;
+  const z=haut/et*100;
+  const cols=T.map((a,i)=>{const h=Math.max(Math.abs(a.marge)/et*100,.8),neg=a.marge<0;
+    const lab=i===0&&a.marge>0?`<em style="bottom:${100-z+h}%;margin-bottom:4px;left:0;transform:none">${sig(a.marge)}</em>`:i===T.length-1&&neg?`<em style="top:${z+h}%;margin-top:4px;left:auto;right:0;transform:none">${sig(a.marge)}</em>`:'';
+    return `<button class="col${neg?' neg':''}" style="--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.titre)} : bénéfice possible ${sig(a.marge)}, coût rendu ${eur(a.cout)}"><b style="${neg?`top:${z}%`:`bottom:${100-z}%`};height:${h}%"></b>${lab}</button>`}).join('');
+  marche.innerHTML=`<figcaption><h2>Bénéfice possible de chaque annonce</h2><span>${rentables.length} sur ${D.length} au-dessus de zéro · touche une colonne pour ouvrir sa fiche</span></figcaption>
+    <div class="trace">${axes}<div class="cols">${cols}</div><div class="bulle" hidden></div></div>
+    <div class="legende"><span><i></i>Bénéfice avant travaux</span><span><i class="n"></i>Perte : trop chère face au marché français</span></div>`;
+}
+tracer();
+const bulle=marche.querySelector('.bulle');
+function marquer(){marche.querySelectorAll('.col').forEach(c=>{const a=D.find(x=>x.id===c.dataset.id);c.classList.toggle('hors',filtre!=='Tous'&&a.modele!==filtre);c.classList.toggle('on',ouvert===a.id)})}
+function montrer(c){if(!c){bulle.hidden=true;return}const a=D.find(x=>x.id===c.dataset.id),tr=marche.querySelector('.trace'),r=c.getBoundingClientRect(),R=tr.getBoundingClientRect();
+  bulle.innerHTML=`<b>${esc(a.titre)}</b><span>${sig(a.marge)} · rendue ${eur(a.cout)}</span>`;bulle.hidden=false;
+  const x=Math.max(90,Math.min(R.width-90,r.left+r.width/2-R.left));bulle.style.left=x+'px';const neg=c.classList.contains('neg');bulle.style.top=marche.querySelector('.axe.zero').style.top;bulle.style.transform=neg?'translate(-50%,calc(-100% - 8px))':'translate(-50%,8px)'}
+if(bulle){marche.addEventListener('pointerover',e=>montrer(e.target.closest('.col')));marche.addEventListener('pointerleave',()=>montrer(null));
+  marche.addEventListener('focusin',e=>montrer(e.target.closest('.col')));marche.addEventListener('focusout',()=>montrer(null));
+  marche.addEventListener('click',e=>{const c=e.target.closest('.col');if(c){montrer(null);ouvert=null;aller(c.dataset.id)}})}
+function aller(id){const o=D.find(x=>x.id===id);if(!o)return;if(filtre!=='Tous'&&o.modele!==filtre){filtre='Tous';filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='Tous'))}
+  if(classe(o)==='c')voirTout=true;ouvrir(id)}
+
+function detail(a,prix){
   return `<div class="detail">
     <p class="phrase">${esc(a.phrase)}</p>
     <div><h4>Le calcul</h4><div class="compte">
       <div><span>Vaut en France</span><b>${eur(a.revente)}</b></div>
-      <div><span>Achat</span><b>${eur(a.prix_eur)}</b></div>
+      <div><span>Achat${a.devise==='GBP'?` <small>(${esc(prix)} à 1 £ = __TAUX__ €)</small>`:''}</span><b>${eur(a.prix_eur)}</b></div>
       <div><span>${a.pays==='FR'?'Déplacement et papiers':'Import et papiers'}</span><b>${eur(a.cout-a.prix_eur)}</b></div>
       <div class="tot"><span>Bénéfice possible</span><b class="${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</b></div>
       <div><span>Après réserve de ${eur(a.travaux)}</span><b class="${a.net>=0?'pos':'neg'}">${sig(a.net)}</b></div></div>
@@ -186,30 +300,35 @@ function detail(a){
       ${a.verifier.length?`<p class="note">À vérifier sur place : ${esc(a.verifier[0])}</p>`:''}</div>
   </div>`;
 }
-function fiche(a){
+function fiche(a,i){
   const prix=a.devise==='GBP'?`${Math.round(a.prix).toLocaleString('fr-FR').replace(/\s/g,' ')} £`:eur(a.prix);
   const spec=[a.annee,a.km?Math.round(a.km/1000)+' 000 km':'km inconnu',a.volant==='droite'?'volant à droite':null,a.pays==='FR'?'France':'import '+(PAYS[a.pays]||'')].filter(Boolean).join(' · ');
-  const k=classe(a),o=ouvert===a.id;
-  return `<article class="fiche${o?' ouverte':''}" id="o-${esc(a.id)}">
+  const k=classe(a),o=ouvert===a.id,tot=Math.max(a.cout,a.revente)||1,pc=v=>(Math.max(v,0)/tot*100).toFixed(1)+'%';
+  const jauge=`<div class="jauge" aria-hidden="true"><i style="width:${pc(a.prix_eur)}" title="Achat ${eur(a.prix_eur)}"></i><i class="f" style="width:${pc(a.cout-a.prix_eur)}" title="${a.pays==='FR'?'Déplacement et papiers':'Import et papiers'} ${eur(a.cout-a.prix_eur)}"></i>${a.marge>=0?`<i class="g" style="width:${pc(a.marge)}" title="Bénéfice possible ${sig(a.marge)}"></i>`:`<u style="left:${pc(a.revente)}" title="Vaut en France ${eur(a.revente)}"></u>`}</div>
+    <p class="jauge-l"><span><i></i><i class="f"></i>Coût rendu <b>${eur(a.cout)}</b></span><span>vaut en France <b>${eur(a.revente)}</b></span></p>`;
+  return `<article class="fiche${o?' ouverte':''}" id="o-${esc(a.id)}" style="--i:${Math.min(i||0,8)}">
     <button class="ouvrir" data-id="${esc(a.id)}" aria-expanded="${o}">
-      <div class="photo">${a.photo?`<img src="${a.photo}" alt="${esc(a.titre)}" loading="lazy">`:''}<span class="lot">N°${LOT[a.id]}</span><span class="pastille ${k}">${ETIQ[k]}</span></div>
+      <div class="photo${a.photo?'':' sans'}">${a.photo?`<img src="${a.photo}" alt="${esc(a.titre)}" loading="lazy">`:`<span class="an" aria-hidden="true">${esc(a.annee??'')}</span>`}<span class="lot">N°${LOT[a.id]}</span><span class="pastille ${k}">${ETIQ[k]}</span></div>
     </button>
     <div><h3>${esc(a.titre)}</h3><p class="spec">${esc(spec)}</p>
       <div class="chiffres"><div><span>Bénéfice possible</span><div class="gain ${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</div></div><div><span>Prix demandé</span><div class="prix">${esc(prix)}</div></div></div>
+      ${jauge}
     </div>
     <div class="actions">${lien(a.url)?`<a class="btn" href="${esc(a.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>`:''}<button class="btn sec ouvrir-b" data-id="${esc(a.id)}" aria-expanded="${o}">${o?'Fermer':'Le détail'}</button></div>
-    ${o?detail(a):''}
+    ${o?detail(a,prix):''}
   </article>`;
 }
 const main=document.getElementById('main');
-function rubrique(n,titre,txt,L){return L.length?`<div class="rubrique"><span class="num">${n}</span><h2>${titre}</h2><p>${txt}</p></div><div class="grille">${L.map(fiche).join('')}</div>`:''}
-function rendre(){
+function rubrique(n,titre,txt,L){return L.length?`<div class="rubrique"><span class="num">${n}</span><h2>${titre}</h2><p>${txt}</p></div><div class="grille${L.length===1?' solo':''}">${L.map(fiche).join('')}</div>`:''}
+function rendre(anim){
   const L=ordre.filter(a=>filtre==='Tous'||a.modele===filtre);
+  if(tri==='marge')L.sort((x,y)=>y.marge-x.marge);else if(tri==='cout')L.sort((x,y)=>x.cout-y.cout);
+  main.classList.toggle('anim',!!anim);
   const A=L.filter(a=>classe(a)==='a'),B=L.filter(a=>classe(a)==='b'),C=L.filter(a=>classe(a)==='c');
   let h=rubrique('01','À acheter','Bénéfice même après la réserve de précaution.',A)+rubrique('02','Rentables si saines','À faire inspecter avant d\'acheter.',B);
   if(!A.length&&!B.length)h+='<p class="vide">Aucune offre rentable pour ce modèle en ce moment.</p>';
   if(C.length){h+=`<button class="plus" aria-expanded="${voirTout}">${voirTout?'Masquer':'Voir'} les ${C.length} annonces trop chères face au marché français</button>`;if(voirTout)h+=rubrique('03','Trop chères','Le prix demandé dépasse ce qu\'elles valent en France.',C)}
-  main.innerHTML=h;
+  main.innerHTML=h;marquer();
 }
 function ouvrir(id,defiler){
   ouvert=ouvert===id?null:id;rendre();
@@ -219,8 +338,6 @@ main.addEventListener('click',e=>{
   if(e.target.closest('.plus')){voirTout=!voirTout;rendre();return}
   const b=e.target.closest('[data-id]');if(b)ouvrir(b.dataset.id);
 });
-const rent=D.filter(a=>a.marge>=0).length;
-document.getElementById('compteur').innerHTML=`<b>${rent}/${D.length}</b>annonces rentables`;
 document.getElementById('n-offres').textContent=D.length;
 
 /* Onglets (l'onglet Acheteurs n'apparaît que si la section est présente) */
@@ -232,7 +349,7 @@ if(ach){tab.hidden=false;document.getElementById('n-acheteurs').textContent=ach.
     const o=D.find(x=>x.id===a.dataset.offre);if(!o)return;vue('offres');filtre='Tous';filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='Tous'));
     if(classe(o)==='c')voirTout=true;ouvert=null;ouvrir(o.id);});}
 document.querySelector('.onglets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vue(b.dataset.vue)});
-rendre();
+rendre(true);
 }
 </script>
 </body>

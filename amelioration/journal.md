@@ -4,6 +4,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas. Ne pas ajouter
 <!-- date | sujet | levier changé | notes par axe | regard neuf | verdict humain | décision -->
 2026-12-10 | V1 aperçu, 35 annonces Car & Classic (Prelude, 190) | première version | marge, risque, fiches | regard neuf : non fait (provisoire) | verdict humain : en attente | garder
 2026-12-10 | site V3 | photos + bénéfice vs marché FR + filtre 9 000 € | lisibilité meilleure offre 7, clarté du pourquoi 7, confiance 6 (repères FR peu nombreux), sobriété 7 | regard neuf : passe à part, barre d'échelle redondante avec les 3 cases → retirée | verdict humain : en attente | décision : publié
+2026-12-10 | interface, passage 1 (#56) | tuiles de chiffres clés + graphique du marché, jauge de coût rendu sur les fiches, bandeau sans photo | panel avant → après : designer 5 → 6, UX 4 → 6, accessibilité 5 → 5, marchand 3 → 6, débutant 3 → 4,5 (provisoire, tours 2-3 non renotés) | regard neuf : sous-agent sans contexte, 6 défauts dont 5 corrigés | verdict humain : en attente | décision : PR, détail dans coffre/resultats/interface/2026-12-10.md
 ## Échecs
 <!-- date | ce qui a fait baisser la note | à la place -->
 2026-12-10 | Prix de 205 GTI jugés « trop beaux » contre un repère de cote de voitures en bel état | alerte prix assouplie quand la revente vient d'un repère (confiance faible)
