@@ -12,10 +12,12 @@
 | Dossier | Contenu |
 |---|---|
 | `vroum.py`, `vroum_lib/`, `web/` | outil : CLI, calculs, serveur local |
-| `site/` | page statique « Meilleures offres » (`build.py`) |
-| `data/`, `exemples/` | fiches modèles, relevés, annonces d'exemple |
+| `site/` | page statique « Meilleures offres » (`build.py`), onglet Acheteurs (`acheteurs.py`), publiée par `.github/workflows/pages.yml` |
+| `data/`, `exemples/` | fiches modèles, relevés, ventes réelles (`data/ventes/`), annonces d'exemple |
+| `docs/` | barèmes d'import sourcés (`baremes-import.md`), logistique de rapatriement (`logistique/`) |
+| `outputs/top-hebdo/` | top hebdo des opportunités |
 | `tests/` | `python -m unittest discover -s tests` |
-| `amelioration/` | experts, méthodes, journal, retours (skill amelioration-continue) |
+| `amelioration/` | carte des aspects, fiches expert, journal ; `methodes/` et `retours/` créés au premier besoin (skill amelioration-continue) |
 | `coffre/` | résultats notés, règles, prompts, références, revues (skill coffre-lecons) |
 | `recherche/` | méthode de recherche et analyse de références |
 | `docs/methode/` | prompt à coller hors Claude Code, connecteurs, liste des skills |
@@ -33,6 +35,7 @@
   workflows/
 amelioration/
   experts/
+  retours/
 coffre/
   _modeles/
   prompts/
@@ -54,6 +57,7 @@ scripts/
 site/
   photos/
 tests/
+  fixtures/
 vroum_lib/
 web/
 .equipe.conf

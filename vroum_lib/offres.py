@@ -6,7 +6,7 @@ Ce module n'ajoute que les règles propres au site, nommées ci-dessous, et les 
 """
 import re
 
-from . import extract, score
+from . import extract, score, ventes
 
 # Règles propres au site (le repère de la fiche vaut pour un exemplaire sain au kilométrage courant).
 KM_TRES_ELEVE = 250000
@@ -90,6 +90,8 @@ def evaluer(a, fiches, conf):
     km = extract.parse_km(a.get("spec", ""), pays)[0]
 
     R = []
+    if ventes.FRAGILE in src:
+        R.append(("!", "Revente estimée sur un repère fragile (peu de ventes réelles, ou ventes britanniques) : à recouper avant d'acheter"))
     rev = ref
     if droite:
         d = conf["decote_conduite_droite"]

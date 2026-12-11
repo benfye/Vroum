@@ -14,6 +14,14 @@ DEFAUT = {
     # --- Coût rendu en France : chaque frais a sa source et sa date (vérifié le 10/12/2026) ---
     # Transport : devis de marché, pas de barème officiel. NON VÉRIFIÉ, à remplacer par tes devis.
     "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "autre": 1500},
+    # Espagne : sources et niveau de confiance de chaque chiffre dans vroum_lib/espagne.py (SOURCES)
+    "espagne": {
+        "transport_zone_eur": {"nord-est": 775, "nord": 775, "centre": 875, "sud": 1075, "nord-ouest": 1075,
+                               "baleares": 1375, "canaries": 2475},
+        "controle_technique_fr_eur": 80,
+        "informe_dgt_eur": 8.67,
+        "canaries_tva_import": 0.20,
+    },
     # Carte grise = tarif régional x chevaux fiscaux (+ taxes fixes). Tarif plafonné à 60 EUR/CV par la loi
     # (CIBS art. L. 421-42, BOFiP BOI-AIS-MOB-10-20-30 § 130) ; 60 = plafond, appliqué en 2026 par 7 régions
     # sur 13 (Île-de-France 54,95, Auvergne-Rhône-Alpes 43 : relevé Que Choisir du 30/01/2026, non officiel).
@@ -23,8 +31,7 @@ DEFAUT = {
     "age_demi_tarif_carte_grise": 10,
     # Chevaux fiscaux pris quand ni l'annonce ni la fiche modèle ne les donnent : HYPOTHÈSE (youngtimer 7 à 11 CV).
     "cv_fiscaux_defaut": 9,
-    # Taxe fixe 11 EUR + redevance d'acheminement 2,76 EUR : NON VÉRIFIÉ sur source officielle
-    # (simulateur service-public en maintenance le 10/12/2026 ; montants repris de Que Choisir, 30/01/2026).
+    # Taxe fixe 11 EUR + redevance d'acheminement 2,76 EUR : service-public F19211, vérifiée le 08/09/2026.
     "taxes_fixes_carte_grise_eur": 13.76,
     # Forfait manuel : s'il est renseigné, il remplace le calcul ci-dessus.
     "frais_immatriculation_eur": None,
@@ -66,6 +73,7 @@ DEFAUT = {
              "jours_avant_inactive": 3, "purger_disparues": False},
     "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
+    "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
     "port": 8765,
 }
 

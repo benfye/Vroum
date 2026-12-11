@@ -5,27 +5,62 @@ Le repère d'un modèle est la médiane de ces ventes, en euros, ramenées à un
 """
 import csv
 import os
+from datetime import date
 from statistics import median
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHIER = os.path.join(RACINE, "data", "ventes", "ventes.csv")
 
 VENTES_MIN = 3          # en dessous, pas de repère : on préfère « pas assez de données » à un chiffre fragile
-DEPUIS = "2023"         # ventes plus anciennes gardées dans le fichier mais hors calcul
+ANNEES_UTILES = 3       # ventes de l'année en cours et des 3 précédentes ; les plus anciennes restent au fichier, hors calcul
 VENTES_SOLIDES = 5      # en dessous, ou avec des ventes britanniques ou des versions mélangées : repère « fragile »
 BONUS_MAX_MELANGE = 1.0  # versions trop éloignées de la base (M3, Evolution, 500 E) jamais mélangées à la base
 NIVEAUX = {1: "France", 2: "Europe, conduite à gauche", 3: "dont Royaume-Uni"}
+
+
+CONDUITES = ("gauche", "droite", "inconnue")
+FRAIS = ("inclus", "hors", "inconnu")
+TYPES = ("enchere", "annonce_vendue")
+
+
+def depuis(aujourdhui=None):
+    """Première année prise en compte (fenêtre glissante)."""
+    return str((aujourdhui or date.today()).year - ANNEES_UTILES)
+
+
+def lire_vente(v, numero):
+    """Contrôle et convertit une ligne du fichier ; ValueError avec le numéro de ligne si elle est mal saisie."""
+    def erreur(champ, attendu):
+        return ValueError(f"data/ventes/ventes.csv ligne {numero} : {champ} = {v.get(champ)!r}, attendu {attendu}")
+    for champ, valeurs in (("conduite", CONDUITES), ("frais", FRAIS), ("type", TYPES), ("atypique", ("oui", "non")),
+                           ("verifie", ("page", "extrait"))):
+        if v.get(champ) not in valeurs:
+            raise erreur(champ, " ou ".join(valeurs))
+    if not (v["devise"].isalpha() and v["devise"].isupper() and len(v["devise"]) == 3):
+        raise erreur("devise", "un code à 3 lettres majuscules (EUR, GBP)")
+    if not (v["pays"].isalpha() and v["pays"].isupper() and len(v["pays"]) == 2):
+        raise erreur("pays", "un code à 2 lettres majuscules (FR, GB)")
+    d = v["date_vente"]
+    if not (len(d) in (4, 7, 10) and d[:4].isdigit() and d.replace("-", "").isdigit() and d <= date.today().isoformat()):
+        raise erreur("date_vente", "AAAA, AAAA-MM ou AAAA-MM-JJ, pas dans le futur")
+    try:
+        v["prix"] = float(v["prix"])
+        v["km"] = int(v["km"]) if v.get("km") else None
+    except ValueError:
+        raise erreur("prix ou km", "un nombre sans espace ni unité") from None
+    if v["prix"] <= 0:
+        raise erreur("prix", "un nombre positif")
+    if not v["url"].startswith("http") and v["maison"] != "vente directe":
+        raise erreur("url", "une adresse http(s), sauf maison = « vente directe »")
+    v["atypique"] = v["atypique"] == "oui"
+    return v
 
 
 def charger_ventes(chemin=FICHIER):
     if not os.path.exists(chemin):
         return []
     with open(chemin, encoding="utf-8", newline="") as f:
-        lignes = list(csv.DictReader(f))
-    for v in lignes:
-        v["prix"] = float(v["prix"])
-        v["atypique"] = v["atypique"] == "oui"
-    return lignes
+        return [lire_vente(v, i) for i, v in enumerate(csv.DictReader(f), start=2)]
 
 
 def _niveau(v):
@@ -61,6 +96,10 @@ def _mediane_par_niveau(prix_niveaux):
     return None
 
 
+def _fourchette(r):
+    return f"de {r['mini']:,} à {r['maxi']:,} €".replace(",", " ")
+
+
 def _fragile(n, niveau):
     return n < VENTES_SOLIDES or niveau == 3
 
@@ -68,42 +107,57 @@ def _fragile(n, niveau):
 FRAGILE = "repère fragile : moins de 5 ventes, ventes britanniques ou versions mélangées"
 
 
-def repere(fiche, ventes, conf):
+def repere(fiche, ventes, conf, aujourdhui=None):
     """Repère d'une fiche : {"valeur", "devise", "note", "source", "n", "niveau", "melange", "versions"} ou None.
 
     "melange" est vrai quand la version de base n'a pas assez de ventes à elle seule et que le repère vient
     de toutes les versions ramenées à la base par leur écart de version (moins fiable).
     """
     bonus = {"base": 0.0, **{v["cle"]: v["bonus"] for v in fiche.get("versions", [])}}
-    utiles = []
+    utiles, debut = [], depuis(aujourdhui)
     for v in ventes:
-        if v["modele_id"] != fiche["id"] or v["atypique"] or v["date_vente"] < DEPUIS or v["version_cle"] not in bonus:
+        if v["modele_id"] != fiche["id"] or v["atypique"] or v["date_vente"] < debut or v["version_cle"] not in bonus:
             continue
         prix = prix_eur_gauche(v, conf)
         if prix:
-            utiles.append((v["version_cle"], prix, _niveau(v)))
-    par_version = {}
+            utiles.append((v["version_cle"], prix, _niveau(v), v.get("km")))
+    par_version, rares = {}, {}
     for cle in bonus:
-        r = _mediane_par_niveau([(p, n) for c, p, n in utiles if c == cle])
+        r = _mediane_par_niveau([(p, n) for c, p, n, _ in utiles if c == cle])
         if r:
-            par_version[cle] = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": _fragile(r[1], r[2])}
+            retenues = [(p, k) for c, p, n, k in utiles if c == cle and n <= r[2]]
+            kms = [k for _, k in retenues if k]
+            par_version[cle] = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": _fragile(r[1], r[2]),
+                                "mini": round(min(p for p, _ in retenues)), "maxi": round(max(p for p, _ in retenues)),
+                                "km_median": round(median(kms)) if len(kms) >= 3 else None}
+        elif cle != "base" and any(c == cle for c, *_ in utiles):
+            # 1 ou 2 ventes de cette version : plus sûr qu'un écart de version estimé, mais toujours fragile
+            propres = [(p, n) for c, p, n, _ in utiles if c == cle]
+            rares[cle] = {"valeur": round(median(p for p, _ in propres)), "n": len(propres),
+                          "niveau": NIVEAUX[max(n for _, n in propres)], "fragile": True,
+                          "mini": round(min(p for p, _ in propres)), "maxi": round(max(p for p, _ in propres)), "km_median": None}
     base = par_version.pop("base", None)
     melange = not base
     if base:
-        note = f"médiane de {base['n']} ventes réelles de la version de base ({base['niveau']})"
+        note = f"médiane de {base['n']} ventes réelles de la version de base ({base['niveau']}, {_fourchette(base)})"
     else:
-        r = _mediane_par_niveau([(p / (1 + bonus[c]), n) for c, p, n in utiles if bonus[c] <= BONUS_MAX_MELANGE])
+        r = _mediane_par_niveau([(p / (1 + bonus[c]), n) for c, p, n, _ in utiles if bonus[c] <= BONUS_MAX_MELANGE])
         if not r and par_version:
             # ni base ni mélange possible : on part de la version la mieux fournie, ramenée à la base
             cle = max(par_version, key=lambda c: par_version[c]["n"])
             r = (round(par_version[cle]["valeur"] / (1 + bonus[cle])), par_version[cle]["n"],
                  next(k for k, nom in NIVEAUX.items() if nom == par_version[cle]["niveau"]))
+        if not r and rares:
+            cle = max(rares, key=lambda c: rares[c]["n"])
+            r = (round(rares[cle]["valeur"] / (1 + bonus[cle])), rares[cle]["n"],
+                 next(k for k, nom in NIVEAUX.items() if nom == rares[cle]["niveau"]))
         if not r:
             return None
         base = {"valeur": r[0], "n": r[1], "niveau": NIVEAUX[r[2]], "fragile": True}
-        note = f"médiane de {r[1]} ventes réelles toutes versions, ramenées à la version de base ({base['niveau']})"
+        note = f"médiane de {r[1]} vente{'s' if r[1] > 1 else ''} réelle{'s' if r[1] > 1 else ''} toutes versions, ramenées à la version de base ({base['niveau']})"
     return {"valeur": base["valeur"], "devise": "EUR", "note": note, "source": "data/ventes/ventes.csv",
-            "n": base["n"], "niveau": base["niveau"], "melange": melange, "fragile": base["fragile"], "versions": par_version}
+            "n": base["n"], "niveau": base["niveau"], "melange": melange, "fragile": base["fragile"], "mini": base.get("mini"), "maxi": base.get("maxi"),
+            "km_median": base.get("km_median"), "versions": {**rares, **par_version}}
 
 
 def appliquer(fiches, conf, ventes=None):
@@ -121,8 +175,91 @@ def valeur_repere(fiche, cle):
         return None, None
     v = rep.get("versions", {}).get(cle)
     if v:
-        note = f"médiane de {v['n']} ventes réelles de cette version ({v['niveau']})"
+        if v["n"] == 1:
+            note = f"médiane de 1 seule vente réelle de cette version ({v['niveau']})"
+        else:
+            note = f"médiane de {v['n']} ventes réelles de cette version ({v['niveau']}, {_fourchette(v)})"
         return v["valeur"], note + (" · " + FRAGILE if v["fragile"] else "")
     b = next((x["bonus"] for x in fiche.get("versions", []) if x["cle"] == cle), 0.0)
     fragile = rep.get("fragile") or (b and "versions" in rep)  # écart de version estimé, pas mesuré
     return rep["valeur"] * (1 + b), rep["note"] + (" · " + FRAGILE if fragile else "")
+
+
+def km_repere(fiche, cle, note):
+    """Kilométrage médian des ventes derrière le repère de cette version, ou None (repère non tiré des ventes, trop peu de km)."""
+    rep = (fiche or {}).get("prix_repere") or {}
+    if "versions" not in rep or not note.startswith("médiane de"):
+        return None
+    v = rep["versions"].get(cle)
+    if v:
+        return v["km_median"]
+    return None if rep["melange"] else rep["km_median"]
+
+
+def controle(fiches, conf, ventes=None, niveau_max=3, aujourdhui=None):
+    """Écart estimé / réel : chaque vente utile est mise de côté et estimée à partir des autres ventes du modèle.
+
+    L'estimation est celle que voit l'utilisateur (`score.repere`, kilométrage compris). `niveau_max` = 2 ne garde
+    que les ventes à conduite à gauche en France et en Europe. Renvoie les écarts relatifs signés (estimé − réel) / réel.
+    """
+    from . import score
+    ventes = charger_ventes() if ventes is None else ventes
+    ecarts = []
+    for f in fiches:
+        du_modele = [v for v in ventes if v["modele_id"] == f["id"]]
+        for i, v in enumerate(du_modele):
+            if v["atypique"] or v["date_vente"] < depuis(aujourdhui) or _niveau(v) > niveau_max:
+                continue
+            reel = prix_eur_gauche(v, conf)
+            if not reel:
+                continue
+            fiche = dict(f, prix_repere=repere(f, du_modele[:i] + du_modele[i + 1:], conf, aujourdhui))
+            cle = None if v["version_cle"] == "base" else v["version_cle"]
+            estime, note = score.repere(fiche, cle, conf)
+            if not estime:
+                continue
+            km_ref = km_repere(fiche, v["version_cle"], note)
+            if v.get("km") and km_ref:
+                estime *= score.facteur_km(v["km"], km_ref)
+            ecarts.append((estime - reel) / reel)
+    return ecarts
+
+
+def resume(ecarts):
+    a = [abs(x) for x in ecarts]
+    return (f"{len(a)} ventes · écart médian {median(a):.0%} · biais médian {median(ecarts):+.0%} · "
+            f"{sum(x <= 0.15 for x in a) / len(a):.0%} à ±15 % · {sum(x <= 0.30 for x in a) / len(a):.0%} à ±30 %")
+
+
+def tableau(fiches, conf, ventes=None):
+    """Tableau Markdown de ce que l'outil utilise comme revente, par fiche et par version (data/ventes/README.md)."""
+    from . import score
+    ventes = charger_ventes() if ventes is None else ventes
+    eur = lambda x: f"{round(x):,} €".replace(",", " ")  # noqa: E731
+    lignes = ["| Modèle | Version | Revente utilisée | D'où vient le chiffre | Ventes au fichier (dont France) |", "|---|---|---|---|---|"]
+    for f in fiches:
+        if f["id"] == "autre":
+            continue
+        for cle in [None] + [v["cle"] for v in f.get("versions", [])]:
+            valeur, note = score.repere(f, cle, conf)
+            du = [v for v in ventes if v["modele_id"] == f["id"] and v["version_cle"] == (cle or "base")]
+            if not valeur:
+                origine = "aucun repère : pas assez de ventes"
+            elif not note.startswith("médiane de"):
+                origine = "prix français relevé à la main (`repere_fr`)"
+            else:
+                origine = note.replace(" · " + FRAGILE, "") + (" · **fragile**" if FRAGILE in note else " · solide")
+            lignes.append(f"| {f['nom'] if cle is None else ''} | {cle or 'base'} | {eur(valeur) if valeur else '–'} | {origine} | "
+                          f"{len(du)} ({sum(v['pays'] == 'FR' for v in du)}) |")
+    return "\n".join(lignes)
+
+
+if __name__ == "__main__":
+    import sys
+    from .config import DEFAUT, charger_fiches
+    F = charger_fiches()
+    if "--tableau" in sys.argv:
+        print(tableau(F, DEFAUT))
+        sys.exit()
+    print("Toutes les ventes utiles :", resume(controle(F, DEFAUT)))
+    print("France et Europe à gauche :", resume(controle(F, DEFAUT, niveau_max=2)))

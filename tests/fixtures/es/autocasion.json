@@ -1,0 +1,22 @@
+{
+ "origine": "Reconstituée le 10/12/2026 d'après les libellés et la mise en page relevés sur des fiches réelles du site ; voiture, prix et texte d'exemple. À remplacer par une capture réelle (garder_captures).",
+ "capture": {
+  "adresse": "https://www.autocasion.com/coches-segunda-mano/mercedes-benz-clase-e-ocasion/e-320-coupe-ref21791812",
+  "url": "https://www.autocasion.com/coches-segunda-mano/mercedes-benz-clase-e-ocasion/e-320-coupe-ref21791812",
+  "onglet": "Mercedes E 320 W124 coupé (1995) - 14.980 € en Jaén",
+  "titre": "Mercedes E 320 W124 coupé",
+  "jsonld": [],
+  "photos": 25,
+  "texte": "Mercedes E 320 W124 coupé\n1995 259.000 km Gasolina Jaén\nAl contado 14.980 €\nFinanciado 14.980 €\n[[ loggedUser.n_favorites ]]\nDetalles del precio\nPrecio al contado 14.980 €\nPrecio financiado 14.980 €\nPrecio de venta nuevo* 62.800 €\nDetalles\nMatriculado: 03/1995\n259.000 km\nGarantía: 12 meses\nAutomático\nGasolina\nCoupé\n220 cv"
+ },
+ "attendu": {
+  "prix": 14980,
+  "annee": 1995,
+  "km": 259000,
+  "conduite": "gauche",
+  "modele_id": "mercedes-w124",
+  "localisation": "Jaén",
+  "vendeur_type": null,
+  "zone": "sud"
+ }
+}
