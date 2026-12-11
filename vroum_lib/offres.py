@@ -133,6 +133,32 @@ def _alertes(a, fiche, prix_eur=None, repere=None):
     return [x for x in alertes if x["code"] == "modifiee" or x["code"] in score.SURCOUTS], risque
 
 
+# Points communs à toute visite (audit de jérém, liste « à vérifier sur place »), ajoutés après ceux du modèle.
+VISITE_COMMUNE = [
+    "Numéro de série (VIN) identique sur la caisse, la plaque constructeur et la carte grise",
+    "Nom du vendeur identique à celui de la carte grise, ou mandat écrit",
+    "Factures et carnet d'entretien cohérents avec le compteur",
+]
+VISITE_PAYS = {
+    "GB": ["Historique MOT en ligne (gov.uk) : kilométrages qui montent sans trou, défauts déjà signalés",
+           "V5C original au nom du vendeur, partie verte (new keeper) présente"],
+    "ES": ["Informe DGT du véhicule : pas de charge, pas d'interdiction de transfert"],
+    "FR": ["Certificat de non-gage de moins de 15 jours (histovec.interieur.gouv.fr)"],
+}
+
+
+def liste_visite(fiche, version, pays, conf):
+    """Liste « à vérifier sur place » de l'annonce : le point clé de la version, ceux de la fiche modèle, puis
+    les contrôles communs et ceux du pays d'achat. Sans doublon, dans cet ordre."""
+    rapide = score.champ(fiche, version, "verif_rapide")
+    vus, liste = set(), []
+    for p in ([rapide] if rapide else []) + list(fiche.get("a_verifier", [])) + VISITE_COMMUNE + VISITE_PAYS.get(pays, []):
+        if p and p not in vus:
+            vus.add(p)
+            liste.append(p)
+    return liste
+
+
 _VENTES = []
 
 
@@ -269,11 +295,11 @@ def evaluer(a, fiches, conf):
                + ("." if benefice >= reserve else ", mais peu de marge si le contrôle technique demande des réparations."))
     else:
         imp = f"Non, l'import ne couvre pas : la voiture coûte {_eur(-benefice)}\u00a0€ de plus que ce qu'elle vaut en France."
-    verif = score.champ(fiche, cle, "verif_rapide") or next(iter(fiche.get("a_verifier", [])), None)
+    verifier = liste_visite(fiche, cle, pays, conf)
     return dict(
         id=a["id"], modele=fiche.get("nom_court", fiche["nom"]), modele_id=fiche["id"], titre=a["titre"], annee=annee, km=km, pays=pays,
         lieu=a["lieu"], prix=a["prix"], devise=a["devise"], prix_eur=round(prix_eur), cout=round(cout), revente=round(revente),
-        marge=round(benefice), marche=repere, source=source, verdict=verdict, phrase=phrase, raisons=raisons, verifier=[verif] if verif else [],
+        marge=round(benefice), marche=repere, source=source, verdict=verdict, phrase=phrase, raisons=raisons, verifier=verifier,
         url=a["url"], volant="droite" if droite else "gauche", travaux=reserve, risque=risque,
         reserve=score.champ(fiche, cle, "reserve") or [p["texte"] for p in fiche.get("problemes", [])][:3],
         connus=a.get("travaux_connus") or "L'annonce ne signale aucun travaux.", net=round(net),

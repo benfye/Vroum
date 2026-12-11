@@ -14,7 +14,7 @@
 | `vroum.py`, `vroum_lib/`, `web/` | outil : CLI, calculs, serveur local |
 | `site/` | page statique « Meilleures offres » (`build.py`), onglet Acheteurs (`acheteurs.py`), publiée par `.github/workflows/pages.yml` |
 | `data/`, `exemples/` | fiches modèles, relevés, ventes réelles (`data/ventes/`), annonces d'exemple |
-| `docs/` | barèmes d'import sourcés (`baremes-import.md`), logistique de rapatriement (`logistique/`), publication de la page (`publication.md`) |
+| `docs/` | barèmes d'import sourcés (`baremes-import.md`), logistique de rapatriement (`logistique/`), canaux de revente et leurs frais (`revente/canaux.md`), publication de la page (`publication.md`) |
 | `outputs/top-hebdo/` | top hebdo des opportunités |
 | `tests/` | `python -m unittest discover -s tests` |
 | `amelioration/` | carte des aspects, fiches expert, journal ; retours des boucles (`retours/`) ; `methodes/` créé au premier besoin (skill amelioration-continue) |
@@ -51,6 +51,7 @@ data/
 docs/
   logistique/
   methode/
+  revente/
   tableau-de-bord/
 exemples/
 outputs/
@@ -65,6 +66,7 @@ tests/
 vroum_lib/
 web/
 .equipe.conf
+.gitattributes
 .gitignore
 CLAUDE.md
 COORDINATION.md
