@@ -274,7 +274,9 @@ def rendre(devant, reste, ecarts, conf, maj, gabarit, fiches=None):
         script = f.read()
     # Données injectées dans un <script> : « </ » échappé pour qu'aucun texte ne ferme la balise.
     donnees = json.dumps({"enregistre": prefs, "possibles": preferences.PAYS_POSSIBLES, "edition": EDITION_PREFS}).replace("</", "<\\/")
-    valeurs = {"THEME": theme, "PREFS": panneau_prefs(prefs, fiches if fiches is not None else charger_fiches(conf)),
+    with open(os.path.join(ICI, "relief.js"), encoding="utf-8") as f:
+        relief = f.read()
+    valeurs = {"RELIEF": relief, "THEME": theme, "PREFS": panneau_prefs(prefs, fiches if fiches is not None else charger_fiches(conf)),
                "PREFSJS": script + "\nvar P = " + donnees + ";\nPrefs.installer(document, P.enregistre, P.possibles, P.edition);", "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
                "MAJ": e(maj or "date non renseignée"), "PLAFOND": nombre(preferences.de_conf(conf)["budget_max_eur"]),
                "TAUX": f"{conf['taux_change']['GBP']:g}".replace(".", ","), "N": str(len(tous)),

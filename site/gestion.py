@@ -62,7 +62,7 @@ def _json(x):
 
 
 def rendre(jointes, maj, haut=None):
-    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js"),
+    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js"), "RELIEF": lire("relief.js"),
                "N": str(len(jointes)), "MAJ": maj or "date non renseignée"}
     return re.sub(r"__([A-Z]+)__", lambda m: valeurs.get(m.group(1), m.group(0)), lire("gestion_page.html"))
 

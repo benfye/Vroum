@@ -368,6 +368,32 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 .tuile .mvt i{font-style:normal;color:var(--gris)}
 .tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
 @media(max-width:640px){.tuile .mvt{grid-column:1}}
+/* Étapes groupées par phase : une couleur par phase, les étapes en dessous */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;margin:10px 0 4px}
+.phase-nom{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0;padding:0 0 4px;border-bottom:2px solid var(--encre);font:italic 800 15px var(--cond);font-stretch:80%;text-transform:uppercase}
+.phase-nom i{width:12px;height:12px}
+.phase-nom b{font:italic 900 20px var(--cond)}.phase-nom small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.phase .legende-etapes{display:block;margin:0}
+.phase .legende-etapes button{grid-template-columns:minmax(0,1fr) auto;min-height:40px;padding:4px 2px 4px 20px}
+button.phase-nom{width:100%;min-height:44px;background:none;border:0;border-bottom:2px solid var(--encre);color:var(--encre);cursor:pointer;text-align:left;padding:4px 0}
+@media(hover:hover){button.phase-nom:hover{background:var(--papier)}}
+.phases{align-items:start}
+
+/* Relief (#120) : 3D au pointeur, posée par site/relief.js (classe html.relief : souris et animations permises). */
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide){position:relative;transform-style:preserve-3d}
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide).souleve{transform:perspective(900px) translate3d(-3px,-3px,0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--sx,6px) var(--sy,6px) 0 var(--encre);transition:transform .08s linear,box-shadow .08s linear;z-index:2}
+html.relief .rapide.souleve{box-shadow:var(--sx,4px) var(--sy,4px) 0 var(--jaune)}
+html.relief .souleve::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.45),transparent 60%);mix-blend-mode:soft-light}
+html.relief .souleve>img,html.relief .souleve .vignette img{object-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));transition:object-position .08s linear}
+html.relief .souleve :is(.gros,.anneau-note,.anneau .centre,.rang){transform:translateZ(28px);transition:transform .2s}
+html.relief .souleve :is(.tete,.anneau){transform-style:preserve-3d}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button){transition:transform .08s,box-shadow .08s}
+html.relief :is(.btn,.plein,.suivre):hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--jaune)}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button):active{transform:translate(2px,2px);box-shadow:none}
+html.relief dialog[open]{animation:page .3s cubic-bezier(.2,.8,.2,1)}
+html.relief dialog[open]::backdrop{animation:voile .3s ease-out}
+@keyframes page{from{opacity:0;transform:perspective(1200px) rotateX(-12deg) translateY(28px)}}
+@keyframes voile{from{opacity:0}}
 
 /* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
@@ -625,6 +651,46 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 
 var P = {"enregistre": {"budget_max_eur": 9000, "annee_min": 1975, "annee_max": 2006, "pays": ["FR", "GB", "ES", "DE", "BE"], "modeles": [], "km_max": null, "marge_min_eur": null}, "possibles": {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "DE": "Allemagne", "BE": "Belgique", "NL": "Pays-Bas", "IT": "Italie"}, "edition": "https://github.com/benfye/Vroum/edit/main/data/preferences.json"};
 Prefs.installer(document, P.enregistre, P.possibles, P.edition);
+</script>
+<script>
+/* Relief (#120) : interactions 3D dans la D.A. magazine, communes à Gestion et À appeler.
+   - Inclinaison : une carte suit le pointeur (5° au plus), son ombre noire glisse à l'opposé, un reflet passe dessus,
+     comme une page de magazine qu'on soulève.
+   - Photo en parallaxe dans sa carte, chiffre vedette et note qui ressortent, fiches qui s'ouvrent comme une page (CSS).
+   Seulement avec une souris (pas au doigt) et si l'appareil n'a pas demandé moins d'animation ; sinon rien ne bouge. */
+(() => {
+  const mm = q => window.matchMedia && matchMedia(q).matches;
+  if (mm("(prefers-reduced-motion: reduce)")) return;
+  document.documentElement.classList.add("relief");
+  const SEL = ".carte, .tuile, .voiture, .etape, .rapide";
+  const MAX = 5;
+  if (mm("(hover: hover) and (pointer: fine)")) {
+    let cible = null, image = 0;
+    const poser = (el, x, y) => {
+      const r = el.getBoundingClientRect(), px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
+      const k = Math.min(1, 360 / Math.max(r.width, r.height)) * MAX;   // les grandes cartes s'inclinent moins
+      el.style.setProperty("--ry", (px * 2 * k).toFixed(2) + "deg");
+      el.style.setProperty("--rx", (-py * 2 * k).toFixed(2) + "deg");
+      el.style.setProperty("--gx", ((px + .5) * 100).toFixed(1) + "%");
+      el.style.setProperty("--gy", ((py + .5) * 100).toFixed(1) + "%");
+      el.style.setProperty("--px", (-px * 10).toFixed(1) + "px");
+      el.style.setProperty("--py", (-py * 10).toFixed(1) + "px");
+      el.style.setProperty("--sx", (6 - px * 8).toFixed(1) + "px");   // l'ombre glisse du côté opposé au pointeur
+      el.style.setProperty("--sy", (6 - py * 8).toFixed(1) + "px");
+    };
+    const lacher = el => { if (!el) return; el.classList.remove("souleve"); ["--rx", "--ry", "--px", "--py", "--sx", "--sy"].forEach(p => el.style.removeProperty(p)); };
+    document.addEventListener("pointermove", ev => {
+      if (ev.pointerType !== "mouse") return;
+      const c = ev.target.closest ? ev.target.closest(SEL) : null;   // la plus proche : une voiture plutôt que son étape
+      if (c !== cible) { lacher(cible); cible = c; if (c) c.classList.add("souleve"); }
+      if (!c) return;
+      cancelAnimationFrame(image); image = requestAnimationFrame(() => poser(c, ev.clientX, ev.clientY));
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { lacher(cible); cible = null; });
+    window.addEventListener("blur", () => { lacher(cible); cible = null; });
+  }
+})();
+
 </script>
 <script>
 /* Recherche dans les annonces et repère « déjà suivie » : lit le suivi de Gestion gardé dans ce navigateur (rien n'est envoyé). */
