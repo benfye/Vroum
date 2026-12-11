@@ -127,6 +127,25 @@ class Collecte(unittest.TestCase):
         b = quotidien.lancer(self.con, FICHES, self.conf, lambda *_: None, collecteur_cd=lambda *a: stats)
         self.assertIn("bloqué par Cloudflare", quotidien.rapport_md(b, self.conf))
 
+    def test_export_csv_relu_par_l_import(self):
+        items = [{"nid": 1, "alias": "/cars/a", "title": "1990 Peugeot 205 GTI 1.9", "country": "FR", "manufactured_year": 1990,
+                  "price": [{"type": "fixed", "amount": 9000, "currency": "EUR"}], "mileage": {"quantity": 120000, "unit": "km"}},
+                 {"nid": 2, "alias": "/cars/b", "title": "1990 Tracteur inconnu", "country": "FR",
+                  "price": [{"type": "fixed", "amount": 9000, "currency": "EUR"}]}]
+        self.conf["preferences"] = preferences.valider({"pays": ["FR"]})
+        vrai, classicdriver._requete = classicdriver._requete, lambda url: {"items": items, "count": 2}
+        chemin = os.path.join(self.tmp.name, "releves", "cd.csv")
+        try:
+            st = classicdriver.exporter_csv(chemin, FICHES, self.conf, log=lambda *_: None)
+        finally:
+            classicdriver._requete = vrai
+        self.assertEqual((st["vues"], st["hors_modeles"]), (2, 1))
+        from vroum_lib.importers import importer_csv
+        n, _ = importer_csv(self.con, chemin, FICHES, self.conf)
+        self.assertEqual((n, st["gardees"]), (1, 1))
+        ligne = self.con.execute("SELECT url, prix FROM annonces").fetchone()
+        self.assertEqual(tuple(ligne), ("https://www.classicdriver.com/en/cars/a", 9000))
+
     def test_passe_du_jour_et_rapport(self):
         self.conf["releves"] = os.path.join(self.tmp.name, "releves")
         os.makedirs(self.conf["releves"])
