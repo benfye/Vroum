@@ -59,6 +59,14 @@ class Page(unittest.TestCase):
         self.assertIn("restent dans ce navigateur", self.page)
 
 
+class Accueil(unittest.TestCase):
+    def test_l_accueil_mene_au_tableau_de_bord(self):
+        with open(os.path.join(RACINE, "site", "page.html"), encoding="utf-8") as f:
+            page = f.read()
+        for cible in ("gestion.html", "tableau.html"):
+            self.assertIn('href="%s"' % cible, page)
+
+
 class Publication(unittest.TestCase):
     def dossier(self, **pages):
         d = tempfile.mkdtemp()
