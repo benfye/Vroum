@@ -13,7 +13,7 @@ Même si le dépôt est privé, toute personne qui a l'adresse peut lire la page
 |---|---|
 | `index.html` (classement, calculs, liens vers les annonces, onglet Acheteurs : demandes résumées avec lien vers le post public) | la base `vroum.db`, `config.json`, les clés |
 | `robots.txt` fermé | `listings.jsonl`, les relevés, le code |
-| les vignettes 320×180 des annonces, seulement si la variable de dépôt `PAGES_PHOTOS=1` (retirées par défaut depuis le 11/12/2026, issue #161) | |
+| les vignettes 320×180 des annonces (intégrées à la page) ; variable de dépôt `PAGES_PHOTOS=0` pour les retirer | |
 
 À ne jamais écrire dans ce qui alimente la page (`site/listings.jsonl`, champs `plus`, `moins`, `travaux_connus` ; `site/acheteurs.jsonl`, champ `detail`) : nom ou coordonnées d'un vendeur, notes de négociation, prix que vous êtes prêts à mettre, achats réels.
 
@@ -21,7 +21,7 @@ Même si le dépôt est privé, toute personne qui a l'adresse peut lire la page
 `site/verifier_public.py` bloque la mise en ligne si le dossier public contient un fichier non prévu, une adresse e-mail, un numéro de téléphone, une page vide ou sans `noindex` (tests : `tests/test_site_public.py`). Après le déploiement, le workflow relit la page en ligne et échoue si elle ne répond pas.
 
 ## Photos des annonces
-Ce sont des vignettes recadrées des photos des vendeurs (Car & Classic). Elles ne partent plus par défaut (règle « ne rien republier tel quel », audit du 11/12/2026). Pour les remettre : variable `PAGES_PHOTOS=1`, puis relancer « Publier le site ».
+Ce sont des vignettes recadrées des photos des vendeurs (Car & Classic). Publiées à la demande de fye (10/12/2026) et de jérém (11/12/2026). Si un site ou un vendeur demande leur retrait : variable `PAGES_PHOTOS=0`, puis relancer « Publier le site ».
 
 ## Retirer la page
 Settings > Pages > « Unpublish site ». La page disparaît ; le dépôt ne change pas.
