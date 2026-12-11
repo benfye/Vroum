@@ -395,6 +395,45 @@ html.relief dialog[open]::backdrop{animation:voile .3s ease-out}
 @keyframes page{from{opacity:0;transform:perspective(1200px) rotateX(-12deg) translateY(28px)}}
 @keyframes voile{from{opacity:0}}
 
+/* ---- Règles Apple design (issue #128, skill .claude/skills/apple-design) : hiérarchie, retour, accessibilité.
+   Même D.A. : on ne touche ni aux couleurs de marque, ni aux polices, ni aux angles ; on règle tailles, ordre et contrastes. */
+/* Accessibilité : étiquette rouge des cartes à 4,5:1 (le rouge vif #e2231a donnait 4,41 sur clair, 3,73 sur sombre) */
+.carte .eti{color:light-dark(#c01810,#ff6b5f)}
+/* Accessibilité : aucun texte sous 11 px */
+.anneau-note span,.operations .cat{font-size:11px}
+/* Accessibilité : cibles de 44 px au doigt, 28 px à la souris */
+details>summary{min-height:28px;display:list-item;padding-block:3px}
+.segments button{min-height:44px}
+@media(pointer:coarse),(max-width:640px){details>summary{min-height:44px;padding-block:11px}.lien{min-height:44px}label.case{min-height:44px;display:inline-flex;align-items:center;gap:8px}}
+/* Hiérarchie : sur téléphone le contenu arrive dans le premier écran ; l'en-tête passe de 3 lignes de bandeau à 1, le logo et le titre sur une ligne */
+@media(max-width:640px){
+ .mag-barre{flex-wrap:nowrap;padding:7px 0;font-size:11px}
+ .mag-barre span:first-child,.mag-barre .tel-cache{display:none}
+ .rapide{position:relative}.rapide em{position:absolute;top:4px;right:4px;margin:0}
+ .mag-tete{grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;padding:10px 0 10px}
+ .mag-logo{font-size:52px}
+ .mag-tete h1{justify-self:end;text-align:right;font-size:26px}
+ .mag-tete .sub.redite{display:none}
+ .mag-tete .sub{grid-column:1/-1;justify-self:start;text-align:left;font-size:14px;margin:4px 0 0}
+ .mag-bandes{height:12px}
+ /* Onglets : les quatre tiennent sur la largeur au lieu d'« À APPELE » coupé */
+ nav.onglets{gap:0 12px;justify-content:space-between}
+ nav.onglets a{font-size:clamp(15px,4.6vw,19px)}
+ .rubrique{margin-top:28px}
+ .rapide{font-size:11px}
+}
+/* Retour : l'avertissement d'export devient un bandeau avec l'action qui le règle */
+.rappel.a-sauver{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;background:var(--warnbg);border-left:5px solid var(--jaune);font-weight:600}
+.rappel.a-sauver span{flex:1 1 24ch}
+.rappel.a-sauver .btn{min-height:44px;border:2px solid var(--encre);background:var(--carte);color:var(--encre);font-size:14px}
+/* Hiérarchie : le bouton flottant ne recouvre pas le salut, qui porte déjà « Suivre une voiture » */
+body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)}
+.fab{transition:opacity .2s,transform .2s}
+/* Chiffres : alignés en colonnes (chasse fixe) dans les listes et tableaux */
+.mini dd,.modeles2 .ecart,.phase-nom b,td,.bilan dd{font-variant-numeric:tabular-nums}
+.lien{min-height:28px}.phase .legende-etapes button{min-height:44px}
+@media(max-width:640px){.mag-logo{display:inline-block;min-height:44px}.lien{min-height:44px}}
+
 /* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
 .filtres .cherche{flex:1 1 260px;display:block}
@@ -720,8 +759,10 @@ Prefs.installer(document, P.enregistre, P.possibles, P.edition);
     bouton.setAttribute("aria-pressed", cacher);
     document.getElementById("vide-filtre").hidden = !(mots.length || cacher) || items.some(el => !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie"));
     const total = items.filter(el => el.tagName === "ARTICLE").length, actif = mots.length || cacher;
-    document.getElementById("compte").textContent = actif ? `${n} fiche(s) sur ${total} · ${suivies.size ? items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length + " déjà suivie(s)" : "aucune suivie dans ce navigateur"}`
-      : `${total} fiche(s) détaillée(s)${suivies.size ? " · " + items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length + " déjà suivie(s)" : ""}`;
+    const pl = (k, un, plusieurs) => `${k} ${k >= 2 ? plusieurs : un}`;   // accord au vrai nombre (règles Apple, #128)
+    const nSuivies = items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length;
+    document.getElementById("compte").textContent = actif ? `${n} sur ${pl(total, "fiche", "fiches")} · ${suivies.size ? pl(nSuivies, "déjà suivie", "déjà suivies") : "aucune suivie dans ce navigateur"}`
+      : `${pl(total, "fiche détaillée", "fiches détaillées")}${suivies.size ? " · " + pl(nSuivies, "déjà suivie", "déjà suivies") : ""}`;
   }
   q.addEventListener("input", filtrer);
   document.getElementById("tout-afficher").addEventListener("click", () => { q.value = ""; cacher = false; try { localStorage.setItem("vroum-appeler-cacher", "0"); } catch (e) { /* sans effet */ } filtrer(); });

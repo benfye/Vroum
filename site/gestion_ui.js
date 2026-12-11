@@ -4,7 +4,7 @@
   const CLE = "vroum-gestion-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const eur = x => Math.round(Math.abs(x)).toLocaleString("fr-FR") + " €";
+  const eur = x => Gestion.nombre(Math.abs(x)) + "\u00a0€";
   const sig = x => (x < 0 ? "−" : "+") + eur(x);
   const cls = x => (x < 0 ? "neg" : "pos");
   const aujourdhui = () => new Date().toISOString().slice(0, 10);
@@ -59,7 +59,7 @@
         <span class="gros ${cls(o.marge)}">${sig(o.marge)}</span>
         <span class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titre)}</a>` : esc(o.titre)}</span>
         <p class="chiffres"><span>Prix <b>${eur(o.prix_eur)}</b></span><span>Rendue en France <b>${eur(o.cout)}</b></span><span>Revente <b>${eur(o.revente)}</b></span><span>Travaux à prévoir <b>${eur(o.travaux || 0)}</b></span><span>Risque <b>${o.risque ?? "?"}/100</b></span></p>
-        <p class="note">Bénéfice avant travaux. ${m.passe ? `${m.n_passent} annonce(s) passent le profil (${esc(profil)}).` : `Aucune annonce ne passe le profil (${esc(profil)}).`}</p>
+        <p class="note">Bénéfice avant travaux. ${m.passe ? `${m.n_passent >= 2 ? m.n_passent + " annonces passent" : m.n_passent + " annonce passe"} le profil (${esc(profil)}).` : `Aucune annonce ne passe le profil (${esc(profil)}).`}</p>
         ${m.ecarts.length ? `<p class="manque">Manque : ${esc(m.ecarts.join(" ; "))}</p>` : ""}
         <p><button class="btn sec" data-act="suivre-vedette" data-id="${esc(o.id)}">Suivre cette voiture</button></p>`;
     }
@@ -72,7 +72,7 @@
         <span class="titre">pour ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.titre)}</a>` : esc(v.titre)}</span>
         <p class="chiffres"><span>${/^budget/i.test(a.budget) ? esc(a.budget) : `Budget <b>${esc(a.budget)}</b>`}</span><span>Voiture ${v.sur_place ? "sur place" : "rendue en France"} <b>${eur(v.cout)}</b></span><span>Demande du <b>${dateFr(d.date)}</b></span><span>${esc(PAYS[d.pays] || d.pays || "")}</span></p>
         <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
-        ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${a.nb_demandes} demande(s) de l'année au total</p>` : ""}`;
+        ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${Gestion.pluriel(a.nb_demandes, "demande")} de l'année au total</p>` : ""}`;
     }
     rendreModeles(A.modeles || []);
   }
@@ -150,7 +150,7 @@
     const d = new Date(), date = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
     const h = d.getHours(), bonjour = h >= 18 ? "Bonsoir" : "Bonjour";
     const resume = !L.length ? "Aucune voiture suivie pour l'instant : commence par la meilleure offre ci-dessous."
-      : [`${T.filter(t => t.type !== "sans-action").length} chose(s) à faire`, auj ? `${auj} pour aujourd'hui` : "", retards ? `<b class="neg">${retards} en retard</b>` : "<b class=\"pos\">rien en retard</b>", `${eur(Gestion.tresorerieImmobilisee(L))} immobilisés`].filter(Boolean).join(" · ");
+      : [`${Gestion.pluriel(T.filter(t => t.type !== "sans-action").length, "chose")} à faire`, auj ? `${auj} pour aujourd'hui` : "", retards ? `<b class="neg">${retards} en retard</b>` : "<b class=\"pos\">rien en retard</b>", `${eur(Gestion.tresorerieImmobilisee(L))} immobilisés`].filter(Boolean).join(" · ");
     $("#salut").innerHTML = `<div><p class="date">${esc(date)}</p><p class="bonjour">${bonjour}${etat.moi ? " " + esc(etat.moi) : ""}</p><p class="resume">${resume}</p></div>
       <div class="rapides">
         <button class="rapide" data-act="nouvelle">${picto("plus")}<span>Suivre une voiture</span></button>
@@ -159,7 +159,7 @@
         <a class="rapide" href="tableau.html">${picto("tel")}<span>À appeler</span></a>
         <button class="rapide" data-act="exporter">${picto("fichier")}<span>Exporter</span></button>
       </div>`;
-    const b = $("#badge-retard"); b.hidden = !retards; b.textContent = retards; b.title = `${retards} action(s) en retard`;
+    const b = $("#badge-retard"); b.hidden = !retards; b.textContent = retards; b.title = `${Gestion.pluriel(retards, "action")} en retard`;
   }
 
   // Anneau : une part par étape non vide, total au centre ; la légende mène à la colonne de l'étape.
@@ -172,7 +172,7 @@
     const enCours = E.filter(e => e.etape !== "vendue" && e.etape !== "abandonnee").reduce((s, e) => s + e.n, 0);
     $("#etapes").innerHTML = !total ? `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`
       : `<div class="anneau"><svg viewBox="0 0 42 42" role="img" aria-label="${esc(pleines.map(e => `${e.nom} ${e.n}`).join(", "))}"><circle r="${R}" cx="21" cy="21" stroke="var(--trait)"/>${parts}</svg>
-        <p class="centre"><b>${enCours}</b><span>en cours</span><small>${total} suivie(s)</small></p></div>
+        <p class="centre"><b>${enCours}</b><span>en cours</span><small>${Gestion.pluriel(total, "suivie")}</small></p></div>
         <div class="phases">${PHASES.map(([nom, c, K]) => { const P = pleines.filter(e => K.includes(e.etape)); if (!P.length) return ""; const n = P.reduce((s, e) => s + e.n, 0);
           const tete = `<i style="background:${c}"></i>${esc(nom)}<b>${n}</b><small>${Math.round(100 * n / total)} %</small>`;
           return K.length > 1 ? `<div class="phase"><p class="phase-nom">${tete}</p><ul class="legende-etapes">${P.map(e => `<li><button data-act="voir-etape" data-etape="${esc(e.etape)}">${esc(e.nom)}<b>${e.n}</b></button></li>`).join("")}</ul></div>`
@@ -241,7 +241,7 @@
       if (!(cible > 0)) continue;
       const t0 = performance.now(), duree = 700;
       const pas = t => { const k = Math.min(1, (t - t0) / duree), v = Math.round(cible * (1 - Math.pow(1 - k, 3)));
-        el.textContent = k < 1 ? m[1] + v.toLocaleString("fr-FR") + m[3] : fin;
+        el.textContent = k < 1 ? m[1] + Gestion.nombre(v) + m[3] : fin;
         if (k < 1) requestAnimationFrame(pas); };
       requestAnimationFrame(pas);
     }
@@ -276,19 +276,22 @@
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
     const marge = Gestion.margeRealisee(L);
-    const Mv = Gestion.mouvement(L, jour, 30), pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+    const Mv = Gestion.mouvement(L, jour, 30), pl = (n, mot) => Gestion.pluriel(n, mot);
     // Ligne « 30 derniers jours » : ce qui a bougé, flèche et sens écrits (jamais la couleur seule).
     const mvt = (n, texte, signe) => n ? `<em class="mvt ${signe || ""}">${signe ? `<span aria-hidden="true">${signe === "neg" ? "▼" : "▲"}</span> ` : ""}${esc(texte)} <i>en 30 j</i></em>` : `<em class="mvt calme">rien de neuf en 30 j</em>`;
     $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "", mvt(Mv.suivies, `+${Mv.suivies} au suivi`, "pos")],
       ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "", mvt(Mv.depense, `${eur(Mv.depense)} dépensés`)],
-      ["courbe", sig(marge), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
+      ["courbe", sig(marge), "bénéfice réalisé", `${Gestion.pluriel(L.filter(Gestion.vendue).length, "voiture vendue", "voitures vendues")}, tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
       ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : "", `<em class="mvt ${retards ? "neg" : "calme"}">${retards ? `<span aria-hidden="true">▼</span> à rattraper d'abord` : "tout est à l'heure"}</em>`]]
       .map(([p, n, t, d, c, m]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</div>`).join("");
     compter($("#tuiles")); anime = false;
     rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
-    $("#rappel").textContent = !etat.voitures.length ? "" : aSauver || !etat.exporte ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
+    // Règles Apple (#128) : un avertissement propose l'action qui le règle, au lieu d'une phrase seule.
+    const rappel = $("#rappel"), aFaire = etat.voitures.length && (aSauver || !etat.exporte);
+    rappel.classList.toggle("a-sauver", !!aFaire);
+    rappel.innerHTML = !etat.voitures.length ? "" : aFaire ? `<span>${etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre."}</span><button type="button" class="btn sec" data-act="exporter">Exporter maintenant</button>` : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
     rendreListe();
     rendreComptes();
@@ -302,7 +305,7 @@
     if (document.activeElement !== $("#q")) $("#q").value = vue.q;
     $("#qui").value = vue.qui; $("#tri").value = vue.tri;
     document.querySelectorAll("[data-filtre]").forEach(b => b.setAttribute("aria-pressed", !!vue[b.dataset.filtre]));
-    $("#compte").innerHTML = !L.length ? "" : actif ? `${F.length} voiture(s) sur ${L.length} · ${T.length} chose(s) à faire<button type="button" class="lien" data-act="effacer-filtres">Tout afficher</button>` : `${L.length} voiture(s) suivie(s) · ${T.length} chose(s) à faire`;
+    $("#compte").innerHTML = !L.length ? "" : actif ? `${F.length} sur ${Gestion.pluriel(L.length, "voiture")} · ${Gestion.pluriel(T.length, "chose")} à faire<button type="button" class="lien" data-act="effacer-filtres">Tout afficher</button>` : `${Gestion.pluriel(L.length, "voiture suivie", "voitures suivies")} · ${Gestion.pluriel(T.length, "chose")} à faire`;
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
     const MAX = 6, vues = tachesToutes ? T : T.slice(0, MAX);
     const videFiltre = `<div class="vide-filtre"><b>Aucune voiture ne correspond</b><span class="note">${vue.q.trim() ? `Rien pour « ${esc(vue.q.trim())} »` : "Aucune voiture avec ces filtres"}.</span><button type="button" class="btn sec" data-act="effacer-filtres">Tout afficher</button></div>`;
@@ -440,7 +443,7 @@
         if (!recu || recu.vroum_gestion !== 1 || !Array.isArray(recu.voitures)) throw new Error("pas un export");
         const r = Gestion.fusionner(etat, recu);
         etat.voitures = r.voitures; etat.supprimees = r.supprimees; etat.reglements = r.reglements; sauver();
-        message = `Import terminé : ${r.ajoutees} voiture(s) ajoutée(s), ${r.mises_a_jour} complétée(s), ${r.inchangees} déjà à jour${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}. Rien de ce que tu avais saisi n'a été retiré.`;
+        message = `Import terminé : ${Gestion.pluriel(r.ajoutees, "voiture ajoutée", "voitures ajoutées")}, ${Gestion.pluriel(r.mises_a_jour, "complétée")}, ${r.inchangees} déjà à jour${r.rejetees ? `, ${Gestion.pluriel(r.rejetees, "illisible")}` : ""}. Rien de ce que tu avais saisi n'a été retiré.`;
       erreur = false; }).catch(() => { erreur = true; message = "Ce fichier n'est pas un export Vroum lisible. Rien n'a été changé."; }).finally(() => { t.value = ""; rendreFond(); });
       return;
     }
@@ -507,5 +510,8 @@
     const liens = [...document.querySelectorAll(".sommaire a")];
     const io = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) liens.forEach(a => a.classList.toggle("ici", a.getAttribute("href") === "#" + e.target.querySelector("[id^=r]").id)); }, { rootMargin: "-30% 0px -60% 0px" });
     document.querySelectorAll("main > section").forEach(x => io.observe(x));
+    // Règles Apple (#128) : le bouton flottant « + » ne cache pas le salut, qui a déjà « Suivre une voiture ».
+    const salut = $("#salut");
+    if (salut) new IntersectionObserver(E => document.body.classList.toggle("salut-visible", E[0].isIntersecting)).observe(salut);
   }
 })();

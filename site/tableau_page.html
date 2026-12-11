@@ -205,8 +205,10 @@ __RELIEF__
     bouton.setAttribute("aria-pressed", cacher);
     document.getElementById("vide-filtre").hidden = !(mots.length || cacher) || items.some(el => !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie"));
     const total = items.filter(el => el.tagName === "ARTICLE").length, actif = mots.length || cacher;
-    document.getElementById("compte").textContent = actif ? `${n} fiche(s) sur ${total} · ${suivies.size ? items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length + " déjà suivie(s)" : "aucune suivie dans ce navigateur"}`
-      : `${total} fiche(s) détaillée(s)${suivies.size ? " · " + items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length + " déjà suivie(s)" : ""}`;
+    const pl = (k, un, plusieurs) => `${k} ${k >= 2 ? plusieurs : un}`;   // accord au vrai nombre (règles Apple, #128)
+    const nSuivies = items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length;
+    document.getElementById("compte").textContent = actif ? `${n} sur ${pl(total, "fiche", "fiches")} · ${suivies.size ? pl(nSuivies, "déjà suivie", "déjà suivies") : "aucune suivie dans ce navigateur"}`
+      : `${pl(total, "fiche détaillée", "fiches détaillées")}${suivies.size ? " · " + pl(nSuivies, "déjà suivie", "déjà suivies") : ""}`;
   }
   q.addEventListener("input", filtrer);
   document.getElementById("tout-afficher").addEventListener("click", () => { q.value = ""; cacher = false; try { localStorage.setItem("vroum-appeler-cacher", "0"); } catch (e) { /* sans effet */ } filtrer(); });

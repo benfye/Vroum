@@ -295,7 +295,12 @@ const Gestion = (() => {
     return { de, a, pas, graduations };
   }
 
-  return { ETAPES, echelle, mouvement, CATEGORIES, parEtape, filtrer, trier, enRetard, etapeSuivante, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  // Textes (règles Apple, issue #128) : accord au vrai nombre au lieu de « voiture(s) », chiffres au même format partout.
+  function pluriel(n, un, plusieurs) { return `${nombre(n)} ${Math.abs(n) >= 2 ? (plusieurs || un + "s") : un}`; }
+  // Espace insécable ordinaire : l'espace fine de toLocaleString n'existe pas dans Archivo, d'où « 22720 € » collé.
+  const nombre = x => Math.round(num(x)).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, "\u00a0").replace("-", "\u2212");
+
+  return { ETAPES, echelle, pluriel, nombre, mouvement, CATEGORIES, parEtape, filtrer, trier, enRetard, etapeSuivante, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;
