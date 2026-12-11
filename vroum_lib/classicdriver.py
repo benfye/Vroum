@@ -12,6 +12,7 @@ les développeurs (https://www.classicdriver.com/llms.txt, lu le 11/12/2026). Co
 Le modèle est reconnu dans le titre par nos fiches (data/modeles.json) : pas besoin des identifiants de marque du site.
 """
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -78,12 +79,11 @@ def vers_brut(it):
     return brut
 
 
-def collecter(con, fiches, conf, log=print):
+def _rechercher(conf, stats, log):
+    """Annonces brutes à prix fixe des pays retenus, page par page, en respectant la pause et l'arrêt au défi Cloudflare."""
     cd = conf.get("classicdriver") or {}
     prefs = preferences.de_conf(conf)
     pause = cd.get("pause_s", 1.1)
-    stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0, "sans_prix": 0,
-             "devise_inconnue": 0, "hors_modeles": 0, "hors_preferences": 0, "blocage": None}
     premier = True
     for pays in prefs["pays"]:
         if stats["blocage"]:
@@ -107,24 +107,65 @@ def collecter(con, fiches, conf, log=print):
                 brut = vers_brut(it)
                 if not brut:
                     stats["sans_prix"] += 1
-                    continue
-                if brut["devise"] not in conf["taux_change"]:
+                elif brut["devise"] not in conf["taux_change"]:
                     stats["devise_inconnue"] += 1
-                    continue
-                a = normaliser_annonce(brut, fiches, conf)
-                ok, _ = garder(a, conf)
-                if not ok:
-                    stats["hors_modeles"] += 1
-                    continue
-                if preferences.ecarts(a, prefs):
-                    stats["hors_preferences"] += 1
-                    continue
-                _, etat = enregistrer(con, a)
-                stats["gardees"] += 1
-                stats["nouvelles"] += etat == "nouvelle"
-                stats["baisses"] += etat == "baisse"
+                else:
+                    yield brut
             log(f"  Classic Driver {pays} page {page + 1} : {len(items)} résultats")
             if len(items) < NIT or (page + 1) * NIT >= (rep.get("count") or 0):
                 break
+
+
+def _stats():
+    return {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0, "sans_prix": 0,
+            "devise_inconnue": 0, "hors_modeles": 0, "hors_preferences": 0, "blocage": None}
+
+
+def _retenue(brut, fiches, conf, prefs, stats):
+    a = normaliser_annonce(brut, fiches, conf)
+    if not garder(a, conf)[0]:
+        stats["hors_modeles"] += 1
+        return None
+    if preferences.ecarts(a, prefs):
+        stats["hors_preferences"] += 1
+        return None
+    return a
+
+
+def collecter(con, fiches, conf, log=print):
+    stats, prefs = _stats(), preferences.de_conf(conf)
+    for brut in _rechercher(conf, stats, log):
+        a = _retenue(brut, fiches, conf, prefs, stats)
+        if a is None:
+            continue
+        _, etat = enregistrer(con, a)
+        stats["gardees"] += 1
+        stats["nouvelles"] += etat == "nouvelle"
+        stats["baisses"] += etat == "baisse"
     con.commit()
+    return stats
+
+
+COLONNES_CSV = ("url", "titre", "prix", "devise", "pays", "annee", "km", "km_unite", "vendeur_type", "source", "source_id")
+
+
+def exporter_csv(chemin, fiches, conf, log=print):
+    """Même recherche que la passe, écrite en relevé CSV (data/releves/) au lieu de la base.
+
+    Sert à lancer la recherche depuis un poste que Cloudflare laisse passer (PC de fye, docs/collecte-pc.md) :
+    la passe du matin importe ensuite ce fichier comme tout relevé. Seules les annonces de nos modèles et préférences
+    sont écrites."""
+    import csv
+    stats, prefs = _stats(), preferences.de_conf(conf)
+    lignes = []
+    for brut in _rechercher(conf, stats, log):
+        if _retenue(brut, fiches, conf, prefs, stats) is not None:
+            lignes.append(brut)
+    stats["gardees"] = len(lignes)
+    if lignes:
+        os.makedirs(os.path.dirname(os.path.abspath(chemin)), exist_ok=True)
+        with open(chemin, "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=COLONNES_CSV, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(lignes)
     return stats
