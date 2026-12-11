@@ -54,3 +54,16 @@ class Site(unittest.TestCase):
     def test_aucun_chiffre_de_cout_dans_la_page(self):
         bloc = self.page[self.page.index("const ramener="):self.page.index("const bulles=")]
         self.assertIsNone(re.search(r"\d{2,}", bloc))
+
+
+class TvaSociete(unittest.TestCase):
+    """Issue #157 : le site affiche toujours le cas société, avec son hypothèse de TVA."""
+    def test_import_tva_sur_tout_le_prix_et_france_sur_la_marge(self):
+        with open(os.path.join(RACINE, "site", "data.json"), encoding="utf-8") as f:
+            offres = json.load(f)
+        gb = [o for o in offres if o["pays"] == "GB" and o.get("societe")]
+        fr = [o for o in offres if o["pays"] == "FR" and o.get("societe")]
+        self.assertTrue(gb and fr)
+        self.assertIn("tout le prix de revente", gb[0]["societe"]["note"])
+        self.assertIn("sur la marge", fr[0]["societe"]["note"])
+        self.assertTrue(any(r[1].startswith("En société : bénéfice") for r in gb[0]["raisons"]))
