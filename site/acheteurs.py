@@ -18,9 +18,10 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
 from vroum_lib.config import DEFAUT  # noqa: E402  une seule source pour le taux de change
 
-PAYS = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne"}
+PAYS = {"FR": "France", "BE": "Belgique", "GB": "Royaume-Uni", "ES": "Espagne"}
 BUDGET_PLAUSIBLE = (500, 2_000_000)  # en monnaie de la demande ; en dehors, c'est une faute de frappe
 ANNEE_MIN = 2026  # jérém : les demandes d'avant 2026 ne l'intéressent pas
+PAYS_ACHETEURS = ("FR", "BE")  # jérém (11/12/2026) : acheteurs français, belges au plus
 
 
 def charger(chemin):
@@ -133,14 +134,15 @@ def correspondances(dem, offres, taux=None):
         # Même pays que l'acheteur : il l'achète sur place, sans import vers la France.
         sur_place = o["pays"] == dem.get("pays")
         base = o.get("prix_eur", o["cout"]) if sur_place else o["cout"]
-        chiffrable = sur_place or dem.get("pays", "FR") == "FR"
+        # Acheteur en Belgique : la voiture rendue en France sert de base (même import, frontière proche).
+        chiffrable = sur_place or dem.get("pays", "FR") in PAYS_ACHETEURS
         dec = decote_volant(dem, o)
         ecart = None if bmax is None or not chiffrable else round(bmax * (1 - dec)) - base
         res.append({"chiffrable": chiffrable, "decote": dec if ecart is not None else 0,
                     "plafond": None if ecart is None else round(bmax * (1 - dec)), "travaux": o.get("travaux") or 0,
                     "id": o["id"], "titre": o["titre"], "pays": o["pays"], "cout": base, "photo": o.get("photo"),
                     "annee": o.get("annee"), "km": o.get("km"), "sur_place": sur_place, "url": o.get("url"),
-                    "volant": o.get("volant"), "ecart": ecart,
+                    "volant": o.get("volant"), "ecart": ecart, "revente": o.get("revente"),
                     "dans_budget": ecart is not None and ecart >= 0,
                     "tient_avec_travaux": ecart is not None and ecart - (o.get("travaux") or 0) >= 0})
     res.sort(key=lambda r: (not r["dans_budget"], -(r["ecart"] if r["ecart"] is not None else -10**9), r["cout"]))
@@ -159,6 +161,20 @@ def ordre(dems, offres):
 
 def eur(v):
     return f"{v:,.0f} €".replace(",", "\u202f")
+
+
+def cibles(dems, pays=PAYS_ACHETEURS):
+    """Seuls les acheteurs des pays voulus (souhait de jérém : France, Belgique au plus)."""
+    return [d for d in dems if d.get("pays") in pays]
+
+
+def marche_be(r):
+    """Acheteur belge : (bénéfice en la lui vendant, bénéfice en la vendant en France, écart) ; None si non chiffrable.
+    Lui : ce qu'il peut payer (budget max) − coût rendu ; France : revente en France − coût rendu."""
+    if r.get("plafond") is None or r.get("revente") is None:
+        return None
+    lui, fr = r["plafond"] - r["cout"], r["revente"] - r["cout"]
+    return lui, fr, lui - fr
 
 
 def recentes(dems, annee=ANNEE_MIN):
@@ -209,6 +225,8 @@ def _ligne(r):
 
 def resume(dems, offres):
     """Ce que la page dit en une ligne : combien de demandes, combien servies par la base."""
+    if not dems:
+        return "Aucune demande française ou belge de 2026 pour l'instant."
     servies = sum(1 for d in dems if any(r["dans_budget"] for r in correspondances(d, offres)))
     verif = sum(1 for d in dems if d.get("verifie"))
     return (f"{pluriel(len(dems), 'demande')}, dont {servies} avec au moins une voiture de ta base dans le budget. "
@@ -223,7 +241,7 @@ def _ecart(r, grand=False):
     return f'<span class="ac-e {cl}{" grand" if grand else ""}">{signe}{eur(abs(r["ecart"]))}</span>'
 
 
-def _vedette(r):
+def _vedette(r, dem=None):
     """La voiture de la base qui colle le mieux : photo, prix chez l'acheteur, écart, liens."""
     e = html.escape
     img = (f'<img src="{e(r["photo"])}" alt="{e(r["titre"])}" loading="lazy">'
@@ -242,8 +260,25 @@ def _vedette(r):
             if u.startswith("https://") else "")
     return (f'<div class="vedette"><button type="button" class="vphoto" data-offre="{e(r["id"])}" aria-label="Voir la fiche">{img}</button>'
             f'<div class="vtexte"><h4>{e(r["titre"])}</h4><p class="spec">{e(spec)}</p>'
-            f'<p class="vprix">{e(prix)}</p>{_ecart(r, True)}</div>'
+            f'<p class="vprix">{e(prix)}</p>{_ecart(r, True)}{_marche(r, dem)}</div>'
             f'<div class="vactions">{lien}<button type="button" class="btn sec" data-offre="{e(r["id"])}">Voir la fiche</button></div></div>')
+
+
+def _signe(v):
+    return ("+" if v > 0 else "−" if v < 0 else "") + eur(abs(v))
+
+
+def _marche(r, dem):
+    """Acheteur belge : où la vendre rapporte le plus, la Belgique (à lui) ou la France."""
+    if not dem or dem.get("pays") != "BE":
+        return ""
+    m = marche_be(r)
+    if not m:
+        return '<p class="marche">Belgique ou France : budget non dit, écart non chiffré.</p>'
+    lui, fr, ecart = m
+    mieux = "en Belgique, à lui" if ecart > 0 else "en France" if ecart < 0 else "pareil des deux côtés"
+    return (f'<p class="marche">Vendue à lui (Belgique) {_signe(lui)} · vendue en France {_signe(fr)} · '
+            f'<b>mieux {mieux}{"" if not ecart else " (" + _signe(abs(ecart)) + ")"}</b></p>')
 
 
 def _carte(d, offres):
@@ -269,7 +304,7 @@ def _carte(d, offres):
             ent += f" · à proposer {eur(plafonds[0])} au plus" + (f" ({eur(plafonds[-1])} volant à gauche)" if len(plafonds) > 1 else "")
         else:
             ent = "Aucune dans son budget : la plus proche"
-        droite = f'<div class="ent">{e(ent)}</div>{_vedette(m[0])}'
+        droite = f'<div class="ent">{e(ent)}</div>{_vedette(m[0], d)}'
         if len(m) > 1:
             droite += f'<div class="autres"><span>Autres pistes</span><ul class="corresp">{"".join(_ligne(r) for r in m[1:4])}</ul>'
             if len(m) > 4:
@@ -287,26 +322,28 @@ def _carte(d, offres):
             f'<div class="propose"><div class="etiq">Tu as</div>{droite}</div></article>')
 
 
-NOTE = ("Demandes publiques publiées en 2026 sur des forums (FR, UK, ES), consultées à la main. "
-        "Seul le lien vers le post est gardé, aucune coordonnée. Cette fois, seules des demandes de MX-5 "
-        "au Royaume-Uni datent de 2026 ; les groupes Facebook, Instagram et les « recherche » leboncoin "
-        "demandent un compte et ne sont pas couverts.")
+NOTE = ("Demandes publiques d'acheteurs en France ou en Belgique, publiées en 2026, consultées à la main. "
+        "Seul le lien vers le post est gardé, aucune coordonnée. Les forums qui interdisent les robots ou "
+        "réservent leurs « recherche » aux membres, les groupes Facebook, Instagram et leboncoin ne sont pas couverts.")
+VIDE = ("Aucune demande publique d'acheteur français ou belge datée de 2026 trouvée pour l'instant. "
+        "Envoie le lien d'une demande vue sur un forum ou un groupe : elle sera ajoutée ici, avec la voiture qui lui correspond.")
 
 
 def section(dems, offres):
     dems, rejets = preparer(dems)
     for nom, raison in rejets:
         print(f"demande écartée ({nom}) : {raison}", file=sys.stderr)
-    dems = recentes(dems)
-    cartes = "".join(_carte(d, offres) for d in ordre(dems, offres))
+    dems = recentes(cibles(dems))
+    cartes = "".join(_carte(d, offres) for d in ordre(dems, offres)) or f'<p class="rien">{html.escape(VIDE)}</p>'
     return (f'<section id="acheteurs" class="vue" role="tabpanel" aria-labelledby="tab-acheteurs" hidden>'
             f'<div class="rubrique"><span class="num">{len(dems):02d}</span><h2>Qui cherche quoi</h2>'
             f'<p>{html.escape(resume(dems, offres))}</p></div>'
-            f'<p class="legende">Le chiffre = son budget max − prix de ta voiture chez lui, avant travaux. '
+            + (f'<p class="legende">Le chiffre = son budget max − prix de ta voiture chez lui, avant travaux. '
+            f'Acheteur belge : bénéfice en la lui vendant comparé à la revente en France. '
             f'<b class="pos">Vert</b> : ça passe même avec les travaux. <b class="juste">Orange</b> : ça passe avant travaux. '
             f'<b class="neg">Rouge</b> : trop cher pour lui. Volant à droite pour un acheteur en France ou en Espagne : '
-            f'budget compté {DEFAUT["decote_conduite_droite"] * 100:g} % plus bas.</p>'
-            f'<div class="annonces">{cartes}</div><p class="mention">{html.escape(NOTE)}</p></section>')
+            f'budget compté {DEFAUT["decote_conduite_droite"] * 100:g} % plus bas.</p>' if dems else '')
+            + f'<div class="annonces">{cartes}</div><p class="mention">{html.escape(NOTE)}</p></section>')
 
 
 REPERE = "<!--ACHETEURS-->"
@@ -331,7 +368,7 @@ def main(argv):
         page = f.read()
     with open(dst, "w", encoding="utf-8") as f:
         f.write(fusion(page, dems, offres))
-    print(f"{dst} : onglet Acheteurs, {len(recentes(preparer(dems)[0]))} demandes de {ANNEE_MIN} ou après")
+    print(f"{dst} : onglet Acheteurs, {len(recentes(cibles(preparer(dems)[0])))} demandes FR/BE de {ANNEE_MIN} ou après")
 
 
 if __name__ == "__main__":
