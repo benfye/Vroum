@@ -65,7 +65,9 @@ def preparer(dems, taux=None, auj=None):
         brute = d.get("date")
         j = _date(brute[:10] if isinstance(brute, str) else brute)
         d["date"] = j.isoformat() if j and j <= auj else None
-        if d["date"] is None:  # dite, pour qu'une demande ne disparaisse pas sans bruit
+        if d["date"] is None and d.get("date_inconnue") is True:
+            pass  # jérém (11/12/2026) : liste d'un marchand sans date, montrée avec la mention « date inconnue »
+        elif d["date"] is None:  # dite, pour qu'une demande ne disparaisse pas sans bruit
             rejets.append((nom, f"date absente, illisible ou future ({brute!r}) : attendu AAAA-MM-JJ, demande non montrée"))
         b = d.get("budget")
         if _nombre(b):
@@ -179,7 +181,7 @@ def marche_be(r):
 
 def recentes(dems, annee=ANNEE_MIN):
     """Seules les demandes datées de l'année voulue ou après (souhait de jérém : 2026)."""
-    return [d for d in dems if _date(d.get("date")) and _date(d["date"]).year >= annee]
+    return [d for d in dems if (_date(d.get("date")) and _date(d["date"]).year >= annee) or (not d.get("date") and d.get("date_inconnue") is True)]
 
 
 def _budget_txt(d):
@@ -284,7 +286,7 @@ def _marche(r, dem):
 def _carte(d, offres):
     """Une demande = deux colonnes : ce qu'il cherche | ce que tu as de plus proche."""
     e = html.escape
-    quand = "/".join(reversed(d["date"].split("-")))
+    quand = "/".join(reversed(d["date"].split("-"))) if d.get("date") else "Date inconnue"
     m = correspondances(d, offres)
     if d.get("special"):
         droite = f'<p class="rien">{e(d["special"])}.</p>'
@@ -323,6 +325,7 @@ def _carte(d, offres):
 
 
 NOTE = ("Demandes publiques d'acheteurs en France ou en Belgique, publiées en 2026, consultées à la main. "
+        "Plus des demandes belges relayées par un marchand (Oldtimerfarm), non datées et marquées « Date inconnue ». "
         "Seul le lien vers le post est gardé, aucune coordonnée. Les forums qui interdisent les robots ou "
         "réservent leurs « recherche » aux membres, les groupes Facebook, Instagram et leboncoin ne sont pas couverts.")
 VIDE = ("Aucune demande publique d'acheteur français ou belge datée de 2026 trouvée pour l'instant. "
