@@ -231,7 +231,38 @@ const Gestion = (() => {
     return out.sort((x, y) => y.date.localeCompare(x.date) || y.montant - x.montant).slice(0, n);
   }
 
-  return { ETAPES, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  /* Mouvement des n derniers jours (30 par défaut), pour la ligne sous chaque chiffre clé :
+     voitures ajoutées au suivi, argent dépensé (toutes voitures), bénéfice des voitures vendues dans la période. */
+  function mouvement(L, aujourdhui, n) {
+    n = n || 30;
+    const dans = d => { const j = jours(d, aujourdhui); return j !== null && j >= 0 && j < n; };
+    const vendues = (L || []).filter(v => vendue(v) && dans(v.vente.date));
+    return {
+      jours: n,
+      suivies: (L || []).filter(v => dans(v.cree)).length,
+      depense: somme((L || []).flatMap(v => v.depenses.filter(d => dans(d.date)).map(d => num(d.montant)))),
+      ventes: vendues.length,
+      benefice: somme(vendues.map(v => recette(v) - coutReel(v))),
+    };
+  }
+
+  /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
+     Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
+  function echelle(min, max, nMax) {
+    nMax = nMax || 6;
+    if (!(isFinite(min) && isFinite(max))) return { de: 0, a: 1000, pas: 1000, graduations: [0, 1000] };
+    if (max < min) [min, max] = [max, min];
+    const etendue = Math.max(max - min, 1);
+    const pas = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000].find(p => Math.ceil(max / p) - Math.floor(min / p) <= nMax - 1) || Math.pow(10, Math.ceil(Math.log10(etendue)));
+    let de = Math.floor(min / pas) * pas, a = Math.ceil(max / pas) * pas;
+    if (a === de) a = de + pas;
+    if (de < 0 && min >= 0) de = 0;
+    const graduations = [];
+    for (let x = de; x <= a + 1e-9; x += pas) graduations.push(x);
+    return { de, a, pas, graduations };
+  }
+
+  return { ETAPES, echelle, mouvement, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;

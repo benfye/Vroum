@@ -132,8 +132,6 @@ section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:
 .taches button,.voiture,.legende-etapes button{transition:transform .12s,box-shadow .12s,background .12s}
 @media(hover:hover){.taches button:hover,.voiture:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--encre)}}
 /* Points du graphique par modèle plus gros */
-.piste em{width:14px;height:14px;margin-left:-7px;top:1px;transition:transform .12s}
-.piste em:hover{transform:scale(1.35)}
 /* À appeler : priorité en anneau, points de la note en barre */
 .anneau-note{--p:0;width:68px;height:68px;line-height:1;text-align:center!important;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--carte) 74%,transparent 75%),conic-gradient(var(--rouge-mag) calc(var(--p)*1%),var(--trait) 0)}
 .anneau-note b{font:italic 900 24px/1 var(--cond);font-stretch:75%}
@@ -202,3 +200,52 @@ dialog{border:2px solid var(--encre);box-shadow:8px 8px 0 var(--rouge-mag)}
 .tuiles:has(.tuile:nth-child(5)) .tuile{grid-template-columns:1fr}
 .tuiles:has(.tuile:nth-child(5)) .tuile span.ico{grid-row:auto;grid-column:1;width:36px;height:36px;margin-bottom:6px}
 .tuiles:has(.tuile:nth-child(5)) .tuile b,.tuiles:has(.tuile:nth-child(5)) .tuile span,.tuiles:has(.tuile:nth-child(5)) .tuile small{grid-column:1}
+/* Prix par modèle (rendreModeles) : axe commun gradué, une ligne par modèle, trait de marge vert ou rouge. */
+.legende-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 4px;font:12px var(--mono);color:var(--gris)}
+.legende-m span{display:inline-flex;align-items:center;gap:6px}
+.legende-m em,.piste2 em{display:inline-block;width:10px;height:10px;box-sizing:border-box}
+.legende-m s{display:inline-block;width:12px;height:4px;text-decoration:none}
+.legende-m s+s{margin-left:-6px}
+.m-a{border:2px solid var(--gris);border-radius:50%;background:var(--carte)}
+.m-c{background:var(--encre);transform:rotate(45deg) scale(.85)}
+.m-r{background:var(--bleu-trait);border-radius:50%}
+s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background:var(--gris);height:1px!important;opacity:.7}
+.pm{position:relative;margin-top:6px}
+.axe-m{position:relative;height:18px;margin:0 7px;border-bottom:1px solid var(--trait)}
+.axe-m span{position:absolute;bottom:3px;transform:translateX(-50%);font:11px var(--mono);color:var(--gris);white-space:nowrap}
+.axe-m span:first-child{transform:none}.axe-m span:last-child{transform:translateX(-100%)}
+.modeles2{display:grid}
+.modeles2 li{border-bottom:1px solid var(--trait)}
+.modeles2 .lm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0 2px;cursor:default;outline-offset:0}
+.modeles2 .lm.actif{background:linear-gradient(to right,transparent,var(--papier) 8%,var(--papier) 92%,transparent)}
+.modeles2 .nom{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modeles2 .nom small{font:11px var(--mono);color:var(--gris);margin-left:4px}
+.modeles2 .ecart{font:italic 900 18px var(--cond);font-stretch:75%;white-space:nowrap}
+.piste2{grid-column:1/-1;position:relative;height:24px;margin:0 7px}
+.piste2 .g{position:absolute;top:0;bottom:0;width:1px;background:var(--trait)}
+.piste2 s{position:absolute;top:50%;height:4px;margin-top:-2px;text-decoration:none}
+.piste2 s.frais{margin-top:0}
+.piste2 em{position:absolute;top:50%;margin:-5px 0 0 -5px;translate:0 var(--dy,0px);box-shadow:0 0 0 2px var(--carte);transition:scale .12s}
+.piste2 em.m-c{box-shadow:0 0 0 2px var(--carte)}
+.modeles2 .lm.actif em{scale:1.3}
+.pm .bulle{z-index:2}
+.chiffres-modeles table{font-size:13px}
+@media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
+@media(max-width:640px){.axe-m span.impair{visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.pm .bulle{max-width:100%;white-space:normal}
+/* Trésorerie : bulle dans une bande réservée en haut, montrée au survol seulement ; zéro et solde final écrits. */
+.courbe{padding-top:46px}
+.courbe .bulle{top:0;transform:translateX(var(--dx,-50%));opacity:0;transition:opacity .12s,left .12s}
+.courbe.actif .bulle{opacity:1}
+.courbe.actif .fin{opacity:0}
+.courbe .fin{font:italic 900 13px var(--cond);font-stretch:75%;fill:var(--encre);transition:opacity .12s}
+.courbe .axe0{font-size:9px}
+.courbe .base{stroke:var(--trait);stroke-width:1}
+.courbe svg:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+.courbe::before{content:"Survole ou touche un mois pour le détail";position:absolute;top:14px;left:0;font:11px var(--mono);color:var(--gris);transition:opacity .12s}
+.courbe.actif::before{opacity:0}
+/* Chiffres clés : ligne des 30 derniers jours */
+.tuile .mvt{grid-column:2;font:500 12px/1.3 var(--mono);font-style:normal;color:var(--encre);margin-top:6px;padding-top:6px;border-top:1px dashed var(--trait)}
+.tuile .mvt i{font-style:normal;color:var(--gris)}
+.tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
+@media(max-width:640px){.tuile .mvt{grid-column:1}}
