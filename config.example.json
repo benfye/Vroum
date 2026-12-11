@@ -12,6 +12,20 @@
     "GB": 1200,
     "autre": 1500
   },
+  "espagne": {
+    "transport_zone_eur": {
+      "nord-est": 775,
+      "nord": 775,
+      "centre": 875,
+      "sud": 1075,
+      "nord-ouest": 1075,
+      "baleares": 1375,
+      "canaries": 2475
+    },
+    "controle_technique_fr_eur": 80,
+    "informe_dgt_eur": 8.67,
+    "canaries_tva_import": 0.2
+  },
   "tarif_cheval_fiscal_eur": 55.4,
   "age_demi_tarif_carte_grise": 10,
   "cv_fiscaux_defaut": 9,
@@ -60,5 +74,6 @@
     "api_key": ""
   },
   "port": 8765,
-  "releves": "data/releves"
+  "releves": "data/releves",
+  "garder_captures": false
 }

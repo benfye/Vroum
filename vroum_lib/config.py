@@ -14,6 +14,14 @@ DEFAUT = {
     # --- Coût rendu en France : chaque frais a sa source et sa date (vérifié le 10/12/2026) ---
     # Transport : devis de marché, pas de barème officiel. NON VÉRIFIÉ, à remplacer par tes devis.
     "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "autre": 1500},
+    # Espagne : sources et niveau de confiance de chaque chiffre dans vroum_lib/espagne.py (SOURCES)
+    "espagne": {
+        "transport_zone_eur": {"nord-est": 775, "nord": 775, "centre": 875, "sud": 1075, "nord-ouest": 1075,
+                               "baleares": 1375, "canaries": 2475},
+        "controle_technique_fr_eur": 80,
+        "informe_dgt_eur": 8.67,
+        "canaries_tva_import": 0.20,
+    },
     # Carte grise = tarif régional x chevaux fiscaux (+ taxes fixes). Tarif plafonné à 60 EUR/CV par la loi
     # (CIBS art. L. 421-42, BOFiP BOI-AIS-MOB-10-20-30 § 130). Défaut = moyenne métropolitaine 2026 : 55,40 EUR
     # (relevé Que Choisir du 30/01/2026, NON OFFICIEL ; de 42 en Hauts-de-France à 60 dans 7 régions).
@@ -74,6 +82,7 @@ DEFAUT = {
              "jours_avant_inactive": 3, "purger_disparues": False},
     "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
+    "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
     "port": 8765,
 }
 
