@@ -285,3 +285,56 @@ class ListeVisite(unittest.TestCase):
     def test_chaque_annonce_du_site_a_sa_liste(self):
         out, _ = BUILD.construire(BUILD.charger_annonces(), FICHES, CONF)
         self.assertTrue(all(len(o["verifier"]) >= len(offres.VISITE_COMMUNE) for o in out))
+
+
+class EncheresUK(unittest.TestCase):
+    """Audit, point 6 : lot d'une vente aux enchères britannique, prime acheteur comptée dans le coût rendu."""
+
+    def lot(self, url, prix):
+        return {"id": "L1", "url": url, "titre": "1990 Mazda MX-5 1.6", "spec": "RHD", "prix": prix, "devise": "GBP",
+                "lieu": "King's Lynn", "pays": "GB"}
+
+    def test_prime_anglia_au_dessus_du_minimum(self):
+        conf = dict(CONF, taux_change={**CONF["taux_change"], "GBP": 1.0})
+        p = score.prime_encheres("https://www.angliacarauctions.co.uk/lot/1", 5000, conf)
+        self.assertEqual(p["cout"], round(5000 * 0.06 * 1.2))
+
+    def test_minimum_swva(self):
+        conf = dict(CONF, taux_change={**CONF["taux_change"], "GBP": 1.0})
+        self.assertEqual(score.prime_encheres("https://swva.co.uk/lot/9", 1000, conf)["cout"], round(150 * 1.2))
+
+    def test_autre_site_sans_prime(self):
+        self.assertIsNone(score.prime_encheres("https://www.carandclassic.com/l/C1", 5000, CONF))
+
+    def test_prime_dans_le_cout_et_une_etape(self):
+        avec = offres.evaluer(self.lot("https://www.angliacarauctions.co.uk/lot/1", 3000), FICHES, CONF)
+        sans = offres.evaluer(self.lot("https://www.carandclassic.com/l/C1", 3000), FICHES, CONF)
+        self.assertGreater(avec["cout"], sans["cout"])
+        self.assertTrue(any("prime" in t.lower() for t, _, _ in avec["etapes"]))
+        self.assertEqual(sum(c or 0 for _, _, c in avec["etapes"]), avec["cout"] - avec["prix_eur"])
+        self.assertEqual(sum(avec["frais"].values()), avec["cout"] - avec["prix_eur"])
+
+
+class ReleveAutomatique(unittest.TestCase):
+    """Audit, point 4 : la base exportée vers site/releves/ est lue par le site, sans doublon avec listings.jsonl."""
+
+    def test_export_puis_lecture_par_le_site(self):
+        import sqlite3
+        import tempfile
+        from vroum_lib import db, quotidien
+        with tempfile.TemporaryDirectory() as d:
+            con = db.connecter(os.path.join(d, "t.db"))
+            con.execute("INSERT INTO annonces (url, source, source_id, pays, titre, prix, devise, annee, km, km_unite, conduite, modele_id, actif) "
+                        "VALUES ('https://www.ebay.co.uk/itm/42', 'ebay', '42', 'GB', '1991 Mazda MX-5', 3500, 'GBP', 1991, 90000, 'miles', 'droite', 'mazda-mx5-na', 1)")
+            con.execute("INSERT INTO annonces (url, source, pays, titre, prix, devise, actif) VALUES ('https://x/1', 'x', 'GB', 'inconnue', 100, 'GBP', 1)")
+            lignes = quotidien.exporter_site(con, CONF, jour="2026-12-11")
+            self.assertEqual([a["id"] for a in lignes], ["EB-42"])
+            self.assertIn("RHD", lignes[0]["spec"])
+            os.makedirs(os.path.join(d, "releves"))
+            quotidien.ecrire_export(lignes, os.path.join(d, "releves", "auto.jsonl"))
+            with open(os.path.join(d, "listings.jsonl"), "w", encoding="utf-8") as f:
+                f.write(json.dumps({"id": "C1", "url": "https://www.ebay.co.uk/itm/42", "titre": "doublon"}) + "\n")
+            annonces = BUILD.charger_annonces(d)
+            self.assertEqual(len(annonces), 1)
+            quotidien.ecrire_export(lignes + [dict(lignes[0], url="https://www.ebay.co.uk/itm/43", id="EB-43")], os.path.join(d, "releves", "auto.jsonl"))
+            self.assertEqual(len(BUILD.charger_annonces(d)), 2)

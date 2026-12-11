@@ -90,6 +90,15 @@ DEFAUT = {
     # collection, environ 300 €/an, soit 25 €/mois (ordre de grandeur NON VÉRIFIÉ, à remplacer par un devis) ; garage
     # à soi, donc pas de stockage compté. Déduit du bénéfice, car c'est une dépense sûre, pas une précaution.
     "immobilisation": {"mois_vente": 3, "cout_mois_eur": 25},
+    # Enchères UK à petits prix (audit du 11/12/2026, point 6) : prime acheteur ajoutée au prix d'adjudication.
+    # Lue le 11/12/2026 sur la page de chaque maison. Pas d'API ni de flux : les lots s'ajoutent à la main
+    # (marque-page ou CSV), comme Car & Classic. TVA britannique comptée sur la prime (prudent : non récupérée).
+    "primes_encheres": {
+        "angliacarauctions.co.uk": {"nom": "Anglia Car Auctions", "taux": 0.06, "min_gbp": 120, "tva": 0.20,
+                                    "source": "angliacarauctions.co.uk/classic/buying-a-classic, lu le 11/12/2026"},
+        "swva.co.uk": {"nom": "South Western Vehicle Auctions", "taux": 0.10, "min_gbp": 150, "tva": 0.20,
+                       "source": "swva.co.uk/classic-buying-a-classic, lu le 11/12/2026"},
+    },
     # Marchés eBay interrogés : ceux des pays retenus dans data/preferences.json (vroum_lib/preferences.py).
     "ebay": {"client_id": "", "client_secret": "",
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},

@@ -21,10 +21,15 @@ on:
       - "vroum_lib/**"
       - "data/**"
       - ".github/workflows/pages.yml"
+  # Relevé automatique chaque matin (audit du 11/12/2026, point 4, issue #171) : collecte eBay si les clés
+  # existent (secrets EBAY_CLIENT_ID et EBAY_CLIENT_SECRET), relevés CSV du dépôt, puis site republié.
+  schedule:
+    - cron: "0 5 * * *" # 6 h à Paris l'hiver
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write # annonce des nouvelles voitures du relevé du matin
 
 concurrency:
   group: pages
@@ -33,11 +38,42 @@ concurrency:
 jobs:
   construire:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    env:
+      VROUM_BASE: .cache/vroum.db
     steps:
       - uses: actions/checkout@v6
       - name: Tests
         run: python3 -m unittest discover -s tests
+      # Base des relevés gardée d'un jour à l'autre dans le cache d'Actions (jamais dans le dépôt ni sur le site) :
+      # elle sait ce qui est nouveau, les baisses de prix et les annonces disparues.
+      - name: Reprendre la base des relevés
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: vroum-base-${{ github.run_id }}
+          restore-keys: vroum-base-
+      - name: Relevé du jour
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          EVENEMENT: ${{ github.event_name }}
+        run: |
+          mkdir -p .cache site/releves
+          python3 site/build.py --hors-ligne > /dev/null && cp site/data.json /tmp/avant.json
+          if [ "$EVENEMENT" = "push" ]; then
+            # fusion : pas de nouvelle collecte, on republie seulement ce que la base sait déjà
+            python3 -c "import sys; sys.path.insert(0, '.'); from vroum_lib import config, db, quotidien; c = config.charger_config(); print(quotidien.ecrire_export(quotidien.exporter_site(db.connecter(c['base']), c), 'site/releves/auto.jsonl'), 'annonces de la base')"
+          else
+            [ -n "$EBAY_CLIENT_ID" ] || echo "Clés eBay absentes : seuls les relevés CSV du dépôt sont lus."
+            python3 vroum.py quotidien --rapport /tmp/rapports --site site/releves/auto.jsonl | tail -20 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          fi
+      - name: Garder la base des relevés
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: vroum-base-${{ github.run_id }}
       - name: Retirer les vignettes des annonces si PAGES_PHOTOS vaut 0
         # Comparaison faite dans le shell : dans une expression GitHub, une variable absente
         # est convertie en 0 et « vars.PAGES_PHOTOS == '0' » serait vraie à tort.
@@ -47,6 +83,21 @@ jobs:
           if [ "$PAGES_PHOTOS" = "0" ]; then rm -rf site/photos; echo "Photos retirées."; else echo "Photos gardées."; fi
       - name: Générer la page
         run: python3 site/build.py
+      - name: Annoncer les nouvelles voitures du relevé du matin
+        # Même message que le workflow « Nouvelles voitures » (scripts/nouvelles_offres.py), seulement pour le relevé planifié.
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MENTION: ${{ vars.ALERTES_MENTION || '@Jerem6-tech' }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 scripts/nouvelles_offres.py /tmp/avant.json site/data.json --mention "$MENTION" > /tmp/message.md || true
+          if [ ! -s /tmp/message.md ]; then echo "Aucune nouvelle voiture intéressante."; exit 0; fi
+          n=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=alertes&per_page=1" --jq '.[0].number // empty')
+          [ -n "$n" ] && gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -F body=@/tmp/message.md > /dev/null
+          if [ -n "$DISCORD_WEBHOOK_URL" ]; then
+            jq -Rs '{content: (.[0:1900])}' /tmp/message.md | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL" > /dev/null || echo "Discord : envoi refusé"
+          fi
       - name: Ajouter l'onglet Acheteurs
         # Demandes d'achat résumées avec lien vers le post public, sans nom ni coordonnées.
         run: python3 site/acheteurs.py

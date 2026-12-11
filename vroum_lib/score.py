@@ -1,4 +1,5 @@
 """Valeur de marché, coût rendu en France, marge, scores et verdict."""
+import re
 import json
 from datetime import date
 from statistics import median
@@ -186,12 +187,29 @@ def tva_revente(a, revente, conf):
     return round(marge * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur la marge (achat à un particulier, hypothèse)"
 
 
+def prime_encheres(url, prix_eur, conf):
+    """Prime acheteur d'une maison de ventes (réglage primes_encheres), TVA comprise : {"cout", "nom", "note"} ou None."""
+    host = re.sub(r"^https?://", "", (url or "").lower()).split("/")[0]
+    host = re.sub(r"^(www|classic|online)\.", "", host)
+    m = (conf.get("primes_encheres") or {}).get(host)
+    if not m or not prix_eur:
+        return None
+    hors_tva = max(prix_eur * m["taux"], en_eur(m["min_gbp"], "GBP", conf))
+    cout = round(hors_tva * (1 + m["tva"]))
+    return {"cout": cout, "nom": m["nom"],
+            "note": f"prime acheteur {m['nom']} : {m['taux'] * 100:g} % (au moins {m['min_gbp']} £) + TVA {m['tva'] * 100:g} % ; {m['source']}"}
+
+
 def cout_rendu(a, fiche, conf):
     """Coût total pour avoir la voiture immatriculée en France, provision de remise en état comprise."""
     prix = a.get("prix_eur") or 0
     pays = a.get("pays") or "autre"
     transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
     detail = {"prix": prix, "transport": transport}
+    p = prime_encheres(a.get("url"), prix, conf)
+    if p:
+        detail["prime_encheres"] = p["cout"]
+        detail["note_prime_encheres"] = p["note"]
     if not prix:
         detail["note_prix"] = "prix absent de l'annonce : coût calculé hors prix d'achat, marge non calculée"
     if pays == "ES" and pays != conf["marche_revente"]:
@@ -201,7 +219,7 @@ def cout_rendu(a, fiche, conf):
     modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
     pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
     if pays == "GB":
-        assiette = prix + transport
+        assiette = prix + detail.get("prime_encheres", 0) + transport  # la prime fait partie du prix payé
         societe = conf.get("statut_acheteur") == "societe"  # la TVA d'import se déduit : seuls les droits restent
         if collection and not modifiee:
             detail["taxes_import"] = 0 if societe else round(assiette * conf["taxe_import_collection"])

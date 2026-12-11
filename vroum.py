@@ -42,6 +42,7 @@ def main(argv=None):
     sp = p.add_subparsers(dest="cmd", required=True)
     e = sp.add_parser("ebay"); e.add_argument("--modele", nargs="*")
     q = sp.add_parser("quotidien"); q.add_argument("--rapport", default="rapports", help="dossier des rapports datés")
+    q.add_argument("--site", help="écrit aussi les annonces actives pour le site (ex. site/releves/auto.jsonl)")
     i = sp.add_parser("import"); i.add_argument("fichier")
     c = sp.add_parser("classicdriver"); c.add_argument("--csv", help="relevé à écrire (défaut : data/releves/classicdriver_AAAA-MM-JJ.csv)")
     sp.add_parser("score")
@@ -76,6 +77,8 @@ def main(argv=None):
             f.write(texte)
         print(texte)
         print(f"Rapport écrit : {chemin}")
+        if args.site:
+            print(f"Site : {quotidien.ecrire_export(quotidien.exporter_site(con, conf), args.site)} annonces écrites dans {args.site}")
         sys.exit({"ok": 0, "partiel": 1, "echec": 2}[bilan["etat"]])
     elif args.cmd == "classicdriver":
         from datetime import date
