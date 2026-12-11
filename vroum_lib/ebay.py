@@ -74,7 +74,7 @@ def _aspects(det):
 
 def collecter(con, fiches, conf, modeles=None, log=print):
     tok = jeton(conf)
-    stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0}
+    stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0}
     details_restants = conf["ebay"]["details_max_par_lancement"]
     connues = {r[0] for r in con.execute("SELECT url FROM annonces WHERE source='ebay'")}
     for fiche in fiches:
@@ -88,6 +88,7 @@ def collecter(con, fiches, conf, modeles=None, log=print):
                 items = rechercher(tok, marche, q, conf, conf["ebay"]["max_par_recherche"])
             except ErreurEbay as e:
                 log(f"  ! {marche} « {q} » : {e}")
+                stats["erreurs"] += 1
                 continue
             for it in items:
                 stats["vues"] += 1

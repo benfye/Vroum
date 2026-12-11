@@ -1,0 +1,95 @@
+# Publie la page « Meilleures offres » (site/) sur GitHub Pages.
+#
+# ATTENTION : une page GitHub Pages est PUBLIQUE, même si ce dépôt est privé
+# (l'accès restreint n'existe que pour les organisations Enterprise Cloud).
+# Tout ce qui part dans _site/ est lisible par n'importe qui ayant l'adresse.
+#
+# Ce qui est publié : uniquement index.html (page autonome) et robots.txt.
+# Ce qui ne l'est jamais : la base, config.json, listings.jsonl, le code.
+# Les vignettes des annonces SONT publiées (décision de fye du 10/12/2026 :
+# « met les images sur le site »). Pour les retirer : créer la variable de
+# dépôt PAGES_PHOTOS = 0 (Settings > Secrets and variables > Actions > Variables).
+#
+# Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
+name: Publier le site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "vroum_lib/**"
+      - "data/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tests
+        run: python3 -m unittest discover -s tests
+      - name: Retirer les vignettes des annonces
+        if: vars.PAGES_PHOTOS == '0'
+        run: rm -rf site/photos
+      - name: Générer la page
+        run: python3 site/build.py
+      - name: Ajouter l'onglet Acheteurs
+        # Demandes d'achat résumées avec lien vers le post public, sans nom ni coordonnées.
+        run: python3 site/acheteurs.py
+      - name: Assembler ce qui sera public
+        run: |
+          mkdir _site
+          # Demande aux moteurs de recherche de ne pas référencer la page
+          # (discrétion, pas une protection : l'adresse reste ouverte à tous).
+          # La balise vroum-commit sert à vérifier, après déploiement, que la page en ligne est bien cette version.
+          sed "0,/<head>/s//<head>\n<meta name=\"robots\" content=\"noindex,nofollow\">\n<meta name=\"vroum-commit\" content=\"$GITHUB_SHA\">/" site/index.html > _site/index.html
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          touch _site/.nojekyll
+      - name: Dernier contrôle avant mise en ligne
+        env:
+          PHOTOS: ${{ vars.PAGES_PHOTOS == '0' && ' ' || '--photos' }}
+        run: |
+          # pipefail : sans lui, tee masquerait le refus du contrôle et la page partirait quand même.
+          set -o pipefail
+          python3 site/verifier_public.py _site $PHOTOS | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4
+      - name: Vérifier la page en ligne
+        env:
+          ADRESSE: ${{ steps.deploiement.outputs.page_url }}
+        run: |
+          # La page servie doit répondre et être cette version, sans dépendre du texte de la page (8 essais, le temps que Pages la diffuse).
+          for essai in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL --max-time 20 "$ADRESSE" -o page.html && grep -q "name=\"vroum-commit\" content=\"$GITHUB_SHA\"" page.html && grep -q 'name="robots" content="noindex' page.html; then
+              echo "En ligne : $ADRESSE ($(wc -c < page.html) octets)" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "La page $ADRESSE ne répond pas comme attendu après le déploiement." >&2
+          exit 1

@@ -12,11 +12,37 @@
     "GB": 1200,
     "autre": 1500
   },
-  "frais_immatriculation_eur": 350,
-  "frais_ffve_eur": 75,
+  "espagne": {
+    "transport_zone_eur": {
+      "nord-est": 775,
+      "nord": 775,
+      "centre": 875,
+      "sud": 1075,
+      "nord-ouest": 1075,
+      "baleares": 1375,
+      "canaries": 2475
+    },
+    "controle_technique_fr_eur": 80,
+    "informe_dgt_eur": 8.67,
+    "canaries_tva_import": 0.2
+  },
+  "tarif_cheval_fiscal_eur": 55.4,
+  "age_demi_tarif_carte_grise": 10,
+  "cv_fiscaux_defaut": 9,
+  "taxes_fixes_carte_grise_eur": 13.76,
+  "frais_immatriculation_eur": null,
+  "annee_fin_exoneration_malus": 2015,
+  "frais_ffve_eur": 90,
+  "frais_controle_technique_eur": 80,
+  "pays_ct_a_refaire": [
+    "GB"
+  ],
+  "frais_homologation_eur": 250,
   "adaptation_conduite_droite_eur": 300,
   "decote_conduite_droite": 0.25,
   "decote_negociation": 0.92,
+  "statut_acheteur": "particulier",
+  "tva_revente_normale": 0.2,
   "age_collection": 30,
   "taxe_import_collection": 0.055,
   "droits_douane_normal": 0.1,
@@ -37,7 +63,9 @@
       "EBAY_ES": ""
     },
     "max_par_recherche": 100,
-    "details_max_par_lancement": 60
+    "details_max_par_lancement": 60,
+    "jours_avant_inactive": 3,
+    "purger_disparues": false
   },
   "dvsa": {
     "token_url": "",
@@ -45,5 +73,7 @@
     "client_secret": "",
     "api_key": ""
   },
-  "port": 8765
+  "port": 8765,
+  "releves": "data/releves",
+  "garder_captures": false
 }
