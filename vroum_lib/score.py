@@ -188,16 +188,41 @@ def tva_revente(a, revente, conf):
 
 
 def prime_encheres(url, prix_eur, conf):
-    """Prime acheteur d'une maison de ventes (réglage primes_encheres), TVA comprise : {"cout", "nom", "note"} ou None."""
+    """Prime acheteur d'une maison de ventes (réglage primes_encheres), TVA comprise : {"cout", "nom", "note"} ou None.
+
+    Réglage par site : taux (ou paliers [[plafond_gbp, taux], ...] choisis selon le prix, taux_au_dela sur la part
+    au-dessus du dernier plafond), min_gbp, fixe_eur, tva (0 si la prime est déjà TTC), source datée.
+    """
     host = re.sub(r"^https?://", "", (url or "").lower()).split("/")[0]
-    host = re.sub(r"^(www|classic|online)\.", "", host)
+    host = re.sub(r"^(www|classic|online|auction)\.", "", host)
     m = (conf.get("primes_encheres") or {}).get(host)
     if not m or not prix_eur:
         return None
-    hors_tva = max(prix_eur * m["taux"], en_eur(m["min_gbp"], "GBP", conf))
-    cout = round(hors_tva * (1 + m["tva"]))
-    return {"cout": cout, "nom": m["nom"],
-            "note": f"prime acheteur {m['nom']} : {m['taux'] * 100:g} % (au moins {m['min_gbp']} £) + TVA {m['tva'] * 100:g} % ; {m['source']}"}
+    if m.get("paliers"):
+        taux_gbp = conf["taux_change"].get("GBP") or 1
+        prix_gbp = prix_eur / taux_gbp
+        plafond_max, taux_max = m["paliers"][-1]
+        taux = next((t for plafond, t in m["paliers"] if prix_gbp <= plafond), taux_max)
+        if prix_gbp <= plafond_max:
+            hors_tva = prix_eur * taux
+        else:
+            hors_tva = en_eur(plafond_max, "GBP", conf) * taux_max + (prix_eur - en_eur(plafond_max, "GBP", conf)) * m["taux_au_dela"]
+        bareme = " / ".join(f"{t * 100:g} % jusqu'à {pl:,} £".replace(",", " ") for pl, t in m["paliers"])
+        if m.get("taux_au_dela") is not None:
+            bareme += f" / {m['taux_au_dela'] * 100:g} % au-delà"
+    else:
+        hors_tva = prix_eur * m["taux"]
+        bareme = f"{m['taux'] * 100:g} %"
+    if m.get("min_gbp"):
+        hors_tva = max(hors_tva, en_eur(m["min_gbp"], "GBP", conf))
+        bareme += f" (au moins {m['min_gbp']} £)"
+    hors_tva += m.get("fixe_eur", 0)
+    if m.get("fixe_eur"):
+        bareme += f" + {m['fixe_eur']} €"
+    tva = m.get("tva", 0)
+    cout = round(hors_tva * (1 + tva))
+    tva_txt = f" + TVA {tva * 100:g} %" if tva else ""
+    return {"cout": cout, "nom": m["nom"], "note": f"prime acheteur {m['nom']} : {bareme}{tva_txt} ; {m['source']}"}
 
 
 def cout_rendu(a, fiche, conf):
