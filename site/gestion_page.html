@@ -17,23 +17,28 @@ a{color:inherit}
 .brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
 .sub{color:var(--mut);font-size:15px;margin:0;max-width:65ch}
+.saut{position:absolute;left:8px;top:-60px;z-index:9;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
+.saut:focus{top:8px}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em}
+h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
+main:focus{outline:0}
 h3{font-size:15px;margin:20px 0 8px}
 button,select,input,textarea{font:inherit;color:inherit}
 .btn,.plein{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
-.prive{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:14px;max-width:80ch}
-.rappel{font-size:14px;font-weight:600;margin:8px 0 0}
+.rappel{font-size:14px;margin:8px 0 0;color:var(--mut)}
+.rappel:empty{display:none}
 .regle .btn{margin-left:8px}
 .alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
 .ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:20px}
-.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid}
+.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;text-decoration:none}
+a.tuile:hover span{text-decoration:underline}
+.tuile.chaud{border-color:var(--bad)}.tuile.chaud b{color:var(--bad)}
 .tuile b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tuile span{font-weight:600;font-size:15px}
 .tuile small{color:var(--mut);font-size:13px}
@@ -156,7 +161,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
 .taches li{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
 .taches li>button:only-child{grid-column:1/-1}
 .taches li>button[data-act=ouvrir]{border-radius:0}
-.toast[hidden]{display:none}
+.toast[hidden],#badge-retard[hidden]{display:none}
 .taches .fait{border-radius:0;min-height:48px;text-align:center;display:block;padding:0 12px;border:2px solid var(--vert);background:none;color:var(--vert);cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
 .taches .fait:hover{background:var(--vert);color:var(--papier)}
 .plus-taches{margin-top:8px}
@@ -190,6 +195,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
 </style>
 </head>
 <body>
+<a class="saut" href="#essentiel">Aller à l'essentiel</a>
 <div class="wrap">
 <header>
  <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du __MAJ__</span><span class="tel-cache">Tes données restent dans ce navigateur</span></div>
@@ -201,7 +207,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
  <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
-<main>
+<main id="essentiel" tabindex="-1">
 <section aria-labelledby="r1">
 <div class="rubrique"><span class="num">01</span><h2><span id="r1">L'essentiel</span></h2><p>La meilleure affaire du relevé, qui pourrait l'acheter, où en sont nos voitures, ce que rapporte chaque modèle.</p></div>
 <div class="salut" id="salut"></div>

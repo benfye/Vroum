@@ -58,6 +58,19 @@ class Page(unittest.TestCase):
     def test_la_page_dit_ou_restent_les_donnees(self):
         self.assertIn("restent dans ce navigateur", self.page)
 
+    def test_lisible_d_un_coup_d_oeil(self):
+        """Issue #104 : lien d'évitement, chaque tuile chiffrée mène à une partie qui existe."""
+        self.assertIn('<a class="saut" href="#essentiel">', self.page)
+        self.assertIn('<main id="essentiel"', self.page)
+        with open(os.path.join(RACINE, "site", "gestion_ui.js"), encoding="utf-8") as f:
+            ui = f.read()
+        cibles = set(re.findall(r'"([a-z0-9-]+)"', re.search(r"CIBLES_TUILES = \[(.*?)\]", ui).group(1)))
+        self.assertEqual(cibles, {"titre-etapes", "r3", "titre-afaire"})
+        self.assertIn('<a class="tuile', ui)
+        for c in cibles:
+            self.assertIn('id="%s"' % c, self.page)
+        # La pastille des retards reste cachée quand il n'y en a pas (le CSS ne doit pas écraser hidden).
+        self.assertIn("#badge-retard[hidden]{display:none}", self.page)
 
 class Accueil(unittest.TestCase):
     def test_l_accueil_mene_au_tableau_de_bord(self):
@@ -65,6 +78,14 @@ class Accueil(unittest.TestCase):
             page = f.read()
         for cible in ("gestion.html", "tableau.html"):
             self.assertIn('href="%s"' % cible, page)
+
+    def test_la_liste_d_onglets_ne_contient_que_des_onglets(self):
+        """Motif ARIA : un role=tablist ne contient que des role=tab ; les liens vers les autres pages restent à côté."""
+        with open(os.path.join(RACINE, "site", "page.html"), encoding="utf-8") as f:
+            page = f.read()
+        liste = re.search(r'role="tablist"[^>]*>(.*?)</div>', page, re.S).group(1)
+        self.assertNotIn("<a ", liste)
+        self.assertEqual(len(re.findall(r"<button\b", liste)), len(re.findall(r'role="tab"', liste)))
 
 
 class Publication(unittest.TestCase):

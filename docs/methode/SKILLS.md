@@ -20,6 +20,7 @@ Règles qui ont marché : **chercher d'abord un skill existant** (mode C du skil
 |---|---|---|
 | Marketing, lancement | `copywriting`, `ad-creative` (installés dans Vroum en appel manuel, pour les annonces de revente), `social`, `launch` | packs marketing de la communauté (MIT) |
 | Design, UI | `design:design-critique`, `design:accessibility-review`, `design:ux-copy`, `design:design-system` | plugin design (Anthropic) |
+| Interface web (Vroum) | `frontend-design`, `web-design-guidelines`, `accessibility-review`, `design-critique`, `ux-copy`, `design-system` | anthropics/skills, plugin design (Anthropic), vercel-labs/agent-skills : copiés dans `.claude/skills/`, détail dans `.claude/skills/SOURCES.md` |
 | Vidéo par le code | `remotion-*`, `motion-reel` | plugins remotion / motion-reel |
 | 3D web | `threejs-fundamentals`, `-geometry`, `-lighting`, `-materials`, `-loaders`, `-interaction` | pack threejs-skills |
 | 3D, assets | `blender-assets` (maison), MCP Blender | à recréer pour le projet |

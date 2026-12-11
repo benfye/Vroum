@@ -59,7 +59,7 @@
     else {
       const o = m.offre;
       $("#meilleure").innerHTML = `<span class="eti">${m.passe ? "Meilleure offre" : "Offre la plus proche du profil"}</span>
-        ${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}
+        ${o.photo ? `<img src="${esc(o.photo)}" alt="" width="640" height="400" decoding="async">` : ""}
         <span class="gros ${cls(o.marge)}">${sig(o.marge)}</span>
         <span class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titre)}</a>` : esc(o.titre)}</span>
         <p class="chiffres"><span>Prix <b>${eur(o.prix_eur)}</b></span><span>Rendue en France <b>${eur(o.cout)}</b></span><span>Revente <b>${eur(o.revente)}</b></span><span>Travaux à prévoir <b>${eur(o.travaux || 0)}</b></span><span>Risque <b>${o.risque ?? "?"}/100</b></span></p>
@@ -283,11 +283,13 @@
     const Mv = Gestion.mouvement(L, jour, 30), pl = (n, mot) => Gestion.pluriel(n, mot);
     // Ligne « 30 derniers jours » : ce qui a bougé, flèche et sens écrits (jamais la couleur seule).
     const mvt = (n, texte, signe) => n ? `<em class="mvt ${signe || ""}">${signe ? `<span aria-hidden="true">${signe === "neg" ? "▼" : "▲"}</span> ` : ""}${esc(texte)} <i>en 30 j</i></em>` : `<em class="mvt calme">rien de neuf en 30 j</em>`;
+    // Issue #104 : chaque tuile mène à la partie qui la détaille.
+    const CIBLES_TUILES = ["titre-etapes", "r3", "r3", "titre-afaire"];
     $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "", mvt(Mv.suivies, `+${Mv.suivies} au suivi`, "pos")],
       ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "", mvt(Mv.depense, `${eur(Mv.depense)} dépensés`)],
       ["courbe", sig(marge), "bénéfice réalisé", `${Gestion.pluriel(L.filter(Gestion.vendue).length, "voiture vendue", "voitures vendues")}, tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
       ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : "", `<em class="mvt ${retards ? "neg" : "calme"}">${retards ? `<span aria-hidden="true">▼</span> à rattraper d'abord` : "tout est à l'heure"}</em>`]]
-      .map(([p, n, t, d, c, m]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</div>`).join("");
+      .map(([p, n, t, d, c, m], i) => `<a class="tuile${c === "neg" && i === 3 ? " chaud" : ""}" href="#${CIBLES_TUILES[i]}"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</a>`).join("");
     compter($("#tuiles")); anime = false;
     rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
