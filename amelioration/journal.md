@@ -49,6 +49,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | boucle menée sur une branche pendant qu'une refonte de la même page était fusionnée (#53) : un tour entier à reporter à la main | à la place : relire main avant chaque tour quand la fusion automatique est active
 2026-12-10 | onglet Acheteurs : écart en vert alors que les travaux dépassent ce qui reste (+299 € avec 1 500 € de travaux) | à la place : l'écart reste avant travaux (règle du projet) mais n'est vert que s'il tient travaux compris, et le titre compte les deux
 2026-12-10 | onglet Acheteurs : utilité plafonnée à 5 par la donnée, pas par le code : 5 demandes de 2026, toutes britanniques, une seule avec budget et aucune voiture pour elle | à la place : chercher des demandes françaises de 2026 avec budget avant tout nouveau tour sur la page
+2026-12-10 | relecture de la page en ligne fondée sur un texte de la page (« Meilleures offres »), retiré par une refonte : déploiement rouge à tort (PR #57) | à la place : balise `vroum-commit` posée par le workflow et relue en ligne
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 2026-12-10 | onglet Acheteurs, tour 2 | mes notes 7 / 7 / 6 / 6 / 7 | juge sans contexte 6 / 6,5 / 6 / 5 / 6,5 | écart moyen +0,6 : je note trop haut ici, à l'inverse de la tendance connue | pas de correction avant 3 mesures
