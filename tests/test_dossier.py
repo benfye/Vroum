@@ -55,6 +55,15 @@ class Regles(unittest.TestCase):
         self.assertEqual(dossier.km_en_km({"type": "mot", "km": 1000}, "GB"), 1609)
         self.assertEqual(dossier.km_en_km({"type": "ct", "km": 1000}, "FR"), 1000)
 
+    def test_ct_defavorable_avec_accent(self):
+        f = json.loads(json.dumps(CAS[0]["fiche"]))
+        f["documents"][1]["resultat"] = "Défavorable"
+        ct = [x for x in dossier.verifier(f, aujourd_hui=JOUR)["controles"] if x["id"] == "ct"][0]
+        self.assertNotEqual(ct["etat"], "ok")
+
+    def test_facture_gb_sans_unite_lue_en_km(self):
+        self.assertEqual(dossier.km_en_km({"type": "facture", "km": 70000}, "GB"), 70000)
+
     def test_series_v5c_volees_gov_uk(self):
         self.assertTrue(dossier.v5c_vole("BG8229501"))
         self.assertTrue(dossier.v5c_vole("BI 2800000"))
@@ -65,6 +74,7 @@ class Regles(unittest.TestCase):
         self.assertEqual(dossier.date_plaque_gb("L123ABC"), date(1993, 8, 1))
         self.assertEqual(dossier.date_plaque_gb("AB51CDE"), date(2001, 9, 1))
         self.assertEqual(dossier.date_plaque_gb("AB07CDE"), date(2007, 3, 1))
+        self.assertEqual(dossier.date_plaque_gb("AB50CDE"), date(2000, 9, 1))
         self.assertIsNone(dossier.date_plaque_gb("ABC123"))
 
     def test_formats_de_plaque(self):

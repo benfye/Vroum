@@ -73,7 +73,7 @@ function pieceHTML(d,i){
   <label>Fichier (PDF ou photo)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" data-f></label>
   ${d.fichier?`<span class="doux">${esc(d.fichier)}</span>`:""}${d.km!=null&&d.km!==""?"":""}
   <button class="btn sec" data-suppr>Retirer</button></div>
-  <div class="champs">${champsDe(d.type).map(c=>champ(c,d[c[0]])).join("")}${["mot","v5c"].includes(d.type)||d.unite?`<label>Unité<select data-k="unite"><option value="mi" ${d.unite!=="km"?"selected":""}>miles</option><option value="km" ${d.unite==="km"?"selected":""}>km</option></select></label>`:""}</div></div>`}
+  <div class="champs">${champsDe(d.type).map(c=>champ(c,d[c[0]])).join("")}${(u=>`<label>Unité<select data-k="unite"><option value="km" ${u==="km"?"selected":""}>km</option><option value="mi" ${u==="mi"?"selected":""}>miles</option></select></label>`)(d.unite||(["mot","v5c"].includes(d.type)?"mi":"km"))}</div></div>`}
 
 function lireForm(){
   const f={titre:$("#f-titre").value.trim(),pays:$("#f-pays").value,vendeur:$("#f-vendeur").value.trim(),date_vente:$("#f-date").value||null,collection:$("#f-coll").checked,documents:[]};

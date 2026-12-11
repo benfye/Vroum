@@ -57,7 +57,8 @@ SCORE_MAX_MANQUE = 75          # pièce obligatoire absente : au mieux « à com
 # V5C : séries volées publiées par GOV.UK (gov-checks).
 V5C_VOLES = (("BG", 8229501, 9999030), ("BI", 2305501, 2800000))
 
-# Plaques britanniques à préfixe (A123 BCD) : date de début de chaque lettre (DVLA). Repère pour gov-plaque.
+# Plaques britanniques à préfixe (A123 BCD) : date de début de chaque lettre. Table de repère NON OFFICIELLE
+# (aucune page GOV.UK ne la publie) ; la règle appliquée, elle, est officielle (gov-plaque).
 GB_PREFIXE = {"A": "1983-08-01", "B": "1984-08-01", "C": "1985-08-01", "D": "1986-08-01", "E": "1987-08-01",
               "F": "1988-08-01", "G": "1989-08-01", "H": "1990-08-01", "J": "1991-08-01", "K": "1992-08-01",
               "L": "1993-08-01", "M": "1994-08-01", "N": "1995-08-01", "P": "1996-08-01", "R": "1997-08-01",
@@ -128,7 +129,7 @@ def nom(v):
 
 
 def km_en_km(doc, pays):
-    """Relevé en km ; un MOT ou un V5C sans unité est en miles (usage britannique)."""
+    """Relevé en km ; un MOT ou un V5C sans unité est en miles (usage britannique), le reste en km."""
     k = doc.get("km")
     if k in (None, ""):
         return None
@@ -136,7 +137,7 @@ def km_en_km(doc, pays):
         k = float(k)
     except (TypeError, ValueError):
         return None
-    unite = (doc.get("unite") or ("mi" if doc.get("type") in ("mot", "v5c") or pays == "GB" and doc.get("type") == "facture" else "km")).lower()
+    unite = (doc.get("unite") or ("mi" if doc.get("type") in ("mot", "v5c") else "km")).lower()
     return round(k * MILE_KM) if unite.startswith("mi") else round(k)
 
 
@@ -155,7 +156,7 @@ def date_plaque_gb(p):
     m = re.fullmatch(r"[A-Z]{2}(\d{2})[A-Z]{3}", p)
     if m:
         n = int(m.group(1))
-        return date(2000 + n, 3, 1) if n < 50 else date(2000 + n - 50, 9, 1) if n > 50 else date(2050, 9, 1)
+        return date(2000 + n, 3, 1) if n < 50 else date(2000 + n - 50, 9, 1)
     m = re.fullmatch(r"([A-Z])\d{1,3}[A-Z]{3}", p)
     if m and m.group(1) in GB_PREFIXE:
         return _d(GB_PREFIXE[m.group(1)])
@@ -169,6 +170,10 @@ def v5c_vole(serie):
 
 
 # ---------- vérification ----------
+
+def _sans_accent(t):
+    return unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode().lower().strip()
+
 
 def _age(premiere, ref):
     if not premiere:
@@ -360,7 +365,7 @@ def _france(note, de_type, ref, age, premiere, collection):
         return
     d = cts[-1]
     dt = _d(d.get("date"))
-    res = (d.get("resultat") or "").lower()
+    res = _sans_accent(d.get("resultat"))
     jours = (ref - dt).days if dt else None
     if jours is None:
         note("ct", "Contrôle technique", "attention", "Date du contrôle non saisie.", "sp-ct-vente", poids=2)
@@ -398,7 +403,7 @@ def _royaume_uni(note, de_type, ref, age, collection):
         note("mot", "MOT", "attention", "Aucun MOT fourni : historique gratuit sur gov.uk/check-mot-history.", "gov-checks", poids=2)
         return
     d = mots[-1]
-    res = (d.get("resultat") or "").lower()
+    res = _sans_accent(d.get("resultat"))
     fin = _d(d.get("expiration"))
     if res.startswith("fail") or res.startswith("ref"):
         note("mot", "MOT", "attention", "Dernier MOT refusé : lire les défauts (corrosion, freins) avant d'acheter.", "gov-checks", poids=2)
@@ -423,7 +428,7 @@ def _espagne(note, de_type, ref):
     itv = sorted(de_type("itv"), key=lambda d: _d(d.get("date")) or date.min)
     if itv:
         fin = _d(itv[-1].get("expiration"))
-        res = (itv[-1].get("resultat") or "").lower()
+        res = _sans_accent(itv[-1].get("resultat"))
         if res.startswith("desf") or res.startswith("neg"):
             note("itv", "ITV", "attention", "Dernière ITV défavorable ou négative.", "dgt-compra", poids=2)
         elif fin and fin < ref:
@@ -432,7 +437,12 @@ def _espagne(note, de_type, ref):
             note("itv", "ITV", "ok", "ITV en cours de validité.", "dgt-compra", poids=2)
     else:
         note("itv", "ITV", "attention", "Aucune ITV fournie.", "dgt-compra", poids=2)
-    an = [int(d.get("annee") or (_d(d.get("date")) or date.min).year) for d in de_type("ivtm")]
+    an = []
+    for d in de_type("ivtm"):
+        try:
+            an.append(int(d.get("annee") or (_d(d.get("date")) or date.min).year))
+        except (TypeError, ValueError):
+            pass
     if not an or max(an) < ref.year - 1:
         note("ivtm", "Impuesto de circulación (IVTM) payé", "attention",
              "Reçu de l'année précédente non fourni : un véhicule aux impôts locaux impayés ne peut pas être transféré.", "dgt-compra", poids=2)
@@ -476,8 +486,8 @@ ID_RE = re.compile(r"\d{8}-[0-9a-f]{8}")
 
 def racine_stockage(conf=None):
     """Dossier privé des papiers : conf["dossiers"] ou ~/.vroum/dossiers. Refusé s'il est dans le dépôt."""
-    r = os.path.abspath(os.path.expanduser((conf or {}).get("dossiers") or os.path.join("~", ".vroum", "dossiers")))
-    depot = os.path.abspath(RACINE)
+    r = os.path.realpath(os.path.expanduser((conf or {}).get("dossiers") or os.path.join("~", ".vroum", "dossiers")))
+    depot = os.path.realpath(RACINE)
     if r == depot or r.startswith(depot + os.sep):
         raise ValueError("les papiers ne doivent pas être rangés dans le dépôt (ils finiraient sur GitHub)")
     os.makedirs(r, mode=0o700, exist_ok=True)
@@ -552,7 +562,11 @@ def lister(conf):
     out = []
     for did in sorted(os.listdir(r), reverse=True):
         if ID_RE.fullmatch(did) and os.path.isfile(os.path.join(r, did, "fiche.json")):
-            f = lire(conf, did)
-            a = verifier(f)
+            try:
+                f = lire(conf, did)
+                a = verifier(f)
+            except (ValueError, TypeError, AttributeError):
+                out.append({"id": did, "titre": did + " (fiche illisible)", "pays": "", "verdict": "incomplet", "score": 0})
+                continue
             out.append({"id": did, "titre": f.get("titre") or did, "pays": f.get("pays"), "verdict": a["verdict"], "score": a["score"]})
     return out
