@@ -54,6 +54,10 @@
     "reserve_travaux_max_eur": 2000,
     "risque_max": 30
   },
+  "immobilisation": {
+    "mois_vente": 3,
+    "cout_mois_eur": 25
+  },
   "ebay": {
     "client_id": "",
     "client_secret": "",

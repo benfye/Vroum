@@ -163,7 +163,8 @@ class Chaine(unittest.TestCase):
         self.assertIn("société", ds["note_tva_revente"])
         if r["marge_eur"] is not None:                # la TVA de revente sort de la marge
             tva = score.tva_revente(dict(s, _alertes=[]), s["valeur_marche_eur"], conf)[0]
-            self.assertEqual(s["marge_eur"], round(s["valeur_marche_eur"] - s["cout_rendu_eur"] - tva))
+            immo = score.immobilisation(next((f for f in FICHES if f["id"] == s["modele_id"]), {}), conf)["cout"]  # #163
+            self.assertEqual(s["marge_eur"], round(s["valeur_marche_eur"] - s["cout_rendu_eur"] - tva - immo))
         self.assertEqual(detail["controle_technique"], 80)  # MOT anglais non accepté
 
     def test_frais_import_sources_officielles(self):
@@ -392,7 +393,7 @@ class Site(unittest.TestCase):
         voiture = {"prix_eur": soc["prix_eur"], "pays": "GB", "annee": self.GB.get("annee") or 1995}
         tva = score.tva_revente(voiture, soc["revente"], dict(CONF, statut_acheteur="societe"))[0]
         self.assertLess(soc["cout"], part["cout"])                       # TVA d'import déduite
-        self.assertEqual(soc["marge"], soc["revente"] - soc["cout"] - tva)  # TVA de revente retirée
+        self.assertEqual(soc["marge"], soc["revente"] - soc["cout"] - tva - soc["immo"]["cout"])  # TVA de revente retirée
         self.assertTrue(any("Société" in t for _, t in soc["raisons"]))
         self.assertFalse(any("Société" in t for _, t in part["raisons"]))
 

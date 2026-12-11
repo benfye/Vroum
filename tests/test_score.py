@@ -12,6 +12,7 @@ from vroum_lib import db, score  # noqa: E402
 from vroum_lib.config import DEFAUT  # noqa: E402
 
 CONF = json.loads(json.dumps(DEFAUT))
+CONF["immobilisation"] = {"mois_vente": 0, "cout_mois_eur": 0}  # chiffres attendus écrits sans immobilisation (testée à part)
 # Frais figés : ces tests vérifient la logique du score, pas les barèmes (testés dans test_vroum.py
 # et sourcés dans docs/baremes-import.md). Changer un barème ne doit pas casser ce fichier.
 CONF.update(frais_immatriculation_eur=350, frais_ffve_eur=75, pays_ct_a_refaire=[])
@@ -651,3 +652,18 @@ class Evaluation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Immobilisation(unittest.TestCase):
+    """Audit du 11/12/2026, point 18 (#163) : garder la voiture jusqu'à la vente coûte, et ce coût sort du bénéfice."""
+
+    def test_mois_par_cout_mensuel(self):
+        conf = {"immobilisation": {"mois_vente": 3, "cout_mois_eur": 25}}
+        self.assertEqual(score.immobilisation({}, conf), {"mois": 3, "par_mois": 25, "cout": 75})
+
+    def test_la_fiche_modele_donne_son_delai(self):
+        conf = {"immobilisation": {"mois_vente": 3, "cout_mois_eur": 25}}
+        self.assertEqual(score.immobilisation({"mois_vente": 6}, conf)["cout"], 150)
+
+    def test_sans_reglage_rien_n_est_compte(self):
+        self.assertEqual(score.immobilisation({}, {})["cout"], 0)

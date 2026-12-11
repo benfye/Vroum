@@ -84,6 +84,12 @@ DEFAUT = {
     # marge_min_eur : bénéfice avant travaux ; reserve_travaux_max_eur : provision de remise en état de la fiche
     # (la médiane des 37 fiches est 2 000 €) ; risque_max : même seuil que le verdict « à creuser » de score.py.
     "profil_cible": {"marge_min_eur": 2000, "reserve_travaux_max_eur": 2000, "risque_max": 30},
+    # Coût d'immobilisation (audit du 11/12/2026, point 18, issue #163) : la voiture coûte tant qu'elle n'est pas
+    # revendue. mois_vente : délai entre l'arrivée en France et la vente, 3 mois par défaut (NON VÉRIFIÉ : aucune vente
+    # faite ; une fiche modèle peut donner son propre « mois_vente »). cout_mois_eur : assurance d'une voiture de
+    # collection, environ 300 €/an, soit 25 €/mois (ordre de grandeur NON VÉRIFIÉ, à remplacer par un devis) ; garage
+    # à soi, donc pas de stockage compté. Déduit du bénéfice, car c'est une dépense sûre, pas une précaution.
+    "immobilisation": {"mois_vente": 3, "cout_mois_eur": 25},
     # Marchés eBay interrogés : ceux des pays retenus dans data/preferences.json (vroum_lib/preferences.py).
     "ebay": {"client_id": "", "client_secret": "",
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},

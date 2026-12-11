@@ -424,6 +424,7 @@ function detail(a,prix){
       <div><span>Vaut en France</span><b>${eur(a.revente)}</b></div>
       <div><span>Achat${a.devise==='GBP'?` <small>(${esc(prix)} à 1 £ = __TAUX__ €)</small>`:''}</span><b>${eur(a.prix_eur)}</b></div>
       <div><span>${a.pays==='FR'?'Déplacement et papiers':'Import et papiers'}</span><b>${eur(a.cout-a.prix_eur)}</b></div>
+      ${a.immo&&a.immo.cout?`<div><span>Garde jusqu'à la vente <small>(${a.immo.mois} mois × ${eur(a.immo.par_mois)} d'assurance, hypothèse)</small></span><b>−${eur(a.immo.cout)}</b></div>`:''}
       <div class="tot"><span>Bénéfice possible</span><b class="${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</b></div>
       <div><span>Après réserve de ${eur(a.travaux)}</span><b class="${a.net>=0?'pos':'neg'}">${sig(a.net)}</b></div></div>
       <p class="note">Prix en France : ${esc(a.source)}</p></div>
