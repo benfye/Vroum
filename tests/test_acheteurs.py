@@ -192,6 +192,13 @@ class Acheteurs(unittest.TestCase):
         self.assertIn("mieux en Belgique, à lui (+1\u202f000 €)", carte)
         self.assertNotIn('class="marche"', A._carte(dict(d, pays="FR"), o))  # seulement pour un Belge
 
+    def test_non_datee_montree_avec_mention(self):
+        d = dict(BASE, pays="BE", date=None, date_inconnue=True)
+        bonnes, rejets = A.preparer([d, dict(BASE, date=None)], TAUX, AUJ)
+        self.assertEqual(len(A.recentes(bonnes)), 1)          # sans le drapeau, une demande sans date reste cachée
+        self.assertEqual(len(rejets), 1)
+        self.assertIn("Date inconnue", A._carte(bonnes[0], OFFRES))
+
     def test_donnees_sans_coordonnees(self):
         import re
         for d in A.charger(os.path.join(os.path.dirname(A.__file__), "acheteurs.jsonl")):
