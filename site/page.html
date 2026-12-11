@@ -247,6 +247,10 @@ footer p{margin:0;max-width:75ch}
  nav.onglets.ouvert>a,nav.onglets.ouvert [role=tab]:not([hidden]){display:block;text-align:left;border-bottom:1px solid var(--trait);margin:0}
  nav.onglets.ouvert .menu-b{order:-1;align-self:flex-end;margin:8px 0}
 }
+.fourchette{margin:0 0 6px;font-size:15px}.fourchette small{color:var(--gris)}
+.etats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.etats div{border:1px solid var(--trait);padding:6px 8px}.etats span{display:block;font-size:12px;color:var(--gris)}.etats b{font-size:17px}
+.courbe{width:100%;height:auto;max-width:420px;display:block;margin:8px 0 2px}.courbe line{stroke:var(--encre);stroke-dasharray:4 3;stroke-width:1}.courbe circle{fill:var(--gris);opacity:.75}.courbe circle.fr,.pt.fr{fill:var(--bleu);background:var(--bleu)}
+.pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gris);vertical-align:middle;margin:0 2px 0 6px}
 </style>
 </head>
 <body>
@@ -417,6 +421,16 @@ if(bulle){marche.addEventListener('pointerover',e=>montrer(e.target.closest('.co
 function aller(id){const o=D.find(x=>x.id===id);if(!o)return;if(filtre!=='Tous'&&o.modele!==filtre){filtre='Tous';filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='Tous'))}
   if(classe(o)==='c'&&!voirTout){voirTout=true;retracer()}ouvrir(id)}
 
+/* Ventes conclues de la version (audit, points 7 et 8) : fourchette, prix selon l'état, courbe. Tout vient de vroum_lib.ventes.marche_modele. */
+function ventesBloc(a){const m=a.ventes_modele;
+  if(!m)return `<div><h4>Ventes conclues</h4><p class="note">Aucune vente conclue relevée pour cette version : le prix en France vient de la source ci-dessus.</p></div>`;
+  const P=m.points,lo=Math.min(m.mini,a.revente),hi=Math.max(m.maxi,a.revente),et=(hi-lo)||1,W=300,H=90,t=d=>Date.parse(d),t0=t(P[0][0]),t1=t(P[P.length-1][0]),dt=(t1-t0)||1;
+  const x=d=>P.length>1?8+(t(d)-t0)/dt*(W-16):W/2,y=v=>H-8-(v-lo)/et*(H-16);
+  const pts=P.map(([d,v,p])=>`<circle cx="${x(d).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4" class="${p==='FR'?'fr':''}"><title>${esc(d)} · ${eur(v)} · ${esc(PAYS[p]||p)}</title></circle>`).join('');
+  const etats=m.etats?`<div class="etats"><div><span>À restaurer</span><b>${eur(m.etats.a_restaurer)}</b></div><div><span>Moyen</span><b>${eur(m.etats.moyen)}</b></div><div><span>Bon</span><b>${eur(m.etats.bon)}</b></div></div><p class="note">Prix selon l'état : quart bas, médiane et quart haut des ventes conclues.</p>`:`<p class="note">Prix selon l'état affiché à partir de 5 ventes de cette version.</p>`;
+  return `<div><h4>Ventes conclues de cette version</h4><p class="fourchette"><b>${m.n} vente${m.n>1?'s':''}</b> de ${eur(m.mini)} à ${eur(m.maxi)} <small>(prix ramenés à la conduite à gauche)</small></p>${etats}
+    <svg class="courbe" viewBox="0 0 ${W} ${H}" role="img" aria-label="Prix des ${m.n} ventes conclues, du ${esc(P[0][0])} au ${esc(P[P.length-1][0])}"><line x1="0" x2="${W}" y1="${y(a.revente).toFixed(1)}" y2="${y(a.revente).toFixed(1)}"/>${pts}</svg>
+    <p class="note"><span class="pt fr"></span> vendue en France <span class="pt"></span> ailleurs · trait : notre prix en France (${eur(a.revente)})</p></div>`}
 function detail(a,prix){
   return `<div class="detail">
     <p class="phrase">${esc(a.phrase)}</p>
@@ -428,6 +442,7 @@ function detail(a,prix){
       <div class="tot"><span>Bénéfice possible</span><b class="${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</b></div>
       <div><span>Après réserve de ${eur(a.travaux)}</span><b class="${a.net>=0?'pos':'neg'}">${sig(a.net)}</b></div></div>
       <p class="note">Prix en France : ${esc(a.source)}</p></div>
+    ${ventesBloc(a)}
     ${a.etapes&&a.etapes.length?`<div><h4>Importer cette voiture</h4><div class="verdict ${a.marge>=0?'':'non'}">${esc(a.imp)}</div>
       <ol class="etapes">${a.etapes.map(([t,d,c])=>`<li><div><b>${esc(t)}</b>${d?`<p>${esc(d)}</p>`:''}</div><span class="c">${c?eur(c):''}</span></li>`).join('')}</ol></div>`:''}
     <div><h4>Travaux</h4><div class="trav">

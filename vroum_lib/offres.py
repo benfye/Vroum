@@ -133,6 +133,16 @@ def _alertes(a, fiche, prix_eur=None, repere=None):
     return [x for x in alertes if x["code"] == "modifiee" or x["code"] in score.SURCOUTS], risque
 
 
+_VENTES = []
+
+
+def _ventes():
+    """Ventes conclues (data/ventes/ventes.csv), lues une seule fois."""
+    if not _VENTES:
+        _VENTES.extend(ventes.charger_ventes() or [None])
+    return [v for v in _VENTES if v]
+
+
 def evaluer(a, fiches, conf):
     """Chiffre une annonce du site. Lève AnnonceEcartee (avec la raison) si elle n'est pas chiffrable.
 
@@ -270,4 +280,5 @@ def evaluer(a, fiches, conf):
         frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
                    immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0))),
         etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp, immo=immo,
+        ventes_modele=ventes.marche_modele(fiche["id"], _ventes(), conf, cle),
         societe=societe, ramener=rapatriement.options(pays, detail["transport"], revente, conf["marche_revente"]), paiement=rapatriement.PAIEMENT)

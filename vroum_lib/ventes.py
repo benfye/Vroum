@@ -6,7 +6,7 @@ Le repère d'un modèle est la médiane de ces ventes, en euros, ramenées à un
 import csv
 import os
 from datetime import date
-from statistics import median
+from statistics import median, quantiles
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICHIER = os.path.join(RACINE, "data", "ventes", "ventes.csv")
@@ -158,6 +158,36 @@ def repere(fiche, ventes, conf, aujourdhui=None):
     return {"valeur": base["valeur"], "devise": "EUR", "note": note, "source": "data/ventes/ventes.csv",
             "n": base["n"], "niveau": base["niveau"], "melange": melange, "fragile": base["fragile"], "mini": base.get("mini"), "maxi": base.get("maxi"),
             "km_median": base.get("km_median"), "versions": {**rares, **par_version}}
+
+
+def marche_modele(modele_id, ventes, conf, version="base", aujourdhui=None):
+    """Ventes conclues d'un modèle, pour la fiche du site (audit du 11/12/2026, points 7 et 8, issue #165).
+
+    Renvoie None sans vente, sinon {"n", "mini", "maxi", "etats", "points"} :
+    - seulement la version de l'annonce (règle « comparables propres » : une 190 2.5-16 Evolution ou une M3 ne se
+      comparent pas à la version normale), prix en euros ramenés à la conduite à gauche (prix_eur_gauche), ventes
+      atypiques exclues, même fenêtre de dates que le repère ;
+    - "etats" : prix selon l'état, lus sur la répartition des ventes réelles et non sur un coefficient inventé :
+      à restaurer = premier quartile, moyen = médiane, bon = troisième quartile ; None sous VENTES_SOLIDES ventes ;
+    - "points" : [date, prix, pays] triés par date, pour la courbe.
+    """
+    debut = depuis(aujourdhui)
+    points = []
+    for v in ventes:
+        if v["modele_id"] != modele_id or v["version_cle"] != (version or "base") or v["atypique"] or v["date_vente"] < debut:
+            continue
+        prix = prix_eur_gauche(v, conf)
+        if prix:
+            points.append([v["date_vente"], round(prix), v["pays"]])
+    if not points:
+        return None
+    points.sort()
+    prix = [p for _, p, _ in points]
+    etats = None
+    if len(prix) >= VENTES_SOLIDES:
+        q1, q2, q3 = quantiles(prix, n=4, method="inclusive")
+        etats = {"a_restaurer": round(q1), "moyen": round(q2), "bon": round(q3)}
+    return {"n": len(prix), "mini": min(prix), "maxi": max(prix), "etats": etats, "points": points}
 
 
 def appliquer(fiches, conf, ventes=None):
