@@ -8,7 +8,7 @@ Pour chaque annonce, l'outil calcule :
 - la **marge estimée**, un **score d'opportunité** (0-100) et un **score de risque** (0-100) ;
 - un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter, ou À estimer quand la revente ne peut pas être calculée ;
 - les **signaux d'alerte** (arnaque, épave, papiers, compteur, rouille, modification, prix trop beau…) et les **points rassurants** (factures, première main, CT récent…) ;
-- la **fiche fiabilité** du modèle (37 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
+- la **fiche fiabilité** du modèle (81 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
 
 ## Installation (5 minutes)
 Il faut seulement Python 3.9 ou plus (python.org). Aucune autre installation.
@@ -20,7 +20,12 @@ python vroum.py serve
 ```
 Puis ouvre http://127.0.0.1:8765 dans ton navigateur. Le serveur occupe ce terminal : ouvre-en un second pour les autres commandes. Si `python` n'est pas reconnu (Mac, Linux), écris `python3`.
 
-Essai avec des annonces d'exemple (fictives) : `python vroum.py import exemples/annonces_exemple.csv`
+Essai avec des annonces d'exemple (fictives), dans le second terminal :
+```
+python vroum.py import exemples/annonces_exemple.csv
+python vroum.py top 5
+```
+L'import note les annonces tout seul ; `python vroum.py score` sert à tout recalculer après un changement de `config.json` ou des fiches. `--config AUTRE.json` (avant la commande) choisit un autre fichier de réglages.
 
 ## D'où viennent les annonces (et ce qui est autorisé)
 
@@ -39,10 +44,13 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 3. `python vroum.py ebay` (ou `python vroum.py ebay --modele honda-prelude mercedes-190`). Tu peux le lancer chaque matin avec le planificateur de tâches de Windows ou cron.
 
 ### La passe du jour
-`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/` (chacun une seule fois), interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md` avec les nouvelles annonces (verdict, marge, coût rendu, alertes) et les baisses de prix.
+`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/` (chacun une seule fois), interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md` (`--rapport DOSSIER` pour écrire ailleurs).
+- **Le rapport** tient sur un écran de téléphone : une phrase de tête (« 2 à creuser sur 35 nouvelles annonces »), les annonces qui valent un regard en 3 lignes chacune, les marges à risque élevé à part, les doublons probables, les baisses de prix. Les « Trop cher » sont seulement comptées.
+- **Rien ne se perd** : les nouveautés se comptent depuis la dernière passe terminée. Une passe coupée, un CSV illisible ou eBay en panne n'empêchent pas le rapport ; la ligne commence alors par « ! ». Code de sortie : 0 complète, 1 incomplète, 2 eBay injoignable.
+- **CSV** : séparateur virgule, colonne `url` obligatoire. Un fichier corrigé est repris tout seul à la passe suivante.
+- **Pour le tableau de bord** : table `passes` de la base (une ligne par passe : état, compteurs, `nouvelles_ids`, `actives_par_pays`, taux de bonnes affaires) et `quotidien.derniere_passe(con)`.
 - Les clés peuvent venir de l'environnement au lieu de `config.json` : `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, et `VROUM_BASE` pour le chemin de la base.
-- Sans clés eBay, la passe tourne quand même sur les relevés CSV et écrit « eBay : non branché ».
-- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive. La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public : `ebay.purger_disparues: true` les supprime de la base au lieu de les garder inactives.
+- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive ; après 7 jours (`ebay.jours_avant_purge`) elle est supprimée de la base avec son historique de prix, parce que la licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public. Le délai de 7 jours est un choix du projet. Rien ne disparaît si la recherche du modèle était tronquée ou en échec. Pour tout garder : `ebay.purger_disparues: false`. Une annonce hors eBay n'est jamais supprimée : non revue depuis 45 jours (`releves_jours_avant_inactive`), elle passe seulement inactive.
 - `rapports/` n'est pas versionné (contenu d'annonces, à ne pas republier).
 
 ### Vérifier l'historique officiel d'une voiture
@@ -60,8 +68,9 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 | espagne.canaries_tva_import | 20 % | Canaries hors territoire TVA de l'UE (douane.gouv.fr). Le taux collection de 5,5 % n'est pas vérifié pour cette provenance, donc pas appliqué. |
 | garder_captures | false | À `true`, chaque clic sur « + Vroum » est aussi enregistré dans `captures/` (hors dépôt) pour en faire une page de test. |
 | Taxes UK → France | 5,5 % si 30 ans ou plus, d'origine et modèle plus fabriqué ; sinon 10 % de droits + 20 % de TVA | Statut collection : certificat 846 A en douane + attestation FFVE (90 € pour un véhicule importé depuis le 01/10/2026). |
-| Carte grise | 60 €/CV (plafond légal), moitié prix à partir de 10 ans, + 13,76 € ; 9 CV par défaut | Mets le tarif de ta région dans `tarif_cheval_fiscal_eur`. Pas de malus CO2 avant 2015. |
+| Carte grise | 55,40 €/CV (moyenne nationale 2026), moitié prix à partir de 10 ans, + 13,76 € ; 9 CV par défaut | Mets le tarif de ta région dans `tarif_cheval_fiscal_eur`. Pas de malus CO2 avant 2015. |
 | Contrôle technique | 80 € pour une voiture venant du Royaume-Uni | Le MOT anglais n'est pas accepté ; un contrôle fait dans l'UE l'est. Prix libre, non vérifié. |
+| statut_acheteur | particulier | Mets `societe` si tu achètes en société assujettie à la TVA : TVA d'import déduite, TVA de revente retirée de la marge. |
 | Sources | en commentaire dans `vroum_lib/config.py` | Chaque frais y a sa source officielle et sa date, ou la mention « non vérifié ». |
 | decote_conduite_droite | 25 % | Hypothèse : un volant à droite se revend moins bien en France. |
 | decote_negociation | 0,92 (soit −8 %) | Prix affiché → prix réellement payé. Attention : c'est un multiplicateur (écris `0.92`, pas `0.08`), alors que `decote_conduite_droite` s'écrit `0.25`. |
@@ -76,8 +85,8 @@ Toutes les clés sont dans `config.example.json` ; `vroum_lib/config.py` donne p
 
 ## Fichiers
 - `vroum.py` : les commandes (`ebay`, `quotidien`, `import`, `score`, `top`, `mot`, `serve`, `modeles`) ; `python vroum.py --help` les décrit.
-- `data/modeles.json` : les 37 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
-- `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
+- `data/modeles.json` : les 81 fiches fiabilité (modifiables). Chaque fiche cite 2 à 4 guides d'achat lus (détail affirmation par affirmation dans `amelioration/fiches-sources/`) ; à confirmer auprès du club du modèle avant un gros achat. `tests/titres_modeles.json` rejoue 700 titres d'annonces et plus sur la détection.
+- `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), ordre de traitement des annonces du tableau de bord (`priorite.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
 - `data/ventes/` : 276 ventes conclues qui calent la revente (`README.md` du dossier pour la méthode et les limites).
 - `docs/baremes-import.md` : d'où vient chaque frais d'import (source officielle et date, ou « non vérifié »).
 - `web/` : tableau de bord, marque-page.
@@ -104,6 +113,11 @@ python3 site/build.py              # taux GBP du jour (BCE), comme vroum.py
 python3 site/build.py --hors-ligne # taux de la configuration
 ```
 
+### Tableau de bord (`site/tableau.py`, `site/gestion.py`)
+- `python3 site/tableau.py` écrit `site/tableau.html`, « Annonces à appeler » : les annonces dans l'ordre où les traiter (règles dans `vroum_lib/priorite.py`), le risque à côté de chaque bénéfice, le prix d'achat maximum et ce qui a bougé entre deux relevés.
+- `python3 site/gestion.py` écrit `site/gestion.html`, « Gestion » : suivi de chaque voiture par étape, dépenses réelles, vente, journal, comptes et solde entre associés. La page publiée ne contient aucune donnée de gestion : tout est saisi dans le navigateur et y reste ; « Exporter » et « Importer » servent à sauvegarder et à partager avec son associé. Calculs dans `site/gestion.js`, testés par `node tests/gestion_test.js` (lancé par `tests/test_gestion.py` quand node est installé).
+- Besoins, sources et plan par lots : `docs/tableau-de-bord/carte-des-besoins.md`, `plans/tableau-de-bord.md`.
+
 Repères de prix en France (exemplaire sain, volant à gauche), dans cet ordre : repère calculé sur les ventes conclues de `data/ventes/` s'il n'est pas fragile, sinon champ `repere_fr` de la fiche (`data/modeles.json`, prix français relevé à la main, avec sa source), sinon repère de ventes fragile. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
 
 Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
@@ -112,7 +126,9 @@ Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
 `python3 site/build.py && python3 site/acheteurs.py` ajoute l'onglet « Acheteurs » à `site/index.html` : des demandes publiques de recherche de l'année (`site/acheteurs.jsonl`, un lien vers le post, jamais de nom ni de coordonnées) rapprochées des voitures de `site/data.json`. Sans ce second script, l'onglet reste caché.
 
 ### Publication
-`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
+`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Avant l'envoi, `site/verifier_public.py` contrôle que le dossier publié ne contient que ce qui est prévu. Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ». Détail : `docs/publication.md`.
+
+`site/build.py` réécrit `site/index.html` et `site/data.json`, qui sont versionnés : committe-les avec le changement qui les a produits.
 
 ## Travailler sur le projet (toi ou ton Claude)
 | Tu cherches | Va voir |
@@ -125,5 +141,7 @@ Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
 | Les meilleures affaires de la semaine | `outputs/top-hebdo/` |
 | Les annonces passées au crible des risques | `coffre/resultats/risques/` |
 | Les options et prix de rapatriement (Royaume-Uni, Espagne) | `docs/logistique/` |
+| D'où vient chaque frais d'import | `docs/baremes-import.md` |
+| Comment la page est publiée et ce qui part en ligne | `docs/publication.md` |
 
 Avant de dire qu'un changement est fini : `python -m unittest discover -s tests`. `tests/test_doc.py` vérifie que ce README cite bien les commandes, les modules et le nombre de fiches qui existent : s'il échoue, corrige le README, pas le test.

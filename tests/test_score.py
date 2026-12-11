@@ -115,6 +115,22 @@ class ValeurMarche(unittest.TestCase):
         self.assertEqual(v, 12917)
         self.assertIn("enchères", base)
 
+    def test_repere_devise_inconnue(self):
+        """Repère dans une devise sans taux de change : pas d'exception, pas de valeur, et la base nomme la devise."""
+        fiche = dict(FICHE, prix_repere={"valeur": 10000, "devise": "USD", "note": "enchères US"})
+        for version in (None, "sport"):
+            with self.subTest(version=version):
+                v, base = score.valeur_marche(self.cible(version=version), quatre()[:3], fiche, CONF)
+                self.assertIsNone(v)
+                self.assertTrue(base.startswith("pas assez de données"))
+                self.assertIn("USD", base)
+
+    def test_devise_inconnue_sans_effet_avec_comparables(self):
+        fiche = dict(FICHE, prix_repere={"valeur": 10000, "devise": "USD", "note": "enchères US"})
+        v, base = score.valeur_marche(self.cible(), quatre(), fiche, CONF)
+        self.assertEqual(v, 9200)
+        self.assertNotIn("USD", base)
+
     def test_aucune_donnee(self):
         v, base = score.valeur_marche(self.cible(), quatre()[:3], None, CONF)
         self.assertIsNone(v)
@@ -273,6 +289,12 @@ class CoutRendu(unittest.TestCase):
         self.assertEqual(d["prix"], 0)
         self.assertEqual(total, 1600)
 
+    def test_prix_absent_dit_dans_le_detail(self):
+        for prix in (None, 0):
+            with self.subTest(prix=prix):
+                self.assertIn("prix absent", self.cout(prix_eur=prix)[1]["note_prix"])
+        self.assertNotIn("note_prix", self.cout()[1])
+
 
 class Evaluation(unittest.TestCase):
     def setUp(self):
@@ -360,7 +382,7 @@ class Evaluation(unittest.TestCase):
         self.marche()
         r = self.evaluer(self.ajouter(5000, pays="GB", conduite="droite", annee=1990))
         self.assertEqual(r["valeur_marche_eur"], 6900)
-        self.assertIn("conduite à droite de 25%", r["detail_cout"]["note_revente"])
+        self.assertIn("conduite à droite de 25 % appliquée", r["detail_cout"]["note_revente"])
         self.assertEqual(r["detail_cout"]["taxes_import"], 341)
         self.assertEqual(r["cout_rendu_eur"], 8266)
         self.assertEqual(r["marge_eur"], -1366)
@@ -507,6 +529,124 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(r["score_risque"], 60)
         self.assertEqual(r["verdict"], "ecarter")
         self.assertEqual(self.evaluer(autre)["codes"], [])
+
+    def test_devise_inconnue_a_estimer(self):
+        fiche = dict(FICHE, prix_repere={"valeur": 10000, "devise": "USD", "note": "enchères US"})
+        r = self.evaluer(self.ajouter(5000), fiche=fiche)
+        self.assertIsNone(r["valeur_marche_eur"])
+        self.assertIn("USD", r["base_valeur"])
+        self.assertIsNone(r["score_opportunite"])
+        self.assertEqual(r["verdict"], "a-estimer")
+
+    def test_sans_prix_a_estimer(self):
+        """Sans prix, pas de marge : ni opportunité ni « à creuser », quelle que soit la valeur de marché."""
+        self.marche()
+        for prix in (None, 0):
+            with self.subTest(prix=prix):
+                r = self.evaluer(self.ajouter(prix))
+                self.assertEqual(r["codes"], [])
+                self.assertEqual(r["valeur_marche_eur"], 9200)
+                self.assertEqual(r["cout_rendu_eur"], 1600)
+                self.assertIn("prix absent", r["detail_cout"]["note_prix"])
+                self.assertIsNone(r["marge_eur"])
+                self.assertIsNone(r["score_opportunite"])
+                self.assertEqual(r["verdict"], "a-estimer")
+
+    def test_sans_prix_sur_repere(self):
+        r = self.evaluer(self.ajouter(None))
+        self.assertEqual(r["valeur_marche_eur"], 9200)
+        self.assertIsNone(r["marge_eur"])
+        self.assertIsNone(r["score_opportunite"])
+        self.assertEqual(r["verdict"], "a-estimer")
+
+    def test_sans_prix_ecarter_et_prudence_gardes(self):
+        self.marche()
+        bloquante = self.ajouter(None, "Paiement par mandat cash.")
+        risquee = self.ajouter(None, "Compteur changé. Vente urgente.", photos=3)
+        ecartee = self.ajouter(None)
+        self.con.execute("UPDATE annonces SET statut='ecartee' WHERE id=?", (ecartee,))
+        for aid, risque, verdict in ((bloquante, 60, "ecarter"), (risquee, 50, "prudence"), (ecartee, 0, "ecarter")):
+            with self.subTest(verdict=verdict, risque=risque):
+                r = self.evaluer(aid)
+                self.assertIsNone(r["marge_eur"])
+                self.assertIsNone(r["score_opportunite"])
+                self.assertEqual(r["score_risque"], risque)
+                self.assertEqual(r["verdict"], verdict)
+
+    CALCULE = ("valeur_marche_eur", "base_valeur", "cout_rendu_eur", "detail_cout", "marge_eur", "score_opportunite",
+               "score_risque", "verdict", "alertes", "points_forts")
+
+    def colonnes(self):
+        return {r["id"]: tuple(r[c] for c in self.CALCULE) for r in db.lignes(self.con)}
+
+    def test_premiere_passe_modifiee_exclue(self):
+        """Une modifiée à 30 000 € ne déplace pas la médiane, dès la première évaluation."""
+        self.marche()
+        self.ajouter(30000, "Voiture modifiée.")
+        r = self.evaluer(self.ajouter(6500))
+        self.assertEqual(r["base_valeur"], "médiane de 4 annonces comparables (conduite à gauche)")
+        self.assertEqual(r["valeur_marche_eur"], 9200)
+        self.assertEqual(r["verdict"], "a-creuser")
+
+    def test_premiere_passe_bloquantes_exclues(self):
+        """Bloquante par le texte ou par une vérification : hors comparables dès la première évaluation."""
+        self.marche()
+        self.ajouter(30000, "Paiement par mandat cash.")
+        verifiee = self.ajouter(30000)
+        recule = {"code": "mot-km-recule", "gravite": "bloquant", "poids": 60, "message": "compteur"}
+        db.ajouter_verification(self.con, verifiee, "mot", {}, [recule])
+        r = self.evaluer(self.ajouter(6500))
+        self.assertEqual(r["base_valeur"], "médiane de 4 annonces comparables (conduite à gauche)")
+        self.assertEqual(r["valeur_marche_eur"], 9200)
+
+    def test_premiere_passe_prix_irreel_exclu(self):
+        """Une annonce à prix irréel (2 000 € pour 8 280 €) sort des comparables des autres, dès la première passe.
+
+        Avec elle, la cible vaudrait 8 280 € (médiane 9 000 sur 5 annonces) ; sans elle, 9 200 € sur 4.
+        """
+        self.marche()
+        irreelle = self.ajouter(2000)
+        cible = self.ajouter(6500)
+        r = self.evaluer(cible)
+        self.assertEqual(r["base_valeur"], "médiane de 4 annonces comparables (conduite à gauche)")
+        self.assertEqual(r["valeur_marche_eur"], 9200)
+        r = self.evaluer(irreelle)
+        self.assertEqual(r["codes"], ["prix-irreel"])
+        self.assertEqual(r["base_valeur"], "médiane de 5 annonces comparables (conduite à gauche)")
+        self.assertEqual(r["valeur_marche_eur"], 8280)
+        self.assertEqual(r["verdict"], "ecarter")
+
+    def test_colonne_alertes_perimee_ignoree(self):
+        """Les exclusions se recalculent : une colonne `alertes` laissée par un ancien calcul ne compte pas."""
+        self.marche()
+        perimee = json.dumps([{"code": "modifiee", "gravite": "bloquant", "poids": 60}])
+        self.con.execute("UPDATE annonces SET alertes=? WHERE id=1", (perimee,))
+        r = self.evaluer(self.ajouter(6500))
+        self.assertEqual(r["valeur_marche_eur"], 9200)
+        self.assertEqual(r["base_valeur"], "médiane de 4 annonces comparables (conduite à gauche)")
+
+    def test_idempotent_sur_trois_passes(self):
+        """Modifiée, bloquante par le texte, écartée et prix irréel : mêmes colonnes aux passes 1, 2 et 3."""
+        self.marche()
+        modifiee = self.ajouter(30000, "Voiture modifiée.")
+        bloquante = self.ajouter(30000, "Paiement par mandat cash.")
+        ecartee = self.ajouter(30000)
+        self.con.execute("UPDATE annonces SET statut='ecartee' WHERE id=?", (ecartee,))
+        irreelle = self.ajouter(2000)
+        cible = self.ajouter(6500)
+        score.evaluer_tout(self.con, [FICHE], CONF)
+        premiere = self.colonnes()
+        for passe in (2, 3):
+            with self.subTest(passe=passe):
+                score.evaluer_tout(self.con, [FICHE], CONF)
+                self.assertEqual(self.colonnes(), premiere)
+        attendu = {1: (9200, "neutre"), 2: (8740, "trop-cher"), 3: (7820, "trop-cher"), 4: (7820, "trop-cher"),
+                   modifiee: (6210, "trop-cher"), bloquante: (8280, "ecarter"), ecartee: (8280, "ecarter"),
+                   irreelle: (8280, "ecarter"), cible: (9200, "a-creuser")}
+        for aid, (valeur, verdict) in attendu.items():
+            with self.subTest(annonce=aid):
+                r = db.lignes(self.con, "id=?", (aid,))[0]
+                self.assertEqual((r["valeur_marche_eur"], r["verdict"]), (valeur, verdict))
 
 
 if __name__ == "__main__":

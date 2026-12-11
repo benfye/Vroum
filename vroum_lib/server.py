@@ -13,6 +13,9 @@ from .config import RACINE
 from .importers import depuis_capture, garder, normaliser_annonce
 
 CHAMPS_JSON = ("alertes", "points_forts", "detail_cout")
+STATUTS = ("nouvelle", "suivie", "contactee", "achetee", "ecartee")
+ENTIERS = ("km", "annee", "photos")
+TEXTES = ("notes", "immat")
 
 LIENS = [
     ("FR", "leboncoin", "https://www.leboncoin.fr/recherche?category=2&text={q}"),
@@ -33,6 +36,51 @@ def _ligne_json(r):
             pass
     r.pop("description", None)
     return r
+
+
+class Refus(Exception):
+    """Requête refusée : code HTTP et message affichable dans le tableau de bord."""
+
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code, self.message = code, message
+
+
+def _id(chemin):
+    """Identifiant en fin de chemin (/api/annonce/12) ; 404 s'il n'est pas numérique."""
+    fin = chemin.rsplit("/", 1)[1]
+    if not (fin.isascii() and fin.isdigit()):
+        raise Refus(404, "introuvable")
+    return int(fin)
+
+
+def _entier(champ, v):
+    """Entier positif, chaîne de chiffres ou None (vide le champ) ; sinon 400."""
+    if v is None:
+        return None
+    if isinstance(v, str) and v.strip().isascii() and v.strip().isdigit():
+        return int(v)
+    if isinstance(v, int) and not isinstance(v, bool) and v >= 0:
+        return v
+    raise Refus(400, f"{champ} : nombre entier attendu")
+
+
+def _maj(corps):
+    """Champs modifiables d'une annonce, contrôlés avant toute écriture."""
+    maj = {}
+    if "statut" in corps:
+        if not (isinstance(corps["statut"], str) and corps["statut"] in STATUTS):
+            raise Refus(400, "statut inconnu (attendu : " + ", ".join(STATUTS) + ")")
+        maj["statut"] = corps["statut"]
+    for k in TEXTES:
+        if k in corps:
+            if not (corps[k] is None or isinstance(corps[k], str)):
+                raise Refus(400, f"{k} : texte attendu")
+            maj[k] = corps[k]
+    for k in ENTIERS:
+        if k in corps:
+            maj[k] = _entier(k, corps[k])
+    return maj
 
 
 def creer_handler(conf, fiches):
@@ -58,113 +106,140 @@ def creer_handler(conf, fiches):
                 self._envoyer(200, f.read(), type_)
 
         def _corps(self):
-            n = int(self.headers.get("Content-Length") or 0)
-            return json.loads(self.rfile.read(n).decode() or "{}") if n else {}
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                corps = json.loads(self.rfile.read(n).decode() or "{}") if n > 0 else {}
+            except ValueError:
+                raise Refus(400, "requête illisible (JSON attendu)") from None
+            if n < 0 or not isinstance(corps, dict):
+                raise Refus(400, "requête illisible (objet JSON attendu)")
+            return corps
+
+        def _traiter(self, action):
+            """Refus -> son code ; toute autre erreur -> 500 JSON plutôt qu'une connexion coupée."""
+            con = None
+            try:
+                con = db.connecter(conf["base"])
+                action(con, urllib.parse.urlparse(self.path))
+            except Refus as e:
+                self._envoyer(e.code, {"erreur": e.message})
+            except Exception as e:
+                self._envoyer(500, {"erreur": f"erreur interne du serveur ({type(e).__name__} : {e})"})
+            finally:
+                if con is not None:
+                    con.close()
 
         def do_GET(self):
-            u = urllib.parse.urlparse(self.path)
-            con = db.connecter(conf["base"])
-            try:
-                if u.path in ("/", "/index.html"):
-                    return self._fichier("index.html")
-                if u.path == "/ajouter":
-                    return self._fichier("ajouter.html")
-                if u.path == "/marque-page.js":
-                    return self._fichier("marque-page.js", "text/javascript; charset=utf-8")
-                if u.path == "/api/annonces":
-                    return self._envoyer(200, [_ligne_json(r) for r in db.lignes(con)])
-                if u.path.startswith("/api/annonce/"):
-                    aid = int(u.path.rsplit("/", 1)[1])
-                    r = db.lignes(con, "id=?", (aid,))
-                    if not r:
-                        return self._envoyer(404, {"erreur": "inconnue"})
-                    r = r[0]
-                    desc = r.get("description")
-                    r = _ligne_json(r)
-                    r["description"] = desc
-                    r["historique_prix"] = [dict(x) for x in con.execute("SELECT date, prix, devise FROM historique_prix WHERE annonce_id=? ORDER BY date", (aid,))]
-                    r["verifications"] = [dict(x) for x in con.execute("SELECT type, date, resultat FROM verifications WHERE annonce_id=? ORDER BY id DESC", (aid,))]
-                    return self._envoyer(200, r)
-                if u.path == "/api/modeles":
-                    return self._envoyer(200, fiches)
-                if u.path == "/api/liens":
-                    out = []
-                    for f in fiches:
-                        if f["id"] == "autre":
-                            continue
-                        nom = re.sub(r"\(.*?\)", "", f["nom"]).split("/")[0].strip()
-                        q = urllib.parse.quote(nom)
-                        out.append({"modele": f["id"], "nom": f["nom"],
-                                    "liens": [{"pays": p, "site": s, "url": t.format(q=q)} for p, s, t in LIENS]})
-                    return self._envoyer(200, out)
-                if u.path == "/export.csv":
-                    rows = db.lignes(con)
-                    buf = io.StringIO()
-                    cols = ["verdict", "score_opportunite", "score_risque", "marge_eur", "prix_eur", "cout_rendu_eur", "valeur_marche_eur",
-                            "modele_id", "version", "annee", "km", "pays", "conduite", "titre", "url", "statut"]
-                    w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore", delimiter=";")
-                    w.writeheader()
-                    for r in sorted(rows, key=lambda r: -(r.get("score_opportunite") or 0)):
-                        w.writerow(r)
-                    return self._envoyer(200, ("﻿" + buf.getvalue()).encode(), "text/csv; charset=utf-8",
-                                         {"Content-Disposition": "attachment; filename=annonces.csv"})
-                return self._envoyer(404, {"erreur": "introuvable"})
-            finally:
-                con.close()
+            self._traiter(self._get)
 
         def do_POST(self):
-            u = urllib.parse.urlparse(self.path)
-            con = db.connecter(conf["base"])
-            try:
-                corps = self._corps()
-                if u.path == "/api/capture" and conf.get("garder_captures"):
-                    # garde ce que le marque-page a relevé, pour en faire une page de test (dossier captures/, hors dépôt)
-                    brut = json.dumps(corps, ensure_ascii=False, indent=1)
-                    if len(brut) <= 200000:
-                        dossier = os.path.join(RACINE, "captures")
-                        os.makedirs(dossier, exist_ok=True)
-                        hote = urllib.parse.urlparse(str(corps.get("adresse") or corps.get("url") or "")).netloc.lower()
-                        hote = re.sub(r"[^a-z0-9.]", "", hote)[:60] or "inconnu"
-                        with open(os.path.join(dossier, f"{hote}_{time.time_ns()}.json"), "w", encoding="utf-8") as f:
-                            f.write(brut)
-                if u.path in ("/api/capture", "/api/manuel"):
+            self._traiter(self._post)
+
+        def _get(self, con, u):
+            if u.path in ("/", "/index.html"):
+                return self._fichier("index.html")
+            if u.path == "/ajouter":
+                return self._fichier("ajouter.html")
+            if u.path == "/marque-page.js":
+                return self._fichier("marque-page.js", "text/javascript; charset=utf-8")
+            if u.path == "/api/annonces":
+                return self._envoyer(200, [_ligne_json(r) for r in db.lignes(con)])
+            if u.path.startswith("/api/annonce/"):
+                aid = _id(u.path)
+                r = db.lignes(con, "id=?", (aid,))
+                if not r:
+                    return self._envoyer(404, {"erreur": "inconnue"})
+                r = r[0]
+                desc = r.get("description")
+                r = _ligne_json(r)
+                r["description"] = desc
+                r["historique_prix"] = [dict(x) for x in con.execute("SELECT date, prix, devise FROM historique_prix WHERE annonce_id=? ORDER BY date", (aid,))]
+                r["verifications"] = [dict(x) for x in con.execute("SELECT type, date, resultat FROM verifications WHERE annonce_id=? ORDER BY id DESC", (aid,))]
+                return self._envoyer(200, r)
+            if u.path == "/api/modeles":
+                return self._envoyer(200, fiches)
+            if u.path == "/api/liens":
+                out = []
+                for f in fiches:
+                    if f["id"] == "autre":
+                        continue
+                    nom = re.sub(r"\(.*?\)", "", f["nom"]).split("/")[0].strip()
+                    q = urllib.parse.quote(nom)
+                    out.append({"modele": f["id"], "nom": f["nom"],
+                                "liens": [{"pays": p, "site": s, "url": t.format(q=q)} for p, s, t in LIENS]})
+                return self._envoyer(200, out)
+            if u.path == "/export.csv":
+                rows = db.lignes(con)
+                buf = io.StringIO()
+                cols = ["verdict", "score_opportunite", "score_risque", "marge_eur", "prix_eur", "cout_rendu_eur", "valeur_marche_eur",
+                        "modele_id", "version", "annee", "km", "pays", "conduite", "titre", "url", "statut"]
+                w = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore", delimiter=";")
+                w.writeheader()
+                for r in sorted(rows, key=lambda r: -(r.get("score_opportunite") or 0)):
+                    w.writerow(r)
+                return self._envoyer(200, ("﻿" + buf.getvalue()).encode(), "text/csv; charset=utf-8",
+                                     {"Content-Disposition": "attachment; filename=annonces.csv"})
+            return self._envoyer(404, {"erreur": "introuvable"})
+
+        def _post(self, con, u):
+            corps = self._corps()
+            if u.path == "/api/capture" and conf.get("garder_captures"):
+                # garde ce que le marque-page a relevé, pour en faire une page de test (dossier captures/, hors dépôt)
+                brut = json.dumps(corps, ensure_ascii=False, indent=1)
+                if len(brut) <= 200000:
+                    dossier = os.path.join(RACINE, "captures")
+                    os.makedirs(dossier, exist_ok=True)
+                    hote = urllib.parse.urlparse(str(corps.get("adresse") or corps.get("url") or "")).netloc.lower()
+                    hote = re.sub(r"[^a-z0-9.]", "", hote)[:60] or "inconnu"
+                    with open(os.path.join(dossier, f"{hote}_{time.time_ns()}.json"), "w", encoding="utf-8") as f:
+                        f.write(brut)
+            if u.path in ("/api/capture", "/api/manuel"):
+                if not (isinstance(corps.get("url"), str) and corps["url"].strip()):
+                    raise Refus(400, "adresse (url) de l'annonce manquante")
+                try:
                     a = depuis_capture(corps, fiches, conf) if u.path == "/api/capture" else normaliser_annonce(corps, fiches, conf)
-                    if corps.get("modele_id") and not a.get("modele_id"):
-                        a["modele_id"] = corps["modele_id"]
-                    ok, raison = garder(a, conf)
-                    if not ok:
-                        return self._envoyer(422, {"erreur": raison, "annonce": {k: a.get(k) for k in ("titre", "prix", "devise", "annee", "km")},
-                                                   "modeles": [{"id": f["id"], "nom": f["nom"]} for f in fiches] if a.get("page") != "liste" else None})
-                    aid, etat = db.enregistrer(con, a)
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    raise Refus(422, "annonce illisible : vérifie le prix, l'année, le kilométrage et le nombre de photos (chiffres attendus)") from None
+                modele = corps.get("modele_id")
+                if isinstance(modele, str) and modele in par_id and not a.get("modele_id"):
+                    a["modele_id"] = modele
+                ok, raison = garder(a, conf)
+                if not ok:
+                    return self._envoyer(422, {"erreur": raison, "annonce": {k: a.get(k) for k in ("titre", "prix", "devise", "annee", "km")},
+                                               "modeles": [{"id": f["id"], "nom": f["nom"]} for f in fiches] if a.get("page") != "liste" else None})
+                aid, etat = db.enregistrer(con, a)
+                score.evaluer_tout(con, fiches, conf)
+                r = _ligne_json(db.lignes(con, "id=?", (aid,))[0])
+                return self._envoyer(200, {"etat": etat, "annonce": r})
+            if u.path.startswith("/api/annonce/"):
+                aid = _id(u.path)
+                if not db.lignes(con, "id=?", (aid,)):
+                    raise Refus(404, "inconnue")
+                maj = _maj(corps)
+                if maj:
+                    con.execute(f"UPDATE annonces SET {','.join(k + '=?' for k in maj)} WHERE id=?", list(maj.values()) + [aid])
+                    con.commit()
                     score.evaluer_tout(con, fiches, conf)
-                    r = _ligne_json(db.lignes(con, "id=?", (aid,))[0])
-                    return self._envoyer(200, {"etat": etat, "annonce": r})
-                if u.path.startswith("/api/annonce/"):
-                    aid = int(u.path.rsplit("/", 1)[1])
-                    maj = {k: corps[k] for k in ("statut", "notes", "immat", "km", "annee", "photos") if k in corps}
-                    if maj:
-                        con.execute(f"UPDATE annonces SET {','.join(k + '=?' for k in maj)} WHERE id=?", list(maj.values()) + [aid])
-                        con.commit()
-                        score.evaluer_tout(con, fiches, conf)
-                    return self._envoyer(200, {"ok": True})
-                if u.path.startswith("/api/mot/"):
-                    aid = int(u.path.rsplit("/", 1)[1])
-                    a = db.lignes(con, "id=?", (aid,))[0]
-                    immat = corps.get("immat") or a.get("immat")
-                    if not immat:
-                        return self._envoyer(400, {"erreur": "immatriculation inconnue"})
-                    try:
-                        data = mot.historique(immat, conf)
-                    except Exception as e:
-                        return self._envoyer(502, {"erreur": str(e)})
-                    res, alertes = mot.analyser_historique(data, a)
-                    con.execute("UPDATE annonces SET immat=? WHERE id=?", (immat, aid))
-                    db.ajouter_verification(con, aid, "mot_uk", res, alertes)
-                    score.evaluer_tout(con, fiches, conf)
-                    return self._envoyer(200, {"resultat": res, "alertes": alertes})
-                return self._envoyer(404, {"erreur": "introuvable"})
-            finally:
-                con.close()
+                return self._envoyer(200, {"ok": True})
+            if u.path.startswith("/api/mot/"):
+                aid = _id(u.path)
+                r = db.lignes(con, "id=?", (aid,))
+                if not r:
+                    raise Refus(404, "inconnue")
+                a = r[0]
+                immat = corps.get("immat") or a.get("immat")
+                if not isinstance(immat, str) or not immat.strip():
+                    return self._envoyer(400, {"erreur": "immatriculation inconnue"})
+                try:
+                    data = mot.historique(immat, conf)
+                except Exception as e:
+                    return self._envoyer(502, {"erreur": str(e)})
+                res, alertes = mot.analyser_historique(data, a)
+                con.execute("UPDATE annonces SET immat=? WHERE id=?", (immat, aid))
+                db.ajouter_verification(con, aid, "mot_uk", res, alertes)
+                score.evaluer_tout(con, fiches, conf)
+                return self._envoyer(200, {"resultat": res, "alertes": alertes})
+            return self._envoyer(404, {"erreur": "introuvable"})
 
     return H
 

@@ -34,3 +34,5 @@ Exemples officiels « Using custom workflows with GitHub Pages » (docs.github.c
 
 ## Appris au fil des essais
 - 10/12/2026 : retirer `site/photos/` avant `build.py` suffit à publier sans photo, sans toucher au calcul (page 450 Ko → 70 Ko).
+- 10/12/2026 : la relecture en ligne cherchait le texte « Meilleures offres » ; une refonte de la page l'a retiré et le déploiement est passé rouge alors que la page était bien en ligne. Vérifier une balise posée par le workflow (`vroum-commit` = commit publié), jamais un texte de la page.
+- 11/12/2026 : dans une expression GitHub Actions, une variable de dépôt absente comparée à '0' est vraie (conversion en nombre) : les photos étaient retirées alors qu'elles devaient être publiées. Comparer les variables dans le shell (`[ "$VAR" = "0" ]`), et contrôler le résultat attendu (au moins une photo dans la page).

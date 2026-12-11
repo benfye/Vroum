@@ -14,14 +14,14 @@
 | `vroum.py`, `vroum_lib/`, `web/` | outil : CLI, calculs, serveur local |
 | `site/` | page statique « Meilleures offres » (`build.py`), onglet Acheteurs (`acheteurs.py`), publiée par `.github/workflows/pages.yml` |
 | `data/`, `exemples/` | fiches modèles, relevés, ventes réelles (`data/ventes/`), annonces d'exemple |
-| `docs/` | barèmes d'import sourcés (`baremes-import.md`), logistique de rapatriement (`logistique/`) |
+| `docs/` | barèmes d'import sourcés (`baremes-import.md`), logistique de rapatriement (`logistique/`), publication de la page (`publication.md`) |
 | `outputs/top-hebdo/` | top hebdo des opportunités |
 | `tests/` | `python -m unittest discover -s tests` |
-| `amelioration/` | carte des aspects, fiches expert, journal ; `methodes/` et `retours/` créés au premier besoin (skill amelioration-continue) |
+| `amelioration/` | carte des aspects, fiches expert, journal ; retours des boucles (`retours/`) ; `methodes/` créé au premier besoin (skill amelioration-continue) |
 | `coffre/` | résultats notés, règles, prompts, références, revues (skill coffre-lecons) |
 | `recherche/` | méthode de recherche et analyse de références |
 | `docs/methode/` | prompt à coller hors Claude Code, connecteurs, liste des skills |
-| `plans/`, `outputs/` | un plan par tâche non triviale, livrables (créés au premier besoin) |
+| `plans/`, `outputs/` | un plan par tâche non triviale (`plans/`, créé au premier besoin), livrables |
 | `scripts/` | coord.sh, setup.sh, controle.sh, arbo.sh |
 | `.claude/` | agents, skills, settings (hooks) |
 
