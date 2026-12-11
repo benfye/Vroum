@@ -39,20 +39,21 @@ class CasLimites(unittest.TestCase):
         return quotidien.lancer(self.con, FICHES, self.conf, calme, collecteur)
 
     def test_un_releve_illisible_n_arrete_pas_la_passe(self):
-        self._ecrire("1_prix_texte.csv", ENTETE + "https://x.invalid/a,Honda Prelude 2.2 VTi,POA,EUR,FR,1994,abc,ok\n")
+        # depuis #40 un prix ou un km en texte se lit ; un relevé reste illisible sans colonne url ou en binaire
+        self._ecrire("1_sans_url.csv", "lien,titre,prix\nhttps://x.invalid/a,Honda Prelude 2.2 VTi,6900\n")
         self._ecrire("2_binaire.csv", b"\xff\xfe\x00bad", "wb")
         self._ecrire("3_bon.csv", ENTETE + BONNE.format(n=1, prix=6900))
         b = self._passe()
         self.assertEqual(b["etat"], "partiel")
-        self.assertEqual([r["nom"] for r in b["releves"] if "erreur" in r], ["1_prix_texte.csv", "2_binaire.csv"])
+        self.assertEqual([r["nom"] for r in b["releves"] if "erreur" in r], ["1_sans_url.csv", "2_binaire.csv"])
         self.assertEqual(len(b["nouvelles"]), 1)
         texte = quotidien.rapport_md(b, self.conf)
-        self.assertIn("! Relevé 1_prix_texte.csv à corriger", texte)
+        self.assertIn("! Relevé 1_sans_url.csv à corriger", texte)
         # corrigé, le fichier est réessayé à la passe suivante ; le bon n'est pas réimporté
-        self._ecrire("1_prix_texte.csv", ENTETE + BONNE.format(n=2, prix=7200))
+        self._ecrire("1_sans_url.csv", ENTETE + BONNE.format(n=2, prix=7200))
         os.remove(os.path.join(self.conf["releves"], "2_binaire.csv"))
         b = self._passe()
-        self.assertEqual((b["etat"], [r["nom"] for r in b["releves"]], len(b["nouvelles"])), ("ok", ["1_prix_texte.csv"], 1))
+        self.assertEqual((b["etat"], [r["nom"] for r in b["releves"]], len(b["nouvelles"])), ("ok", ["1_sans_url.csv"], 1))
 
     def test_releve_modifie_est_reimporte(self):
         self._ecrire("a.csv", ENTETE + BONNE.format(n=1, prix=7000))
