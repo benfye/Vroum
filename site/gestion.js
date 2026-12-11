@@ -190,7 +190,14 @@ const Gestion = (() => {
     return Object.assign({ voitures, supprimees: sup, reglements: [...R.values()] }, bilan);
   }
 
-  return { ETAPES, CATEGORIES, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  // Accueil : nombre de voitures par étape, dans l'ordre des étapes (étapes vides comprises).
+  function parEtape(L) {
+    const n = Object.fromEntries(ETAPES.map(([k]) => [k, 0]));
+    for (const v of L || []) if (v && v.etape in n) n[v.etape]++;
+    return ETAPES.map(([k, nom]) => ({ etape: k, nom, n: n[k] }));
+  }
+
+  return { ETAPES, CATEGORIES, parEtape, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;

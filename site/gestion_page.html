@@ -35,6 +35,30 @@ button,select,input,textarea{font:inherit;color:inherit}
 .tuile span{font-weight:600;font-size:15px}
 .tuile small{color:var(--mut);font-size:13px}
 @media(max-width:640px){.tuiles{grid-template-columns:1fr 1fr}.tuile b{font-size:22px}.tuile{padding:10px}}
+.accueil{display:grid;gap:10px;margin-top:20px}
+.vedettes,.graphes{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.carte h2{margin:0;font-size:16px}
+.carte .eti{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+.carte .gros{font-size:clamp(24px,4vw,30px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.carte .titre{font-weight:600;overflow-wrap:anywhere}
+.carte img{width:100%;max-height:180px;object-fit:cover;border-radius:10px}
+.chiffres{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);margin:0}
+.chiffres b{color:var(--ink);font-variant-numeric:tabular-nums}
+.manque{font-size:14px;color:var(--warn);margin:0}
+.barres{display:grid;gap:4px;margin:4px 0 0}
+.barres li{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.barres i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
+.barres li.zero i{background:var(--line)}
+.barres li b{text-align:right;font-variant-numeric:tabular-nums}
+.modeles li{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.modeles li:first-child{border-top:0}
+.piste{position:relative;height:16px;margin:2px 0}
+.piste span{position:absolute;top:7px;height:2px;background:var(--line)}
+.piste em{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--card)}
+.piste .pa{background:var(--mut)}.piste .pc{background:var(--warn)}.piste .pr{background:var(--ok)}
+.legende{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:0}
+.legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .vide{color:var(--mut);margin:0}
 ul{list-style:none;padding:0;margin:0}
 .taches li+li{margin-top:6px}
@@ -107,6 +131,16 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
  <div id="info"></div>
 </header>
 <main>
+<section class="accueil" aria-label="L'essentiel">
+ <div class="vedettes">
+  <article class="carte" id="meilleure"></article>
+  <article class="carte" id="acheteur"></article>
+ </div>
+ <div class="graphes">
+  <article class="carte"><h2>Voitures par étape</h2><div id="etapes"></div></article>
+  <article class="carte"><h2>Achat, coût rendu et revente par modèle</h2><div id="modeles"></div></article>
+ </div>
+</section>
 <div class="tuiles" id="tuiles"></div>
 <h2>À faire</h2>
 <div id="afaire"></div>
@@ -129,6 +163,7 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 <style>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
 <script>
 const OFFRES = __OFFRES__;
+const ACCUEIL = __ACCUEIL__;
 __LOGIQUE__
 __UI__
 </script>
