@@ -255,7 +255,11 @@
     "https://www.hagerty.com/media/buying-and-selling/1996-2000-honda-civic-buyers-guide",
     "https://www.jdmbuysell.com/learn/honda/civic/ek9/"
    ],
-   "recherche": "honda civic (vti,type r,ek9,eg6,sir)"
+   "recherche": "honda civic (vti,type r,ek9,eg6,sir)",
+   "repere_fr": {
+    "valeur": 16000,
+    "note": "automobile-sportive.com : Civic VTi EG6 cotée 16 000 € (2025), 10 000 à 20 000 € pour une saine"
+   }
   },
   {
    "id": "honda-integra-dc2",
@@ -395,7 +399,11 @@
     "https://www.classic-trader.com/en/magazine/honda-nsx-buying-guide",
     "https://www.magnetomagazine.com/articles/acquire-honda-nsx-market-guide"
    ],
-   "recherche": "honda nsx"
+   "recherche": "honda nsx",
+   "repere_fr": {
+    "valeur": 85000,
+    "note": "estimation : NSX NA1/NA2 affichées 45 000 à 138 500 € en Europe, médiane 98 000 € sur 9 annonces (Classic Trader, 11/12/2026)"
+   }
   },
   {
    "id": "mercedes-190",
@@ -1292,7 +1300,11 @@
      "cle": "fd",
      "motif": "\\bfd\\b|fd3s|1993|1994|1995|1996|1997|1998|1999|2000|2001|2002",
      "bonus": 1.0,
-     "nom": "FD"
+     "nom": "FD",
+     "repere_fr": {
+      "valeur": 55000,
+      "note": "estimation : RX-7 FD affichées 43 700 à 107 500 € en Europe, médiane 61 000 € sur 6 annonces (Classic Trader, 11/12/2026)"
+     }
     }
    ],
    "demande": 5,
@@ -1355,7 +1367,11 @@
     "https://www.autocar.co.uk/car-news/used-cars/used-car-buying-guide-mazda-rx-7-fc",
     "https://www.hagerty.co.uk/articles/buying-guide-mazda-rx-7-fb-1978-1985"
    ],
-   "recherche": "mazda rx7"
+   "recherche": "mazda rx7",
+   "repere_fr": {
+    "valeur": 10000,
+    "note": "estimation : RX-7 FC affichées 7 600 à 19 900 € en Europe (Classic Trader, 11/12/2026), prix demandés"
+   }
   },
   {
    "id": "toyota-mr2-sw20",
@@ -1563,7 +1579,11 @@
      "cle": "a80-tt",
      "motif": "twin ?turbo|bi-?turbo|2jz-?gte|\\brz\\b",
      "bonus": 2.0,
-     "nom": "Biturbo (2JZ-GTE)"
+     "nom": "Biturbo (2JZ-GTE)",
+     "repere_fr": {
+      "valeur": 75000,
+      "note": "estimation : A80 biturbo affichées 42 600 à 150 000 € en Europe (Classic Trader, 11/12/2026), prix demandés"
+     }
     }
    ],
    "demande": 5,
@@ -1618,7 +1638,11 @@
     "https://www.classicandsportscar.com/features/buyers-guide-toyota-supra-a80",
     "https://www.autocar.co.uk/car-news/used-cars/used-car-buying-guide-toyota-supra"
    ],
-   "recherche": "toyota supra (mk4,a80,2jz)"
+   "recherche": "toyota supra (mk4,a80,2jz)",
+   "repere_fr": {
+    "valeur": 40000,
+    "note": "estimation : Supra A80 atmosphérique, pas de vente française chiffrée ; biturbo de 42 600 € (Royaume-Uni) à 120 000 € (Espagne) affichées (Classic Trader, 11/12/2026)"
+   }
   },
   {
    "id": "toyota-celica-gt4",
@@ -1704,7 +1728,11 @@
     "https://www.classiccarreviews.co.uk/review/toyota/celica-mk5/gt-four-st185-1989-1993",
     "https://www.jdmbuysell.com/learn/toyota/celica/"
    ],
-   "recherche": "celica (gt-four,gt4)"
+   "recherche": "celica (gt-four,gt4)",
+   "repere_fr": {
+    "valeur": 15000,
+    "note": "estimation : GT-Four ST165 / ST185, pas de cote française récente (ST205 cotée 10 000 € en 2014 par automobile-sportive.com, marché monté depuis)"
+   }
   },
   {
    "id": "nissan-200sx",
@@ -1719,7 +1747,28 @@
     2002
    ],
    "generations": "S13 (Japon 1988, Europe 1989-94, 1.8 CA18DET), S14 (1994-2000, 2.0 SR20DET), Silvia S15 (1999-2002, Japon)",
-   "versions": [],
+   "versions": [
+    {
+     "cle": "s15",
+     "motif": "\\bs15\\b",
+     "bonus": 0.6,
+     "nom": "Silvia S15 (1999-2002, import Japon)",
+     "repere_fr": {
+      "valeur": 30000,
+      "note": "estimation : S15 presque toutes importées du Japon, volant à droite ; au-dessus des S14 selon les annonces européennes (11/12/2026)"
+     }
+    },
+    {
+     "cle": "s14",
+     "motif": "\\bs14a?\\b",
+     "bonus": 0.35,
+     "nom": "200SX S14 / S14a (1994-2000)",
+     "repere_fr": {
+      "valeur": 26000,
+      "note": "estimation : S14 affichées 28 000 à 33 600 € en Italie, 4 annonces (Classic Trader, 11/12/2026), prix demandés"
+     }
+    }
+   ],
    "demande": 3,
    "provision_eur": 2500,
    "prix_repere": {
@@ -1780,7 +1829,11 @@
     "https://benzin.fr/auto/nissan/200SX",
     "https://www.jdmbuysell.com/learn/nissan/silvia"
    ],
-   "recherche": "nissan (200sx,silvia)"
+   "recherche": "nissan (200sx,silvia)",
+   "repere_fr": {
+    "valeur": 19000,
+    "note": "estimation : S13 affichées 12 600 à 33 000 € en Europe, moyenne 22 000 € sur 6 annonces (Classic Trader, 11/12/2026), prix demandés"
+   }
   },
   {
    "id": "peugeot-205-gti",
@@ -2915,7 +2968,11 @@
     "https://classicsworld.co.uk/guides/subaru-impreza-series-one-buyers-guide",
     "https://classicsworld.co.uk/guides/subaru-impreza-gd-gg-buyers-guide/"
    ],
-   "recherche": "subaru impreza (gt,wrx,sti)"
+   "recherche": "subaru impreza (gt,wrx,sti)",
+   "repere_fr": {
+    "valeur": 19000,
+    "note": "retro.fr : Impreza GT Turbo 18 000 à 20 000 € (cote 2025)"
+   }
   },
   {
    "id": "peugeot-405-mi16",
@@ -6554,19 +6611,31 @@
      "cle": "gtr-r34",
      "motif": "(r34|bnr34).{0,30}gt-?r|gt-?r.{0,30}(r34|bnr34)",
      "bonus": 3.0,
-     "nom": "GT-R R34 (BNR34)"
+     "nom": "GT-R R34 (BNR34)",
+     "repere_fr": {
+      "valeur": 150000,
+      "note": "estimation : GT-R R34, pas de vente française chiffrée ; les R34 GT-R se vendent bien au-delà des R32 et R33 (11/12/2026)"
+     }
     },
     {
      "cle": "v-spec",
      "motif": "v-?spec|\\bnur\\b|nismo|\\bn1\\b|400r",
      "bonus": 1.2,
-     "nom": "GT-R V-Spec / Nismo"
+     "nom": "GT-R V-Spec / Nismo",
+     "repere_fr": {
+      "valeur": 60000,
+      "note": "estimation : GT-R V-Spec ou Nismo, un cran au-dessus d'une GT-R R32 ou R33 normale (11/12/2026)"
+     }
     },
     {
      "cle": "gtr",
      "motif": "gt-?r\\b|bnr32|bcnr33",
      "bonus": 0.8,
-     "nom": "GT-R R32 / R33 (RB26DETT, 4 roues motrices)"
+     "nom": "GT-R R32 / R33 (RB26DETT, 4 roues motrices)",
+     "repere_fr": {
+      "valeur": 50000,
+      "note": "estimation : GT-R R32 ou R33, environ le double d'une GTS-t sur les annonces européennes (11/12/2026)"
+     }
     }
    ],
    "demande": 5,
@@ -6637,7 +6706,11 @@
     "https://www.carwow.co.uk/editorial/classic-cars/buying-guides/nissan-skyline-r32-r33-r34-buying-guide",
     "https://www.jdmbuysell.com/blog/r34-nissan-skyline-the-ultimate-guide"
    ],
-   "recherche": "nissan skyline (r32,r33,r34)"
+   "recherche": "nissan skyline (r32,r33,r34)",
+   "repere_fr": {
+    "valeur": 27000,
+    "note": "estimation : R33 GTS-t / R34 25GT turbo (hors GT-R) affichées 20 000 à 40 000 € en Europe, médiane vers 31 000 € (leparking.fr, 11/12/2026), prix demandés et non conclus"
+   }
   },
   {
    "id": "nissan-300zx",
@@ -6657,7 +6730,11 @@
      "cle": "twin-turbo",
      "motif": "twin ?turbo|bi-?turbo|\\btt\\b|vg30dett|turbo",
      "bonus": 0.4,
-     "nom": "Twin Turbo (VG30DETT)"
+     "nom": "Twin Turbo (VG30DETT)",
+     "repere_fr": {
+      "valeur": 22000,
+      "note": "estimation : Z32 Twin Turbo, environ deux fois la version atmosphérique sur les annonces européennes (11/12/2026)"
+     }
     },
     {
      "cle": "2-places",
@@ -6726,7 +6803,11 @@
     "https://www.autocar.co.uk/car-news/used-cars/used-car-buying-guide-nissan-300zx",
     "https://www.classiccarreviews.co.uk/review/nissan/300zx-z32/twin-turbo-1989-1996"
    ],
-   "recherche": "nissan (300zx,z32)"
+   "recherche": "nissan (300zx,z32)",
+   "repere_fr": {
+    "valeur": 11000,
+    "note": "estimation : Z32 atmosphérique 8 000 à 12 000 € selon automobile-sportive.com (cote de 2013, marché monté depuis)"
+   }
   },
   {
    "id": "mitsubishi-3000gt",
@@ -6837,7 +6918,11 @@
      "cle": "tme",
      "motif": "makinen|\\btme\\b|6\\.5",
      "bonus": 1.5,
-     "nom": "Evo VI Tommi Mäkinen Edition"
+     "nom": "Evo VI Tommi Mäkinen Edition",
+     "repere_fr": {
+      "valeur": 40000,
+      "note": "estimation : Evo VI Tommi Mäkinen affichées 31 900 € (Suisse) et 44 890 € (Belgique) (Classic Trader, 11/12/2026)"
+     }
     },
     {
      "cle": "evo6",
@@ -6919,7 +7004,11 @@
     "https://www.fastcar.co.uk/tuning-tech-guides/mitsubishi-evo-vi-buying-guide",
     "https://www.pistonheads.com/news/general-pistonheads/mitsubishi-evo-i-ii-iii-market-watch/29868"
    ],
-   "recherche": "mitsubishi lancer (evo,evolution)"
+   "recherche": "mitsubishi lancer (evo,evolution)",
+   "repere_fr": {
+    "valeur": 25000,
+    "note": "estimation : Evo I à V, une Evo IV GSR estimée 11 500 € aux enchères (Pays-Bas), Evo VI TME affichées 31 900 et 44 890 € (Classic Trader, 11/12/2026)"
+   }
   },
   {
    "id": "honda-s2000",
@@ -7464,6 +7553,159 @@
     "rouille légère des arches et du berceau (voitures UK salées)"
    ],
    "verif_rapide": "niveau d'huile, embrayage, capote électrique"
+  },
+  {
+   "id": "mitsubishi-fto",
+   "nom": "Mitsubishi FTO (1994-2000)",
+   "nom_court": "Mitsubishi FTO",
+   "motifs": [
+    "mitsubishi.{0,20}\\bfto\\b",
+    "\\bfto\\b.{0,30}(gpx|\\bgr\\b|\\bgs\\b|mivec|v6|coupe)"
+   ],
+   "annees": [
+    1994,
+    2000
+   ],
+   "generations": "Coupé 3 portes vendu au Japon (1994-2000) : GS 1.8 16v 125 ch, GR 2.0 V6 180 ch, GPX 2.0 V6 MIVEC 200 ch ; restylage en 1997 ; volant à droite (import Japon, GPX vendue officiellement au Royaume-Uni en 2000)",
+   "versions": [
+    {
+     "cle": "gpx",
+     "motif": "gpx|mivec|version r",
+     "bonus": 0.2,
+     "nom": "GPX / Version R (V6 MIVEC 200 ch)"
+    }
+   ],
+   "demande": 2,
+   "provision_eur": 1500,
+   "prix_repere": {
+    "valeur": 3000,
+    "devise": "GBP",
+    "note": "Royaume-Uni : 2 000 à 3 999 £ pour une voiture propre, 4 000 à 5 000 £ pour les meilleures (Autocar, vers 2021)",
+    "source": "https://www.autocar.co.uk/node/109149"
+   },
+   "problemes": [
+    {
+     "gravite": "critique",
+     "texte": "Rouille : peu de protection d'usine. Longerons, bas de caisse, arches arrière et tourelles avant ; un seul longeron arrière existe encore en pièce. Voiture à voir sur un pont."
+    },
+    {
+     "gravite": "important",
+     "texte": "Courroie de distribution et pompe à eau tous les 80 000 km environ (outils spéciaux) : sans facture, à prévoir dès l'achat."
+    },
+    {
+     "gravite": "important",
+     "texte": "Boîte automatique : passages brutaux ou bruits si l'huile n'a pas été vidangée chaque année."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Ralenti irrégulier (vanne de ralenti encrassée), disques voilés, silentblocs de barre stabilisatrice, verrouillage central et lève-vitres capricieux."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Compteur changé à l'import (km ou miles) : kilométrage à recouper avec les papiers d'import."
+    }
+   ],
+   "rouille": [
+    "longerons",
+    "bas de caisse",
+    "arches arrière",
+    "tourelles avant",
+    "triangles de suspension"
+   ],
+   "a_verifier": [
+    "Soubassement sur un pont",
+    "Facture de courroie de distribution",
+    "Version réelle : bouchon d'huile à gauche et avant-dernière lettre G du châssis pour une GPX MIVEC",
+    "Papiers d'import et compteur d'origine",
+    "Toute l'électricité"
+   ],
+   "sources": [
+    "https://www.autocar.co.uk/node/109149",
+    "https://www.rac.co.uk/drive/car-reviews/mitsubishi/fto/fto-1994-2005/"
+   ],
+   "recherche": "mitsubishi fto",
+   "repere_fr": {
+    "valeur": 5000,
+    "note": "estimation : FTO rares en France, toutes à volant à droite ; 2 000 à 5 000 £ au Royaume-Uni (Autocar)"
+   },
+   "reserve": [
+    "rouille du soubassement",
+    "courroie de distribution",
+    "électricité"
+   ],
+   "verif_rapide": "rouille des longerons",
+   "decote_boite_auto": 0.15
+  },
+  {
+   "id": "toyota-starlet-gt",
+   "nom": "Toyota Starlet GT Turbo / Glanza V (1989-1999)",
+   "nom_court": "Toyota Starlet GT",
+   "motifs": [
+    "starlet.{0,30}(\\bgt\\b|turbo)",
+    "glanza",
+    "\\b(ep82|ep91)\\b"
+   ],
+   "annees": [
+    1989,
+    1999
+   ],
+   "generations": "Starlet GT Turbo EP82 (1989-1996, 1.3 4E-FTE 135 ch, traction) puis Glanza V EP91 (1996-1999, même moteur, caisse plus lourde) ; surtout des imports du Japon à volant à droite",
+   "versions": [
+    {
+     "cle": "glanza",
+     "motif": "glanza|ep91",
+     "bonus": 0.1,
+     "nom": "Glanza V (EP91)"
+    }
+   ],
+   "demande": 3,
+   "provision_eur": 1500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Turbo fatigué (fumée bleue, sifflement) et collecteur d'échappement fendu qui souffle : à écouter à froid."
+    },
+    {
+     "gravite": "important",
+     "texte": "Beaucoup de voitures modifiées ou maltraitées ; carnet rare sur un import : demander les vidanges (tous les 5 000 km environ)."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Soufflets de cardan fendus et suspension usée par l'âge."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Le code EP82 couvre aussi les versions atmosphériques : vérifier le moteur 4E-FTE, le turbo et l'échangeur pour une vraie GT."
+    }
+   ],
+   "rouille": [
+    "bas de caisse",
+    "passages de roue arrière",
+    "plancher (réparations d'accident à repérer)"
+   ],
+   "a_verifier": [
+    "Moteur 4E-FTE et turbo d'origine",
+    "Collecteur d'échappement sans fuite",
+    "Soufflets de cardan",
+    "Papiers d'import et historique d'entretien"
+   ],
+   "sources": [
+    "https://www.fastcar.co.uk/tuning-tech-guides/toyota-starlet-gtglanza-v-buying-guide/",
+    "https://www.jdmbuysell.com/learn/toyota/starlet/p80/"
+   ],
+   "recherche": "toyota (starlet gt,starlet turbo,glanza)",
+   "repere_fr": {
+    "valeur": 6000,
+    "note": "estimation sans source française chiffrée (moins de 5 annonces chiffrées selon jdmbuysell)"
+   },
+   "reserve": [
+    "turbo et collecteur",
+    "suspension",
+    "entretien en retard"
+   ],
+   "verif_rapide": "turbo et collecteur d'échappement",
+   "decote_boite_auto": 0.15
   },
   {
    "id": "autre",

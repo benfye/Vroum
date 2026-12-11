@@ -149,3 +149,24 @@ Non vérifié : code AT200 de la 1.8 ST (non confirmé, absent de la fiche). Auc
 
 - `honda-integra-dc2` a le motif `integra`, qui attrape « integrale » : un titre « Lancia Delta HF Integrale Evo 2 » sort en `honda-integra-dc2`. Bug existant, hors de mon lot ; corriger en `\bintegra\b`.
 - `toyota-celica-gt4` reste prioritaire : « Celica GT-Four ST205 », « Celica Turbo 4WD », « Celica GT4 ST185 » y arrivent bien (testé).
+
+## JDM des années 90 (#181, 11/12/2026)
+
+Repères FR (`repere_fr`) ajoutés ou séparés par version. Peu de ventes françaises chiffrées : la plupart sont des estimations tirées d'annonces européennes (prix demandés), marquées « estimation ».
+
+| Fiche | Repère | Source |
+|---|---|---|
+| nissan-skyline | GTS-t 27 000 €, GT-R 50 000 €, V-Spec 60 000 €, R34 GT-R 150 000 € | leparking.fr (annonces GTS-t Europe) ; GT-R : estimation |
+| nissan-200sx | S13 19 000 €, S14 26 000 €, S15 30 000 € | https://www.classic-trader.com/fr/voitures/recherche/nissan/200-sx |
+| toyota-supra-mk4 | atmo 40 000 €, biturbo 75 000 € | https://www.classic-trader.com/fr/voitures/recherche/toyota/supra |
+| mazda-rx7-fd | FC 10 000 €, FD 55 000 € | https://www.classic-trader.com/fr/voitures/recherche/mazda/rx-7 |
+| honda-nsx | 85 000 € | https://www.classic-trader.com/fr/voitures/recherche/honda/nsx |
+| mitsubishi-lancer-evo | 25 000 €, Evo VI TME 40 000 € | https://www.classic-trader.com/fr/voitures/recherche/mitsubishi/lancer |
+| subaru-impreza-gt | 19 000 € (cote 2025) | https://www.retro.fr/blog/vehicules-de-collection/cote-youngtimer |
+| honda-civic-sport | 16 000 € (cote 2025) | https://www.automobile-sportive.com/guide/honda/civicvtieg6.php |
+| nissan-300zx | 11 000 €, Twin Turbo 22 000 € | https://www.automobile-sportive.com/guide/nissan/300zx.php (cote 2013) |
+| toyota-celica-gt4 | 15 000 € | https://automobile-sportive.com/guide/toyota/celicagtfour.php (ST205 2014) |
+
+Fiches nouvelles :
+- mitsubishi-fto : rouille (longerons, bas de caisse, arches, tourelles), courroie, boîte auto, ralenti, électricité, prix UK 2 000-5 000 £ → AUTOCAR-FTO https://www.autocar.co.uk/node/109149 ; versions GS/GR/GPX, repérage MIVEC, compteur d'import → RAC-FTO https://www.rac.co.uk/drive/car-reviews/mitsubishi/fto/fto-1994-2005/
+- toyota-starlet-gt : turbo, collecteur fendu, soufflets, suspension, vidanges → FASTCAR-STARLET https://www.fastcar.co.uk/tuning-tech-guides/toyota-starlet-gtglanza-v-buying-guide/ ; moteur 4E-FTE, EP82 aussi atmosphérique, rouille et accidents à inspecter → JDM-STARLET https://www.jdmbuysell.com/learn/toyota/starlet/p80/
