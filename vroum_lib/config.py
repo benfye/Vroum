@@ -61,6 +61,9 @@ DEFAUT = {
     # prix de vente (§ 360), à 5,5 % pour un objet de collection (BOI-TVA-SECT-90-40 § 1, 14/05/2025), sinon 20 %.
     # Voiture achetée à un particulier en France ou dans l'UE : TVA sur la marge seulement (CGI art. 297 A),
     # HYPOTHÈSE : le vendeur n'est pas assujetti. À faire confirmer par ton comptable.
+    # Option pour la marge sur un objet de collection importé soi-même : supprimée pour les imports depuis le
+    # 1er janvier 2025 (BOI-TVA-SECT-90-20-20 § 370, 14/05/2025 : l'option de l'art. 297 B ne vaut qu'avant 2025).
+    # Sous la marge, le taux est 20 % (5,5 % exclu, BOI-TVA-SECT-90-40 § 70). Le site affiche toujours le cas société.
     "statut_acheteur": "particulier",
     "tva_revente_normale": 0.20,
     # Collection en douane (position 9705) : plus de 30 ans, caractéristiques d'origine conservées ET modèle dont la

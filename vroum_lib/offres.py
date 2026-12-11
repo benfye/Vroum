@@ -224,6 +224,16 @@ def evaluer(a, fiches, conf):
     if note_tva:
         raisons.append(("-", note_tva[0].upper() + note_tva[1:] + f" : {_eur(tva)} €"))
     benefice = revente - cout - tva
+    # Hypothèse affichée : le même achat fait par une société assujettie à la TVA (règles et sources : config.py,
+    # statut_acheteur, qui dit aussi pourquoi l'option pour la marge d'un objet de collection importé ne vaut plus).
+    societe = None
+    if conf.get("statut_acheteur") != "societe":
+        conf_s = dict(conf, statut_acheteur="societe")
+        total_s, detail_s = score.cout_rendu(voiture, fiche, conf_s)
+        tva_s, note_s = score.tva_revente(voiture, revente, conf_s)
+        societe = dict(marge=round(revente - (total_s - detail_s["provision_remise_en_etat"]) - tva_s), tva=tva_s, note=note_s)
+        if note_s:
+            raisons.append(("!", f"En société : bénéfice {_eur(societe['marge'])}\u00a0€ au lieu de {_eur(revente - cout - tva)}\u00a0€ ({note_s.removeprefix("société : ")}, {_eur(tva_s)}\u00a0€)"))
     ecart = (prix_eur - repere) / repere * 100
     if round(ecart) == 0:
         raisons.insert(0, ("=", f"Prix d'achat au niveau du marché français ({_eur(repere)}\u00a0€)"))
@@ -257,4 +267,4 @@ def evaluer(a, fiches, conf):
         frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
                    immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0))),
         etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp,
-        ramener=rapatriement.options(pays, detail["transport"], revente, conf["marche_revente"]), paiement=rapatriement.PAIEMENT)
+        societe=societe, ramener=rapatriement.options(pays, detail["transport"], revente, conf["marche_revente"]), paiement=rapatriement.PAIEMENT)
