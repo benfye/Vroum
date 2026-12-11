@@ -127,6 +127,13 @@ const tests = {
       { voitures: [], reglements: [{ id: "r1", date: "2026-03-02", de: "fye", a: "Jerem", montant: 100 }, { id: "r2", de: "x", a: "y", montant: 5 }, { montant: 9 }] });
     assert.strictEqual(r.reglements.length, 2);
   },
+  par_etape_dans_l_ordre() {
+    const E = G.parEtape([voiture({ etape: "achetee" }), voiture({ id: "v2", etape: "achetee" }), voiture({ id: "v3", etape: "vendue" }), { etape: "inconnue" }]);
+    assert.strictEqual(E.length, G.ETAPES.length); assert.strictEqual(E[0].etape, "reperee");
+    assert.strictEqual(E.find(e => e.etape === "achetee").n, 2); assert.strictEqual(E.find(e => e.etape === "vendue").n, 1);
+    assert.strictEqual(E.reduce((s, e) => s + e.n, 0), 3);   // une étape inconnue n'est comptée nulle part
+    assert.strictEqual(G.parEtape(null).every(e => e.n === 0), true);
+  },
 };
 let rates = 0;
 for (const [nom, f] of Object.entries(tests)) { try { f(); } catch (e) { rates++; console.error("ÉCHEC " + nom + " : " + e.message); } }

@@ -79,7 +79,7 @@ def defauts(dossier, photos=False):
             d.append(f"{nom} : balise noindex absente")
         if re.search(r"__[A-Z]+__", autre.split("<script>")[0]):
             d.append(f"{nom} : gabarit non rempli")
-        if "data:image/" in autre:
+        if not photos and "data:image/" in autre:
             d.append(f"{nom} : photo intégrée")
         if re.search(r'"(depenses|journal)"\s*:', autre):
             d.append(f"{nom} : données de gestion (dépenses ou journal) dans la page publique")

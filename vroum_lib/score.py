@@ -237,6 +237,11 @@ def _alertes_ajoutees(con, a):
     return alertes + (json.loads(verif[0] or "[]") if verif else [])
 
 
+def note_risque(alertes, forts):
+    """Risque sur 100 : poids des alertes moins bonus des points forts (vroum_lib.signaux), borné à 0-100."""
+    return max(0, min(100, sum(x["poids"] for x in alertes) - sum(f["bonus"] for f in forts)))
+
+
 def _analyser(a, toutes, fiche, conf):
     valeur, base = valeur_marche(a, toutes, fiche, conf)
     alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
@@ -279,8 +284,7 @@ def evaluer_tout(con, fiches, conf):
             detail["note_tva_revente"] = f"{note_tva} : {tva} EUR retirés de la marge"
         marge = round(revente - cout - tva) if revente and a.get("prix_eur") else None
 
-        risque = sum(x["poids"] for x in alertes) - sum(f["bonus"] for f in forts)
-        risque = max(0, min(100, risque))
+        risque = note_risque(alertes, forts)
         if marge is not None and cout:
             opp = 50 + 120 * (marge / cout) + ((fiche or {}).get("demande", 3) - 3) * 5
             if base and base.startswith("repère"):

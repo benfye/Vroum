@@ -47,7 +47,48 @@
       <span class="l ${retard ? "neg" : ""}">${v.action ? esc(v.action) + (v.echeance ? ` (${retard ? "en retard, " : ""}${dateFr(v.echeance)})` : "") : "Aucune prochaine action"}</span></button>`;
   }
 
+  // --- Accueil : meilleure offre, acheteur le plus compatible, deux graphiques (données : vroum_lib.accueil)
+  function rendreVedettes() {
+    const A = typeof ACCUEIL === "object" && ACCUEIL || {}, P = A.profil || {}, m = A.meilleure, a = A.acheteur;
+    const profil = P.marge_min_eur != null ? `bénéfice ≥ ${eur(P.marge_min_eur)}, travaux ≤ ${eur(P.reserve_travaux_max_eur)}, risque ≤ ${P.risque_max}/100` : "";
+    if (!m) $("#meilleure").innerHTML = `<span class="eti">Meilleure offre</span><p class="vide">Aucune annonce chiffrée au dernier relevé.</p>`;
+    else {
+      const o = m.offre;
+      $("#meilleure").innerHTML = `<span class="eti">${m.passe ? "Meilleure offre" : "Offre la plus proche du profil"}</span>
+        ${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}
+        <span class="gros ${cls(o.marge)}">${sig(o.marge)}</span>
+        <span class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titre)}</a>` : esc(o.titre)}</span>
+        <p class="chiffres"><span>Prix <b>${eur(o.prix_eur)}</b></span><span>Rendue en France <b>${eur(o.cout)}</b></span><span>Revente <b>${eur(o.revente)}</b></span><span>Travaux à prévoir <b>${eur(o.travaux || 0)}</b></span><span>Risque <b>${o.risque ?? "?"}/100</b></span></p>
+        <p class="note">Bénéfice avant travaux. ${m.passe ? `${m.n_passent} annonce(s) passent le profil (${esc(profil)}).` : `Aucune annonce ne passe le profil (${esc(profil)}).`}</p>
+        ${m.ecarts.length ? `<p class="manque">Manque : ${esc(m.ecarts.join(" ; "))}</p>` : ""}
+        <p><button class="btn sec" data-act="suivre-vedette" data-id="${esc(o.id)}">Suivre cette voiture</button></p>`;
+    }
+    if (!a) $("#acheteur").innerHTML = `<span class="eti">Acheteur le plus compatible</span><p class="vide">Aucune demande d'acheteur de l'année ne correspond aux annonces trouvées.</p>`;
+    else {
+      const d = a.demande, v = a.voiture;
+      const verdict = v.ecart == null ? "Budget non dit : à demander" : v.dans_budget ? `Dans son budget, ${eur(v.ecart)} de marge${v.tient_avec_travaux ? ", travaux compris" : ", mais pas avec les travaux"}` : `Hors budget de ${eur(v.ecart)}`;
+      $("#acheteur").innerHTML = `<span class="eti">Acheteur le plus compatible</span>
+        <span class="gros">${esc(d.cherche || d.titre)}</span>
+        <span class="titre">pour ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.titre)}</a>` : esc(v.titre)}</span>
+        <p class="chiffres"><span>${/^budget/i.test(a.budget) ? esc(a.budget) : `Budget <b>${esc(a.budget)}</b>`}</span><span>Voiture ${v.sur_place ? "sur place" : "rendue en France"} <b>${eur(v.cout)}</b></span><span>Demande du <b>${dateFr(d.date)}</b></span><span>${esc(PAYS[d.pays] || d.pays || "")}</span></p>
+        <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
+        ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${a.nb_demandes} demande(s) de l'année au total</p>` : ""}`;
+    }
+    const M = A.modeles || [];
+    if (!M.length) { $("#modeles").innerHTML = `<p class="vide">Pas encore d'annonce chiffrée.</p>`; return; }
+    const max = Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))), pc = x => (100 * x / max).toFixed(1) + "%";
+    $("#modeles").innerHTML = `<p class="legende"><span><i class="pa" style="background:var(--mut)"></i>prix d'achat</span><span><i style="background:var(--warn)"></i>rendue en France</span><span><i style="background:var(--ok)"></i>revente estimée</span><span>médianes, de 0 à ${eur(max)}</span></p>
+      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre(s) modèle(s)</summary>` : "") + `<ul class="modeles">${G.map(r => `<li><span><b>${esc(r.modele)}</b> <span class="l">· ${r.n} annonce(s) · <span class="${cls(r.ecart)}">${sig(r.ecart)}</span></span></span>
+        <div class="piste" role="img" aria-label="${esc(`${r.modele} : achat ${eur(r.achat)}, rendue ${eur(r.cout)}, revente ${eur(r.revente)}`)}"><span style="left:${pc(Math.min(r.achat, r.revente))};width:calc(${pc(Math.max(r.cout, r.revente))} - ${pc(Math.min(r.achat, r.revente))})"></span><em class="pa" style="left:${pc(r.achat)}"></em><em class="pc" style="left:${pc(r.cout)}"></em><em class="pr" style="left:${pc(r.revente)}"></em></div></li>`).join("")}</ul>` + (i ? "</details>" : "")).join("")}`;
+  }
+  function rendreEtapes() {
+    const E = Gestion.parEtape(etat.voitures), max = Math.max(1, ...E.map(e => e.n));
+    $("#etapes").innerHTML = `<ul class="barres">${E.map(e => `<li class="${e.n ? "" : "zero"}"><span>${esc(e.nom)}</span><i style="width:${(100 * e.n / max).toFixed(1)}%"></i><b>${e.n}</b></li>`).join("")}</ul>`
+      + (etat.voitures.length ? "" : `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`);
+  }
+
   function rendreFond() {
+    rendreEtapes();
     const L = etat.voitures, jour = aujourdhui();
     const cours = L.filter(v => v.etape !== "vendue" && v.etape !== "abandonnee");
     const T = Gestion.aFaire(L, jour);
@@ -147,6 +188,7 @@
     const b = ev.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act, v = trouver(ouverte);
     if (act === "ouvrir") { ouverte = b.dataset.id; rendreFiche(); }
+    else if (act === "suivre-vedette") { const o = OFFRES.find(x => x.id === b.dataset.id); if (o) ajouter(o, ""); }
     else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
     else if (act === "oter-depense" && v) {
       if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer"; return; }
@@ -207,5 +249,6 @@
     sauver(v); rendreFond(); rendreFiche();
   });
   $("#fiche").addEventListener("close", () => { ouverte = null; });
+  rendreVedettes();
   rendreFond();
 })();

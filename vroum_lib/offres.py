@@ -121,12 +121,17 @@ def valider(a):
     return b
 
 
-def _alertes(a, fiche):
-    """Alertes de vroum_lib.signaux qui pèsent sur le coût : voiture modifiée (plus de régime collection)
-    et défauts annoncés (rouille, non roulante…) qui gonflent la provision, comme dans l'outil."""
+def _alertes(a, fiche, prix_eur=None, repere=None):
+    """(alertes qui pèsent sur le coût, risque sur 100).
+
+    Alertes de vroum_lib.signaux qui pèsent sur le coût : voiture modifiée (plus de régime collection)
+    et défauts annoncés (rouille, non roulante…) qui gonflent la provision, comme dans l'outil.
+    Risque : score.note_risque, comme `vroum.py score`, le repère de la fiche servant de valeur de marché à confiance faible."""
     texte = " . ".join([a["spec"], *a["plus"], *a["moins"], str(a.get("travaux_connus") or "")])
-    alertes, _ = signaux.analyser({"titre": a["titre"], "description": texte, "annee": a.get("annee"), "pays": a["pays"]}, fiche)
-    return [x for x in alertes if x["code"] == "modifiee" or x["code"] in score.SURCOUTS]
+    annonce = {"titre": a["titre"], "description": texte, "annee": a.get("annee"), "pays": a["pays"], "prix_eur": prix_eur}
+    alertes, forts = signaux.analyser(annonce, fiche, repere, confiance_forte=False)
+    risque = score.note_risque(alertes, forts)
+    return [x for x in alertes if x["code"] == "modifiee" or x["code"] in score.SURCOUTS], risque
 
 
 def evaluer(a, fiches, conf):
@@ -188,7 +193,7 @@ def evaluer(a, fiches, conf):
         raisons.append(("!", f"Année {annee} hors de la période de la fiche ({debut}-{fin}) : repère de prix peu fiable"))
 
     # --- Coût rendu : le calcul de l'outil, provision mise à part
-    alertes = _alertes(a, fiche)
+    alertes, risque = _alertes(a, fiche, prix_eur, repere)
     modifiee = any(x["code"] == "modifiee" for x in alertes)
     voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": alertes}
     total, detail = score.cout_rendu(voiture, fiche, conf)
@@ -247,7 +252,7 @@ def evaluer(a, fiches, conf):
         id=a["id"], modele=fiche.get("nom_court", fiche["nom"]), modele_id=fiche["id"], titre=a["titre"], annee=annee, km=km, pays=pays,
         lieu=a["lieu"], prix=a["prix"], devise=a["devise"], prix_eur=round(prix_eur), cout=round(cout), revente=round(revente),
         marge=round(benefice), marche=repere, source=source, verdict=verdict, phrase=phrase, raisons=raisons, verifier=[verif] if verif else [],
-        url=a["url"], volant="droite" if droite else "gauche", travaux=reserve,
+        url=a["url"], volant="droite" if droite else "gauche", travaux=reserve, risque=risque,
         reserve=score.champ(fiche, cle, "reserve") or [p["texte"] for p in fiche.get("problemes", [])][:3],
         connus=a.get("travaux_connus") or "L'annonce ne signale aucun travaux.", net=round(net),
         frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
