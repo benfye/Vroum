@@ -383,6 +383,7 @@ document.querySelector('.vues').addEventListener('keydown',e=>{if(e.key!=='Arrow
   const T=[...document.querySelectorAll('.vues [role=tab]:not([hidden])')],i=T.indexOf(document.activeElement);if(i<0||T.length<2)return;
   const s=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];e.preventDefault();vue(s.dataset.vue);s.focus();});
 rendre(true);
+if(ach&&location.hash==='#acheteurs')vue('acheteurs');
 }
 </script>
 </body>

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vroum · gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#d3d5d9,#33363c);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#7a4f00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414);--okbg:light-dark(#e6f4ec,#13281d)}
 *{box-sizing:border-box;min-width:0}
@@ -16,8 +19,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spaci
 .sub{color:var(--mut);font-size:15px;margin:0;max-width:65ch}
 .saut{position:absolute;left:8px;top:-60px;z-index:9;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
 .saut:focus{top:8px}
-.haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:16px}
-nav{display:flex;gap:6px;flex-wrap:wrap}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
@@ -27,7 +29,7 @@ h3{font-size:15px;margin:20px 0 8px}
 button,select,input,textarea{font:inherit;color:inherit}
 .btn,.plein{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
-.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
 .prive{margin:12px 0 0;font-size:14px;max-width:80ch;color:var(--mut)}
 .prive summary{cursor:pointer;min-height:24px;width:fit-content}
@@ -121,17 +123,18 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .danger{margin:24px 0 0;font-size:14px}
 .danger .lien{color:var(--bad);font-weight:400;min-height:44px}
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
+__THEME__
 </style>
 </head>
 <body>
 <a class="saut" href="#essentiel">Aller à l'essentiel</a>
 <div class="wrap">
 <header>
- <div class="brand">Vroum</div>
- <h1>Gestion</h1>
- <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p>
- <div class="haut">
- <nav aria-label="Pages"><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
+ <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du __MAJ__</span><span>Tes données restent dans ce navigateur</span></div>
+ <div class="mag-tete"><a class="mag-logo" href="index.html">Vroum<span aria-hidden="true"></span></a><h1>Gestion</h1>
+  <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p></div>
+ <div class="mag-bandes" aria-hidden="true"></div>
+ <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
  <div class="barre">
   <button class="btn" data-act="nouvelle">Suivre une voiture</button>
   <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
@@ -139,8 +142,7 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
   <button class="btn sec" data-act="importer">Importer</button>
   <input type="file" id="fichier" accept="application/json,.json" hidden>
  </div>
- </div>
- <details class="prive"><summary>Tes voitures, tes prix et tes notes restent dans ce navigateur</summary><p>Rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
+ <details class="prive"><summary>Comment sauvegarder ou partager tes données</summary><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
  <p class="rappel" id="rappel" role="status" aria-live="polite"></p>
  <div id="info"></div>
 </header>

@@ -63,7 +63,7 @@ class Page(unittest.TestCase):
         chaque tuile chiffrée mène à une partie qui existe."""
         self.assertIn('<a class="saut" href="#essentiel">', self.page)
         self.assertIn('<main id="essentiel"', self.page)
-        self.assertRegex(self.page, r'<details class="prive"><summary>[^<]*restent dans ce navigateur')
+        self.assertRegex(self.page, r'<details class="prive"><summary>Comment sauvegarder')
         with open(os.path.join(RACINE, "site", "gestion_ui.js"), encoding="utf-8") as f:
             ui = f.read()
         bloc = ui[ui.index('$("#tuiles").innerHTML'):ui.index(".map(([n, t, d, h, chaud])")]

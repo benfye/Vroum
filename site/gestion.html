@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vroum · gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#d3d5d9,#33363c);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#7a4f00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414);--okbg:light-dark(#e6f4ec,#13281d)}
 *{box-sizing:border-box;min-width:0}
@@ -16,8 +19,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spaci
 .sub{color:var(--mut);font-size:15px;margin:0;max-width:65ch}
 .saut{position:absolute;left:8px;top:-60px;z-index:9;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
 .saut:focus{top:8px}
-.haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:16px}
-nav{display:flex;gap:6px;flex-wrap:wrap}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
@@ -27,7 +29,7 @@ h3{font-size:15px;margin:20px 0 8px}
 button,select,input,textarea{font:inherit;color:inherit}
 .btn,.plein{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
-.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
 .prive{margin:12px 0 0;font-size:14px;max-width:80ch;color:var(--mut)}
 .prive summary{cursor:pointer;min-height:24px;width:fit-content}
@@ -121,17 +123,54 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .danger{margin:24px 0 0;font-size:14px}
 .danger .lien{color:var(--bad);font-weight:400;min-height:44px}
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
+/* Thème « magazine auto 90 » de l'accueil (site/page.html), repris par Gestion et À appeler.
+   Inséré à la fin du <style> de gestion_page.html et tableau_page.html (repère THEME du gabarit) : il remplace
+   les couleurs et la typographie de ces pages sans toucher à leur mise en page. */
+:root{
+--papier:light-dark(#f1ede4,#121210);--carte:light-dark(#faf8f3,#1a1a17);--encre:light-dark(#141414,#ece8df);--gris:light-dark(#6d685e,#9b968b);--trait:light-dark(#d8d1c3,#2d2c28);
+--jaune:#ffd60a;--rouge-mag:#e2231a;--bleu:#1b3fa8;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
+--cond:'Archivo','Arial Narrow',sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+--bg:var(--papier);--card:var(--carte);--ink:var(--encre);--mut:var(--gris);--line:var(--trait);--acc:var(--rouge-mag);
+--ok:var(--vert);--bad:var(--rouge);--warn:light-dark(#8a4b00,#f0b849);--warnbg:light-dark(#fbeccb,#2b2414);--okbg:light-dark(#e2efe3,#13281d)}
+body{font-family:var(--cond);font-stretch:100%;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px;box-shadow:0 0 0 5px var(--jaune)}
+.wrap{padding-top:0}
+/* En-tête façon couverture, identique à l'accueil */
+.mag-barre{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--rouge-mag);color:#fff;box-shadow:0 0 0 100vmax var(--rouge-mag);clip-path:inset(0 -100vmax);padding:9px 0;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.mag-barre b{background:var(--jaune);color:#141414;padding:0 6px}
+.mag-tete{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 40px;align-items:end;padding:14px 0 16px}
+.mag-logo{font:italic 900 clamp(56px,10vw,120px)/.8 var(--cond);font-stretch:62%;letter-spacing:-.01em;margin:0;text-transform:uppercase;text-decoration:none}
+.mag-logo span{display:inline-block;width:.2em;height:.2em;background:var(--jaune);margin-left:.05em}
+.mag-tete h1{margin:0;justify-self:end;text-align:right;font:italic 900 clamp(26px,4vw,44px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
+.mag-tete .sub{grid-column:1/-1;justify-self:end;text-align:right}
+.mag-bandes{height:18px;margin:0 0 2px;background:linear-gradient(to bottom,var(--rouge-mag) 0 33.3%,var(--jaune) 33.3% 66.6%,var(--bleu) 66.6%);transform:skewX(-20deg);transform-origin:left}
+nav.onglets{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--trait);margin:6px 0 0}
+nav.onglets a{font:italic 800 clamp(20px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;text-decoration:none;background:none;border:0;border-radius:0;color:var(--gris);padding:16px 0 12px;min-height:44px;border-bottom:4px solid transparent;margin-bottom:-1px}
+nav.onglets a[aria-current=page]{color:var(--encre);background:none;border-color:var(--rouge-mag)}
+@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 18px}}
+/* Titres, chiffres et étiquettes : mêmes polices que l'accueil */
+h2{font:italic 900 clamp(22px,3vw,30px)/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
+h3{font-family:var(--cond);font-stretch:85%}
+.tuile b,.carte .gros,.bilan dd{font-family:var(--cond);font-stretch:75%;font-weight:900}
+.tuile small,.l,.note,.eti,.pastille,thead th,.bilan dt{font-family:var(--mono);letter-spacing:.02em}
+.carte .eti{color:var(--rouge-mag)}
+/* Cartes et boutons : angles francs, ombre portée noire comme les photos de l'accueil */
+.tuile,.carte,.etape,.defile,.regle,dialog,.prive,.alerte,.ok,.chiffres div,.maxi,.suite,.bloc,.glossaire div{border-radius:0}
+.carte{border:2px solid var(--encre);box-shadow:6px 6px 0 var(--encre)}
+.btn,.plein{border-radius:0;font:italic 800 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.btn.sec,.fermer,.barre select,input,select,textarea,.voiture,.depenses button{border-radius:0}
+
 </style>
 </head>
 <body>
 <a class="saut" href="#essentiel">Aller à l'essentiel</a>
 <div class="wrap">
 <header>
- <div class="brand">Vroum</div>
- <h1>Gestion</h1>
- <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p>
- <div class="haut">
- <nav aria-label="Pages"><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
+ <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du 10 décembre 2026</span><span>Tes données restent dans ce navigateur</span></div>
+ <div class="mag-tete"><a class="mag-logo" href="index.html">Vroum<span aria-hidden="true"></span></a><h1>Gestion</h1>
+  <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p></div>
+ <div class="mag-bandes" aria-hidden="true"></div>
+ <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
  <div class="barre">
   <button class="btn" data-act="nouvelle">Suivre une voiture</button>
   <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
@@ -139,8 +178,7 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
   <button class="btn sec" data-act="importer">Importer</button>
   <input type="file" id="fichier" accept="application/json,.json" hidden>
  </div>
- </div>
- <details class="prive"><summary>Tes voitures, tes prix et tes notes restent dans ce navigateur</summary><p>Rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
+ <details class="prive"><summary>Comment sauvegarder ou partager tes données</summary><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
  <p class="rappel" id="rappel" role="status" aria-live="polite"></p>
  <div id="info"></div>
 </header>
