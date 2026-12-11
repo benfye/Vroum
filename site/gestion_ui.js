@@ -11,9 +11,13 @@
   const dateFr = d => (d ? d.split("-").reverse().join("/") : "");
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const NOM = Object.fromEntries(Gestion.ETAPES);
-  const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", PT: "Portugal" };
+  const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", DE: "Allemagne", BE: "Belgique", IT: "Italie", NL: "Pays-Bas", PT: "Portugal" };
+  // Papiers (#59) : règles dans PAPIERS (data/papiers.json), tri par voiture dans Gestion.papiers.
+  const STAT = { particulier: "Particulier", societe: "Société (marchand)" };
+  const ORIG = { GB: "Royaume-Uni", UE: "Espagne, Allemagne, Belgique (UE)", FR: "France" };
+  const vuePapiers = { origine: "GB" };
 
-  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [], supprimees: {}, reglements: [], exporte: "", modifie: "" };
+  let etat = { statut: "", moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [], supprimees: {}, reglements: [], exporte: "", modifie: "" };
   var ouverte = null, message = "", erreur = false, stockage = true;
   try {
     const texte = localStorage.getItem(CLE);
@@ -22,7 +26,7 @@
       if (brut && Array.isArray(brut.voitures)) {
         Object.assign(etat, Gestion.fusionner({ voitures: [] }, brut));
         ["ajoutees", "mises_a_jour", "inchangees", "rejetees"].forEach(k => delete etat[k]);
-        etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+        etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : ""; etat.statut = STAT[brut.statut] ? brut.statut : "";
         etat.exporte = typeof brut.exporte === "string" ? brut.exporte : ""; etat.modifie = typeof brut.modifie === "string" ? brut.modifie : "";
       }
     } catch (e) {   // données illisibles : on les met de côté au lieu de les écraser à la première saisie
@@ -347,6 +351,43 @@
       + l("En stock", b.jours_stock === null ? "pas encore achetée" : b.jours_stock + " jours");
   }
 
+  // --- Papiers et démarches (#59) : rubrique 05 et liste à cocher de la fiche
+  const statut = () => (STAT[etat.statut] ? etat.statut : STAT[PAPIERS.statut_defaut] ? PAPIERS.statut_defaut : "particulier");
+  function sourceTxt(id) { const s = PAPIERS.sources[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>, ${dateFr(s.date)}` : ""; }
+  function demarcheHtml(d, coche) {
+    const meta = [d.delai && `Délai : ${esc(d.delai)}`, d.cout && `Coût : ${esc(d.cout)}`].filter(Boolean).join(" · ");
+    const marques = (d.en_retard ? `<span class="pp-r">Oubliée</span>` : "") + (d.verifie ? "" : `<span class="pp-nv">Non vérifié</span>`)
+      + (d.pro ? `<span class="pp-pro">Voir un pro : ${esc(d.pro)}</span>` : "")
+      + (d.collection === true ? `<span class="pp-age">30 ans et plus</span>` : d.collection === false ? `<span class="pp-age">Moins de 30 ans</span>` : "");
+    const tete = coche ? `<label class="pp-coche"><input type="checkbox" data-papier="${esc(d.id)}"${d.fait ? " checked" : ""}><b>${esc(d.titre)}</b></label>` : `<b>${esc(d.titre)}</b>`;
+    return `<li class="pp${d.fait ? " pp-fait" : ""}">${tete}<div class="pp-marques">${marques}</div><p>${esc(d.detail || d.texte)}</p>${meta ? `<p class="note">${meta}</p>` : ""}${d.source ? `<p class="pp-src">Source : ${sourceTxt(d.source)}${d.voir ? ` ; voir aussi ${sourceTxt(d.voir)}` : ""}</p>` : ""}</li>`;
+  }
+  function papiersFiche(v) {
+    const r = Gestion.papiers(v, PAPIERS, statut(), aujourdhui());
+    if (!r.total) return "";
+    const avis = (r.origine ? "" : `<p class="note">Pays d'achat « ${esc(v.pays || "non renseigné")} » non reconnu : toutes les démarches s'affichent. Choisis le pays plus haut.</p>`)
+      + (r.collection === null ? `<p class="note">Année inconnue : les démarches « 30 ans et plus » et « moins de 30 ans » s'affichent toutes. Renseigne l'année plus haut.</p>` : "");
+    const groupes = r.groupes.map(g => `<details class="pp-groupe"${g.items.some(d => d.courante || d.en_retard) ? " open" : ""}><summary>${esc(g.nom)}<small>${g.items.filter(d => d.fait).length} sur ${g.items.length}</small></summary><ul class="pp-liste">${g.items.map(d => demarcheHtml(d, true)).join("")}</ul></details>`).join("");
+    return `<h3 id="papiers-fiche">Papiers et démarches<small>${r.faites} sur ${r.total} faites · ${esc(STAT[statut()])}</small></h3>${avis}
+      ${r.maintenant.length ? `<p class="pp-maintenant">${Gestion.pluriel(r.maintenant.length, "démarche")} à faire maintenant${r.maintenant.some(d => d.en_retard) ? `, dont ${Gestion.pluriel(r.maintenant.filter(d => d.en_retard).length, "oubliée")} d'une étape passée` : ""}.</p>` : ""}
+      ${groupes}<p class="note">Pas un conseil juridique : ce qui porte « Voir un pro » se règle avec lui avant d'agir. <a href="#r5" data-act="voir-papiers">Toutes les règles et leurs sources</a>.</p>`;
+  }
+  function rendrePapiers() {
+    const st = statut(), o = vuePapiers.origine;
+    const choix = (grp, k, nom, actif) => `<button type="button" class="pp-choix" data-act="pp-${grp}" data-val="${k}" aria-pressed="${actif}">${esc(nom)}</button>`;
+    const L = PAPIERS.demarches.filter(d => d.origines.includes(o) && (!d.statut || d.statut === st));
+    const etapes = Object.entries(PAPIERS.etapes).map(([e, nom]) => { const I = L.filter(d => d.etape === e);
+      return I.length ? `<div class="pp-etape"><h3>${esc(nom)}</h3><ul class="pp-liste">${I.map(d => demarcheHtml(d, false)).join("")}</ul></div>` : ""; }).join("");
+    const regles = Object.entries(PAPIERS.themes).map(([t, nom]) => { const R = PAPIERS.regles.filter(r => r.theme === t);
+      return R.length ? `<div class="pp-theme"><h4>${esc(nom)}</h4><ul class="pp-liste">${R.map(r => demarcheHtml(r, false)).join("")}</ul></div>` : ""; }).join("");
+    $("#papiers").innerHTML = `<p class="pp-avert">${esc(PAPIERS.avertissement)}</p>
+      <div class="pp-barre" role="group" aria-label="Nous achetons en tant que"><span class="eti">Nous sommes</span>${Object.entries(STAT).map(([k, n]) => choix("statut", k, n, k === st)).join("")}</div>
+      <div class="pp-barre" role="group" aria-label="Pays d'achat"><span class="eti">Achat</span>${Object.entries(ORIG).map(([k, n]) => choix("origine", k, n, k === o)).join("")}</div>
+      <div class="pp-cols">${etapes}</div>
+      <h3 class="pp-titre-regles">Les règles à connaître</h3><div class="pp-regles">${regles}</div>
+      <p class="note">Règles lues le ${dateFr(PAPIERS.maj)}. Le statut choisi vaut aussi pour la liste de chaque fiche. Une règle manque ou a changé : elle se corrige dans data/papiers.json, avec sa source.</p>`;
+  }
+
   function rendreFiche() {
     const v = trouver(ouverte), d = $("#fiche");
     if (!v) { if (d.open) d.close(); return; }
@@ -361,8 +402,11 @@
       <label>Responsable<select data-champ="responsable">${options(Gestion.ASSOCIES, v.responsable, "Personne")}</select></label>
       ${champ("Prochaine action", "action", v.action, "text", 'maxlength="200" placeholder="Appeler le vendeur"')}
       ${champ("Pour le", "echeance", v.echeance, "date")}
+      <label>Pays d'achat<select data-champ="pays">${options(Object.entries(PAYS), v.pays, "Autre ou inconnu")}</select></label>
+      ${champ("Année", "annee", v.annee || "", "number", 'min="1900" max="2100" step="1" inputmode="numeric" placeholder="1991"')}
      </div>
      <h3>Bilan</h3><dl class="bilan" id="bilan">${bilanFiche(v)}</dl>
+     ${papiersFiche(v)}
      <h3>Estimation de départ</h3>
      <div class="grille">${nb("Prix d'achat prévu (€)", "estime.achat", v.estime.achat)}${nb("Coût rendu en France, hors travaux (€)", "estime.cout", v.estime.cout)}${nb("Revente estimée (€)", "estime.revente", v.estime.revente)}${nb("Réserve de travaux (€)", "estime.travaux", v.estime.travaux)}</div>
      <h3>Dépenses réelles</h3>
@@ -391,7 +435,7 @@
 
   function ajouter(o, titre, main) {
     main = main || {};
-    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : main.url || "",
+    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : main.url || "", annee: o ? o.annee : 0,
       etape: "reperee", responsable: etat.moi, estime: o ? { achat: o.prix_eur, cout: o.cout, revente: o.revente, travaux: o.travaux } : { achat: Math.max(parseFloat(main.prix) || 0, 0) }, cree: aujourdhui(), depuis: aujourdhui() });
     etat.voitures.push(v); sauver(v); ouverte = v.id; message = ""; rendreFond(); rendreFiche();
     toast(`« ${v.titre} » ajoutée au suivi, étape Repérée.`);
@@ -409,6 +453,9 @@
     else if (act === "voir-etape") { const c = document.getElementById("etape-" + b.dataset.etape); if (c) { c.scrollIntoView({ behavior: calme() ? "auto" : "smooth", block: "center" }); c.classList.remove("eclair"); void c.offsetWidth; c.classList.add("eclair"); } }
     else if (act === "suivre-vedette") { const o = OFFRES.find(x => x.id === b.dataset.id); if (o) ajouter(o, ""); }
     else if (act === "nouvelle") ouvrirNouvelle();
+    else if (act === "pp-statut") { etat.statut = b.dataset.val; sauver(); rendrePapiers(); if (v) rendreFiche(); }
+    else if (act === "pp-origine") { vuePapiers.origine = b.dataset.val; rendrePapiers(); }
+    else if (act === "voir-papiers") { const f = $("#fiche"); if (f.open) f.close(); }
     else if (act === "defaire") { if (TOAST.defaire) TOAST.defaire(); }
     else if (act === "effacer-filtres") { vue = Object.assign(vue, { q: "", qui: "", retard: false, actives: false }); garderVue(); rendreListe(); }
     else if (act === "toutes-taches") { tachesToutes = !tachesToutes; rendreListe(); }
@@ -447,7 +494,11 @@
       erreur = false; }).catch(() => { erreur = true; message = "Ce fichier n'est pas un export Vroum lisible. Rien n'a été changé."; }).finally(() => { t.value = ""; rendreFond(); });
       return;
     }
+    if (t.dataset.papier) { const w = trouver(ouverte); if (!w) return;
+      w.papiers = Object.assign({}, w.papiers); if (t.checked) w.papiers[t.dataset.papier] = aujourdhui(); else delete w.papiers[t.dataset.papier];
+      sauver(w); rendreFiche(); return; }
     const v = trouver(ouverte), nom = t.dataset.champ; if (!v || !nom) return;
+    if (nom === "annee" || nom === "pays") { v[nom] = nom === "annee" ? Math.max(Math.round(parseFloat(t.value) || 0), 0) : t.value; sauver(v); rendreFiche(); return; }
     if (nom.startsWith("estime.")) v.estime[nom.slice(7)] = Math.max(parseFloat(t.value) || 0, 0);
     else { if (nom === "etape" && v.etape !== t.value) v.depuis = aujourdhui(); v[nom] = t.value; }
     sauver(v); rendreFond(); $("#bilan").innerHTML = bilanFiche(v);
@@ -493,6 +544,7 @@
   $("#nouvelle").addEventListener("close", () => document.body.appendChild(TOAST));
   rendreVedettes();
   rendreFond();
+  rendrePapiers();
   // Lien « Suivre » de la page À appeler : gestion.html#suivre=<id de l'annonce> ouvre sa fiche (ajoutée si elle n'est pas suivie).
   function suivreDepuisLien() {
   const lienSuivre = decodeURIComponent((location.hash.match(/^#suivre=(.+)$/) || [])[1] || "");

@@ -1,0 +1,893 @@
+{
+ "maj": "2026-12-11",
+ "avertissement": "Rappel des règles lues sur les sites officiels, pas un conseil juridique. Ce qui porte « voir un pro » se règle avec un expert-comptable, un transitaire en douane ou un avocat avant d'agir. « Non vérifié » veut dire qu'aucune source officielle n'a pu être lue : ne pas s'en servir pour décider.",
+ "pays_ue": [
+  "AT",
+  "BE",
+  "BG",
+  "CY",
+  "CZ",
+  "DE",
+  "DK",
+  "EE",
+  "ES",
+  "FI",
+  "GR",
+  "HR",
+  "HU",
+  "IE",
+  "IT",
+  "LT",
+  "LU",
+  "LV",
+  "MT",
+  "NL",
+  "PL",
+  "PT",
+  "RO",
+  "SE",
+  "SI",
+  "SK"
+ ],
+ "sources": {
+  "sp-occasion": {
+   "titre": "Immatriculer un véhicule d'occasion (F1050)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1050",
+   "date": "2026-02-06"
+  },
+  "sp-etranger": {
+   "titre": "Immatriculer un véhicule acheté à l'étranger (F20992)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20992",
+   "date": "2026-09-30"
+  },
+  "sp-vendre": {
+   "titre": "Vendre ou donner son véhicule (F1707)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1707",
+   "date": "2026-10-13"
+  },
+  "sp-ct-vente": {
+   "titre": "Vendre un véhicule d'occasion sans contrôle technique ? (F16540)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16540",
+   "date": "2026-10-30"
+  },
+  "sp-collection": {
+   "titre": "Certificat d'immatriculation véhicule de collection (F1925)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1925",
+   "date": "2026-06-19"
+  },
+  "sp-vices": {
+   "titre": "Garantie légale des vices cachés (F11007)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11007",
+   "date": "2025-11-25"
+  },
+  "sp-conformite": {
+   "titre": "Garantie légale de conformité (F11094)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11094",
+   "date": "2026-08-17"
+  },
+  "sp-retractation": {
+   "titre": "Achat à distance : droit de rétractation (F10485)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10485",
+   "date": "2026-01-01"
+  },
+  "sp-wgarage": {
+   "titre": "Certificat W garage (F22637)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F22637",
+   "date": "2026-01-01"
+  },
+  "sp-critair": {
+   "titre": "Vignette Crit'Air (F33371)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33371",
+   "date": "2026-12-04"
+  },
+  "ent-occasion": {
+   "titre": "Vente de biens d'occasion par des professionnels (F39552)",
+   "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F39552",
+   "date": "2026-04-24"
+  },
+  "ent-siv": {
+   "titre": "Habilitation des professionnels de l'automobile au SIV (F22675)",
+   "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F22675",
+   "date": "2026-10-07"
+  },
+  "cerfa-13751": {
+   "titre": "Déclaration d'achat d'un véhicule d'occasion, cerfa 13751 (code de la route R322-4)",
+   "url": "https://www.formulaires.service-public.gouv.fr/gf/showFormulaireSignaletiqueConsulter.do?numCerfa=13751",
+   "date": "2026-12-11"
+  },
+  "douane-vehicule": {
+   "titre": "Douane : achat d'un véhicule à l'étranger (page non datée, lue le 11/12/2026)",
+   "url": "https://www.douane.gouv.fr/fiche/achat-dun-vehicule-letranger-ou-dans-un-dom-com",
+   "date": "2026-12-11"
+  },
+  "douane-origine": {
+   "titre": "Douane : accord UE-Royaume-Uni, produit originaire (lue le 11/12/2026)",
+   "url": "https://www.douane.gouv.fr/fiche/beneficier-de-laccord-ue-royaume-uni-la-notion-de-produit-originaire",
+   "date": "2026-12-11"
+  },
+  "bofip-collection": {
+   "titre": "BOFiP BOI-TVA-SECT-90-40 : objets de collection, TVA 5,5 %",
+   "url": "https://bofip.impots.gouv.fr/bofip/1285-PGP.html/identifiant=BOI-TVA-SECT-90-40-20250514",
+   "date": "2025-05-14"
+  },
+  "bofip-marge": {
+   "titre": "BOFiP BOI-TVA-SECT-90-20-20 : TVA sur la marge des biens d'occasion",
+   "url": "https://bofip.impots.gouv.fr/doctrine/BOI-TVA-SECT-90-20-20",
+   "date": "2025-05-14"
+  },
+  "bofip-especes": {
+   "titre": "BOFiP BOI-CF-CPF-30-30 : paiement en espèces (lu le 10/12/2026)",
+   "url": "https://bofip.impots.gouv.fr/doctrine/BOI-CF-CPF-30-30",
+   "date": "2026-12-10"
+  },
+  "impots-ventes": {
+   "titre": "impots.gouv : déclarer les revenus de la vente de ses biens (fiche des revenus 2025, lue le 11/12/2026)",
+   "url": "https://www.impots.gouv.fr/sites/default/files/media/1_metier/1_particulier/EV/1_declarer/141_autres_revenus/eco-collabo-fiscal-vente-biens.pdf",
+   "date": "2026-12-11"
+  },
+  "eco-micro": {
+   "titre": "economie.gouv : seuils de la micro-entreprise",
+   "url": "https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprise-que-se-passe-t-il-quand-le-seuil-de-chiffre-daffaires-est-depasse",
+   "date": "2026-02-25"
+  },
+  "eco-zfe": {
+   "titre": "Ministère de l'Écologie : zones à faibles émissions (mise à jour du 08/12/2026)",
+   "url": "https://www.ecologie.gouv.fr/politiques-publiques/zones-faibles-emissions-zfe",
+   "date": "2026-12-08"
+  },
+  "ffve": {
+   "titre": "FFVE : ce qui change au 1er octobre (attestation 90 € pour un véhicule importé)",
+   "url": "https://www.ffve.org/actualite/ce-qui-change-au-1er-octobre/",
+   "date": "2026-09-08"
+  },
+  "sp-malus": {
+   "titre": "Malus au poids et malus CO2 (F35950)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35950",
+   "date": "2026-03-01"
+  }
+ },
+ "etapes": {
+  "vue": "Avant d'acheter",
+  "achetee": "Le jour de l'achat",
+  "transport": "Rapatriement",
+  "papiers": "Carte grise française",
+  "travaux": "Remise en état",
+  "en-vente": "Mise en vente",
+  "vendue": "Après la vente"
+ },
+ "themes": {
+  "statut": "Particulier ou marchand",
+  "import-gb": "Royaume-Uni après le Brexit",
+  "import-ue": "Espagne, Allemagne, Belgique et reste de l'UE",
+  "immatriculation": "Carte grise et contrôle technique",
+  "vente": "Vendre et garantir",
+  "tva": "Impôts et TVA",
+  "circulation": "Circuler"
+ },
+ "demarches": [
+  {
+   "id": "csa-avant",
+   "etape": "vue",
+   "theme": "vente",
+   "origines": [
+    "FR"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Demander le certificat de situation administrative (non-gage)",
+   "detail": "Le vendeur doit le remettre ; il a moins de 15 jours et dit si la voiture est gagée ou frappée d'opposition. Il se télécharge sur HistoVec.",
+   "delai": "moins de 15 jours au jour de la vente",
+   "cout": "gratuit",
+   "source": "sp-vendre",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "ct-avant",
+   "etape": "vue",
+   "theme": "immatriculation",
+   "origines": [
+    "FR"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Exiger un contrôle technique de moins de 6 mois",
+   "detail": "Un particulier qui vend une voiture de plus de 4 ans doit remettre un contrôle de moins de 6 mois au dépôt de la carte grise. Contre-visite : 2 mois au plus. Une voiture non roulante ne peut être vendue qu'à un professionnel.",
+   "delai": "moins de 6 mois au dépôt de la carte grise",
+   "cout": "à la charge du vendeur",
+   "source": "sp-ct-vente",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "titre-etranger",
+   "etape": "vue",
+   "theme": "immatriculation",
+   "origines": [
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Vérifier la carte grise étrangère d'origine",
+   "detail": "Il faut le certificat d'immatriculation d'origine, sans mention particulière, ou une pièce officielle de propriété ; s'il a été gardé par l'administration du pays, un document officiel qui le dit. Sans lui, pas de carte grise française.",
+   "delai": "",
+   "cout": "",
+   "source": "sp-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "conformite-avant",
+   "etape": "vue",
+   "theme": "immatriculation",
+   "origines": [
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": false,
+   "titre": "Savoir comment prouver la conformité (moins de 30 ans)",
+   "detail": "Sans certificat de conformité européen (COC, seulement pour une 1re immatriculation après 1996) ni attestation d'identification du constructeur, il faut une réception à titre isolé à la Dreal. Le délai et le coût de la Dreal ne sont pas vérifiés : à demander avant d'acheter.",
+   "delai": "",
+   "cout": "COC : prix du constructeur, non vérifié",
+   "source": "sp-etranger",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "origine-gb",
+   "etape": "vue",
+   "theme": "import-gb",
+   "origines": [
+    "GB"
+   ],
+   "statut": null,
+   "collection": false,
+   "titre": "Demander une facture et de quoi prouver l'origine",
+   "detail": "Les droits de douane tombent à 0 % seulement pour une voiture « originaire » (règles de l'accord UE-Royaume-Uni), sur demande dans la déclaration en douane. Sinon 10 % de droits, puis 20 % de TVA. Une voiture d'occasion construite ailleurs ou sans preuve paie les 10 %.",
+   "delai": "",
+   "cout": "10 % + 20 % de TVA, ou 20 % seule si origine prouvée",
+   "source": "douane-origine",
+   "verifie": true,
+   "pro": "transitaire en douane"
+  },
+  {
+   "id": "collection-avant",
+   "etape": "vue",
+   "theme": "import-gb",
+   "origines": [
+    "GB"
+   ],
+   "statut": null,
+   "collection": true,
+   "titre": "Vérifier qu'elle passe en collection (30 ans, d'origine)",
+   "detail": "Une voiture de plus de 30 ans, dans son état d'origine, d'un modèle qui n'est plus fabriqué, entre en collection : 5,5 % de TVA à l'import et pas de droits. Modifiée, elle repasse au régime normal.",
+   "delai": "",
+   "cout": "5,5 % de TVA",
+   "source": "bofip-collection",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "especes",
+   "etape": "achetee",
+   "theme": "statut",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Payer par virement au-delà de 1 000 € si un pro est dans la vente",
+   "detail": "Plafond de 1 000 € en espèces quand l'une des parties est un professionnel. Entre deux particuliers hors activité professionnelle, pas de plafond, mais un virement garde la preuve du prix (utile pour la douane et la TVA).",
+   "delai": "",
+   "cout": "",
+   "source": "bofip-especes",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "cession-achat",
+   "etape": "achetee",
+   "theme": "vente",
+   "origines": [
+    "FR"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Signer le certificat de cession et récupérer la carte grise barrée",
+   "detail": "Cerfa 15776 en 2 exemplaires ; carte grise barrée « Vendu le » ou « Cédé le » (date) et signée par l'ancien propriétaire ; le code de cession que le vendeur obtient en déclarant la vente sur l'ANTS.",
+   "delai": "",
+   "cout": "gratuit",
+   "source": "sp-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "facture-etranger",
+   "etape": "achetee",
+   "theme": "import-gb",
+   "origines": [
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Garder la facture ou un certificat de vente signé",
+   "detail": "La douane taxe le prix payé, d'après la facture ; d'un particulier, un certificat de vente signé du titulaire de la carte grise la remplace. Le service des impôts en a aussi besoin pour le quitus.",
+   "delai": "",
+   "cout": "",
+   "source": "douane-vehicule",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "registre-achat",
+   "etape": "achetee",
+   "theme": "statut",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Inscrire l'achat au registre de police",
+   "detail": "Tout revendeur de biens d'occasion tient ce registre (papier coté par le commissariat ou la mairie, ou dématérialisé) : description et provenance de la voiture, identité du vendeur, prix et mode de paiement. Avant de commencer : déclaration en préfecture (cerfa 11733). Sans registre : 6 mois de prison et 30 000 € d'amende.",
+   "delai": "le jour de l'achat",
+   "cout": "",
+   "source": "ent-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "declaration-achat",
+   "etape": "achetee",
+   "theme": "statut",
+   "origines": [
+    "FR"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Déclarer l'achat (cerfa 13751)",
+   "detail": "Formulaire de déclaration d'achat d'un véhicule d'occasion, prévu pour les professionnels (code de la route R322-4). Ce qu'il change pour nous (carte grise à notre nom ou non) n'a pas été lu sur une source officielle.",
+   "delai": "",
+   "cout": "",
+   "source": "cerfa-13751",
+   "verifie": true,
+   "pro": "expert-comptable ou professionnel habilité SIV"
+  },
+  {
+   "id": "assurance",
+   "etape": "transport",
+   "theme": "circulation",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Assurer la voiture avant de rouler",
+   "detail": "La responsabilité civile est obligatoire pour tout véhicule qui roule. En venant d'un pays hors de l'Espace économique européen (Royaume-Uni), une « assurance frontière » de 30 ou 90 jours se prend dans un bureau de douane.",
+   "delai": "avant le premier trajet",
+   "cout": "",
+   "source": "douane-vehicule",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "plaques-retour",
+   "etape": "transport",
+   "theme": "circulation",
+   "origines": [
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Choisir comment la ramener : plateau, ou plaques du pays de départ",
+   "detail": "Pour dédouaner, les plaques étrangères doivent être valides ; des plaques françaises recopiées ne comptent pas. Les plaques d'export ou de transit d'Espagne, d'Allemagne ou de Belgique suivent les règles de ces pays : non vérifié ici, à demander au vendeur ou au transporteur.",
+   "delai": "",
+   "cout": "voir docs/logistique",
+   "source": "douane-vehicule",
+   "verifie": false,
+   "pro": "transporteur"
+  },
+  {
+   "id": "w-garage",
+   "etape": "transport",
+   "theme": "circulation",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "W garage : seulement pour un professionnel, et seulement en France",
+   "detail": "Réservé aux vendeurs, réparateurs, importateurs, carrossiers, transporteurs et constructeurs. Plaques roses amovibles pour essais, trajets vers l'atelier, le contrôle technique ou la revente. Interdit à l'étranger : il ne sert pas à rapatrier depuis le pays d'achat. Demande sur l'ANTS (cerfa 13752), renouvelé chaque année.",
+   "delai": "valable l'année civile",
+   "cout": "13,76 €",
+   "source": "sp-wgarage",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "douane-gb",
+   "etape": "transport",
+   "theme": "import-gb",
+   "origines": [
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Dédouaner et récupérer le certificat 846 A",
+   "detail": "Au bureau de douane (ou par un transitaire) : carte grise, facture ou certificat de vente, preuve d'origine s'il y en a une. La base est le prix hors taxes plus le transport. Paiement en euros ; chèque de banque au-delà de 1 524,49 €. La douane remet le 846 A, exigé pour la carte grise.",
+   "delai": "avant l'immatriculation",
+   "cout": "droits et TVA (voir docs/baremes-import.md)",
+   "source": "douane-vehicule",
+   "verifie": true,
+   "pro": "transitaire en douane si besoin"
+  },
+  {
+   "id": "quitus",
+   "etape": "transport",
+   "theme": "import-ue",
+   "origines": [
+    "UE"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Demander le quitus fiscal",
+   "detail": "Pour une voiture achetée dans un pays de l'UE, au service des impôts de son domicile. Un professionnel installé dans les départements 06, 44, 57, 59, 62, 67, 69 ou 75 le demande en ligne sur l'ANTS. Pas de douane depuis l'UE.",
+   "delai": "avant l'immatriculation",
+   "cout": "gratuit",
+   "source": "sp-etranger",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "conformite",
+   "etape": "papiers",
+   "theme": "immatriculation",
+   "origines": [
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": false,
+   "titre": "Fournir le COC, l'attestation d'identification ou la réception à titre isolé",
+   "detail": "Le certificat de conformité vient du constructeur ; à défaut, attestation d'identification du constructeur ou de la Dreal ; sinon procès-verbal de réception à titre isolé (RTI) à la Dreal (Drieat en Île-de-France). Depuis l'UE avec une carte grise harmonisée : attestation de vérification des données techniques de la Dreal.",
+   "delai": "",
+   "cout": "non vérifié",
+   "source": "sp-etranger",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "ffve",
+   "etape": "papiers",
+   "theme": "immatriculation",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": true,
+   "titre": "Demander l'attestation FFVE (carte grise collection)",
+   "detail": "Pour une carte grise de collection : 30 ans au moins, pas de modification. Attestation du constructeur ou de la FFVE ; contrôle technique ensuite tous les 5 ans. Le passage en collection n'est pas obligatoire.",
+   "delai": "",
+   "cout": "90 € pour un véhicule importé",
+   "source": "sp-collection",
+   "verifie": true,
+   "pro": null,
+   "voir": "ffve"
+  },
+  {
+   "id": "ct-import",
+   "etape": "papiers",
+   "theme": "immatriculation",
+   "origines": [
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Passer un contrôle technique fait en France ou dans l'UE",
+   "detail": "Moins de 6 mois au dépôt de la demande (voiture de plus de 4 ans). Pour une voiture du Royaume-Uni, le contrôle britannique (MOT) ne compte pas : contrôle à refaire en France.",
+   "delai": "moins de 6 mois au dépôt",
+   "cout": "prix du centre, non vérifié",
+   "source": "sp-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "carte-grise",
+   "etape": "papiers",
+   "theme": "immatriculation",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Demander la carte grise sur l'ANTS (ou chez un pro habilité)",
+   "detail": "Pièces : carte grise d'origine ou preuve de propriété, cession, contrôle technique, assurance, permis, identité, domicile ; plus le 846 A (Royaume-Uni) ou le quitus (UE), et la conformité ou l'attestation FFVE. Le certificat provisoire (CPI) permet de rouler 1 mois, en France seulement.",
+   "delai": "1 mois après l'achat",
+   "cout": "chevaux fiscaux × tarif régional, moitié prix à 10 ans, + 13,76 €",
+   "source": "sp-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "critair",
+   "etape": "papiers",
+   "theme": "circulation",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Regarder la vignette Crit'Air et les ZFE",
+   "detail": "Une voiture d'avant 1997 n'a pas de vignette (« non classée ») et peut être interdite dans certaines zones à faibles émissions. Les ZFE restent en vigueur : leur suppression votée au printemps 2026 a été annulée par le Conseil constitutionnel le 21/05/2026. Pour une voiture de collection, la règle dépend de chaque ville.",
+   "delai": "",
+   "cout": "",
+   "source": "eco-zfe",
+   "verifie": true,
+   "pro": null,
+   "voir": "sp-critair"
+  },
+  {
+   "id": "justificatifs",
+   "etape": "travaux",
+   "theme": "tva",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Garder la preuve d'achat et les factures de travaux",
+   "detail": "Sous le régime de la marge, sans justificatif d'achat la TVA porte sur tout le prix de vente. Les factures prouvent aussi l'état de la voiture en cas de litige.",
+   "delai": "",
+   "cout": "",
+   "source": "bofip-marge",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "ct-vente",
+   "etape": "en-vente",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Faire un contrôle technique de moins de 6 mois pour l'acheteur",
+   "detail": "À remettre à un acheteur particulier (voiture de plus de 4 ans). Avec contre-visite : vendre dans les 2 mois ou réparer. Défaillance critique : réparer avant de vendre à un particulier.",
+   "delai": "moins de 6 mois au dépôt de sa carte grise",
+   "cout": "",
+   "source": "sp-ct-vente",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "csa-vente",
+   "etape": "en-vente",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Préparer le certificat de situation administrative",
+   "detail": "À remettre à l'acheteur, moins de 15 jours. Il se télécharge sur HistoVec ou sur l'ANTS au moment de la déclaration de cession.",
+   "delai": "moins de 15 jours",
+   "cout": "gratuit",
+   "source": "sp-vendre",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "infos-pro",
+   "etape": "en-vente",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Écrire les informations obligatoires et « bien d'occasion »",
+   "detail": "Un professionnel remet par écrit marque, type, version, mois et année de 1re mise en circulation, kilométrage (ou celui du compteur s'il est inconnu), et indique les garanties légales.",
+   "delai": "",
+   "cout": "",
+   "source": "ent-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "defauts-ecrits",
+   "etape": "en-vente",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Écrire les défauts connus dans l'annonce et le contrat",
+   "detail": "Même un particulier répond des vices cachés : l'acheteur a 2 ans après la découverte du défaut, dans la limite de 20 ans après la vente. Un défaut annoncé n'est plus caché.",
+   "delai": "",
+   "cout": "",
+   "source": "sp-vices",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "retractation",
+   "etape": "en-vente",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Vente à distance : 14 jours de rétractation",
+   "detail": "Un professionnel qui vend à distance (internet, téléphone) à un particulier lui doit 14 jours pour changer d'avis. La fiche ne cite pas d'exception pour les voitures.",
+   "delai": "14 jours",
+   "cout": "",
+   "source": "sp-retractation",
+   "verifie": true,
+   "pro": "avocat pour le contrat"
+  },
+  {
+   "id": "cession-vente",
+   "etape": "vendue",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": null,
+   "collection": null,
+   "titre": "Déclarer la cession sur l'ANTS dans les 15 jours",
+   "detail": "Cerfa 15776 en 2 exemplaires, carte grise barrée « Vendu le » et signée, déclaration de cession sur l'ANTS, puis donner le code de cession à l'acheteur (valable 15 jours).",
+   "delai": "15 jours après la signature",
+   "cout": "gratuit",
+   "source": "sp-vendre",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "garantie-particulier",
+   "etape": "vendue",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "particulier",
+   "collection": null,
+   "titre": "Garder le dossier : vices cachés jusqu'à 2 ans après leur découverte",
+   "detail": "La garantie de conformité ne s'applique pas à un vendeur particulier ; les vices cachés, si. Garder annonce, contrat, contrôle technique et factures.",
+   "delai": "2 ans après la découverte, 20 ans au plus",
+   "cout": "",
+   "source": "sp-vices",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "garantie-pro",
+   "etape": "vendue",
+   "theme": "vente",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Garantie de conformité 2 ans, défaut présumé 1 an",
+   "detail": "Vendeur professionnel : garantie légale de conformité de 2 ans ; pour un bien d'occasion, un défaut qui apparaît dans l'année est présumé exister à la vente. S'y ajoutent les vices cachés.",
+   "delai": "2 ans",
+   "cout": "",
+   "source": "sp-conformite",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "registre-vente",
+   "etape": "vendue",
+   "theme": "statut",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Noter la revente au registre de police et le garder 5 ans",
+   "detail": "Le registre papier se garde 5 ans après sa clôture. Il est présenté à tout contrôle (police, gendarmerie, douane, impôts).",
+   "delai": "5 ans",
+   "cout": "",
+   "source": "ent-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "tva-marge",
+   "etape": "vendue",
+   "theme": "tva",
+   "origines": [
+    "FR",
+    "UE"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "TVA sur la marge, voiture par voiture",
+   "detail": "TVA sur (prix de vente − prix d'achat) pour une voiture achetée à un particulier ; une perte ne se déduit pas du gain d'une autre voiture.",
+   "delai": "",
+   "cout": "20 % de la marge TTC",
+   "source": "bofip-marge",
+   "verifie": true,
+   "pro": "expert-comptable"
+  },
+  {
+   "id": "tva-gb",
+   "etape": "vendue",
+   "theme": "tva",
+   "origines": [
+    "GB"
+   ],
+   "statut": "societe",
+   "collection": null,
+   "titre": "Voiture du Royaume-Uni : TVA sur tout le prix de vente",
+   "detail": "Une voiture importée de hors UE est exclue du régime de la marge : TVA sur tout le prix (5,5 % en collection), la TVA payée à l'import se déduit.",
+   "delai": "",
+   "cout": "",
+   "source": "bofip-marge",
+   "verifie": true,
+   "pro": "expert-comptable"
+  },
+  {
+   "id": "impot-particulier",
+   "etape": "vendue",
+   "theme": "tva",
+   "origines": [
+    "FR",
+    "UE",
+    "GB"
+   ],
+   "statut": "particulier",
+   "collection": null,
+   "titre": "Acheter pour revendre se déclare",
+   "detail": "Revendre sa propre voiture n'est pas imposable (les automobiles sont exonérées). Acheter des voitures pour les revendre est une activité imposable : recettes à déclarer, cotisations sociales, inscription comme entreprise.",
+   "delai": "à la déclaration de revenus",
+   "cout": "",
+   "source": "impots-ventes",
+   "verifie": true,
+   "pro": "expert-comptable"
+  }
+ ],
+ "regles": [
+  {
+   "id": "habituel",
+   "theme": "statut",
+   "titre": "À partir de combien de voitures devient-on marchand ?",
+   "texte": "Aucun nombre officiel n'a été trouvé. Le fisc regarde l'intention : une voiture achetée pour être revendue est une activité commerciale dès la première, même à côté d'un emploi. Plusieurs achats-reventes par an exposent à une requalification (impôt, cotisations, TVA).",
+   "source": "impots-ventes",
+   "verifie": false,
+   "pro": "expert-comptable"
+  },
+  {
+   "id": "micro",
+   "theme": "statut",
+   "titre": "Micro-entreprise",
+   "texte": "Vente de marchandises : 203 100 € de chiffre d'affaires par an au plus. Franchise de TVA jusqu'à 85 000 € (93 500 € majoré).",
+   "source": "eco-micro",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "declaration-prefecture",
+   "theme": "statut",
+   "titre": "Déclaration avant de commencer",
+   "texte": "Revendre des biens d'occasion oblige à s'inscrire au registre des revendeurs d'objets mobiliers (cerfa 11733, préfecture ou commissariat ; en ligne à Paris) et à tenir le registre de police.",
+   "source": "ent-occasion",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "habilitation-siv",
+   "theme": "statut",
+   "titre": "Faire les cartes grises soi-même (habilitation SIV)",
+   "texte": "Réservée aux professionnels de l'automobile : 3 ans d'existence pour une convention d'entreprise, ou 1 an et 200 immatriculations avec un local dédié pour une convention d'établissement, casier judiciaire vierge (bulletin n° 2). Pas pour nous au début.",
+   "source": "ent-siv",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "gb-origine",
+   "theme": "import-gb",
+   "titre": "0 % de droits : pas automatique",
+   "texte": "L'accord UE-Royaume-Uni exonère de droits les produits originaires, sur demande dans la déclaration. Pour une voiture d'occasion, prouver son origine est rarement simple : compter 10 % tant qu'un transitaire n'a pas confirmé le contraire.",
+   "source": "douane-origine",
+   "verifie": true,
+   "pro": "transitaire en douane"
+  },
+  {
+   "id": "gb-collection",
+   "theme": "import-gb",
+   "titre": "Collection : 5,5 % sans droits",
+   "texte": "Plus de 30 ans, état d'origine, modèle plus fabriqué : TVA à 5,5 % et pas de droits. Sinon 10 % de droits puis 20 % de TVA sur prix + transport + droits.",
+   "source": "bofip-collection",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "ue-sans-douane",
+   "theme": "import-ue",
+   "titre": "Pas de douane, un quitus fiscal",
+   "texte": "Depuis un pays de l'UE (Espagne, Allemagne, Belgique…), pas de droits ni de 846 A : le quitus fiscal du service des impôts suffit côté fisc, plus la conformité et le contrôle technique.",
+   "source": "sp-etranger",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "ue-pro-tva",
+   "theme": "import-ue",
+   "titre": "Acheter à un professionnel de l'UE",
+   "texte": "Si le vendeur espagnol, allemand ou belge est un professionnel, la TVA dépend de son régime (marge ou facture hors taxes à une société). Non vérifié ici.",
+   "source": null,
+   "verifie": false,
+   "pro": "expert-comptable"
+  },
+  {
+   "id": "malus",
+   "theme": "immatriculation",
+   "titre": "Pas de malus pour nos voitures",
+   "texte": "Malus CO2 et malus au poids nuls pour une première immatriculation avant le 01/01/2015.",
+   "source": "sp-malus",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "conformite-gratuite",
+   "theme": "vente",
+   "titre": "Particulier ou pro : pas les mêmes garanties",
+   "texte": "Vendeur particulier : vices cachés seulement. Vendeur professionnel : garantie de conformité 2 ans (défaut présumé 1 an en occasion) et vices cachés. Passer en société change donc ce qu'on doit à l'acheteur.",
+   "source": "sp-conformite",
+   "verifie": true,
+   "pro": null
+  },
+  {
+   "id": "blanchiment",
+   "theme": "statut",
+   "titre": "Lutte contre le blanchiment, données des vendeurs",
+   "texte": "Obligations d'un négociant contre le blanchiment et règles sur un fichier de vendeurs (RGPD) : non vérifiées.",
+   "source": null,
+   "verifie": false,
+   "pro": "expert-comptable ou avocat"
+  }
+ ]
+}

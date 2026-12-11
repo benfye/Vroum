@@ -217,6 +217,47 @@ const tests = {
     assert.strictEqual(G.mouvement([v1, v2], "2026-03-31", 7).depense, 300);
     assert.deepStrictEqual(G.mouvement([], "2026-03-31"), { jours: 30, suivies: 0, depense: 0, ventes: 0, benefice: 0 });
   },
+  origine_des_regles() {   // assistant papiers (#59)
+    const P = require("../data/papiers.json");
+    assert.strictEqual(G.origine("FR", P), "FR"); assert.strictEqual(G.origine("gb", P), "GB");
+    assert.strictEqual(G.origine("ES", P), "UE"); assert.strictEqual(G.origine("DE", P), "UE"); assert.strictEqual(G.origine("BE", P), "UE");
+    assert.strictEqual(G.origine("autre", P), null); assert.strictEqual(G.origine("", P), null);
+  },
+  papiers_d_une_voiture_anglaise_en_transport() {
+    const P = require("../data/papiers.json");
+    const v = voiture({ pays: "GB", etape: "transport", annee: 1999, papiers: { "titre-etranger": "2026-12-01" } });
+    const r = G.papiers(v, P, "particulier", "2026-12-11");
+    const ids = r.groupes.flatMap(g => g.items.map(d => d.id));
+    assert.strictEqual(r.origine, "GB"); assert.strictEqual(r.collection, false);   // 27 ans : pas collection
+    assert.ok(ids.includes("douane-gb") && ids.includes("ct-import") && ids.includes("conformite"));
+    assert.ok(!ids.includes("quitus") && !ids.includes("csa-avant"));                   // pas d'UE ni d'achat en France
+    assert.ok(!ids.includes("ffve") && !ids.includes("registre-achat"));                // ni collection, ni règles de société
+    assert.strictEqual(r.faites, 1);
+    const m = r.maintenant.map(d => d.id);
+    assert.ok(m.includes("douane-gb") && m.includes("origine-gb"));                     // étape en cours, et oubli d'avant
+    assert.ok(!m.includes("titre-etranger") && !m.includes("carte-grise"));             // déjà faite, et pas encore le moment
+    assert.ok(r.groupes.find(g => g.etape === "vue").items.find(d => d.id === "origine-gb").en_retard);
+  },
+  papiers_collection_societe_et_annee_inconnue() {
+    const P = require("../data/papiers.json");
+    const ids = r => r.groupes.flatMap(g => g.items.map(d => d.id));
+    const c = G.papiers(voiture({ pays: "ES", etape: "reperee", annee: 1990 }), P, "societe", "2026-12-11");
+    assert.strictEqual(c.collection, true);
+    assert.ok(ids(c).includes("ffve") && ids(c).includes("quitus") && ids(c).includes("registre-achat") && !ids(c).includes("conformite"));
+    assert.ok(c.maintenant.every(d => d.etape === "vue"));                               // repérée compte comme « avant d'acheter »
+    const inc = G.papiers(voiture({ pays: "GB", etape: "papiers" }), P, "particulier", "2026-12-11");
+    assert.strictEqual(inc.collection, null);
+    const f = inc.groupes.flatMap(g => g.items).find(d => d.id === "ffve");
+    assert.ok(f && f.selon_age && ids(inc).includes("conformite"));                     // âge inconnu : les deux cas, marqués
+    assert.strictEqual(G.papiers(voiture({ pays: "HU", etape: "abandonnee" }), P, "particulier", "2026-12-11").maintenant.length, 0);
+    assert.strictEqual(G.papiers(null, P, "particulier", "2026-12-11").total, 0);
+  },
+  papiers_garde_a_l_import() {
+    const v = G.nettoyer(voiture({ annee: "1991", papiers: { "csa-avant": "2026-12-01", "<script>": "x", "quitus": "pas une date" } }));
+    assert.strictEqual(v.annee, 0);                                                      // texte : rejeté
+    assert.deepStrictEqual(v.papiers, { "csa-avant": "2026-12-01", "quitus": "2000-01-01" });
+    assert.strictEqual(G.nettoyer(voiture({ annee: 1991 })).annee, 1991);
+  },
 };
 let rates = 0;
 for (const [nom, f] of Object.entries(tests)) { try { f(); } catch (e) { rates++; console.error("ÉCHEC " + nom + " : " + e.message); } }

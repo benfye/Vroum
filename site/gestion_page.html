@@ -108,6 +108,32 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .danger .lien{color:var(--bad);font-weight:400;min-height:44px}
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
 __THEME__
+/* Papiers et démarches (#59) : rubrique 05 et liste à cocher dans la fiche. */
+.pp-avert{border-left:4px solid var(--jaune);padding:8px 12px;background:var(--carte);margin:0 0 6px;max-width:75ch}
+.pp-barre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.pp-barre .eti{align-self:center;margin-right:4px;color:var(--gris);font-size:12px;text-transform:uppercase}
+.pp-choix{font:inherit;font-weight:700;border:1px solid var(--trait);background:var(--carte);color:var(--encre);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.pp-choix[aria-pressed=true]{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.pp-cols,.pp-regles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 32px;margin-top:14px}
+.pp-etape h3,.pp-theme h4{border-top:3px solid var(--rouge-mag);padding-top:8px;margin:14px 0 2px;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.pp-theme h4{border-top-color:var(--encre)}
+.pp-liste{list-style:none;margin:0;padding:0}
+.pp{border-bottom:1px solid var(--trait);padding:10px 0}
+.pp p{margin:4px 0;line-height:1.45}
+.pp-marques:empty{display:none}
+.pp-marques span{display:inline-block;font:600 11px/1.7 var(--mono);text-transform:uppercase;padding:0 6px;margin:4px 6px 0 0;border:1px solid currentColor}
+.pp-nv{color:var(--warn)}.pp-pro{color:light-dark(#1b3fa8,#9db1ff)}.pp-age{color:var(--gris)}.pp-r{color:var(--bad)}
+.pp-src{font-size:13px;color:var(--gris)}.pp-src a{color:inherit}
+.pp-fait>.pp-coche b{text-decoration:line-through;color:var(--gris)}
+.pp-coche,#fiche .pp-coche{display:flex;flex-direction:row;gap:10px;align-items:flex-start;cursor:pointer;min-height:32px;margin:0;color:var(--encre);font-size:16px}
+.pp-coche input,#fiche .pp-coche input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:1px 0 0;accent-color:var(--rouge-mag)}
+.pp>p:not(.pp-src):not(.note){font-size:15px}
+.pp-coche~*{margin-left:32px}
+.pp-groupe{border-top:1px solid var(--trait)}
+.pp-groupe summary{cursor:pointer;padding:10px 0;font-weight:800;min-height:44px;box-sizing:border-box}
+.pp-groupe summary small,h3 small{font:500 12px var(--mono);color:var(--gris);margin-left:6px}
+.pp-maintenant{font-weight:800;color:var(--rouge-mag)}
+.pp-titre-regles{margin-top:36px}
 /* Praticité (#114) : recherche et filtres, tâches faites en un geste, retour visuel, raccourcis, téléphone. */
 kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;margin-left:6px;opacity:.7;font-style:normal}
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
@@ -163,7 +189,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
   <p class="sub redite">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p></div>
  <div class="mag-bandes" aria-hidden="true"></div>
  <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
- <nav class="sommaire" aria-label="Rubriques de la page"><a href="#r1"><span>01</span>L'essentiel</a><a href="#r2"><span>02</span>Nos voitures<em id="badge-retard" hidden></em></a><a href="#r3"><span>03</span>Comptes</a><a href="#r4"><span>04</span>Sauvegarde</a></nav>
+ <nav class="sommaire" aria-label="Rubriques de la page"><a href="#r1"><span>01</span>L'essentiel</a><a href="#r2"><span>02</span>Nos voitures<em id="badge-retard" hidden></em></a><a href="#r3"><span>03</span>Comptes</a><a href="#r4"><span>04</span>Sauvegarde</a><a href="#r5"><span>05</span>Papiers</a></nav>
  <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
@@ -220,6 +246,10 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
 </div>
 <p class="note">Exporte le fichier pour le sauvegarder ou le passer à ton associé ; il l'importe de son côté. Les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
 </section>
+<section aria-labelledby="r5">
+<div class="rubrique"><span class="num">05</span><h2><span id="r5">Papiers</span></h2><p>Ce que la loi demande à chaque étape, de l'annonce à la cession, selon le pays d'achat et notre statut. Chaque règle renvoie à sa source officielle et à sa date.</p></div>
+<div id="papiers"></div>
+</section>
 </main>
 </div>
 <button class="fab" data-act="nouvelle" aria-label="Suivre une voiture">+</button>
@@ -243,6 +273,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
 <script>
 const OFFRES = __OFFRES__;
 const ACCUEIL = __ACCUEIL__;
+const PAPIERS = __PAPIERS__;
 __LOGIQUE__
 __UI__
 __RELIEF__
