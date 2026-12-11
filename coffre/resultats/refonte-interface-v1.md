@@ -5,3 +5,5 @@
 - Mesures : 0 erreur JS, pas de débordement à 375 px (scrollWidth = 375), 31 fiches, 5 demandes 2026.
 - Acheteurs : même pays que l'acheteur → écart sur le prix sur place, sinon sur le coût rendu en France.
 - Note : provisoire (pas encore de verdict de jérém).
+- Verdict de jérém : 7/10. Écarts : onglet Acheteurs confus (« qui veut quoi »), manque de couleur et de caractère.
+- V2 (#84) : chaque demande en deux colonnes « Il cherche » (fond jaune) → « Tu as » (photo recadrée de la voiture la plus proche, prix chez lui, liens) ; look magazine auto 90 (bandeau rouge, bandes rouge-jaune-bleu, titres italiques sur fond rouge, pastilles étoilées, ombres dures).
