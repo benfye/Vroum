@@ -1,5 +1,5 @@
 # journal.md
-Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source (PR ou fichier). Ne pas ajouter de nouveau titre `##` : `tests/test_doc.py` le refuse. « Verdict humain » : celui de fye s'il en donne un ; sinon la note du sous-agent Fable expert (voir Calibrage).
+Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source (PR ou fichier). Ne pas ajouter de nouveau titre `##` : `tests/test_doc.py` le refuse. « Verdict humain » : celui de fye s'il en donne un ; sinon la note d'un regard neuf sans contexte (voir Calibrage).
 ## Essais
 <!-- date | sujet | levier changé | notes par axe | regard neuf | verdict humain | décision -->
 2026-12-10 | V1 aperçu, 35 annonces Car & Classic (Prelude, 190) | première version | marge, risque, fiches | regard neuf : non fait (provisoire) | verdict humain : en attente | garder
@@ -52,7 +52,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | relecture de la page en ligne fondée sur un texte de la page (« Meilleures offres »), retiré par une refonte : déploiement rouge à tort (PR #57) | à la place : balise `vroum-commit` posée par le workflow et relue en ligne
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
-2026-12-10 | décision de fye : il ne note plus chaque résultat. La note de calibrage vient d'un sous-agent Fable expert du domaine, sans contexte (regard neuf) ; les décisions courantes lui sont posées aussi. Restent à fye : dépendance, compte, paiement, contact vendeur, suppression de données (`CLAUDE.md`) | source : message de fye du 10/12/2026 au soir
+2026-12-10 | décision de fye : il ne note plus chaque résultat. La note de calibrage vient d'un sous-agent Fable expert du domaine, sans contexte (regard neuf) ; les décisions courantes lui sont posées aussi. Restent à fye : dépendance, compte, paiement, contact vendeur, suppression de données (`CLAUDE.md`) | source : message de fye du 10/12/2026 au soir | retirée par fye le soir même (« Fable crame trop mes crédits ») : plus de sous-agent Fable, retour à la configuration d'avant ; le regard neuf revient au sous-agent `verificateur` du dépôt
 2026-12-10 | documentation, tour 2 : ma note 7 / 7 / 7 / 7 / 7 | note Fable 6 / 7 / 6 / 6 / 6 | écart moyen −0,8 | je me note 1 point trop haut sur ma propre doc (l'inverse de la tendance écrite dans `CLAUDE.md`) : retirer 1 point à mes notes non confirmées par un regard neuf ; à revoir après 3 notes
 2026-12-10 | onglet Acheteurs, tour 2 | mes notes 7 / 7 / 6 / 6 / 7 | juge sans contexte 6 / 6,5 / 6 / 5 / 6,5 | écart moyen +0,6 : je note trop haut ici, à l'inverse de la tendance connue | pas de correction avant 3 mesures
 ## Règles
