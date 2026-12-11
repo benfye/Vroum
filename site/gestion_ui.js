@@ -353,10 +353,10 @@
 
   // --- Papiers et démarches (#59) : rubrique 05 et liste à cocher de la fiche
   const statut = () => (STAT[etat.statut] ? etat.statut : STAT[PAPIERS.statut_defaut] ? PAPIERS.statut_defaut : "particulier");
-  function sourceTxt(id) { const s = PAPIERS.sources[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>, ${dateFr(s.date)}` : ""; }
+  function sourceTxt(id) { const s = PAPIERS.sources[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>, ${dateFr(s.date)}${s.officielle === false ? " (source non officielle)" : ""}` : ""; }
   function demarcheHtml(d, coche) {
     const meta = [d.delai && `Délai : ${esc(d.delai)}`, d.cout && `Coût : ${esc(d.cout)}`].filter(Boolean).join(" · ");
-    const marques = (d.en_retard ? `<span class="pp-r">Oubliée</span>` : "") + (d.verifie ? "" : `<span class="pp-nv">Non vérifié</span>`)
+    const marques = (d.en_retard ? `<span class="pp-r">Oubliée</span>` : "") + (d.verifie ? "" : `<span class="pp-nv">Non vérifié</span>`) + (d.conseil ? `<span class="pp-age">Conseil</span>` : "")
       + (d.pro ? `<span class="pp-pro">Voir un pro : ${esc(d.pro)}</span>` : "")
       + (d.collection === true ? `<span class="pp-age">30 ans et plus</span>` : d.collection === false ? `<span class="pp-age">Moins de 30 ans</span>` : "");
     const tete = coche ? `<label class="pp-coche"><input type="checkbox" data-papier="${esc(d.id)}"${d.fait ? " checked" : ""}><b>${esc(d.titre)}</b></label>` : `<b>${esc(d.titre)}</b>`;

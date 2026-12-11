@@ -138,12 +138,18 @@
   "ffve": {
    "titre": "FFVE : ce qui change au 1er octobre (attestation 90 € pour un véhicule importé)",
    "url": "https://www.ffve.org/actualite/ce-qui-change-au-1er-octobre/",
-   "date": "2026-09-08"
+   "date": "2026-09-08",
+   "officielle": false
   },
   "sp-malus": {
    "titre": "Malus au poids et malus CO2 (F35950)",
    "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35950",
    "date": "2026-03-01"
+  },
+  "sp-tarif-cg": {
+   "titre": "Coût du certificat d'immatriculation (F19211)",
+   "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19211",
+   "date": "2026-09-08"
   }
  },
  "etapes": {
@@ -180,7 +186,8 @@
    "cout": "gratuit",
    "source": "sp-vendre",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "ct-avant",
@@ -197,7 +204,8 @@
    "cout": "à la charge du vendeur",
    "source": "sp-ct-vente",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "titre-etranger",
@@ -215,7 +223,8 @@
    "cout": "",
    "source": "sp-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "conformite-avant",
@@ -233,7 +242,8 @@
    "cout": "COC : prix du constructeur, non vérifié",
    "source": "sp-etranger",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "origine-gb",
@@ -250,7 +260,8 @@
    "cout": "10 % + 20 % de TVA, ou 20 % seule si origine prouvée",
    "source": "douane-origine",
    "verifie": true,
-   "pro": "transitaire en douane"
+   "pro": "transitaire en douane",
+   "conseil": true
   },
   {
    "id": "collection-avant",
@@ -267,7 +278,8 @@
    "cout": "5,5 % de TVA",
    "source": "bofip-collection",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "especes",
@@ -286,7 +298,8 @@
    "cout": "",
    "source": "bofip-especes",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "cession-achat",
@@ -303,7 +316,8 @@
    "cout": "gratuit",
    "source": "sp-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "facture-etranger",
@@ -321,7 +335,8 @@
    "cout": "",
    "source": "douane-vehicule",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "registre-achat",
@@ -340,7 +355,8 @@
    "cout": "",
    "source": "ent-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "declaration-achat",
@@ -352,12 +368,13 @@
    "statut": "societe",
    "collection": null,
    "titre": "Déclarer l'achat (cerfa 13751)",
-   "detail": "Formulaire de déclaration d'achat d'un véhicule d'occasion, prévu pour les professionnels (code de la route R322-4). Ce qu'il change pour nous (carte grise à notre nom ou non) n'a pas été lu sur une source officielle.",
+   "detail": "Formulaire de déclaration d'achat d'un véhicule d'occasion, prévu pour les professionnels (code de la route R322-4). Ce qu'il change pour la carte grise : à confirmer avec un professionnel avant de s'en servir.",
    "delai": "",
    "cout": "",
    "source": "cerfa-13751",
    "verifie": true,
-   "pro": "expert-comptable ou professionnel habilité SIV"
+   "pro": "expert-comptable ou professionnel habilité SIV",
+   "conseil": false
   },
   {
    "id": "assurance",
@@ -376,7 +393,8 @@
    "cout": "",
    "source": "douane-vehicule",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "plaques-retour",
@@ -394,7 +412,8 @@
    "cout": "voir docs/logistique",
    "source": "douane-vehicule",
    "verifie": false,
-   "pro": "transporteur"
+   "pro": "transporteur",
+   "conseil": true
   },
   {
    "id": "w-garage",
@@ -413,7 +432,8 @@
    "cout": "13,76 €",
    "source": "sp-wgarage",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "douane-gb",
@@ -430,7 +450,8 @@
    "cout": "droits et TVA (voir docs/baremes-import.md)",
    "source": "douane-vehicule",
    "verifie": true,
-   "pro": "transitaire en douane si besoin"
+   "pro": "transitaire en douane si besoin",
+   "conseil": false
   },
   {
    "id": "quitus",
@@ -447,7 +468,8 @@
    "cout": "gratuit",
    "source": "sp-etranger",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "conformite",
@@ -465,7 +487,8 @@
    "cout": "non vérifié",
    "source": "sp-etranger",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "ffve",
@@ -485,7 +508,8 @@
    "source": "sp-collection",
    "verifie": true,
    "pro": null,
-   "voir": "ffve"
+   "voir": "ffve",
+   "conseil": true
   },
   {
    "id": "ct-import",
@@ -503,7 +527,8 @@
    "cout": "prix du centre, non vérifié",
    "source": "sp-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "carte-grise",
@@ -522,7 +547,9 @@
    "cout": "chevaux fiscaux × tarif régional, moitié prix à 10 ans, + 13,76 €",
    "source": "sp-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false,
+   "voir": "sp-tarif-cg"
   },
   {
    "id": "critair",
@@ -542,7 +569,8 @@
    "source": "eco-zfe",
    "verifie": true,
    "pro": null,
-   "voir": "sp-critair"
+   "voir": "sp-critair",
+   "conseil": true
   },
   {
    "id": "justificatifs",
@@ -561,7 +589,8 @@
    "cout": "",
    "source": "bofip-marge",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "ct-vente",
@@ -580,7 +609,8 @@
    "cout": "",
    "source": "sp-ct-vente",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "csa-vente",
@@ -599,7 +629,8 @@
    "cout": "gratuit",
    "source": "sp-vendre",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "infos-pro",
@@ -618,7 +649,8 @@
    "cout": "",
    "source": "ent-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "defauts-ecrits",
@@ -637,7 +669,8 @@
    "cout": "",
    "source": "sp-vices",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "retractation",
@@ -656,7 +689,8 @@
    "cout": "",
    "source": "sp-retractation",
    "verifie": true,
-   "pro": "avocat pour le contrat"
+   "pro": "avocat pour le contrat",
+   "conseil": false
   },
   {
    "id": "cession-vente",
@@ -675,7 +709,8 @@
    "cout": "gratuit",
    "source": "sp-vendre",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "garantie-particulier",
@@ -694,7 +729,8 @@
    "cout": "",
    "source": "sp-vices",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": true
   },
   {
    "id": "garantie-pro",
@@ -713,7 +749,8 @@
    "cout": "",
    "source": "sp-conformite",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "registre-vente",
@@ -732,7 +769,8 @@
    "cout": "",
    "source": "ent-occasion",
    "verifie": true,
-   "pro": null
+   "pro": null,
+   "conseil": false
   },
   {
    "id": "tva-marge",
@@ -750,7 +788,8 @@
    "cout": "20 % de la marge TTC",
    "source": "bofip-marge",
    "verifie": true,
-   "pro": "expert-comptable"
+   "pro": "expert-comptable",
+   "conseil": false
   },
   {
    "id": "tva-gb",
@@ -767,7 +806,8 @@
    "cout": "",
    "source": "bofip-marge",
    "verifie": true,
-   "pro": "expert-comptable"
+   "pro": "expert-comptable",
+   "conseil": false
   },
   {
    "id": "impot-particulier",
@@ -786,7 +826,8 @@
    "cout": "",
    "source": "impots-ventes",
    "verifie": true,
-   "pro": "expert-comptable"
+   "pro": "expert-comptable",
+   "conseil": false
   }
  ],
  "regles": [

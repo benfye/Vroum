@@ -13,7 +13,7 @@ ETAPES = ("vue", "achetee", "transport", "papiers", "travaux", "en-vente", "vend
 ORIGINES = ("FR", "UE", "GB")
 STATUTS = (None, "particulier", "societe")
 DOMAINES_OFFICIELS = ("service-public.gouv.fr", "douane.gouv.fr", "impots.gouv.fr", "economie.gouv.fr",
-                      "ecologie.gouv.fr", "legifrance.gouv.fr", "ants.gouv.fr", "ffve.org")
+                      "ecologie.gouv.fr", "legifrance.gouv.fr", "ants.gouv.fr")
 
 
 def charger(chemin=CHEMIN):
@@ -33,11 +33,15 @@ def _domaine_officiel(url):
 
 
 def controler(d):
-    """Liste des défauts du fichier (vide si tout va bien). Une règle « vérifiée » a une source officielle datée."""
+    """Liste des défauts du fichier (vide si tout va bien). Une règle « vérifiée » a une source officielle datée ;
+    une source non officielle ("officielle": false) ne sert qu'en complément (« voir »)."""
     defauts = []
     sources = d.get("sources", {})
     for k, s in sources.items():
-        if not _domaine_officiel(s.get("url")):
+        if s.get("officielle") is False:
+            if not (s.get("url") or "").startswith("https://"):
+                defauts.append(f"source {k} : adresse absente")
+        elif not _domaine_officiel(s.get("url")):
             defauts.append(f"source {k} : adresse hors des sites officiels ({s.get('url')})")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s.get("date") or ""):
             defauts.append(f"source {k} : date absente ou mal écrite")
@@ -57,6 +61,8 @@ def controler(d):
             defauts.append(f"{i} : source inconnue {e['source']}")
         if e.get("voir") is not None and e["voir"] not in sources:
             defauts.append(f"{i} : source « voir » inconnue {e['voir']}")
+        if e.get("source") in sources and sources[e["source"]].get("officielle") is False:
+            defauts.append(f"{i} : source principale non officielle (la mettre en « voir »)")
         if e.get("verifie") and not e.get("source"):
             defauts.append(f"{i} : marquée vérifiée sans source")
         if re.search(r"\b(?:bonne affaire|sans risque|garanti)\b", (e.get("detail") or e.get("texte") or "").lower()):
@@ -69,6 +75,8 @@ def controler(d):
             defauts.append(f"{i} : origines à choisir parmi {ORIGINES}")
         if e.get("statut") not in STATUTS:
             defauts.append(f"{i} : statut inconnu {e.get('statut')}")
+        if not isinstance(e.get("conseil"), bool):
+            defauts.append(f"{i} : conseil vaut true (pas une obligation) ou false")
         if e.get("collection") not in (None, True, False):
             defauts.append(f"{i} : collection vaut true, false ou null")
     return defauts

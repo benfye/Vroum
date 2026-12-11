@@ -234,9 +234,11 @@ const tests = {
     assert.ok(!ids.includes("ffve") && !ids.includes("registre-achat"));                // ni collection, ni règles de société
     assert.strictEqual(r.faites, 1);
     const m = r.maintenant.map(d => d.id);
-    assert.ok(m.includes("douane-gb") && m.includes("origine-gb"));                     // étape en cours, et oubli d'avant
+    assert.ok(m.includes("douane-gb") && m.includes("especes") && !m.includes("origine-gb"));   // étape en cours, et obligation oubliée
     assert.ok(!m.includes("titre-etranger") && !m.includes("carte-grise"));             // déjà faite, et pas encore le moment
-    assert.ok(r.groupes.find(g => g.etape === "vue").items.find(d => d.id === "origine-gb").en_retard);
+    assert.ok(r.groupes.find(g => g.etape === "vue").items.find(d => d.id === "titre-etranger").fait);
+    assert.ok(!r.groupes.find(g => g.etape === "vue").items.find(d => d.id === "origine-gb").en_retard);   // un conseil n'est pas « oublié »
+    assert.ok(r.groupes.find(g => g.etape === "achetee").items.find(d => d.id === "especes").en_retard);  // une obligation, si
   },
   papiers_collection_societe_et_annee_inconnue() {
     const P = require("../data/papiers.json");
@@ -251,6 +253,11 @@ const tests = {
     assert.ok(f && f.selon_age && ids(inc).includes("conformite"));                     // âge inconnu : les deux cas, marqués
     assert.strictEqual(G.papiers(voiture({ pays: "HU", etape: "abandonnee" }), P, "particulier", "2026-12-11").maintenant.length, 0);
     assert.strictEqual(G.papiers(null, P, "particulier", "2026-12-11").total, 0);
+  },
+  papiers_reunis_a_la_fusion() {   // une case cochée sur l'autre appareil ne se perd pas (relecture du 11/12/2026)
+    const a = G.nettoyer(voiture({ maj: "2026-12-10T00:00:00Z", papiers: { quitus: "2026-12-05", ffve: "2026-12-09" } }));
+    const b = G.nettoyer(voiture({ maj: "2026-12-11T00:00:00Z", papiers: { quitus: "2026-12-07", "ct-import": "2026-12-11" } }));
+    assert.deepStrictEqual(G.reunir(a, b).papiers, { quitus: "2026-12-05", ffve: "2026-12-09", "ct-import": "2026-12-11" });
   },
   papiers_garde_a_l_import() {
     const v = G.nettoyer(voiture({ annee: "1991", papiers: { "csa-avant": "2026-12-01", "<script>": "x", "quitus": "pas une date" } }));

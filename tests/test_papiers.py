@@ -51,8 +51,9 @@ class Donnees(unittest.TestCase):
         d["demarches"][2]["origines"] = ["US"]
         d["demarches"].append(dict(d["demarches"][3]))
         d["regles"][0]["texte"] = "Une bonne affaire."
+        d["demarches"][4]["source"] = "ffve"
         defauts = " | ".join(papiers.controler(d))
-        for attendu in ("hors des sites officiels", "étape inconnue", "vérifiée sans source", "origines", "en double", "promet"):
+        for attendu in ("hors des sites officiels", "étape inconnue", "vérifiée sans source", "origines", "en double", "promet", "non officielle"):
             self.assertIn(attendu, defauts)
 
     def test_origine(self):

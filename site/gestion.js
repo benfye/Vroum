@@ -164,7 +164,10 @@ const Gestion = (() => {
     for (const d of [...vieille.depenses, ...neuve.depenses]) if (!retires.includes(d.id)) D.set(d.id || JSON.stringify(d), d);
     const J = new Map();
     for (const j of [...vieille.journal, ...neuve.journal]) J.set(j.date + "|" + j.auteur + "|" + j.texte, j);
-    return Object.assign({}, neuve, { depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
+    // Cases des papiers : réunies (une démarche cochée par l'un reste cochée), date la plus ancienne gardée.
+    const papiers = Object.assign({}, vieille.papiers || {});
+    for (const [k, d] of Object.entries(neuve.papiers || {})) if (!papiers[k] || d < papiers[k]) papiers[k] = d;
+    return Object.assign({}, neuve, { papiers, depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
   }
   /* Fusionne un fichier reçu dans nos données, sans rien perdre de ce que chacun a saisi.
      `local` et `recu` : {voitures, supprimees:{id: horodatage}, reglements:[{id, date, de, a, montant}]}.
@@ -303,6 +306,7 @@ const Gestion = (() => {
   /* Papiers et démarches d'une voiture (issue #59). P = data/papiers.json (injecté dans la page).
      Origine des règles : FR, UE ou GB d'après v.pays ; un pays inconnu montre tout. Collection (30 ans et plus)
      d'après v.annee ; année inconnue : les deux cas restent affichés et marqués. statut : "particulier" ou "societe".
+     Une démarche « conseil » (pas une obligation) n'est jamais marquée oubliée.
      Renvoie {origine, collection, groupes:[{etape, nom, items:[démarche + {fait, en_retard, courante}]}], maintenant, faites, total}. */
   function origine(pays, P) {
     const p = String(pays || "").toUpperCase();
@@ -318,7 +322,7 @@ const Gestion = (() => {
     const items = P.demarches.filter(d => (!o || d.origines.includes(o)) && (!d.statut || d.statut === statut)
       && (d.collection === null || collection === null || d.collection === collection))
       .map(d => { const r = RANG[d.etape], fait = !!faits[d.id];
-        return Object.assign({}, d, { fait, fait_le: fait ? faits[d.id] : "", courante: cur !== null && r === cur, en_retard: cur !== null && !fait && r < cur, selon_age: d.collection !== null && collection === null }); });
+        return Object.assign({}, d, { fait, fait_le: fait ? faits[d.id] : "", courante: cur !== null && r === cur, en_retard: cur !== null && !fait && !d.conseil && r < cur, selon_age: d.collection !== null && collection === null }); });
     const groupes = Object.keys(P.etapes || {}).map(e => ({ etape: e, nom: P.etapes[e], items: items.filter(d => d.etape === e) })).filter(g => g.items.length);
     return { origine: o, collection, groupes, maintenant: items.filter(d => !d.fait && (d.courante || d.en_retard)), faites: items.filter(d => d.fait).length, total: items.length };
   }
