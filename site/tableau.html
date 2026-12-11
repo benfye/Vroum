@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum · annonces à appeler</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#dfe0e3,#2a2c31);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#8a5a00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:15px;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:20px;margin:36px 0 4px;letter-spacing:-.01em}
+.h2aide{color:var(--mut);font-size:15px;margin:0 0 14px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:24px}
+.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid}
+.tuile b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tuile span{font-weight:600;font-size:15px}
+.tuile small{color:var(--mut);font-size:13px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.carte:first-of-type{border-color:var(--ink);border-width:2px}
+.tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.rang{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.qui h3{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.meta{margin:4px 0 0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-right:6px;color:var(--ink)}
+.note{text-align:right;line-height:1.1}
+.note b{font-size:26px;font-variant-numeric:tabular-nums}
+.note small{color:var(--mut)}
+.note span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.phrase{font-size:17px;font-weight:500;margin:14px 0 10px;text-wrap:pretty}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
+.chiffres div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.chiffres dt{font-size:12px;color:var(--mut)}
+.chiffres dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chiffres .fort{border-color:var(--ink)}
+.chiffres .fort dd{font-size:22px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.maxi{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);font-weight:500}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px;font-weight:600}
+ul{list-style:none;padding:0;margin:0}
+.risques li,.parts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:5px 0;font-size:15px}
+.pic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px;border:1.5px solid currentColor}
+.moins .pic{color:var(--bad)}.alerte .pic{color:var(--warn)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pts{font-variant-numeric:tabular-nums;font-weight:700;min-width:48px}
+.pts small{color:var(--mut);font-weight:400}
+.verif{margin:8px 0 0;font-size:15px}
+.suite{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:15px}
+.src{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.bloc h3{margin:0;font-size:17px}
+.bloc h3 span{color:var(--mut);font-weight:400}
+.aide{margin:2px 0 8px;color:var(--mut);font-size:14px}
+.lignes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.l1{font-weight:500;overflow-wrap:anywhere}
+.l2{grid-column:1;color:var(--mut);font-size:14px}
+.l3{grid-column:2;grid-row:1/3;align-self:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vide{color:var(--mut);margin:0}
+.carte.si-saine{border-style:dashed}
+.suite h4{color:inherit}
+.suite ol{margin:0;padding-left:20px}
+.suite li{padding:2px 0}
+.qui h3 a,.l1 a{display:inline-block;padding:10px 0;margin:-10px 0;min-height:44px;line-height:24px}
+details.bloc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.bloc summary::-webkit-details-marker{display:none}
+details.bloc summary::after{content:"Voir";margin-left:auto;font-size:14px;color:var(--mut);text-decoration:underline}
+details.bloc[open] summary::after{content:"Masquer"}
+.glossaire{display:grid;gap:6px;margin:0}
+.glossaire div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.glossaire dt{font-weight:600}
+.glossaire dd{margin:0;color:var(--mut);font-size:15px}
+.pays{color:var(--mut);font-size:14px;margin:8px 0 0}
+@media(max-width:640px){
+ .tuiles{grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px}
+ .tuile{padding:8px 4px;text-align:center;border-radius:10px}
+ .tuile b{font-size:22px}.tuile span{font-size:11px;font-weight:500;line-height:1.2}.tuile small{display:none}
+ h2{margin-top:24px}.h2aide{font-size:14px;margin-bottom:10px}
+ .carte{padding:12px}
+ .chiffres{grid-template-columns:1fr 1fr}
+ .chiffres div:nth-child(n+3){grid-column:auto}
+ .chiffres div:last-child{grid-column:1/-1}
+ .phrase{font-size:16px}
+}
+.methode{color:var(--mut);font-size:14px}
+.methode p{margin:0 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">Vroum</div>
+ <h1>Annonces à appeler</h1>
+ <p class="sub">Relevé du 10 décembre 2026 · 31 annonces à moins de 9 000 € · 1 £ = 1,17 €</p>
+ <nav aria-label="Pages"><a href="gestion.html">Gestion</a><a href="tableau.html" aria-current="page">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
+</header>
+<main>
+<div class="tuiles"><div class="tuile"><b>1</b><span>à appeler</span><small>le bénéfice couvre la réserve de travaux</small></div><div class="tuile"><b>4</b><span>si elles sont saines</span><small>bénéfice avant travaux seulement</small></div><div class="tuile"><b>20</b><span>nouvelles</span><small>depuis le relevé précédent</small></div><div class="tuile"><b>0</b><span>baisses de prix</span><small>depuis le relevé précédent</small></div><div class="tuile"><b>7</b><span>pas revues</span><small>à revérifier avant d&#x27;appeler</small></div></div>
+<p class="pays">Annonces suivies : Royaume-Uni 20 · France 7 · Portugal 2 · Hongrie 1 · autre pays 1</p>
+<h2>À appeler d'abord</h2>
+<p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
+<article class="carte appeler">
+ <div class="tete"><span class="rang">1</span>
+  <div class="qui"><h3><a href="https://www.carandclassic.com/la/C2228091" target="_blank" rel="noopener">1987 Mercedes 190 E 2.0</a></h3><p class="meta"><span class="tag">France</span>1987 · 136 000 km</p></div>
+  <div class="note"><b>58</b><small>/100</small><span>priorité</span></div></div>
+ <dl class="chiffres">
+  <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+2 487 €</dd></div>
+  <div class="fort"><dt>Après réserve de 2 000 €</dt><dd class="pos">+487 €</dd></div>
+  <div><dt>Achat</dt><dd>5 000 €</dd></div>
+  <div><dt>Rendue en France</dt><dd>5 513 €</dd></div>
+  <div><dt>Revente estimée</dt><dd>8 000 €</dd></div>
+ </dl>
+ <p class="phrase">Achetée en France pour 5 513 € tout compris, revendable vers 8 000 € : bénéfice même en gardant 2 000 € de côté par précaution.</p>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo de la carte grise au nom du vendeur et le certificat de situation administrative (non-gage) de moins de 15 jours, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille des cric et du plancher, chaîne de distribution.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <p class="maxi">Prix d&#x27;achat maximum : 5 480 €. Le prix affiché (5 000 €) passe déjà. Au-dessus, le bénéfice ne couvre plus la réserve de travaux.</p>
+ <div class="deux">
+  <section><h4>Risques</h4><ul class="risques"><li>Rien de signalé dans l'annonce. Ce n'est pas une voiture sans risque : seule la visite le dira.</li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">18<small>/50</small></span><span><b>Bénéfice après réserve</b> : +487 € après la réserve de travaux, soit 9 % du coût rendu</span></li><li><span class="pts">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts">25<small>/25</small></span><span><b>Risque</b> : aucune alerte dans l&#x27;annonce</span></li><li><span class="pts">0<small>/10</small></span><span><b>Fraîcheur</b> : déjà vue au relevé précédent</span></li></ul></section>
+ </div>
+ <p class="src">En plus du prix : transport 250 € · papiers 263 €. Repère du marché français : 8 000 €. Source : Capcar : 190 E 2.0 entre 8 000 et 12 000 € en bon état.</p>
+</article>
+<h2>Rentables seulement si elles sont saines</h2>
+<p class="h2aide">Bénéfice avant travaux, mais il ne couvre pas la réserve. À n'appeler que si l'annonce prouve un bon état.</p>
+<article class="carte si-saine">
+ <div class="tete"><span class="rang">2</span>
+  <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1990 · 93 342 km · volant à droite</p></div>
+  <div class="note"><b>46</b><small>/100</small><span>priorité</span></div></div>
+ <dl class="chiffres">
+  <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+373 €</dd></div>
+  <div class="fort"><dt>Après réserve de 1 500 €</dt><dd class="neg">−1 127 €</dd></div>
+  <div><dt>Achat</dt><dd>3 510 €</dd></div>
+  <div><dt>Rendue en France</dt><dd>5 702 €</dd></div>
+  <div><dt>Revente estimée</dt><dd>6 075 €</dd></div>
+ </dl>
+ <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille des bas de caisse et capote.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 2 080 £, soit 920 £ de rabais (31 %) sur les 3 000 £ affichés : peu réaliste, à garder comme plafond de négociation.</p>
+ <div class="deux">
+  <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 127 € après la réserve de travaux, soit -20 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+ </div>
+ <p class="src">En plus du prix : transport 1 200 € · taxes d&#x27;import 259 € · papiers 733 €. Repère du marché français : 7 500 €. Source : Capcar : MX-5 NA correcte entre 6 000 et 9 000 €. Ramené à 6 075 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
+</article><article class="carte si-saine">
+ <div class="tete"><span class="rang">3</span>
+  <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1992 · 141 622 km · volant à droite</p></div>
+  <div class="note"><b>46</b><small>/100</small><span>priorité</span></div></div>
+ <dl class="chiffres">
+  <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+189 €</dd></div>
+  <div class="fort"><dt>Après réserve de 2 000 €</dt><dd class="neg">−1 811 €</dd></div>
+  <div><dt>Achat</dt><dd>4 680 €</dd></div>
+  <div><dt>Rendue en France</dt><dd>6 936 €</dd></div>
+  <div><dt>Revente estimée</dt><dd>7 125 €</dd></div>
+ </dl>
+ <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille du bas de caisse et état de la boîte.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 2 530 £, soit 1 470 £ de rabais (37 %) sur les 4 000 £ affichés : peu réaliste, à garder comme plafond de négociation.</p>
+ <div class="deux">
+  <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 811 € après la réserve de travaux, soit -26 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+ </div>
+ <p class="src">En plus du prix : transport 1 200 € · taxes d&#x27;import 323 € · papiers 733 €. Repère du marché français : 9 500 €. Source : Classic Trader, médiane 10 500 € des SW20 en Europe. Ramené à 7 125 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
+</article><article class="carte si-saine">
+ <div class="tete"><span class="rang">4</span>
+  <div class="qui"><h3><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></h3><p class="meta"><span class="tag">Import Portugal</span>1987</p></div>
+  <div class="note"><b>19</b><small>/100</small><span>priorité</span></div></div>
+ <dl class="chiffres">
+  <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+3 647 €</dd></div>
+  <div class="fort"><dt>Après réserve de 4 000 €</dt><dd class="neg">−353 €</dd></div>
+  <div><dt>Achat</dt><dd>3 500 €</dd></div>
+  <div><dt>Rendue en France</dt><dd>5 353 €</dd></div>
+  <div><dt>Revente estimée</dt><dd>9 000 €</dd></div>
+ </dl>
+ <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du certificat d&#x27;immatriculation au nom du vendeur, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : rouille et état du moteur 4A-GE après arrêt.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 3 140 €, soit 360 € de rabais (10 %) sur les 3 500 € affichés.</p>
+ <div class="deux">
+  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange, pas de contrôle technique depuis 2019</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −353 € après la réserve de travaux, soit -7 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts">9<small>/25</small></span><span><b>Risque</b> : 3 alertes dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+ </div>
+ <p class="src">En plus du prix : transport 1 500 € · papiers 353 €. Repère du marché français : 9 000 € (estimation sans vente comparable, non vérifiée). Source : estimation prudente : Celica ST162 de 1987 en vente 12 500 € à Pau (Car &amp; Classic), une AT160 1.6 vaut moins.</p>
+</article><article class="carte si-saine">
+ <div class="tete"><span class="rang">5</span>
+  <div class="qui"><h3><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></h3><p class="meta"><span class="tag">Import Portugal</span>1988 · volant à droite</p></div>
+  <div class="note"><b>11</b><small>/100</small><span>priorité</span></div></div>
+ <dl class="chiffres">
+  <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+3 847 €</dd></div>
+  <div class="fort"><dt>Après réserve de 5 000 €</dt><dd class="neg">−1 153 €</dd></div>
+  <div><dt>Achat</dt><dd>3 000 €</dd></div>
+  <div><dt>Rendue en France</dt><dd>5 153 €</dd></div>
+  <div><dt>Revente estimée</dt><dd>9 000 €</dd></div>
+ </dl>
+ <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du certificat d&#x27;immatriculation au nom du vendeur, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : joint de culasse (fumée blanche, niveau de liquide), rouille.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 1 840 €, soit 1 160 € de rabais (39 %) sur les 3 000 € affichés : peu réaliste, à garder comme plafond de négociation.</p>
+ <div class="deux">
+  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange : peinture à refaire entièrement</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Plaque anglaise : vérifier les papiers (V5C) avant tout</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 153 € après la réserve de travaux, soit -22 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts">1<small>/25</small></span><span><b>Risque</b> : 5 alertes dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+ </div>
+ <p class="src">En plus du prix : transport 1 500 € · papiers 653 €. Repère du marché français : 12 000 € (estimation sans vente comparable, non vérifiée). Source : estimation : Supra MK3 turbo à gauche vendues 25 000 à 28 000 € (Car &amp; Classic, Italie), une 3.0i auto vaut bien moins. Ramené à 9 000 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
+</article>
+<h2>Ce qui a bougé</h2>
+<p class="h2aide">Écarts entre le dernier relevé et le précédent.</p>
+<section class="bloc"><h3>Baisses de prix <span>0</span></h3><p class="vide">Aucune baisse entre les deux relevés.</p></section><details class="bloc"><summary><h3>Nouvelles annonces <span>20</span></h3></summary><p class="aide">Absentes du relevé précédent. À droite, le bénéfice avant travaux.</p><ul class="lignes"><li><span class="l1"><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></span><span class="l2">Portugal · 3 000 €</span><span class="l3 pos">+3 847 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></span><span class="l2">Portugal · 3 500 €</span><span class="l3 pos">+3 647 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></span><span class="l2">Royaume-Uni · 3 000 £</span><span class="l3 pos">+373 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 4 000 £</span><span class="l3 pos">+189 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn" target="_blank" rel="noopener">1984 BMW E30 318iA coupé</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−265 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2073396" target="_blank" rel="noopener">1984 Mercedes 190 D (W201)</a></span><span class="l2">France · 7 000 €</span><span class="l3 neg">−513 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2120238" target="_blank" rel="noopener">1985 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−513 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2249213" target="_blank" rel="noopener">1990 Mazda MX-5 Mk1 NA</a></span><span class="l2">Royaume-Uni · 3 590 £</span><span class="l3 neg">−805 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2055415" target="_blank" rel="noopener">1988 Mercedes 190 D Pack Confort</a></span><span class="l2">France · 7 800 €</span><span class="l3 neg">−1 313 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/car/C2206111" target="_blank" rel="noopener">2006 Nissan 350Z Roadster</a></span><span class="l2">Royaume-Uni · 7 500 £</span><span class="l3 neg">−1 505 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2250229" target="_blank" rel="noopener">1998 Mazda MX-5 NB Evolution Orange + hard-top</a></span><span class="l2">Royaume-Uni · 1 995 £</span><span class="l3 neg">−1 808 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2112765" target="_blank" rel="noopener">1982 Toyota Corolla DX KE70 1.3</a></span><span class="l2">Hongrie · 6 500 €</span><span class="l3 neg">−2 353 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2196028" target="_blank" rel="noopener">1982 Honda Civic Hondamatic</a></span><span class="l2">Royaume-Uni · 4 750 £</span><span class="l3 neg">−3 003 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2236670" target="_blank" rel="noopener">1992 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 363 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2232021" target="_blank" rel="noopener">1991 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 000 £</span><span class="l3 neg">−3 514 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2252881" target="_blank" rel="noopener">Mazda MX-5 Mk1 Eunos NA 1.6</a></span><span class="l2">Royaume-Uni · 5 795 £</span><span class="l3 neg">−3 527 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2239339" target="_blank" rel="noopener">1994 Mazda MX-5 Eunos 1.8 V-Special</a></span><span class="l2">Royaume-Uni · 5 350 £</span><span class="l3 neg">−3 822 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2250856" target="_blank" rel="noopener">1996 Mazda MX-5 Mk1 NA 1.6 UK</a></span><span class="l2">Royaume-Uni · 6 795 £</span><span class="l3 neg">−4 311 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2252137" target="_blank" rel="noopener">1996 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−4 782 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2250766" target="_blank" rel="noopener">1996 Mazda MX-5 NA 1.8</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−5 569 €</span></li></ul></details><details class="bloc"><summary><h3>Pas revues au dernier relevé <span>7</span></h3></summary><p class="aide">Peut-être vendues ou retirées. Elles restent affichées tant qu&#x27;on ne l&#x27;a pas vérifié.</p><ul class="lignes"><li><span class="l1"><a href="https://www.carandclassic.com/l/C2243141" target="_blank" rel="noopener">1992 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 3 700 £</span><span class="l3 neg">−566 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2189959" target="_blank" rel="noopener">HONDA Prélude - 1993</a></span><span class="l2">France · 9 000 €</span><span class="l3 neg">−1 013 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/car/C2244409" target="_blank" rel="noopener">1991 Mercedes 190 E 1.8 W201</a></span><span class="l2">France · 7 500 €</span><span class="l3 neg">−1 213 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2210372" target="_blank" rel="noopener">1990 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 4 500 £</span><span class="l3 neg">−1 554 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2085374" target="_blank" rel="noopener">1992 Mercedes 190 E 1.8 W201</a></span><span class="l2">autre pays · 7 900 €</span><span class="l3 neg">−1 753 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2245675" target="_blank" rel="noopener">1991 Mercedes 190 E W201 1.8</a></span><span class="l2">Royaume-Uni · 7 495 £</span><span class="l3 neg">−2 950 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2110953" target="_blank" rel="noopener">1993 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 682 €</span></li></ul></details>
+<h2>Comment lire ce classement</h2>
+<div class="methode">
+ <p>Priorité sur 100 : bénéfice après réserve de travaux (50 points, tous acquis à 25 % du coût rendu), confiance dans le prix de revente (15), risque (25, moins 4 par point négatif et 6 par information manquante), fraîcheur (10). Les annonces dont le bénéfice couvre la réserve passent toujours devant ; une annonce sans bénéfice avant travaux n&#x27;est jamais mise en avant. Ce barème est une hypothèse de travail : il sera recalé sur nos achats réels.</p>
+ <p>Le bénéfice est une estimation avant visite, pas un gain réel. Ne sont pas comptés : assurance, stockage, frais d'annonce, coût de l'argent immobilisé, durée de revente, et la TVA sur la marge si la revente est faite par un professionnel.</p>
+ <p>Les frais d'import et de carte grise viennent des barèmes du projet, vérifiés en partie sur des sources officielles le 10 décembre 2026. Restent non vérifiés : le transport (devis à obtenir), l'adaptation d'un volant à droite et sa décote à la revente, le tarif exact de la carte grise selon la région. Taux de change : celui de la Banque centrale européenne le jour où la page est générée, sinon celui de la configuration.</p>
+ <p>Cette page n'est pas un conseil juridique ou fiscal. Elle est publique : elle ne montre ni nos voitures, ni nos vendeurs, ni nos comptes.</p>
+</div>
+<h2>Les mots de cette page</h2>
+<dl class="glossaire"><div><dt>Relevé</dt><dd>la liste des annonces notée à une date donnée. Entre deux relevés, des annonces arrivent, baissent ou disparaissent.</dd></div><div><dt>Rendue en France</dt><dd>tout ce que la voiture coûte une fois immatriculée en France : achat, transport, taxes d&#x27;import, papiers.</dd></div><div><dt>Revente estimée</dt><dd>le prix auquel elle devrait se vendre en France, d&#x27;après un repère du marché ajusté à cette voiture.</dd></div><div><dt>Bénéfice avant travaux</dt><dd>revente estimée moins coût rendu en France. Aucun travaux compté.</dd></div><div><dt>Réserve de travaux</dt><dd>une somme gardée de côté par précaution, fixée par modèle. Ce n&#x27;est pas un devis.</dd></div><div><dt>Prix d&#x27;achat maximum</dt><dd>le prix au-dessus duquel le bénéfice ne couvre plus la réserve de travaux.</dd></div><div><dt>Priorité</dt><dd>une note sur 100 qui range les annonces. Elle sert à choisir qui appeler en premier, pas à décider d&#x27;acheter.</dd></div><div><dt>Pas revue</dt><dd>annonce du relevé précédent, absente du dernier. Peut-être vendue.</dd></div></dl>
+</main>
+</div>
+</body>
+</html>

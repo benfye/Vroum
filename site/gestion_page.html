@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum · gestion</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#d3d5d9,#33363c);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#7a4f00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414);--okbg:light-dark(#e6f4ec,#13281d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:15px;margin:0;max-width:65ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em}
+h3{font-size:15px;margin:20px 0 8px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn,.plein{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+.prive{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:14px;max-width:80ch}
+.rappel{font-size:14px;font-weight:600;margin:8px 0 0}
+.regle .btn{margin-left:8px}
+.alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
+.ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:20px}
+.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid}
+.tuile b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tuile span{font-weight:600;font-size:15px}
+.tuile small{color:var(--mut);font-size:13px}
+@media(max-width:640px){.tuiles{grid-template-columns:1fr 1fr}.tuile b{font-size:22px}.tuile{padding:10px}}
+.vide{color:var(--mut);margin:0}
+ul{list-style:none;padding:0;margin:0}
+.taches li+li{margin-top:6px}
+.taches button{width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.pastille{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap;color:var(--mut)}
+.pastille.retard,.pastille.travaux{color:var(--bad)}.pastille.stock{color:var(--warn)}
+.suivi{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-items:start}
+.etape{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.etape h3{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}
+.etape h3 span{color:var(--mut);font-weight:400}
+.etape.vide-etape{background:none;border-style:dashed}
+.etape.vide-etape h3{margin-bottom:2px;color:var(--mut)}
+.voiture{width:100%;text-align:left;display:grid;gap:2px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:48px}
+.voiture+.voiture{margin-top:6px}
+.voiture b{overflow-wrap:anywhere}
+.l{font-size:13px;color:var(--mut)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.l.neg{color:var(--bad);font-weight:600}
+.defile{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
+thead th{border-top:0;font-size:12px;color:var(--mut);font-weight:600;white-space:normal;vertical-align:bottom}
+th:first-child{text-align:left;white-space:normal;min-width:150px}
+td small,th small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+td small.neg{color:var(--bad)}td small.pos{color:var(--ok)}
+.lien{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left;font-weight:600;min-height:24px}
+.regle{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.note{color:var(--mut);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:16px;width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.tetefiche{display:flex;justify-content:space-between;gap:12px;align-items:start;position:sticky;top:-16px;background:var(--card);padding:8px 0;margin-top:-8px;z-index:1}
+.tetefiche h2{margin:0;overflow-wrap:anywhere}
+.fermer{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+label.large{grid-column:1/-1}
+input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;color:var(--ink);width:100%}
+.plein{grid-column:1/-1;justify-self:start}
+.ajout{margin-top:10px}
+.bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+.bilan div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.bilan dt{font-size:12px;color:var(--mut)}
+.bilan dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.bilan small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.depenses li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.depenses b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.depenses button{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px}
+.journal li{padding:8px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.journal small{display:block;color:var(--mut);font-size:12px}
+.danger{margin:24px 0 0;font-size:14px}
+.danger .lien{color:var(--bad);font-weight:400;min-height:44px}
+.ou{color:var(--mut);margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">Vroum</div>
+ <h1>Gestion</h1>
+ <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p>
+ <nav aria-label="Pages"><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
+ <div class="barre">
+  <button class="btn" data-act="nouvelle">Suivre une voiture</button>
+  <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
+  <button class="btn sec" data-act="exporter">Exporter</button>
+  <button class="btn sec" data-act="importer">Importer</button>
+  <input type="file" id="fichier" accept="application/json,.json" hidden>
+ </div>
+ <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
+ <p class="rappel" id="rappel" role="status"></p>
+ <div id="info"></div>
+</header>
+<main>
+<div class="tuiles" id="tuiles"></div>
+<h2>À faire</h2>
+<div id="afaire"></div>
+<h2>Suivi des voitures</h2>
+<div class="suivi" id="suivi"></div>
+<h2>Comptes</h2>
+<div id="comptes"></div>
+</main>
+</div>
+<dialog id="fiche" aria-label="Fiche de la voiture"></dialog>
+<dialog id="nouvelle" aria-labelledby="tn">
+ <form method="dialog" class="tetefiche"><h2 id="tn">Suivre une voiture</h2><button class="fermer">Fermer</button></form>
+ <form data-form="nouvelle">
+  <label>Depuis une annonce chiffrée par Vroum (__N__ au relevé du __MAJ__)<select name="offre" id="choix"></select></label>
+  <p class="ou">ou une voiture trouvée ailleurs :</p>
+  <label>Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+  <p><button class="plein">Ajouter au suivi</button></p>
+ </form>
+</dialog>
+<style>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
+<script>
+const OFFRES = __OFFRES__;
+__LOGIQUE__
+__UI__
+</script>
+</body>
+</html>

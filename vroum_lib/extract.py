@@ -55,12 +55,24 @@ def _to_number(s):
     return float(s.replace(",", "."))
 
 
+_KM_MAX = 900000
+
+
+def _km_plausible(nombre):
+    """Nombre lu devant l'unité. « 205 130 000 km » : le modèle ou l'année collés devant sont retirés."""
+    groupes = re.split(r"[ .,]", nombre)
+    while len(groupes) > 2 and all(len(g) == 3 for g in groupes[1:]) and _to_number(" ".join(groupes)) > _KM_MAX:
+        groupes = groupes[1:]
+    return _to_number(" ".join(groupes)) if len(groupes) > 1 and all(len(g) == 3 for g in groupes[1:]) else _to_number(nombre)
+
+
 def parse_km(texte, pays=None):
-    """Renvoie (km, unite_origine) ou (None, None)."""
+    """Renvoie (km, unite_origine) ou (None, None). Seuls 100 à 900 000 km sont retenus ; les km/h sont ignorés."""
     t = normaliser(texte)
     meilleurs = []
-    for m in re.finditer(_NOMBRE + r"\s*(k\b|000\b)?\s*(km|kms|kilometres?|kilometros?|klm|miles?|mls|mi\b)", t):
-        n = _to_number(m.group(1))
+    # un nombre ne commence ni au milieu d'un autre (« 1994 168 000 km ») ni après sa virgule (« 1.9 130 000 km »)
+    for m in re.finditer(r"(?<!\d)(?<!\d[.,])" + _NOMBRE + r"\s*(k\b|000\b)?\s*(km|kms|kilometres?|kilometros?|klm|miles?|mls|mi\b)(?!/h|h\b)", t):
+        n = _km_plausible(re.sub(r"[  ]", " ", m.group(1)))
         if m.group(2):
             n *= 1000
         unite = m.group(3)
@@ -70,15 +82,15 @@ def parse_km(texte, pays=None):
         else:
             km = n
             u = "km"
-        if 100 <= km <= 900000:
+        if 100 <= km <= _KM_MAX:
             meilleurs.append((int(round(km)), u))
     if not meilleurs:
         m = re.search(r"(?:mileage|kilometrage|kilometraje)\D{0,12}" + _NOMBRE + r"\s*(k\b)?", t)
         if m:
             n = _to_number(m.group(1)) * (1000 if m.group(2) else 1)
-            if pays == "GB":
-                return int(round(n * MILES_KM)), "miles"
-            return int(n), "km"
+            km, u = (n * MILES_KM, "miles") if pays == "GB" else (n, "km")
+            if 100 <= km <= _KM_MAX:
+                return int(round(km)), u
         return None, None
     return meilleurs[0]
 
@@ -123,8 +135,21 @@ def detecter_modele(texte, fiches):
 
 
 
+# Formats de plaques britanniques, du plus long au plus court : actuel (AB12 CDE), préfixe (H123 ABC),
+# suffixe (ABC 123A), sans date et Irlande du Nord (ABC 123, AEZ 1234, 123 ABC, A 1).
+_PLAQUES_UK = [r"[a-z]{2}\d{2} ?[a-z]{3}", r"[a-z]\d{1,3} ?[a-z]{3}", r"[a-z]{3} ?\d{1,3}[a-z]",
+               r"[a-z]{1,3} ?\d{1,4}", r"\d{1,4} ?[a-z]{1,3}"]
+_MOTS_COURANTS = {"an", "as", "at", "in", "is", "it", "no", "of", "on", "or", "to", "and", "are", "but", "car",
+                  "for", "has", "had", "mot", "new", "not", "now", "old", "tax", "the", "was", "you", "all", "any"}
+
+
 def parse_immat_uk(texte):
-    m = re.search(r"(?:reg(?:istration)?|plate|vrm)\W{0,3}([A-Z0-9 ]{5,8})", texte or "", re.I)
-    if m:
-        return m.group(1).replace(" ", "").upper()
+    """Plaque britannique citée après « reg », « registration », « plate » ou « VRM » ; None sinon."""
+    texte = texte or ""
+    for cle in re.finditer(r"\b(?:reg(?:istration)?|plate|vrm)\b(?: number| no\b| is)?\W{0,3}", texte, re.I):
+        for motif in _PLAQUES_UK:
+            m = re.compile(motif + r"\b", re.I).match(texte, cle.end())
+            # un mot courant écrit en minuscules (« reg H123 and … », « reg on 205 ») n'est pas un morceau de plaque
+            if m and not any(g in _MOTS_COURANTS for g in re.findall(r"[a-z]+", m.group())):
+                return m.group().replace(" ", "").upper()
     return None

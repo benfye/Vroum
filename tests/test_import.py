@@ -1,8 +1,10 @@
+import glob
 import json
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -271,6 +273,148 @@ class ImportCSV(AvecBase):
         self.assertEqual(len(db.lignes(self.con, "pays = ?", ("GB",))), 4)
         r = db.lignes(self.con, "url = ?", ("https://exemple.invalid/annonce/prelude-5",))[0]
         self.assertEqual((r["prix_eur"], r["km"], r["conduite"], r["immat"]), (4622.0, 118000, "droite", "R123ABC"))
+
+
+class FormatsReels(AvecBase):
+    """Formats rencontrés dans les vrais fichiers et les vraies pages (#40)."""
+
+    ENTETE = "url,titre,prix,devise,pays,annee,km,description"
+
+    def ecrire(self, texte, encodage="utf-8"):
+        chemin = os.path.join(self.dossier, "annonces.csv")
+        with open(chemin, "w", encoding=encodage, newline="") as f:
+            f.write(texte)
+        return chemin
+
+    def test_prix_en_texte(self):
+        cas = {"6 900": 6900, "6\u00a0900": 6900, "6900 €": 6900, "6900,50": 6900.5, "6.900": 6900, "7.500": 7500,
+               "8 000": 8000, "6,500": 6500, "6500.00": 6500, 6500: 6500}
+        for saisi, attendu in cas.items():
+            with self.subTest(prix=saisi):
+                a = norm(prix=saisi)
+                self.assertEqual((a["prix"], a["devise"], a["prix_eur"]), (attendu, "EUR", round(attendu)))
+
+    def test_symbole_du_prix_donne_la_devise(self):
+        a = norm(prix="£3,950")
+        self.assertEqual((a["prix"], a["devise"], a["prix_eur"]), (3950, "GBP", 4622))
+        self.assertEqual(norm(url=UK, prix="6900 EUR")["devise"], "EUR")
+        self.assertEqual(norm(prix="£3,950", devise="EUR")["devise"], "EUR")
+
+    def test_prix_illisible_repris_du_texte(self):
+        a = norm(prix="POA", description="Prix : 6 900 €")
+        self.assertEqual((a["prix"], a["devise"]), (6900, "EUR"))
+        self.assertIsNone(norm(prix="POA")["prix"])
+
+    def test_devise_par_defaut_sans_prix(self):
+        self.assertEqual(norm(url=UK)["devise"], "GBP")
+        self.assertEqual(norm()["devise"], "EUR")
+
+    def test_annee_et_km_en_texte(self):
+        a = norm(annee="1994.0", km="150 000")
+        self.assertEqual((a["annee"], a["km"]), (1994, 150000))
+        a = norm(annee="mars", km="n/c", description="Mise en circulation 03/1991, 168 000 km")
+        self.assertEqual((a["annee"], a["km"]), (1991, 168000))
+        a = norm(annee="n/c", km="inconnu")
+        self.assertEqual((a["annee"], a["km"]), (None, None))
+
+    def test_photos_illisibles(self):
+        self.assertEqual(norm(photos="12")["photos"], 12)
+        self.assertIsNone(norm(photos="plusieurs")["photos"])
+
+    def test_pays_normalise(self):
+        for saisi in ("gb", "UK", "uk", " GB "):
+            with self.subTest(pays=saisi):
+                a = norm(pays=saisi, prix=5000)
+                self.assertEqual((a["pays"], a["devise"], a["conduite"]), ("GB", "GBP", "droite"))
+        self.assertEqual(norm(pays="es")["pays"], "ES")
+
+    def test_km_jsonld_avec_separateur(self):
+        for valeur, unite, km, origine in (("73,000", "SMI", 117482, "miles"), ("150 000", "KMT", 150000, "km"),
+                                           (88500, "SMI", 142427, "miles"), ("168.000", "KMT", 168000, "km")):
+            with self.subTest(valeur=valeur):
+                a = capture(jsonld=[{"@type": "Car", "mileageFromOdometer": {"value": valeur, "unitCode": unite}}])
+                self.assertEqual((a["km"], a["km_unite"]), (km, origine))
+
+    def test_prix_jsonld_avec_separateur(self):
+        a = capture(url=UK, jsonld=[{"@type": "Car", "offers": {"price": "6,500", "priceCurrency": "GBP"}}])
+        self.assertEqual((a["prix"], a["devise"]), (6500, "GBP"))
+
+    def test_capture_abimee(self):
+        """JSON-LD qui n'est ni objet ni liste, texte nul : ignorés sans exception."""
+        a = capture(jsonld=["null", "42", '"texte"', None], texte=None)
+        self.assertEqual(a["modele_id"], "honda-prelude")
+
+    def test_roues_dans_le_titre(self):
+        voitures = ["BMW E30 325i BBS wheels", "Honda Prelude jantes 17 pouces", "Peugeot 205 GTI 1.9 jantes d'origine",
+                    "Mazda MX-5 1.8 llantas nuevas", "Honda Prelude 2.2 VTEC 1994 alloy wheels full history",
+                    "BMW 325i E30 cabriolet boîte manuelle", "Honda Prelude spares or repairs"]
+        pieces = ["Jantes alu Honda Prelude", "4 jantes BBS BMW E30", "Lot de 4 jantes Peugeot 205 GTI",
+                  "Set of wheels BMW E30", "BBS wheels for BMW E30 325i", "Llantas para Mazda MX-5",
+                  "Jantes pour Peugeot 205 GTI", "Honda Prelude 1/43", "Peugeot 205 GTI 1:43 Norev",
+                  "BMW E30 1/24 maqueta", "Phare avant Honda Prelude", "Honda Prelude headlight",
+                  "Manuel d'atelier Peugeot 205 GTI", "Calandre Mercedes 190E", "Badge BMW E30 325i"]
+        for titre in voitures:
+            with self.subTest(voiture=titre):
+                self.assertEqual(garder(norm(titre=titre, prix=6000), CONF), (True, ""))
+        for titre in pieces:
+            with self.subTest(piece=titre):
+                self.assertEqual(garder(norm(titre=titre, prix=6000), CONF), (False, "pièce ou objet, pas une voiture"))
+
+    def test_ligne_illisible_n_arrete_pas_l_import(self):
+        chemin = self.ecrire(self.ENTETE + "\n"
+                             "https://exemple.invalid/1,Honda Prelude 2.2 VTi,POA,EUR,FR,1994,168000,\n"
+                             'https://exemple.invalid/2,Honda Prelude 2.2 VTEC,"8 000",EUR,FR,1995.0,"150 000",\n'
+                             "https://exemple.invalid/3,Peugeot 205 GTI 1.9,7.500,EUR,FR,mars,n/c,\n")
+        n, ignores = importer_csv(self.con, chemin, FICHES, CONF)
+        self.assertEqual((n, ignores), (3, []))
+        base = {r["url"][-1]: (r["prix"], r["annee"], r["km"]) for r in db.lignes(self.con)}
+        self.assertEqual(base, {"1": (None, 1994, 168000), "2": (8000, 1995, 150000), "3": (7500, None, None)})
+
+    def test_erreur_de_normalisation_va_dans_les_ignores(self):
+        chemin = self.ecrire(self.ENTETE + "\nhttps://exemple.invalid/1,Honda Prelude,6000,EUR,FR,1994,1,\n"
+                             "https://exemple.invalid/2,Honda Prelude,6500,EUR,FR,1994,1,\n")
+        vraie = normaliser_annonce
+
+        def capricieuse(brut, fiches, conf):
+            if brut["url"].endswith("/1"):
+                raise ValueError("champ tordu")
+            return vraie(brut, fiches, conf)
+
+        with mock.patch("vroum_lib.importers.normaliser_annonce", capricieuse):
+            n, ignores = importer_csv(self.con, chemin, FICHES, CONF)
+        self.assertEqual((n, ignores), (1, [("Honda Prelude", "ligne illisible : champ tordu")]))
+
+    def test_csv_excel_point_virgule_cp1252(self):
+        texte = ("url;titre;prix;devise;pays;annee;km;description\r\n"
+                 "https://exemple.invalid/1;Honda Prelude 2.2 VTi;6 900 €;EUR;FR;1994;168000;Très bel état, entretien suivi\r\n")
+        for encodage in ("cp1252", "utf-8-sig"):
+            with self.subTest(encodage=encodage):
+                n, ignores = importer_csv(self.con, self.ecrire(texte, encodage), FICHES, CONF)
+                self.assertEqual((n, ignores), (1, []))
+                r = db.lignes(self.con)[0]
+                self.assertEqual((r["prix"], r["annee"], r["description"]), (6900, 1994, "Très bel état, entretien suivi"))
+
+    def test_entetes_avec_majuscules_et_espaces(self):
+        chemin = self.ecrire("URL, Titre ,Prix\nhttps://exemple.invalid/1,Honda Prelude 2.2 VTi 1994,6900\n")
+        self.assertEqual(importer_csv(self.con, chemin, FICHES, CONF), (1, []))
+
+    def test_colonne_url_absente(self):
+        chemin = self.ecrire("lien,titre,prix\nhttps://exemple.invalid/1,Honda Prelude,6900\n")
+        with self.assertRaisesRegex(ValueError, "colonne « url » absente.*lien, titre, prix"):
+            importer_csv(self.con, chemin, FICHES, CONF)
+
+    def test_fichier_vide(self):
+        self.assertEqual(importer_csv(self.con, self.ecrire(""), FICHES, CONF), (0, []))
+
+    def test_releves_du_depot(self):
+        """Chaque relevé réel de data/releves/ s'importe sans erreur et donne au moins une annonce."""
+        racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        releves = sorted(glob.glob(os.path.join(racine, "data", "releves", "*.csv")))
+        self.assertTrue(releves)
+        for chemin in releves:
+            with self.subTest(releve=os.path.basename(chemin)):
+                n, _ = importer_csv(self.con, chemin, FICHES, CONF)
+                self.assertGreater(n, 0)
 
 
 class Capture(unittest.TestCase):
