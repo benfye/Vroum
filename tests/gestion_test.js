@@ -134,6 +134,27 @@ const tests = {
     assert.strictEqual(E.reduce((s, e) => s + e.n, 0), 3);   // une étape inconnue n'est comptée nulle part
     assert.strictEqual(G.parEtape(null).every(e => e.n === 0), true);
   },
+  flux_mensuels_sorti_encaisse_et_solde_cumule() {
+    const v1 = voiture({ etape: "vendue", depenses: [dep("achat", 5000, "fye"), dep("travaux", 500, "Jerem")], vente: { date: "2026-03-10", prix: 8000, encaisse_par: "fye" } });
+    v1.depenses[0].date = "2025-12-20"; v1.depenses[1].date = "2026-02-05";
+    const v2 = voiture({ id: "v2", etape: "achetee", depenses: [dep("achat", 3000, "fye")] }); v2.depenses[0].date = "2026-03-01";
+    const F = G.fluxMensuels([v1, v2], "2026-03-15", 3);
+    assert.deepStrictEqual(F.map(x => x.mois), ["2026-01", "2026-02", "2026-03"]);
+    assert.strictEqual(F[0].solde, -5000);              // l'achat de décembre compte dans le solde de départ
+    assert.strictEqual(F[1].sorti, 500); assert.strictEqual(F[1].solde, -5500);
+    assert.strictEqual(F[2].sorti, 3000); assert.strictEqual(F[2].encaisse, 8000); assert.strictEqual(F[2].solde, -500);
+    assert.deepStrictEqual(G.fluxMensuels([v1], "2026-01-31", 13)[0].mois, "2025-01");   // passage d'année
+    assert.deepStrictEqual(G.fluxMensuels([v1], "", 3), []);
+    assert.strictEqual(G.fluxMensuels([v1], "2026-02-28", 2)[1].encaisse, 0);   // vente future ignorée
+  },
+  activite_recente_triee() {
+    const v1 = voiture({ etape: "vendue", depenses: [dep("achat", 5000, "fye")], vente: { date: "2026-03-10", prix: 8000, encaisse_par: "Jerem" } });
+    v1.depenses[0].date = "2026-01-02";
+    const v2 = voiture({ id: "v2", depenses: [Object.assign(dep("transport", 700, "Jerem"), { date: "2026-02-01" }), Object.assign(dep("autre", 9, "fye"), { date: "pas une date" })] });
+    const A = G.activite([v1, v2], 5);
+    assert.deepStrictEqual(A.map(a => a.type + ":" + a.montant), ["vente:8000", "depense:-700", "depense:-5000"]);
+    assert.strictEqual(G.activite([v1, v2], 1).length, 1);
+  },
 };
 let rates = 0;
 for (const [nom, f] of Object.entries(tests)) { try { f(); } catch (e) { rates++; console.error("ÉCHEC " + nom + " : " + e.message); } }

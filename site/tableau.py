@@ -167,6 +167,21 @@ def phrase_revente(o):
     return base
 
 
+# Pictos au trait des chiffres clés, même famille que la page de gestion (site/gestion_ui.js).
+PICTOS = {
+    "tel": '<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+    "loupe": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    "etoile": '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    "baisse": '<path d="M3 5l7 7 4-4 7 7"/><path d="M21 10v5h-5"/>',
+    "oeil": '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+}
+
+
+def picto(nom):
+    return ('<svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" '
+            f'stroke-linecap="round" stroke-linejoin="round">{PICTOS[nom]}</svg>')
+
+
 def carte(rang, o):
     p = o["priorite"]
     R = priorite.risques(o)
@@ -175,13 +190,13 @@ def carte(rang, o):
     pays = "France" if o["pays"] == "FR" else "Import " + PAYS.get(o["pays"], o["pays"])
     fx = o.get("frais") or {}
     detail = " · ".join(f"{lib} {eur(v)}" for lib, v in (("transport", fx.get("transport")), ("taxes d'import", fx.get("taxes")), ("papiers", fx.get("immat"))) if v)
-    parts = "".join(f'<li><span class="pts">{pts}<small>/{mx}</small></span><span><b>{e(lib)}</b> : {e(pq)}</span></li>' for lib, pts, mx, pq in p["parts"])
+    parts = "".join(f'<li><span class="pts" style="--w:{round(100 * pts / mx) if mx else 0}">{pts}<small>/{mx}</small></span><span><b>{e(lib)}</b> : {e(pq)}</span></li>' for lib, pts, mx, pq in p["parts"])
     risq = "".join(f'<li class="{PIED_RISQUE[s][0]}"><span class="pic" aria-hidden="true">{"!" if s == "!" else "−"}</span>'
                    f'<span><span class="vh">{PIED_RISQUE[s][1]} : </span>{e(t)}</span></li>' for s, t in R) or "<li>Rien de signalé dans l'annonce. Ce n'est pas une voiture sans risque : seule la visite le dira.</li>"
     return f"""<article class="carte {e(o.get('palier', ''))}"{attr_prefs(o)}>
  <div class="tete"><span class="rang">{rang}</span>
   <div class="qui"><h3>{lien(o)}</h3><p class="meta"><span class="tag">{e(pays)}</span>{e(meta)}</p></div>
-  <div class="note"><b>{p['total']}</b><small>/100</small><span>priorité</span></div></div>
+  <div class="note anneau-note" style="--p:{p['total']}" role="img" aria-label="priorité {p['total']} sur 100"><b>{p['total']}</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="{'pos' if o['marge'] >= 0 else 'neg'}">{signe(o['marge'])}</dd></div>
   <div class="fort"><dt>Après réserve de {eur(o['travaux'])}</dt><dd class="{'pos' if o['net'] >= 0 else 'neg'}">{signe(o['net'])}</dd></div>
@@ -228,7 +243,8 @@ def rendre(devant, reste, ecarts, conf, maj, gabarit, fiches=None):
               (len(nouvelles), "nouvelles", "depuis le relevé précédent"),
               (len(baisses), "baisses de prix", "depuis le relevé précédent"),
               (len(disparues), "pas revues", "à revérifier avant d'appeler")]
-    h_tuiles = "".join(f'<div class="tuile"><b>{n}</b><span>{e(t)}</span><small>{e(d)}</small></div>' for n, t, d in tuiles)
+    h_tuiles = "".join(f'<div class="tuile"><span class="ico">{picto(i)}</span><b>{n}</b><span>{e(t)}</span><small>{e(d)}</small></div>'
+                       for i, (n, t, d) in zip(("tel", "loupe", "etoile", "baisse", "oeil"), tuiles))
     h_appeler = "".join(carte(i + 1, o) for i, o in enumerate(appeler)) or '<p class="vide">Aucune annonce de ce relevé ne laisse un bénéfice qui couvre la réserve de travaux.</p>'
     h_saines = "".join(carte(len(appeler) + i + 1, o) for i, o in enumerate(saines)) or '<p class="vide">Aucune autre annonce ne laisse de bénéfice avant travaux.</p>'
     h_bouge = (bloc("Baisses de prix", "Le vendeur a baissé son prix : bon moment pour appeler.",
