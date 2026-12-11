@@ -14,23 +14,34 @@ a{color:inherit}
 .brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
 .sub{color:var(--mut);font-size:15px;margin:0;max-width:65ch}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.saut{position:absolute;left:8px;top:-60px;z-index:9;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}
+.saut:focus{top:8px}
+.haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:16px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
 nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em}
+h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
+h2 .n{font-size:15px;font-weight:600;color:var(--mut);margin-left:2px;font-variant-numeric:tabular-nums}
+main:focus{outline:0}
 h3{font-size:15px;margin:20px 0 8px}
 button,select,input,textarea{font:inherit;color:inherit}
 .btn,.plein{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
-.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
-.prive{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:14px;max-width:80ch}
-.rappel{font-size:14px;font-weight:600;margin:8px 0 0}
+.prive{margin:12px 0 0;font-size:14px;max-width:80ch;color:var(--mut)}
+.prive summary{cursor:pointer;min-height:24px;width:fit-content}
+.prive p{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--ink)}
+.rappel{font-size:14px;margin:8px 0 0;color:var(--mut)}
+.rappel:empty{display:none}
+.rappel.alerte{color:var(--warn);font-weight:600}
 .regle .btn{margin-left:8px}
 .alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
 .ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:20px}
-.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid}
+.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;text-decoration:none}
+a.tuile:hover span{text-decoration:underline}
+.tuile.chaud{border-color:var(--bad)}.tuile.chaud b{color:var(--bad)}
 .tuile b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tuile span{font-weight:600;font-size:15px}
 .tuile small{color:var(--mut);font-size:13px}
@@ -113,11 +124,13 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 </style>
 </head>
 <body>
+<a class="saut" href="#essentiel">Aller à l'essentiel</a>
 <div class="wrap">
 <header>
  <div class="brand">Vroum</div>
  <h1>Gestion</h1>
- <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p>
+ <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p>
+ <div class="haut">
  <nav aria-label="Pages"><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
  <div class="barre">
   <button class="btn" data-act="nouvelle">Suivre une voiture</button>
@@ -126,11 +139,12 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
   <button class="btn sec" data-act="importer">Importer</button>
   <input type="file" id="fichier" accept="application/json,.json" hidden>
  </div>
- <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
- <p class="rappel" id="rappel" role="status"></p>
+ </div>
+ <details class="prive"><summary>Tes voitures, tes prix et tes notes restent dans ce navigateur</summary><p>Rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
+ <p class="rappel" id="rappel" role="status" aria-live="polite"></p>
  <div id="info"></div>
 </header>
-<main>
+<main id="essentiel" tabindex="-1">
 <section class="accueil" aria-label="L'essentiel">
  <div class="vedettes">
   <article class="carte" id="meilleure"></article>
@@ -142,11 +156,11 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
  </div>
 </section>
 <div class="tuiles" id="tuiles"></div>
-<h2>À faire</h2>
+<h2 id="h-afaire">À faire <span class="n" id="n-afaire"></span></h2>
 <div id="afaire"></div>
-<h2>Suivi des voitures</h2>
+<h2 id="h-suivi">Suivi des voitures <span class="n" id="n-suivi"></span></h2>
 <div class="suivi" id="suivi"></div>
-<h2>Comptes</h2>
+<h2 id="h-comptes">Comptes</h2>
 <div id="comptes"></div>
 </main>
 </div>
@@ -425,7 +439,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
     else {
       const o = m.offre;
       $("#meilleure").innerHTML = `<span class="eti">${m.passe ? "Meilleure offre" : "Offre la plus proche du profil"}</span>
-        ${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}
+        ${o.photo ? `<img src="${esc(o.photo)}" alt="" width="640" height="400" decoding="async">` : ""}
         <span class="gros ${cls(o.marge)}">${sig(o.marge)}</span>
         <span class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titre)}</a>` : esc(o.titre)}</span>
         <p class="chiffres"><span>Prix <b>${eur(o.prix_eur)}</b></span><span>Rendue en France <b>${eur(o.cout)}</b></span><span>Revente <b>${eur(o.revente)}</b></span><span>Travaux à prévoir <b>${eur(o.travaux || 0)}</b></span><span>Risque <b>${o.risque ?? "?"}/100</b></span></p>
@@ -463,13 +477,17 @@ if (typeof module !== "undefined") module.exports = Gestion;
     const cours = L.filter(v => v.etape !== "vendue" && v.etape !== "abandonnee");
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
-    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`],
-      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock"],
-      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`],
-      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`]]
-      .map(([n, t, d]) => `<div class="tuile"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    // Chaque tuile mène à la partie qui la détaille ; les retards ressortent en rouge.
+    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "h-suivi"],
+      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "h-comptes"],
+      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, "h-comptes"],
+      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, "h-afaire", retards > 0]]
+      .map(([n, t, d, h, chaud]) => `<a class="tuile${chaud ? " chaud" : ""}" href="#${h}"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></a>`).join("");
+    $("#n-afaire").textContent = T.length ? String(T.length) : "";
+    $("#n-suivi").textContent = cours.length ? `${cours.length} en cours` : "";
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
+    $("#rappel").className = aSauver ? "rappel alerte" : "rappel";
     $("#rappel").textContent = !etat.voitures.length ? "" : aSauver ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };

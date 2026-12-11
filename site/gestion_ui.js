@@ -55,7 +55,7 @@
     else {
       const o = m.offre;
       $("#meilleure").innerHTML = `<span class="eti">${m.passe ? "Meilleure offre" : "Offre la plus proche du profil"}</span>
-        ${o.photo ? `<img src="${esc(o.photo)}" alt="">` : ""}
+        ${o.photo ? `<img src="${esc(o.photo)}" alt="" width="640" height="400" decoding="async">` : ""}
         <span class="gros ${cls(o.marge)}">${sig(o.marge)}</span>
         <span class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titre)}</a>` : esc(o.titre)}</span>
         <p class="chiffres"><span>Prix <b>${eur(o.prix_eur)}</b></span><span>Rendue en France <b>${eur(o.cout)}</b></span><span>Revente <b>${eur(o.revente)}</b></span><span>Travaux à prévoir <b>${eur(o.travaux || 0)}</b></span><span>Risque <b>${o.risque ?? "?"}/100</b></span></p>
@@ -93,13 +93,17 @@
     const cours = L.filter(v => v.etape !== "vendue" && v.etape !== "abandonnee");
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
-    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`],
-      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock"],
-      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`],
-      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`]]
-      .map(([n, t, d]) => `<div class="tuile"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    // Chaque tuile mène à la partie qui la détaille ; les retards ressortent en rouge.
+    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "h-suivi"],
+      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "h-comptes"],
+      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, "h-comptes"],
+      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, "h-afaire", retards > 0]]
+      .map(([n, t, d, h, chaud]) => `<a class="tuile${chaud ? " chaud" : ""}" href="#${h}"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></a>`).join("");
+    $("#n-afaire").textContent = T.length ? String(T.length) : "";
+    $("#n-suivi").textContent = cours.length ? `${cours.length} en cours` : "";
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
+    $("#rappel").className = aSauver ? "rappel alerte" : "rappel";
     $("#rappel").textContent = !etat.voitures.length ? "" : aSauver ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };

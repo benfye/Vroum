@@ -67,6 +67,7 @@ button.tuile:focus-visible{outline:3px solid var(--encre);outline-offset:-3px}
 .onglets button,.onglets a{text-decoration:none;font:800 clamp(22px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;background:none;border:0;color:var(--gris);padding:16px 0 12px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1px}
 .onglets button,.onglets a{font-style:italic}
 .onglets button[aria-selected=true]{color:var(--encre);border-color:var(--rouge-mag)}
+.onglets .vues{display:flex;flex-wrap:wrap;gap:0 28px}
 .onglets sup{font:500 12px var(--mono);margin-left:4px;vertical-align:top}
 .filtres,.tri{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0;border-bottom:1px solid var(--trait);font-size:15px;align-items:center}
 .filtres{border-top:1px solid var(--encre);margin-top:14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;gap:0 13px;font-size:14px}
@@ -164,7 +165,7 @@ ul.points li{display:grid;grid-template-columns:18px minmax(0,1fr);font-size:15p
 .vprix{margin:4px 0 0;font:14px var(--mono)}
 .ac-e{font:700 15px var(--mono);white-space:nowrap}
 .ac-e.grand{display:inline-block;margin-top:6px;font:italic 900 32px/1 var(--cond);font-stretch:80%}
-.juste{color:var(--orange)}
+.juste{color:light-dark(#9a5200,#e07b00)}
 .vactions{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.vactions .btn{flex:1}
 .autres{margin-top:16px}
 .autres>span{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}
@@ -222,14 +223,16 @@ footer p{margin:0;max-width:75ch}
     <p class="accroche">Youngtimers et japonaises des années 80 et 90, classées par ce qu'elles peuvent rapporter une fois en France.</p>
   </div>
   <div class="bandes" aria-hidden="true"></div>
-  <nav class="onglets" role="tablist">
-    <button role="tab" aria-selected="true" data-vue="offres">Offres<sup id="n-offres"></sup></button>
-    <button role="tab" aria-selected="false" data-vue="acheteurs" id="tab-acheteurs" hidden>Acheteurs<sup id="n-acheteurs"></sup></button>
+  <nav class="onglets" aria-label="Pages">
+    <div class="vues" role="tablist" aria-label="Vues">
+    <button role="tab" aria-selected="true" aria-controls="offres" data-vue="offres" id="tab-offres">Offres<sup id="n-offres"></sup></button>
+    <button role="tab" aria-selected="false" aria-controls="acheteurs" tabindex="-1" data-vue="acheteurs" id="tab-acheteurs" hidden>Acheteurs<sup id="n-acheteurs"></sup></button>
+    </div>
     <a href="gestion.html">Gestion</a>
     <a href="tableau.html">À appeler</a>
   </nav>
 </header>
-<section id="offres" class="vue">
+<section id="offres" class="vue" role="tabpanel" aria-labelledby="tab-offres">
   <div class="tuiles" id="tuiles"></div>
   <figure class="marche" id="marche"></figure>
   <div class="filtres" id="filtres" role="group" aria-label="Modèle"></div>
@@ -368,13 +371,17 @@ document.getElementById('n-offres').textContent=D.length;
 
 /* Onglets (l'onglet Acheteurs n'apparaît que si la section est présente) */
 const ach=document.getElementById('acheteurs'),tab=document.getElementById('tab-acheteurs');
-function vue(v){document.querySelectorAll('.onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.vue===v));
+function vue(v){document.querySelectorAll('.onglets button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.vue===v);b.tabIndex=b.dataset.vue===v?0:-1;});
   document.getElementById('offres').hidden=v!=='offres';if(ach)ach.hidden=v!=='acheteurs';}
 if(ach){tab.hidden=false;document.getElementById('n-acheteurs').textContent=ach.querySelectorAll('.demande').length;
   ach.addEventListener('click',e=>{const a=e.target.closest('[data-offre]');if(!a)return;e.preventDefault();
     const o=D.find(x=>x.id===a.dataset.offre);if(!o)return;vue('offres');filtre='Tous';filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='Tous'));
     if(classe(o)==='c')voirTout=true;ouvert=null;ouvrir(o.id);});}
 document.querySelector('.onglets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vue(b.dataset.vue)});
+/* Clavier : les flèches passent d'un onglet à l'autre (motif ARIA des onglets) */
+document.querySelector('.vues').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  const T=[...document.querySelectorAll('.vues [role=tab]:not([hidden])')],i=T.indexOf(document.activeElement);if(i<0||T.length<2)return;
+  const s=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];e.preventDefault();vue(s.dataset.vue);s.focus();});
 rendre(true);
 }
 </script>

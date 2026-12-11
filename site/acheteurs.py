@@ -299,7 +299,7 @@ def section(dems, offres):
         print(f"demande écartée ({nom}) : {raison}", file=sys.stderr)
     dems = recentes(dems)
     cartes = "".join(_carte(d, offres) for d in ordre(dems, offres))
-    return (f'<section id="acheteurs" class="vue" hidden>'
+    return (f'<section id="acheteurs" class="vue" role="tabpanel" aria-labelledby="tab-acheteurs" hidden>'
             f'<div class="rubrique"><span class="num">{len(dems):02d}</span><h2>Qui cherche quoi</h2>'
             f'<p>{html.escape(resume(dems, offres))}</p></div>'
             f'<p class="legende">Le chiffre = son budget max − prix de ta voiture chez lui, avant travaux. '

@@ -58,6 +58,20 @@ class Page(unittest.TestCase):
     def test_la_page_dit_ou_restent_les_donnees(self):
         self.assertIn("restent dans ce navigateur", self.page)
 
+    def test_lisible_d_un_coup_d_oeil(self):
+        """Issue #104 : lien d'évitement, en-tête court (le détail sur la confidentialité se déplie),
+        chaque tuile chiffrée mène à une partie qui existe."""
+        self.assertIn('<a class="saut" href="#essentiel">', self.page)
+        self.assertIn('<main id="essentiel"', self.page)
+        self.assertRegex(self.page, r'<details class="prive"><summary>[^<]*restent dans ce navigateur')
+        with open(os.path.join(RACINE, "site", "gestion_ui.js"), encoding="utf-8") as f:
+            ui = f.read()
+        bloc = ui[ui.index('$("#tuiles").innerHTML'):ui.index(".map(([n, t, d, h, chaud])")]
+        cibles = set(re.findall(r'"(h-[a-z]+)"', bloc))
+        self.assertEqual(cibles, {"h-suivi", "h-comptes", "h-afaire"})
+        for c in cibles:
+            self.assertIn('id="%s"' % c, self.page)
+
 
 class Accueil(unittest.TestCase):
     def test_l_accueil_mene_au_tableau_de_bord(self):
@@ -65,6 +79,14 @@ class Accueil(unittest.TestCase):
             page = f.read()
         for cible in ("gestion.html", "tableau.html"):
             self.assertIn('href="%s"' % cible, page)
+
+    def test_la_liste_d_onglets_ne_contient_que_des_onglets(self):
+        """Motif ARIA : un role=tablist ne contient que des role=tab ; les liens vers les autres pages restent à côté."""
+        with open(os.path.join(RACINE, "site", "page.html"), encoding="utf-8") as f:
+            page = f.read()
+        liste = re.search(r'role="tablist"[^>]*>(.*?)</div>', page, re.S).group(1)
+        self.assertNotIn("<a ", liste)
+        self.assertEqual(len(re.findall(r"<button\b", liste)), len(re.findall(r'role="tab"', liste)))
 
 
 class Publication(unittest.TestCase):
