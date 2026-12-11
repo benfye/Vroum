@@ -262,6 +262,65 @@ section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:
 .pts::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--trait)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:640px){.operations button{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.operations .cat{grid-column:1;justify-self:start;width:auto;font-size:10px;padding:2px 5px}.operations .quoi{grid-column:1}.operations button>b{grid-column:2;grid-row:1/3}}
+/* ---- Passe de détail UI (issue #117) : un seul langage d'angle, de trait et de titre partout ---- */
+/* Angles francs partout (il restait des arrondis hérités) */
+.taches button,.voiture,.defile,.regle,.bloc,.glossaire div,.prefs-boite,.prefs input[type=number],.prefs select,.prefs textarea,.chiffres div,.maxi,.suite,.tag,.depenses button,.bilan div{border-radius:0}
+/* Titres de second niveau : même voix (capitales italiques condensées) dans toutes les rubriques */
+#comptes h3,.bloc h3,details.bloc summary h3,.prefs-boite summary h2{font:italic 900 19px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0;margin:26px 0 8px}
+.bloc h3,details.bloc summary h3,.prefs-boite summary h2{margin:0}
+#comptes h3:first-child{margin-top:4px}
+.bloc h3 span,.prefs-boite summary h2 span{font:500 13px var(--mono);font-style:normal;color:var(--gris);margin-left:4px}
+details.bloc summary::after,.prefs-boite summary h2::after{font:500 12px var(--mono);text-transform:uppercase;text-decoration:none;border:1.5px solid currentColor;padding:3px 7px;color:var(--encre)}
+.prefs-boite summary h2::after{content:"Régler";margin-left:10px;vertical-align:3px}.prefs-boite[open] summary h2::after{content:"Fermer"}
+/* Encadrés : trait plein de 2 px pour les blocs qui comptent, filet fin pour le reste */
+.bloc,.prefs-boite,.defile{border:2px solid var(--encre)}
+.glossaire dt{font:italic 800 16px var(--cond);font-stretch:80%;text-transform:uppercase}
+.tag{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.03em;background:var(--encre);color:var(--papier);border-color:var(--encre);padding:2px 6px;vertical-align:1px}
+.rang{background:var(--bleu);color:#fff;font:800 14px var(--mono)}
+.carte.si-saine{border:2px dashed var(--encre);box-shadow:6px 6px 0 var(--trait)}
+.chiffres div{border-color:var(--trait)}.chiffres .fort{border:2px solid var(--encre)}
+.chiffres dt{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.chiffres dd{font:italic 900 22px var(--cond);font-stretch:80%}.chiffres .fort dd{font-size:28px}
+.suite{background:var(--warnbg);border-left:5px solid var(--jaune)}
+.maxi{border-left:5px solid var(--encre)}
+.qui h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+h4{font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+/* Rubriques : sur téléphone, le chapeau prend toute la largeur au lieu d'un retrait perdu */
+@media(max-width:640px){.rubrique p{grid-column:1/-1}.rubrique{margin-top:36px}}
+/* Tableaux de comptes : en-têtes sur une ligne, première colonne fixe au défilement, ombre qui dit « ça défile » */
+thead th{text-transform:uppercase;font-size:11px;line-height:1.25;background:var(--carte)}
+tbody tr{transition:background .12s}
+@media(hover:hover){tbody tr:hover{background:var(--papier)}}
+.defile{background:linear-gradient(to right,var(--carte) 30%,transparent),linear-gradient(to left,var(--carte) 30%,transparent) 100% 0,radial-gradient(farthest-side at 0 50%,rgb(0 0 0/.18),transparent),radial-gradient(farthest-side at 100% 50%,rgb(0 0 0/.18),transparent) 100% 0;background-repeat:no-repeat;background-size:40px 100%,40px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll;background-color:var(--carte)}
+@media(max-width:640px){.defile th:first-child,.defile td:first-child{position:sticky;left:0;background:var(--carte);z-index:1;box-shadow:2px 0 0 var(--trait);min-width:132px}}
+/* À faire : la pastille au-dessus du texte sur téléphone, pour que la phrase garde toute la largeur */
+.taches button{border:1.5px solid var(--encre);background:var(--carte)}
+@media(max-width:640px){.taches button{grid-template-columns:1fr;gap:4px}.taches .pastille{justify-self:start}}
+/* Par étape : sur téléphone, les étapes vides deviennent de petites tuiles deux par ligne */
+@media(max-width:640px){.suivi{grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}.etape:not(.vide-etape){grid-column:1/-1}.etape.vide-etape{padding:6px 8px}.etape.vide-etape h3{margin:0;font-size:13px}}
+.voiture{background:var(--carte);border:1.5px solid var(--trait)}
+.etape{background:var(--papier)}
+/* Barre d'action de la rubrique 02 : « Qui es-tu ? » visible et aligné */
+.qui-suis{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris)}
+.qui-suis select{width:auto;min-width:9em;border:2px solid var(--encre);font:600 15px var(--cond);text-transform:none;color:var(--encre)}
+/* Sommaire : un fondu au bord droit dit qu'il défile sur téléphone */
+@media(max-width:640px){.sommaire{mask-image:linear-gradient(to right,#000 85%,transparent);-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);padding-right:30px}}
+/* Cibles tactiles d'au moins 44 px */
+.legende-etapes button{min-height:44px}
+.segments button{min-height:40px}
+/* Champs : un seul style, focus jaune comme le reste */
+input,select,textarea{border:1.5px solid var(--encre)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--encre);box-shadow:0 0 0 5px var(--jaune)}
+/* Fiche d'une voiture : en-tête magazine */
+dialog{border:2px solid var(--encre);box-shadow:8px 8px 0 var(--rouge-mag)}
+.tetefiche h2{font:italic 900 clamp(22px,4vw,30px)/1.05 var(--cond);font-stretch:72%;text-transform:uppercase}
+.fermer{border:2px solid var(--encre);font:500 12px var(--mono);text-transform:uppercase}
+.bilan div{border:0;border-top:2px solid var(--encre);padding:6px 0 0}
+.bilan dt{text-transform:uppercase;font-size:11px}
+/* Cinq chiffres clés sur une ligne (À appeler) : picto au-dessus du chiffre pour garder la largeur au texte */
+.tuiles:has(.tuile:nth-child(5)) .tuile{grid-template-columns:1fr}
+.tuiles:has(.tuile:nth-child(5)) .tuile span.ico{grid-row:auto;grid-column:1;width:36px;height:36px;margin-bottom:6px}
+.tuiles:has(.tuile:nth-child(5)) .tuile b,.tuiles:has(.tuile:nth-child(5)) .tuile span,.tuiles:has(.tuile:nth-child(5)) .tuile small{grid-column:1}
 
 </style>
 </head>

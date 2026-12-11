@@ -1,21 +1,45 @@
 # Veille dashboards et embellissement du tableau de bord (issue #113)
 
-## Consigne réécrite (demande de fye du 11/12/2026, en boucle)
+## Consigne (version 2, 11/12/2026 : audit d'expert UI/UX jusqu'au moindre détail)
 
-> Objectif : que `gestion.html` (accueil compris) et `tableau.html` soient aussi beaux, pratiques et vivants que les dashboards
-> publiés par code.xr (Instagram), sans perdre la D.A. « magazine auto 90 » (rouge `#e2231a`, jaune `#ffd60a`, bleu `#1b3fa8`,
-> Archivo italique condensé en capitales, IBM Plex Mono pour les étiquettes, angles francs, trait encre 2 px, ombre portée décalée).
+> **Rôle** : tu es designer produit senior, spécialiste des tableaux de bord de gestion (SaaS, back-office, fintech) et de la
+> presse auto des années 90. Tu juges comme un directeur artistique et comme l'utilisateur pressé : fye, le matin, sur téléphone.
 >
-> 1. Veille : relever chaque procédé qui rend leurs dashboards plus beaux ou plus pratiques, par aspect : beau, praticité,
->    graphiques, interaction. Pour chacun : ce qu'ils font, ce qui nous manque, comment le traduire en magazine.
-> 2. Appliquer le maximum de ces procédés, sans nouvelle dépendance (SVG et CSS à la main), calculs nouveaux dans `site/gestion.js`
->    avec un test, rien de privé dans la page publique.
-> 3. Mesurer avant/après sur ordinateur (1280 px), téléphone (375 px) et thème sombre : captures, aucun défilement horizontal,
->    contrastes AA, tests verts.
-> 4. Boucle : noter chaque axe /10 (grille ci-dessous), corriger les 3 écarts les plus visibles, refaire noter par un regard neuf
->    (`verificateur`). S'arrêter quand tous les axes sont à 7, ou après 2 tours.
+> **Objectif** : `gestion.html` (accueil = rubrique 01) et `tableau.html` aussi beaux, pratiques et vivants que les meilleurs
+> dashboards (référence : code.xr), sans perdre la D.A. « magazine auto 90 » : rouge `#e2231a`, jaune `#ffd60a`, bleu `#1b3fa8`,
+> Archivo italique condensé en capitales pour les titres, IBM Plex Mono pour les étiquettes, angles francs, trait encre 2 px,
+> ombre portée décalée.
 >
-> Fini quand : la liste de veille est livrée à fye, la PR est verte avec captures avant/après et note par axe.
+> **Méthode** (chaque tour) :
+> 1. Captures à 1280 px et 375 px, thème clair et sombre, avec des données réalistes (5 voitures à des étapes différentes,
+>    dépenses, une vente, un retard). Ne juger que sur captures, jamais sur le code seul.
+> 2. Passer **chaque élément** de la page (en-tête, sommaire, salut, cartes, chiffres clés, graphiques, listes, tableaux,
+>    étapes, fiche, champs, boutons, pastilles, pied de page) à la grille de détail ci-dessous. Noter chaque défaut :
+>    élément, problème constaté, correction, gain attendu.
+> 3. Trier par impact (ce que fye voit en 5 secondes d'abord), corriger le maximum, un levier à la fois, sans dépendance
+>    nouvelle ; tout calcul nouveau dans `site/gestion.js` avec un test ; rien de privé dans la page publique.
+> 4. Contrôles durs : aucun défilement horizontal à 375 px, contrastes AA (4,5:1, 3:1 pour les grands chiffres),
+>    cibles tactiles ≥ 44 px, `prefers-reduced-motion` respecté, tests verts.
+> 5. Regard neuf (`verificateur`, sans ton raisonnement) qui note les 4 axes ; tour suivant sur ses 3 pires défauts.
+>    Arrêt : tous les axes à 7, ou 2 tours.
+>
+> **Grille de détail** (cocher élément par élément) :
+> - *Hiérarchie* : une seule chose crie par écran ; la valeur clé est le plus gros texte de sa carte ; ordre de lecture = ordre d'action.
+> - *Typographie* : 3 voix seulement (titre condensé italique, texte, étiquette mono) ; mêmes tailles pour les mêmes rôles ;
+>   chiffres à chasse fixe ; pas de ligne de plus de 75 caractères ; pas de veuve dans les titres.
+> - *Couleur* : rouge = action ou alerte, vert = argent gagné, bleu = information, jaune = mise en avant ; jamais une couleur
+>   pour deux sens ; sombre vérifié.
+> - *Espacement et grille* : multiples de 4 px ; mêmes marges internes pour les cartes de même rang ; colonnes alignées.
+> - *Composants et états* : un seul style d'angle, de trait, de bouton, de champ, de pastille ; états survol, focus, actif,
+>   désactivé, vide, chargement, erreur pour chacun.
+> - *Données et graphiques* : unité et période écrites ; valeur clé mise en avant ; légende courte ; comparaison possible.
+> - *Navigation* : savoir où on est (sommaire), aller partout en un geste, retour visible.
+> - *Formulaires* : étiquette visible, bon clavier sur téléphone, erreur au bon endroit.
+> - *Téléphone* : rien de coupé, tableaux lisibles (colonne fixe, indice de défilement), pas de place perdue en retraits.
+> - *Mouvement* : chaque animation sert un retour ou une lecture ; ≤ 300 ms pour un retour, ≤ 1 s pour un dessin.
+> - *Textes* : verbes d'action sur les boutons, nombres avant les mots, pas de jargon sans explication.
+>
+> **Livrable** : la liste des défauts par élément (fait / reste / confié à un autre fil), PR avec captures avant/après et note par axe.
 
 ## Grille (5 / 7 / 10)
 
@@ -69,3 +93,27 @@ Le vérificateur note souvent environ 1 point trop sévèrement (CLAUDE.md).
 ## Restes, confiés aux fils dédiés
 - Graphiques : variation par période sous les chiffres clés, points du graphique par modèle plus gros et décalés quand ils se touchent, « rendue → revente » écrit sur la ligne, bulle de trésorerie qui ne cache pas les barres.
 - Praticité : « À faire » plus haut sur téléphone, recherche, filtres, bascules animées, saisie plus rapide.
+
+## Audit de détail, tour 2 (11/12/2026)
+
+Fait dans cette passe (style et D.A.) :
+1. Arrondis restants supprimés : listes À faire, cartes de voiture, tableaux, préférences, glossaire, chiffres d'À appeler, encadrés.
+2. Titres de second niveau à la même voix partout (Par voiture, Bilan par modèle, Entre associés, Baisses de prix, Préférences) : avant, gras simple.
+3. « Voir », « Masquer », « Régler » en petits boutons mono encadrés au lieu de liens soulignés gris.
+4. Tableaux de comptes : en-têtes en capitales mono, ombre qui signale le défilement, première colonne fixe sur téléphone, ligne survolée.
+5. À faire sur téléphone : pastille au-dessus de la phrase (avant : colonne étroite, texte sur 4 lignes).
+6. Par étape sur téléphone : les étapes vides deviennent des tuiles deux par ligne (environ 300 px de moins).
+7. Chapeau des rubriques sur toute la largeur au téléphone (avant : retrait de 50 px perdu).
+8. « Qui es-tu ? » caché remplacé par « Je suis » visible à côté du choix.
+9. Sommaire : fondu au bord droit qui montre qu'il défile sur téléphone.
+10. Cibles tactiles : légende de l'anneau 44 px, choix de période 40 px.
+11. Champs : trait encre et focus jaune, comme les boutons.
+12. Fiche d'une voiture : cadre encre, ombre rouge, titre en capitales condensées, bilan en colonnes à filet.
+13. À appeler : numéro de rang en rond bleu (comme les rubriques), pays en étiquette mono, chiffres en condensé italique,
+    « À faire maintenant » avec filet jaune, prix maximum avec filet encre, cartes « si saines » en tirets encre.
+14. À appeler, chiffres clés : picto au-dessus du chiffre quand il y en a cinq (avant : texte écrasé sur une colonne étroite).
+
+Reste, confié aux autres fils :
+- Graphiques : variations par période, points par modèle, bulle de trésorerie, légende de la courbe sur deux lignes au téléphone.
+- Praticité : À faire plus haut au téléphone, recherche, filtres, saisie rapide d'une dépense depuis la liste.
+- Plus tard : fiche d'une voiture avec photo, et état « chargement » quand l'import d'un fichier est long.
