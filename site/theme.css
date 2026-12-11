@@ -249,3 +249,13 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 .tuile .mvt i{font-style:normal;color:var(--gris)}
 .tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
 @media(max-width:640px){.tuile .mvt{grid-column:1}}
+/* Étapes groupées par phase : une couleur par phase, les étapes en dessous */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;margin:10px 0 4px}
+.phase-nom{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0;padding:0 0 4px;border-bottom:2px solid var(--encre);font:italic 800 15px var(--cond);font-stretch:80%;text-transform:uppercase}
+.phase-nom i{width:12px;height:12px}
+.phase-nom b{font:italic 900 20px var(--cond)}.phase-nom small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.phase .legende-etapes{display:block;margin:0}
+.phase .legende-etapes button{grid-template-columns:minmax(0,1fr) auto;min-height:40px;padding:4px 2px 4px 20px}
+button.phase-nom{width:100%;min-height:44px;background:none;border:0;border-bottom:2px solid var(--encre);color:var(--encre);cursor:pointer;text-align:left;padding:4px 0}
+@media(hover:hover){button.phase-nom:hover{background:var(--papier)}}
+.phases{align-items:start}
