@@ -88,7 +88,7 @@ DEFAUT = {
              "jours_avant_inactive": 3, "purger_disparues": True, "jours_avant_purge": 7},
     # API publique de Classic Driver (vroum_lib/classicdriver.py) : une recherche par pays des préférences.
     # Leur page pour les développeurs demande moins d'une requête par seconde et pas d'extraction en masse.
-    "classicdriver": {"actif": True, "pages_max": 4, "pause_s": 1.1},
+    "classicdriver": {"actif": False, "pages_max": 4, "pause_s": 1.1},
     "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
     "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
