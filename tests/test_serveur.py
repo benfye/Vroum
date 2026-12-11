@@ -98,6 +98,18 @@ class ServeurTest(unittest.TestCase):
     def post(self, chemin, corps):
         return self._requete(chemin, json.dumps(corps).encode("utf-8"))
 
+    def post_brut(self, chemin, octets):
+        return self._requete(chemin, octets)
+
+    def refus(self, r, code):
+        """Réponse d'erreur propre : code attendu, JSON avec un message non vide."""
+        self.assertEqual(r.code, code, r.texte)
+        self.assertIn("application/json", r.entetes["Content-Type"])
+        self.assertEqual(list(r.json), ["erreur"])
+        self.assertIsInstance(r.json["erreur"], str)
+        self.assertTrue(r.json["erreur"].strip())
+        return r.json["erreur"]
+
     def ajouter(self, annonce=PRELUDE):
         r = self.post("/api/manuel", annonce)
         self.assertEqual(r.code, 200, r.texte)
@@ -325,6 +337,178 @@ class MiseAJour(ServeurTest):
         avant = self.get("/api/annonce/%d" % aid).json
         self.assertEqual(self.post("/api/annonce/%d" % aid, {"titre": "Piraté"}).json, {"ok": True})
         self.assertEqual(self.get("/api/annonce/%d" % aid).json, avant)
+
+
+class EntreesInvalides(ServeurTest):
+    """Issue 38 : toute entrée invalide reçoit une réponse JSON, rien n'est écrit, le serveur reste debout."""
+
+    def _detail(self, aid):
+        return self.get("/api/annonce/%d" % aid).json
+
+    def test_nombres_en_texte_refuses(self):
+        aid = self.ajouter()
+        avant = self._detail(aid)
+        for champ in ("km", "annee", "photos"):
+            for valeur in ("beaucoup", "150 000 km", "", "12.5", 12.5, -3, True, [1], {"v": 1}):
+                with self.subTest(champ=champ, valeur=valeur):
+                    message = self.refus(self.post("/api/annonce/%d" % aid, {champ: valeur, "notes": "x"}), 400)
+                    self.assertIn(champ, message)
+                    self.assertEqual(self._detail(aid), avant)
+        r = self.post("/api/annonce/%d" % aid, {"notes": "toujours debout"})
+        self.assertEqual((r.code, r.json), (200, {"ok": True}))
+        self.assertEqual(self.post("/api/manuel", PRELUDE_CHERE).code, 200)
+
+    def test_nombres_acceptes(self):
+        aid = self.ajouter()
+        r = self.post("/api/annonce/%d" % aid, {"km": "123456", "annee": 1995, "photos": " 12 "})
+        self.assertEqual((r.code, r.json), (200, {"ok": True}))
+        a = self._detail(aid)
+        self.assertEqual((a["km"], a["annee"], a["photos"]), (123456, 1995, 12))
+        self.assertTrue(a["verdict"])
+
+    def test_null_vide_le_champ(self):
+        aid = self.ajouter()
+        r = self.post("/api/annonce/%d" % aid, {"km": None, "annee": None, "photos": None, "notes": None})
+        self.assertEqual((r.code, r.json), (200, {"ok": True}))
+        a = self._detail(aid)
+        self.assertEqual((a["km"], a["annee"], a["photos"], a["notes"]), (None, None, None, None))
+        self.assertTrue(a["verdict"])
+
+    def test_id_non_numerique(self):
+        self.ajouter()
+        for chemin in ("/api/annonce/abc", "/api/annonce/1/", "/api/annonce/", "/api/annonce/1.5", "/api/annonce/-1"):
+            with self.subTest(get=chemin):
+                self.refus(self.get(chemin), 404)
+        for chemin in ("/api/annonce/abc", "/api/annonce/1/", "/api/mot/abc", "/api/mot/"):
+            with self.subTest(post=chemin):
+                self.refus(self.post(chemin, {"notes": "x"}), 404)
+        self.assertEqual(self.get("/api/annonce/1").code, 200)
+
+    def test_corps_json_invalide(self):
+        aid = self.ajouter()
+        avant = self._detail(aid)
+        for chemin in ("/api/annonce/%d" % aid, "/api/manuel", "/api/capture", "/api/mot/%d" % aid):
+            for octets in (b"{pas json", b"[]", b'"texte"', b"12", b"null", b"\xff\xfe"):
+                with self.subTest(chemin=chemin, octets=octets):
+                    self.refus(self.post_brut(chemin, octets), 400)
+        self.assertEqual(self._detail(aid), avant)
+        self.assertEqual(len(self.get("/api/annonces").json), 1)
+
+    def test_url_absente(self):
+        for chemin in ("/api/manuel", "/api/capture"):
+            for corps in ({}, {"titre": "Honda Prelude 2.2 VTEC", "prix": 6500}, dict(PRELUDE, url=""),
+                          dict(PRELUDE, url="   "), dict(PRELUDE, url=None), dict(PRELUDE, url=12)):
+                with self.subTest(chemin=chemin, corps=corps):
+                    self.assertIn("url", self.refus(self.post(chemin, corps), 400).lower())
+        self.assertEqual(self.get("/api/annonces").json, [])
+
+    def test_manuel_nombres_en_texte(self):
+        """Refusée (422) ou comprise (200) selon la normalisation, mais toujours une réponse JSON."""
+        for i, saisie in enumerate(({"prix": "6 500 €"}, {"annee": "mars 1994"}, {"km": "150 000 km"},
+                                    {"photos": "douze"}, {"prix": [6500]}, {"titre": 12}, {"description": {"a": 1}})):
+            with self.subTest(saisie=saisie):
+                r = self.post("/api/manuel", dict(PRELUDE, url="https://www.leboncoin.fr/ad/voitures/5%d" % i, **saisie))
+                self.assertIn(r.code, (200, 422), r.texte)
+                self.assertIn("application/json", r.entetes["Content-Type"])
+                if r.code == 422:
+                    self.assertTrue(r.json["erreur"].strip())
+                else:
+                    self.assertTrue(r.json["annonce"]["verdict"])
+        self.assertEqual(self.post("/api/manuel", PRELUDE).code, 200)
+        self.assertEqual(self.get("/api/annonces").code, 200)
+
+    def test_capture_mal_formee(self):
+        for saisie in ({"texte": None}, {"texte": 12}, {"jsonld": "pas une liste"}, {"jsonld": [12]},
+                       {"jsonld": [{"@type": "Car", "mileageFromOdometer": {"value": "beaucoup"}}]}):
+            with self.subTest(saisie=saisie):
+                r = self.post("/api/capture", dict(CAPTURE, **saisie))
+                self.assertIn(r.code, (200, 422), r.texte)
+                self.assertIn("application/json", r.entetes["Content-Type"])
+        self.assertEqual(self.post("/api/capture", CAPTURE).code, 200)
+
+    def test_erreur_de_normalisation(self):
+        for chemin, cible, corps in (("/api/manuel", "vroum_lib.server.normaliser_annonce", PRELUDE),
+                                     ("/api/capture", "vroum_lib.server.depuis_capture", CAPTURE)):
+            for erreur in (ValueError("invalid literal for int()"), KeyError("url"), TypeError("float()")):
+                with self.subTest(chemin=chemin, erreur=erreur):
+                    with mock.patch(cible, side_effect=erreur) as faux:
+                        r = self.post(chemin, corps)
+                    faux.assert_called_once()
+                    self.refus(r, 422)
+        self.assertEqual(self.get("/api/annonces").json, [])
+
+    def test_mot_id_inconnu(self):
+        with mock.patch("vroum_lib.server.mot.historique") as faux:
+            self.refus(self.post("/api/mot/999", {"immat": "K123ABC"}), 404)
+        faux.assert_not_called()
+
+    def test_mot_immat_invalide(self):
+        aid = self.ajouter()
+        with mock.patch("vroum_lib.server.mot.historique") as faux:
+            self.refus(self.post("/api/mot/%d" % aid, {"immat": ["K123ABC"]}), 400)
+        faux.assert_not_called()
+
+    def test_mise_a_jour_id_inexistant(self):
+        aid = self.ajouter()
+        self.refus(self.post("/api/annonce/%d" % (aid + 1), {"notes": "x"}), 404)
+        self.refus(self.post("/api/annonce/%d" % (aid + 1), {}), 404)
+        self.assertIsNone(self._detail(aid)["notes"])
+
+    def test_statut_hors_liste(self):
+        aid = self.ajouter()
+        for statut in ("vendue", "Suivie", "", None, 3, ["suivie"]):
+            with self.subTest(statut=statut):
+                self.refus(self.post("/api/annonce/%d" % aid, {"statut": statut, "notes": "x"}), 400)
+        a = self._detail(aid)
+        self.assertEqual((a["statut"], a["notes"]), ("nouvelle", None))
+        for statut in ("suivie", "contactee", "achetee", "ecartee", "nouvelle"):
+            self.assertEqual(self.post("/api/annonce/%d" % aid, {"statut": statut}).code, 200, statut)
+            self.assertEqual(self._detail(aid)["statut"], statut)
+
+    def test_texte_attendu(self):
+        aid = self.ajouter()
+        for champ in ("notes", "immat"):
+            for valeur in (12, ["a"], {"a": 1}):
+                with self.subTest(champ=champ, valeur=valeur):
+                    self.assertIn(champ, self.refus(self.post("/api/annonce/%d" % aid, {champ: valeur}), 400))
+        a = self._detail(aid)
+        self.assertEqual((a["notes"], a["immat"]), (None, None))
+
+    def test_modele_fourni_inconnu(self):
+        brut = {"url": "https://www.leboncoin.fr/ad/voitures/9", "titre": "Peugeot 205 Junior", "prix": 2500,
+                "annee": 1990, "km": 120000}
+        for modele in ("inconnu-au-bataillon", "PEUGEOT-205-GTI", 12, ["peugeot-205-gti"], {"id": "peugeot-205-gti"}):
+            with self.subTest(modele=modele):
+                r = self.post("/api/manuel", dict(brut, modele_id=modele))
+                self.assertEqual(r.code, 422, r.texte)
+                self.assertEqual(r.json["erreur"], "modèle non reconnu")
+                self.assertTrue(r.json["modeles"])
+        self.assertEqual(self.get("/api/annonces").json, [])
+
+    def test_exception_inattendue(self):
+        aid = self.ajouter()
+        with mock.patch("vroum_lib.server.db.lignes", side_effect=RuntimeError("disque plein")):
+            for r in (self.get("/api/annonces"), self.get("/api/annonce/%d" % aid), self.get("/export.csv"),
+                      self.post("/api/annonce/%d" % aid, {"notes": "x"}), self.post("/api/mot/%d" % aid, {})):
+                self.assertIn("disque plein", self.refus(r, 500))
+        with mock.patch("vroum_lib.server.score.evaluer_tout", side_effect=RuntimeError("calcul impossible")):
+            self.refus(self.post("/api/manuel", PRELUDE_CHERE), 500)
+        with mock.patch("vroum_lib.server.db.connecter", side_effect=RuntimeError("base illisible")):
+            self.refus(self.get("/api/annonces"), 500)
+            self.refus(self.post("/api/manuel", PRELUDE), 500)
+        self.assertEqual(self.get("/api/annonces").code, 200)
+
+    def test_longueur_du_corps_invalide(self):
+        for longueur in ("abc", "-1"):
+            with self.subTest(longueur=longueur):
+                req = urllib.request.Request(self.url + "/api/manuel", data=b"{}", headers={"Content-Length": longueur})
+                try:
+                    with self.ouvreur.open(req, timeout=10) as r:
+                        rep = Reponse(r)
+                except urllib.error.HTTPError as e:
+                    with e:
+                        rep = Reponse(e)
+                self.refus(rep, 400)
 
 
 class VerificationMOT(ServeurTest):
