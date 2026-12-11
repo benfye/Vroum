@@ -116,12 +116,11 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 __THEME__
 /* Praticité (#114) : recherche et filtres, tâches faites en un geste, retour visuel, raccourcis, téléphone. */
 kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;margin-left:6px;opacity:.7;font-style:normal}
-label.moi{display:inline;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris);margin-left:6px}
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
-.filtres .cherche{flex:1 1 260px;position:relative;display:block}
+.filtres .cherche{flex:1 1 200px;position:relative;display:block}
 .filtres .cherche input{padding-right:40px;border:1px solid var(--encre);font-size:16px}
 .filtres .cherche kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
-.filtres select{width:auto;flex:0 1 auto}
+.filtres select{width:auto;flex:0 0 auto;max-width:220px}
 .puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.02em;color:var(--encre)}
 .puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}
 .puce[aria-pressed=true]::before{content:"✓ "}
@@ -197,7 +196,7 @@ label.moi{display:inline;font:500 12px var(--mono);text-transform:uppercase;colo
 <div class="rubrique"><span class="num">02</span><h2><span id="r2">Nos voitures</span></h2><p>Ce qu'il faut faire, puis chaque voiture à son étape. Touche une voiture pour ouvrir sa fiche.</p></div>
 <div class="barre">
  <button class="btn" data-act="nouvelle" aria-keyshortcuts="n">Suivre une voiture <kbd>N</kbd></button>
- <label class="moi" for="moi">Je suis</label><select id="moi"></select>
+ <label class="qui-suis">Je suis <select id="moi"></select></label>
 </div>
 <div class="tuiles" id="tuiles"></div>
 <div class="filtres" role="search" aria-label="Chercher et filtrer nos voitures">
