@@ -7,11 +7,11 @@
 <meta name="claude:search" content="Catalogue de youngtimers et japonaises des années 80-90 à petit prix en France, au Royaume-Uni et en Espagne, classées par bénéfice possible face au marché français, avec photo, étapes d'import, lien direct vers chaque annonce et un onglet d'acheteurs qui cherchent ces modèles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --papier:light-dark(#f1ede4,#121210);--carte:light-dark(#faf8f3,#1a1a17);--encre:light-dark(#141414,#ece8df);--gris:light-dark(#6d685e,#9b968b);--trait:light-dark(#d8d1c3,#2d2c28);
---jaune:#ffd60a;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
+--jaune:#ffd60a;--rouge-mag:#e2231a;--bleu:#1b3fa8;--orange:#e07b00;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
 --cond:'Archivo','Arial Narrow',sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -21,9 +21,11 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
 
 /* En-tête façon couverture */
-.barre{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--encre);padding:14px 0 10px;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
-.logo{font-family:var(--cond);font-stretch:62%;font-weight:900;font-size:clamp(92px,21vw,260px);line-height:.8;letter-spacing:-.01em;margin:18px 0 0;text-transform:uppercase}
+.barre b{background:var(--jaune);color:#141414;padding:0 6px}
+.barre{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--rouge-mag);color:#fff;box-shadow:0 0 0 100vmax var(--rouge-mag);clip-path:inset(0 -100vmax);padding:9px 0;font-weight:500;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.logo{font-family:var(--cond);font-stretch:62%;font-weight:900;font-style:italic;font-size:clamp(92px,21vw,260px);line-height:.8;letter-spacing:-.01em;margin:18px 0 0;text-transform:uppercase}
 .logo span{display:inline-block;width:.2em;height:.2em;background:var(--jaune);margin-left:.05em}
+.bandes{height:18px;margin:14px 0 0;background:linear-gradient(to bottom,var(--rouge-mag) 0 33.3%,var(--jaune) 33.3% 66.6%,var(--bleu) 66.6%);transform:skewX(-20deg);transform-origin:left}
 .accroche{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:3px solid var(--encre);padding:16px 0 18px}
 .accroche p{margin:0;font-size:clamp(19px,2.2vw,25px);line-height:1.25;font-weight:500;max-width:34ch;text-wrap:balance}
 .compteur{text-align:right;font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
@@ -32,40 +34,43 @@ a{color:inherit}
 /* Onglets et filtres */
 .onglets{display:flex;gap:28px;border-bottom:1px solid var(--trait);margin-top:6px}
 .onglets button{font:800 clamp(22px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;background:none;border:0;color:var(--gris);padding:16px 0 12px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1px}
-.onglets button[aria-selected=true]{color:var(--encre);border-color:var(--encre)}
+.onglets button{font-style:italic}
+.onglets button[aria-selected=true]{color:var(--encre);border-color:var(--rouge-mag)}
 .onglets sup{font:500 12px var(--mono);margin-left:4px;vertical-align:top}
 .filtres{display:flex;flex-wrap:wrap;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--trait);font-size:15px}
 .filtres button{font:inherit;background:none;border:0;padding:6px 0;color:var(--gris);cursor:pointer;min-height:36px}
 .filtres button small{font:12px var(--mono)}
-.filtres button[aria-pressed=true]{color:var(--encre);font-weight:700;text-decoration:underline 2px;text-underline-offset:6px}
+.filtres button[aria-pressed=true]{color:#fff;background:var(--bleu);font-weight:700;padding:6px 10px;transform:skewX(-8deg)}
 
 /* Rubriques */
-.rubrique{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline;margin:44px 0 16px;border-top:3px solid var(--encre);padding-top:10px}
-.rubrique .num{font:500 13px var(--mono)}
-.rubrique h2{margin:0;font:900 clamp(30px,4.4vw,46px)/1 var(--cond);font-stretch:70%;text-transform:uppercase}
+.rubrique{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:48px 0 18px;border-top:3px solid var(--encre);padding-top:14px}
+.rubrique .num{font:800 15px var(--mono);background:var(--bleu);color:#fff;width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.rubrique h2{margin:0;font:italic 900 clamp(30px,4.4vw,46px)/1 var(--cond);font-stretch:70%;text-transform:uppercase;justify-self:start;background:var(--rouge-mag);color:#fff;padding:6px 16px 4px 12px;transform:skewX(-8deg)}
 .rubrique p{grid-column:2;margin:2px 0 0;color:var(--gris);font-size:15px}
 
 /* Fiches */
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px 22px}
-.fiche{display:flex;flex-direction:column;border-top:1px solid var(--encre);padding-top:12px}
+.fiche{display:flex;flex-direction:column;border-top:4px solid var(--encre);padding-top:12px}
+.fiche .photo{box-shadow:6px 6px 0 var(--encre)}
 .fiche .ouvrir{all:unset;cursor:pointer;display:block}
 .photo{position:relative;aspect-ratio:16/10;background:var(--trait);overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.92) contrast(1.03)}
-.lot{position:absolute;left:0;top:0;background:var(--encre);color:var(--papier);font:500 12px var(--mono);padding:4px 8px}
-.pastille{position:absolute;right:10px;bottom:10px;font:800 13px/1 var(--cond);font-stretch:85%;text-transform:uppercase;letter-spacing:.04em;padding:7px 9px;background:var(--jaune);color:#141414;transform:rotate(-2deg)}
-.pastille.b{background:var(--papier);color:var(--encre);border:2px solid var(--encre)}
-.pastille.c{background:var(--trait);color:var(--gris)}
-.fiche h3{margin:12px 0 2px;font:800 23px/1.1 var(--cond);font-stretch:85%;text-wrap:balance}
+.lot{position:absolute;left:0;top:0;background:var(--rouge-mag);font-weight:700;color:var(--papier);font:500 12px var(--mono);padding:4px 8px}
+.pastille{position:absolute;right:8px;bottom:8px;font:italic 900 13px/1.05 var(--cond);font-stretch:80%;text-transform:uppercase;padding:22px 16px;background:var(--jaune);color:var(--rouge-mag);transform:rotate(-8deg);text-align:center;width:96px;clip-path:polygon(50% 0,61% 15%,79% 7%,80% 26%,98% 30%,88% 46%,100% 62%,81% 69%,82% 89%,63% 84%,50% 100%,37% 84%,18% 89%,19% 69%,0 62%,12% 46%,2% 30%,20% 26%,21% 7%,39% 15%)}
+.pastille.b{background:var(--bleu);color:#fff}
+.pastille.c{background:#8c877c;color:#fff}
+.fiche h3{margin:16px 0 2px;font:800 23px/1.1 var(--cond);font-stretch:85%;text-wrap:balance}
 .spec{font:13px/1.5 var(--mono);color:var(--gris);margin:0}
 .chiffres{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--trait)}
 .chiffres span{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
-.gain{font:900 clamp(30px,3.4vw,38px)/1 var(--cond);font-stretch:80%;font-variant-numeric:tabular-nums}
+.gain{font:italic 900 clamp(30px,3.4vw,38px)/1 var(--cond);font-stretch:80%;font-variant-numeric:tabular-nums}
 .prix{font:500 16px var(--mono);text-align:right}
 .pos{color:var(--vert)}.neg{color:var(--rouge)}
 .actions{display:flex;gap:8px;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;font:700 15px var(--cond);text-decoration:none;cursor:pointer;border:2px solid var(--encre);background:var(--encre);color:var(--papier)}
 .btn.sec{background:none;color:var(--encre)}
-.btn:hover{background:var(--jaune);color:#141414;border-color:var(--jaune)}
+.btn:hover{background:var(--jaune);color:#141414;border-color:#141414}
+.btn{font-style:italic}
 .actions .btn{flex:1}
 
 /* Détail : la fiche prend toute la largeur */
@@ -90,27 +95,45 @@ ul.points li{display:grid;grid-template-columns:18px minmax(0,1fr);font-size:15p
 .plus{margin:28px 0 0;font:700 16px var(--cond);background:none;border:0;border-bottom:2px solid var(--encre);padding:6px 0;cursor:pointer;color:var(--encre)}
 .vide{color:var(--gris);padding:8px 0}
 
-/* Acheteurs : petites annonces « recherche » */
-.annonces{columns:2 360px;column-gap:32px}
-.demande{break-inside:avoid;border-top:1px solid var(--encre);padding:12px 0 22px}
-.demande .quand{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
-.demande h3{margin:6px 0 4px;font:800 24px/1.1 var(--cond);font-stretch:85%}
-.demande h3::before{content:"Recherche — ";color:var(--gris);font-weight:500}
-.demande .bud{font:500 15px var(--mono)}
-.demande p{margin:6px 0 10px;font-size:15px}
-.corresp{list-style:none;padding:0;margin:8px 0 12px;border-top:1px dashed var(--trait)}
+/* Acheteurs : qui cherche quoi | ce que tu as */
+.legende{font-size:14px;color:var(--gris);margin:0 0 18px;max-width:80ch}
+.legende b{font-weight:700}
+.annonces{display:grid;gap:22px}
+.demande{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1.35fr);border:2px solid var(--encre);background:var(--carte);box-shadow:6px 6px 0 var(--encre)}
+.veut,.propose{padding:16px 18px 18px}
+.veut{background:var(--jaune);color:#141414;display:flex;flex-direction:column;gap:6px}
+.etiq{display:inline-block;font:italic 900 14px/1 var(--cond);text-transform:uppercase;letter-spacing:.04em;align-self:flex-start;background:var(--rouge-mag);color:#fff;padding:5px 9px;transform:skewX(-8deg)}
+.propose .etiq{background:var(--bleu)}
+.veut h3{margin:4px 0 0;font:italic 900 clamp(26px,3vw,34px)/1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.veut .bud{font:700 17px var(--mono)}
+.veut p{margin:0;font-size:15px}
+.veut .quand{font:500 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.04em;margin-top:auto;padding-top:8px;color:#4a4636}
+.veut .btn{border-color:#141414;color:#141414;align-self:stretch}
+.fleche{display:grid;place-items:center;background:var(--encre);color:var(--jaune);font:900 34px var(--cond)}
+.ent{font:500 12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gris);margin:10px 0 8px}
+.vedette{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px 16px;align-items:start}
+.vphoto{all:unset;cursor:pointer;display:block;aspect-ratio:16/10;background:var(--trait);box-shadow:4px 4px 0 var(--encre);overflow:hidden}
+.vphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.vtexte h4{margin:0;font:800 21px/1.1 var(--cond);font-stretch:85%}
+.vprix{margin:4px 0 0;font:14px var(--mono)}
+.ac-e{font:700 15px var(--mono);white-space:nowrap}
+.ac-e.grand{display:inline-block;margin-top:6px;font:italic 900 32px/1 var(--cond);font-stretch:80%}
+.juste{color:var(--orange)}
+.vactions{grid-column:1/-1;display:flex;gap:8px;margin-top:6px}.vactions .btn{flex:1}
+.autres{margin-top:16px}
+.autres>span{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gris)}
+.corresp{list-style:none;padding:0;margin:4px 0 0}
 .corresp li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px dashed var(--trait);font-size:15px}
 .ac-n{flex:1;min-width:0}.ac-n a{text-decoration:none;font-weight:700}.ac-n a:hover{text-decoration:underline}
 .ac-n small{display:block;font:12px/1.6 var(--mono);color:var(--gris)}
 .fiche-lien{font:inherit;color:var(--encre);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-.ac-e{font:700 15px var(--mono);white-space:nowrap}
-.ent{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin-top:10px}
-.demande details{margin-bottom:12px}.demande summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:36px}
-.demande .btn{width:100%}
-.mention{font-size:14px;color:var(--gris);border-top:1px solid var(--trait);padding-top:12px;margin-top:24px;max-width:70ch}
+.demande details{margin-top:6px}.demande summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:36px}
+.rien{color:var(--gris);margin:10px 0 0}
+.mention{font-size:14px;color:var(--gris);border-top:1px solid var(--trait);padding-top:12px;margin-top:28px;max-width:70ch}
+@media(max-width:760px){.demande{grid-template-columns:1fr}.fleche{height:36px;font-size:26px;transform:rotate(90deg);width:36px;justify-self:center;background:none;color:var(--encre)}.vedette{grid-template-columns:1fr}}
 
 footer{margin-top:64px;border-top:3px solid var(--encre);padding-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;font-size:14px;color:var(--gris)}
-footer b{font:900 28px/1 var(--cond);font-stretch:62%;color:var(--encre);text-transform:uppercase}
+footer b{font:italic 900 28px/1 var(--cond);font-stretch:62%;color:var(--encre);text-transform:uppercase}
 footer p{margin:0;max-width:75ch}
 
 @media(max-width:760px){
@@ -125,8 +148,9 @@ footer p{margin:0;max-width:75ch}
 <body>
 <div class="page">
 <header>
-  <div class="barre"><span>Relevé du 10 décembre 2026</span><span>France · Royaume-Uni · Espagne</span><span>Moins de 9 000 €</span></div>
+  <div class="barre"><span><b>N°1</b> Relevé du 10 décembre 2026</span><span>France · Royaume-Uni · Espagne</span><span>Moins de 9 000 €</span></div>
   <h1 class="logo">Vroum<span aria-hidden="true"></span></h1>
+  <div class="bandes" aria-hidden="true"></div>
   <div class="accroche">
     <p>Youngtimers et japonaises des années 80 et 90, classées par ce qu'elles peuvent rapporter une fois en France.</p>
     <div class="compteur" id="compteur"></div>

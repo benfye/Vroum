@@ -19,7 +19,7 @@ def pays_depuis_url(url):
     host = re.sub(r"^https?://", "", u).split("/")[0]
     if host.endswith(".co.uk") or host.endswith(".uk") or host in ("www.autotrader.co.uk", "www.pistonheads.com", "www.carandclassic.com", "www.collectingcars.com"):
         return "GB"
-    if host.endswith(".es") or "wallapop" in host or "milanuncios" in host or "coches.net" in host:
+    if host.endswith(".es") or "wallapop" in host or "milanuncios" in host or "coches.net" in host or "coches.com" in host or "autocasion" in host:
         return "ES"
     if host.endswith(".fr"):
         return "FR"

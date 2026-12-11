@@ -7,7 +7,7 @@ Ce module n'ajoute que les règles propres au site, nommées ci-dessous, et les 
 import re
 from datetime import date
 
-from . import extract, score, signaux
+from . import extract, score, signaux, ventes
 
 # Règles propres au site (le repère de la fiche vaut pour un exemplaire sain au kilométrage courant).
 KM_TRES_ELEVE = 250000
@@ -163,7 +163,9 @@ def evaluer(a, fiches, conf):
     # --- Revente : repère de la fiche, ajusté par les règles du site
     raisons = []
     revente = repere
-    if "estimation" in extract.normaliser(source):
+    if ventes.FRAGILE in source:
+        raisons.append(("!", "Revente estimée sur un repère fragile (peu de ventes réelles, ou ventes britanniques) : à recouper avant d'acheter"))
+    elif "estimation" in extract.normaliser(source):
         raisons.append(("!", "Prix en France non vérifié : c'est une estimation, pas une source chiffrée"))
     if droite:
         decote = conf["decote_conduite_droite"]
@@ -208,6 +210,11 @@ def evaluer(a, fiches, conf):
     if surcout > 0 and "prov" not in a:
         raisons.append(("-", f"Réserve de travaux relevée de {_eur(surcout)} € : défaut signalé dans l'annonce"))
     etapes = _etapes(pays, collection, droite, detail, conf)
+    # Tout frais que l'outil compte doit apparaître dans les étapes, même un poste ajouté plus tard à score.cout_rendu.
+    reste = round(cout - prix_eur - sum(c or 0 for _, _, c in etapes))
+    if etapes and reste > 0:
+        titre = "Démarches en Espagne" if "demarches_espagne" in detail else "Autres frais comptés"
+        etapes.insert(len(etapes) - 1, (titre, "Frais administratifs du pays d'achat, comptés comme dans l'outil.", reste))
 
     benefice = revente - cout
     ecart = (prix_eur - repere) / repere * 100
@@ -241,5 +248,5 @@ def evaluer(a, fiches, conf):
         reserve=score.champ(fiche, cle, "reserve") or [p["texte"] for p in fiche.get("problemes", [])][:3],
         connus=a.get("travaux_connus") or "L'annonce ne signale aucun travaux.", net=round(net),
         frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
-                   immat=detail["immatriculation"] + detail.get("homologation", 0) + detail.get("adaptation_conduite_droite", 0) + detail.get("controle_technique", 0)),
+                   immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0))),
         etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp)
