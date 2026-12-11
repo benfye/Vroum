@@ -268,3 +268,20 @@ class SourceUnique(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ListeVisite(unittest.TestCase):
+    """Audit, point 11 (#167) : liste complète « à vérifier sur place », modèle puis contrôles communs et du pays."""
+
+    def test_modele_puis_communs_puis_pays_sans_doublon(self):
+        fiche = {"a_verifier": ["Longerons", "Bas de caisse", "Longerons"], "verif_rapide": "Longerons"}
+        l = offres.liste_visite(fiche, None, "GB", CONF)
+        self.assertEqual(l[:2], ["Longerons", "Bas de caisse"])
+        self.assertEqual(len(l), len(set(l)))
+        self.assertTrue(set(offres.VISITE_COMMUNE) <= set(l))
+        self.assertTrue(any("MOT" in p for p in l))
+        self.assertFalse(any("MOT" in p for p in offres.liste_visite(fiche, None, "FR", CONF)))
+
+    def test_chaque_annonce_du_site_a_sa_liste(self):
+        out, _ = BUILD.construire(BUILD.charger_annonces(), FICHES, CONF)
+        self.assertTrue(all(len(o["verifier"]) >= len(offres.VISITE_COMMUNE) for o in out))
