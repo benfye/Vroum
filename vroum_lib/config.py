@@ -79,7 +79,7 @@ DEFAUT = {
     "ebay": {"client_id": "", "client_secret": "", "marches": ["EBAY_FR", "EBAY_GB", "EBAY_ES"],
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
              "max_par_recherche": 100, "details_max_par_lancement": 60,
-             "jours_avant_inactive": 3, "purger_disparues": False},
+             "jours_avant_inactive": 3, "purger_disparues": True, "jours_avant_purge": 7},
     "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
     "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
