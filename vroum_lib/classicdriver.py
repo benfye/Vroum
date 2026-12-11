@@ -1,0 +1,119 @@
+"""Collecte via l'API de recherche publique de Classic Driver (issue #124).
+
+Source autorisée : API « public, read-only, anonymous (no auth) » décrite par le site lui-même pour les agents et
+les développeurs (https://www.classicdriver.com/llms.txt, lu le 11/12/2026). Conditions de cette page, respectées ici :
+- « real-time retrieval » qui ramène l'utilisateur vers l'annonce : chaque annonce garde son adresse Classic Driver ;
+  pas d'extraction en masse : une recherche par pays retenu, bornée par les préférences (années, budget), quelques
+  pages au plus ;
+- moins d'une requête par seconde (pause de `pause_s` entre deux appels) ;
+- les photos ne sont pas reprises (pas d'image_url) : on ne republie rien tel quel ;
+- aucun contact vendeur par l'API.
+
+Le modèle est reconnu dans le titre par nos fiches (data/modeles.json) : pas besoin des identifiants de marque du site.
+"""
+import json
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from . import preferences
+from .db import enregistrer
+from .extract import MILES_KM
+from .importers import garder, normaliser_annonce
+
+API = "https://www.classicdriver.com/en/api"
+SITE = "https://www.classicdriver.com/en/"
+NIT = 50  # taille de page maximale de l'API
+
+
+class ErreurClassicDriver(Exception):
+    pass
+
+
+def _requete(url):
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "vroum (usage personnel)"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        raise ErreurClassicDriver(f"HTTP {e.code} sur {url.split('?')[0]}")
+    except (OSError, ValueError) as e:
+        raise ErreurClassicDriver(f"{type(e).__name__} sur {url.split('?')[0]} : {e}")
+
+
+def parametres(pays, prefs, conf, offset=0):
+    """Recherche d'un pays : années et budget des préférences, plus récentes d'abord."""
+    p = {"location": pays, "year_min": prefs["annee_min"], "year_max": prefs["annee_max"],
+         "price_min": conf["prix_min_eur"], "price_max": prefs["budget_max_eur"],
+         "sort": "ds_created", "sort_order": "desc", "nit": NIT, "offset": offset}
+    if prefs["km_max"] is not None:
+        p["mileage_max"] = prefs["km_max"]
+    return p
+
+
+def vers_brut(it):
+    """Résultat de /search/cars -> annonce brute pour normaliser_annonce ; None si pas de prix fixe exploitable.
+
+    Une estimation d'enchère (« range ») ou un prix sur demande (« P.O.R. ») n'est pas un prix d'achat : écarté."""
+    prix = next((x for x in it.get("price") or [] if x.get("type") == "fixed" and x.get("amount")), None)
+    if not prix or not it.get("alias") or it.get("sold"):
+        return None
+    km = it.get("mileage") or {}
+    q = km.get("quantity")
+    brut = {"url": SITE + it["alias"].lstrip("/"), "source": "classicdriver", "source_id": str(it.get("nid")),
+            "pays": it.get("country"), "titre": it.get("title"), "prix": prix["amount"], "devise": prix.get("currency"),
+            "annee": it.get("manufactured_year"),
+            "vendeur_type": {"Dealer": "pro", "Private": "particulier", "Auction House": "enchères"}.get(it.get("seller_type"))}
+    if q:
+        brut["km"] = round(q * MILES_KM) if km.get("unit") == "mile" else q
+        brut["km_unite"] = "miles" if km.get("unit") == "mile" else "km"
+    return brut
+
+
+def collecter(con, fiches, conf, log=print):
+    cd = conf.get("classicdriver") or {}
+    prefs = preferences.de_conf(conf)
+    pause = cd.get("pause_s", 1.1)
+    stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0, "sans_prix": 0,
+             "devise_inconnue": 0, "hors_modeles": 0, "hors_preferences": 0}
+    premier = True
+    for pays in prefs["pays"]:
+        for page in range(cd.get("pages_max", 4)):
+            if not premier:
+                time.sleep(pause)
+            premier = False
+            url = API + "/search/cars?" + urllib.parse.urlencode(parametres(pays, prefs, conf, page * NIT))
+            try:
+                rep = _requete(url)
+            except ErreurClassicDriver as e:
+                log(f"  ! Classic Driver {pays} : {e}")
+                stats["erreurs"] += 1
+                break
+            items = rep.get("items") or []
+            for it in items:
+                stats["vues"] += 1
+                brut = vers_brut(it)
+                if not brut:
+                    stats["sans_prix"] += 1
+                    continue
+                if brut["devise"] not in conf["taux_change"]:
+                    stats["devise_inconnue"] += 1
+                    continue
+                a = normaliser_annonce(brut, fiches, conf)
+                ok, _ = garder(a, conf)
+                if not ok:
+                    stats["hors_modeles"] += 1
+                    continue
+                if preferences.ecarts(a, prefs):
+                    stats["hors_preferences"] += 1
+                    continue
+                _, etat = enregistrer(con, a)
+                stats["gardees"] += 1
+                stats["nouvelles"] += etat == "nouvelle"
+                stats["baisses"] += etat == "baisse"
+            log(f"  Classic Driver {pays} page {page + 1} : {len(items)} résultats")
+            if len(items) < NIT or (page + 1) * NIT >= (rep.get("count") or 0):
+                break
+    con.commit()
+    return stats

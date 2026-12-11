@@ -54,7 +54,7 @@ class Normalisation(unittest.TestCase):
                "https://www.pistonheads.com/x": ("GB", "pistonheads.com"),
                "https://es.wallapop.com/item/x": ("ES", "wallapop.com"),
                "https://www.coches.net/x": ("ES", "coches.net"),
-               "https://www.mobile.de/x": ("autre", "mobile.de")}
+               "https://www.mobile.de/x": ("DE", "mobile.de")}
         for url, attendu in cas.items():
             a = norm(url=url)
             self.assertEqual((a["pays"], a["source"]), attendu, url)

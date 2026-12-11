@@ -23,6 +23,9 @@ def pays_depuis_url(url):
         return "ES"
     if host.endswith(".fr"):
         return "FR"
+    for fin, pays in ((".de", "DE"), (".be", "BE"), (".nl", "NL"), (".it", "IT")):
+        if host.endswith(fin):
+            return pays
     return None
 
 

@@ -451,6 +451,7 @@ class Quotidien(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.conf = json.loads(json.dumps(DEFAUT))
+        self.conf["classicdriver"]["actif"] = False  # pas de réseau dans les tests
         self.conf["releves"] = os.path.join(self.tmp.name, "releves")
         os.makedirs(self.conf["releves"])
         self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
