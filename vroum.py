@@ -66,12 +66,13 @@ def main(argv=None):
         texte = quotidien.rapport_md(bilan, conf)
         os.makedirs(args.rapport, exist_ok=True)
         chemin = os.path.join(args.rapport, bilan["debut"][:10] + ".md")
+        if os.path.exists(chemin):  # deuxième passe du jour : ne pas écraser le rapport du matin
+            chemin = chemin[:-3] + "_" + bilan["debut"][11:16].replace(":", "h") + f"_passe{bilan['id']}.md"
         with open(chemin, "w", encoding="utf-8") as f:
             f.write(texte)
         print(texte)
         print(f"Rapport écrit : {chemin}")
-        if bilan["ebay_etat"].startswith("erreur"):
-            sys.exit(2)
+        sys.exit({"ok": 0, "partiel": 1, "echec": 2}[bilan["etat"]])
     elif args.cmd == "import":
         n, ignores = importer_csv(con, args.fichier, fiches, conf)
         print(f"{n} annonces importées, {len(ignores)} ignorées")

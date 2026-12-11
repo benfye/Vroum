@@ -134,6 +134,78 @@ PHRASES_REGLES = {
         "2.0 automatic, two keys",
         "Cambio automático",
     ],
+    # --- Signaux tirés du crible des 26 annonces réelles du 10/12/2026 (coffre/resultats/risques/)
+    "replique": [
+        "Mercedes 190E Evolution II Replica",
+        "205 look GTI, base XS",
+        "Réplique de Clio Williams",
+        "M3 tribute built on a 325i",
+    ],
+    "soudures": [
+        "My mechanic says welding repairs will be needed before the next MOT",
+        "Needs some welding to the sills",
+        "Some areas of rust and rot that need attention",
+        "Soudures à prévoir sur les bas de caisse",
+        "Plancher percé côté conducteur",
+        "Necesita soldadura en los bajos",
+    ],
+    "vendeur-non-titulaire": [
+        "The registered owner is my aunt",
+        "The V5 is not in my name",
+        "Selling on behalf of a friend",
+        "Je vends pour le compte d'un ami",
+        "La carte grise est au nom de mon père",
+    ],
+    "import-japon": [
+        "Mazda Eunos Roadster V-Special",
+        "Imported from Japan in 2003",
+        "Japanese import, UK registered",
+        "JDM spec with air conditioning",
+        "Importée du Japon en 2016",
+        "190e 2.6 RHD - Ex Japan",
+    ],
+    "compteur-en-panne": [
+        "The trip counter is inoperative",
+        "Odometer stopped working last year",
+        "Compteur en panne depuis 2020",
+    ],
+    "immobilisation": [
+        "Stored for nearly 10 years in a garage",
+        "The car was parked for a long time before I bought it",
+        "Will require recommissioning before regular use",
+        "Sortie de grange",
+        "Remise en route à prévoir",
+        "Lleva 5 años parado",
+    ],
+    "vendu-en-letat": [
+        "Sold as seen",
+        "No guarantee of any kind",
+        "Vendue en l'état",
+        "Se vende tal cual",
+    ],
+    "defaut-declare": [
+        "The ABS warning light has recently illuminated",
+        "Engine light is on",
+        "Voyant ABS allumé",
+        "Knocking from the front suspension over bumps",
+    ],
+    "mot-dispense": [
+        "MOT exempt",
+        "Tax and MOT excempt",
+        "No MOT required due to age",
+    ],
+    "peinture-recente": [
+        "Full respray in 2025",
+        "Resprayed about a year ago",
+        "Repeinte entièrement l'an dernier",
+        "Peinture refaite",
+    ],
+    "km-affiche": [
+        "Showing 166,000 miles",
+        "75,061 km shown",
+        "Indicated mileage only",
+        "Kilométrage affiché",
+    ],
 }
 
 BLOQUANTES = {
@@ -549,6 +621,109 @@ class Fiche(Base):
                       {"annees": [1992, 1996], "problemes": [{"gravite": "mineur", "texte": "Antenne"}]}):
             with self.subTest(fiche=fiche):
                 self.assertNotIn("point-critique-modele", self.alertes(fiche=fiche))
+
+
+class DefautsCorriges(Base):
+    """Défauts listés sur la tâche #14 (faux positifs et faux négatifs) et cas vus au crible du 10/12/2026."""
+
+    def test_faux_positifs(self):
+        cas = {"rouille": ["Rust free example", "Completely rust-free shell"],
+               "accident": ["Accident free, HPI clear", "Undamaged original panels"],
+               "modifiee": ["Totally unmodified car", "Ideal for long distance touring"],
+               "urgence": ["Purge du circuit de freins faite"],
+               "gage-opposition": ["Un acompte en gage de sérieux sera demandé à la visite"],
+               "contact-hors-site": ["Contact par téléphone uniquement, pas de mail"],
+               "ct-defavorable": ["No MOT required, the car is over 40 years old"],
+               "epave-ou-categorie": ["Pot et cat d'origine"],
+               "soudures": ["No welding needed, never been welded", "Has never needed welding"],
+               "km-non-garanti": ["Mileage verified by MOT history"]}
+        for code, phrases in cas.items():
+            for phrase in phrases:
+                with self.subTest(code=code, phrase=phrase):
+                    self.assertNotIn(code, self.alertes(phrase))
+
+    def test_un_seul_proprietaire_pas_vingt_et_un(self):
+        self.assertNotIn("premiere-main", self.forts("21 owners from new"))
+        self.assertIn("premiere-main", self.forts("1 owner from new"))
+
+    def test_faux_negatifs(self):
+        cas = {"vendeur-absent": ["Je suis à l\u2019étranger pour le travail", "Je travaille à l'étranger"],
+               "non-roulante": ["Sans CT, moteur HS"],
+               "ct-defavorable": ["Vendue sans CT", "Sans CT, moteur HS"],
+               "paiement-douteux": ["Paiement par coupons PCS", "Paiement par virement avant envoi"],
+               "km-non-garanti": ["I can't verify the mileage", "75,061 km shown, total mileage to be confirmed"],
+               "epave-ou-categorie": ["Category B write-off"]}
+        for code, phrases in cas.items():
+            for phrase in phrases:
+                with self.subTest(code=code, phrase=phrase):
+                    self.assertIn(code, self.alertes(phrase))
+
+    def test_virgule_arrete_la_negation(self):
+        codes = self.alertes("No rust, engine light is on")
+        self.assertNotIn("rouille", codes)
+        self.assertIn("defaut-declare", codes)
+
+
+class Explication(Base):
+    """Chaque risque est expliqué : un message lisible et l'extrait de l'annonce qui le déclenche."""
+
+    def test_extrait_cite_l_annonce(self):
+        a = self.alertes("Belle auto. The registered owner is my aunt, she no longer drives. Viewing welcome.")["vendeur-non-titulaire"]
+        self.assertIn("registered owner is my aunt", a["extrait"])
+        self.assertTrue(a["extrait"].startswith("…"))
+
+    def test_chaque_regle_explique(self):
+        for code, gravite, poids, message, motif in signaux.REGLES:
+            with self.subTest(code=code):
+                self.assertGreaterEqual(len(message), 25)
+                self.assertIn(gravite, ("bloquant", "fort", "moyen", "faible"))
+        for code, phrases in PHRASES_REGLES.items():
+            self.assertTrue(self.alertes(phrases[0])[code]["extrait"], code)
+
+    def test_point_fort_cite_l_annonce(self):
+        self.assertIn("full service history", self.forts("Sold with full service history and two keys")["historique"]["extrait"])
+
+
+class Releve(Base):
+    """Le relevé ne garde que le résumé de l'annonce : on ne le reproche pas au vendeur."""
+
+    RESUME = "2300cc · Petrol · 88,500 miles · Manual · RHD · Dunstable"
+
+    def test_resume_de_releve(self):
+        codes = self.alertes(self.RESUME)
+        self.assertNotIn("annonce-courte", codes)
+        self.assertEqual((codes["description-non-lue"]["gravite"], codes["description-non-lue"]["poids"]), ("faible", 0))
+
+    def test_vraie_annonce_courte(self):
+        codes = self.alertes("Bon état, à voir.")
+        self.assertIn("annonce-courte", codes)
+        self.assertNotIn("description-non-lue", codes)
+
+    def test_compteur_en_km_au_royaume_uni(self):
+        a = self.alertes(pays="GB", km_unite="km")["compteur-km-uk"]
+        self.assertEqual((a["gravite"], a["poids"]), ("moyen", 10))
+        self.assertNotIn("compteur-km-uk", self.alertes(pays="GB", km_unite="miles"))
+        self.assertNotIn("compteur-km-uk", self.alertes(pays="FR", km_unite="km"))
+        self.assertNotIn("compteur-km-uk", self.alertes(pays="GB"))
+
+
+class AnnoncesExemple(Base):
+    """Aucun nouveau signal ne se déclenche à tort sur les annonces d'exemple saines."""
+
+    NOUVEAUX = {"replique", "soudures", "vendeur-non-titulaire", "import-japon", "compteur-en-panne", "immobilisation",
+                "vendu-en-letat", "defaut-declare", "mot-dispense", "peinture-recente", "km-affiche", "compteur-km-uk"}
+
+    def test_pas_de_faux_positif(self):
+        import csv
+        chemin = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "exemples", "annonces_exemple.csv")
+        with open(chemin, encoding="utf-8") as f:
+            lignes = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(lignes), 20)
+        for ligne in lignes:
+            a = {"titre": ligne["titre"], "description": ligne["description"], "annee": int(ligne["annee"] or 0) or None, "km": int(ligne["km"] or 0) or None, "pays": ligne["pays"]}
+            codes = {x["code"] for x in signaux.analyser(a)[0]}
+            with self.subTest(titre=ligne["titre"]):
+                self.assertFalse(codes & self.NOUVEAUX, codes & self.NOUVEAUX)
 
 
 if __name__ == "__main__":
