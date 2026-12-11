@@ -23,9 +23,10 @@ DEFAUT = {
         "canaries_tva_import": 0.20,
     },
     # Carte grise = tarif régional x chevaux fiscaux (+ taxes fixes). Tarif plafonné à 60 EUR/CV par la loi
-    # (CIBS art. L. 421-42, BOFiP BOI-AIS-MOB-10-20-30 § 130) ; 60 = plafond, appliqué en 2026 par 7 régions
-    # sur 13 (Île-de-France 54,95, Auvergne-Rhône-Alpes 43 : relevé Que Choisir du 30/01/2026, non officiel).
-    "tarif_cheval_fiscal_eur": 60.0,
+    # (CIBS art. L. 421-42, BOFiP BOI-AIS-MOB-10-20-30 § 130). Défaut = moyenne métropolitaine 2026 : 55,40 EUR
+    # (relevé Que Choisir du 30/01/2026, NON OFFICIEL ; de 42 en Hauts-de-France à 60 dans 7 régions).
+    # Décision de fye (10/12/2026) : la région importe peu, garder un défaut réglable.
+    "tarif_cheval_fiscal_eur": 55.4,
     # Demi-tarif régional si la 1re immatriculation (même à l'étranger) a 10 ans ou plus :
     # CIBS art. L. 421-45, BOFiP BOI-AIS-MOB-10-20-30 § 160.
     "age_demi_tarif_carte_grise": 10,
@@ -54,6 +55,14 @@ DEFAUT = {
     "adaptation_conduite_droite_eur": 300,
     "decote_conduite_droite": 0.25,
     "decote_negociation": 0.92,
+    # Statut de l'acheteur (décision de fye, 10/12/2026 : les deux options) : "particulier" ou "societe".
+    # Société assujettie à la TVA : la TVA d'import se déduit (BOFiP BOI-TVA-SECT-90-20-20 § 370, 14/05/2025),
+    # mais un bien importé ne peut jamais être revendu sous le régime de la marge (§ 90) : TVA due sur tout le
+    # prix de vente (§ 360), à 5,5 % pour un objet de collection (BOI-TVA-SECT-90-40 § 1, 14/05/2025), sinon 20 %.
+    # Voiture achetée à un particulier en France ou dans l'UE : TVA sur la marge seulement (CGI art. 297 A),
+    # HYPOTHÈSE : le vendeur n'est pas assujetti. À faire confirmer par ton comptable.
+    "statut_acheteur": "particulier",
+    "tva_revente_normale": 0.20,
     # Collection en douane (position 9705) : plus de 30 ans, caractéristiques d'origine conservées ET modèle dont la
     # production a cessé (réponse ministérielle, JO du 13/08/2013, QE 27094). Droits de douane exonérés, TVA à 5,5 %
     # (CGI art. 278-0 bis, I ; BOFiP BOI-TVA-SECT-90-40 § 20, 14/05/2025). C'est la douane qui tranche, au cas par cas.

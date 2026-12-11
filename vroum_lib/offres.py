@@ -121,7 +121,10 @@ def evaluer(a, fiches, conf):
             R.append(("-", f"Moins de {conf['age_collection']} ans : environ {round(detail['taxes_import'] / (pe + detail['transport']) * 100)} % de taxes d'import"))
     E = _etapes(pays, collection, droite, detail, conf)
 
-    ben = rev - cout
+    tva, note_tva = score.tva_revente(voiture, rev, conf)
+    if note_tva:
+        R.append(("-", note_tva[0].upper() + note_tva[1:] + f" : {_eur(tva)} €"))
+    ben = rev - cout - tva
     ecart = (pe - ref) / ref * 100
     signe = "+" if ecart < -20 else "-" if ecart > 0 else "="
     R.insert(0, (signe, f"Prix d'achat {abs(round(ecart))} % {'sous le' if ecart < 0 else 'au-dessus du'} marché français ({round(ref):,}\u00a0€)".replace(",", " ")))
