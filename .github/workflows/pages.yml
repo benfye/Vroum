@@ -39,8 +39,6 @@ jobs:
   construire:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      VROUM_BASE: .cache/vroum.db
     steps:
       - uses: actions/checkout@v6
       - name: Tests
@@ -58,6 +56,8 @@ jobs:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           EVENEMENT: ${{ github.event_name }}
+          # Base des relevés seulement pour cette étape : posée pour tout le job, elle cassait les tests de la CLI (#175).
+          VROUM_BASE: .cache/vroum.db
         run: |
           mkdir -p .cache site/releves
           python3 site/build.py --hors-ligne > /dev/null && cp site/data.json /tmp/avant.json
