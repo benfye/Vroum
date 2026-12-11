@@ -22,8 +22,11 @@ const Gestion = (() => {
     return isNaN(a) || isNaN(b) ? null : Math.round((b - a) / 86400000);
   }
   const somme = L => L.reduce((s, x) => s + x, 0);
-  const possedee = v => RANG[v.etape] >= ACHETEE && v.etape !== "abandonnee" && v.etape !== "vendue";
-  const vendue = v => v.etape === "vendue" && !!v.vente && num(v.vente.prix) > 0;
+  const possedee = v => RANG[v.etape] >= ACHETEE && v.etape !== "abandonnee" && v.etape !== "vendue" && !(v.vente && num(v.vente.prix) > 0);
+  const vendue = v => !!v.vente && num(v.vente.prix) > 0;   // une vente saisie fait foi, quelle que soit l'étape
+  /* Opération terminée : vendue, ou abandonnée après avoir coûté de l'argent (recette nulle, la perte se partage). */
+  const soldee = v => vendue(v) || (v.etape === "abandonnee" && (v.depenses || []).length > 0);
+  const recette = v => (vendue(v) ? num(v.vente.prix) : 0);
 
   function depenses(v, categorie) {
     return somme((v.depenses || []).filter(d => !categorie || d.categorie === categorie).map(d => num(d.montant)));
@@ -61,7 +64,7 @@ const Gestion = (() => {
   }
   /* Argent sorti pour des voitures qu'on possède encore. */
   const tresorerieImmobilisee = L => somme(L.filter(possedee).map(coutReel));
-  const margeRealisee = L => somme(L.filter(vendue).map(v => num(v.vente.prix) - coutReel(v)));
+  const margeRealisee = L => somme(L.filter(soldee).map(v => recette(v) - coutReel(v)));
 
   /* Bilan des voitures vendues regroupées par `cle` ("modele", "pays", "source"). */
   function bilanPar(L, cle) {
@@ -78,27 +81,29 @@ const Gestion = (() => {
   }
 
   /* Comptes entre associés. `parts` : {fye: 0.5, Jerem: 0.5}.
-     Voitures vendues : chacun a droit à ce qu'il a avancé plus sa part du bénéfice (ou de la perte).
+     Voitures vendues, ou abandonnées après des dépenses (recette nulle) : chacun a droit à ce qu'il a avancé plus sa part du bénéfice (ou de la perte).
      solde = encaissé − dû : positif, il détient de l'argent qui revient à l'autre.
-     Voitures en cours : seulement ce que chacun a avancé (rien n'est dû avant la vente). */
-  function comptesAssocies(L, parts) {
+     Voitures en cours : seulement ce que chacun a avancé (rien n'est dû avant la vente).
+     `reglements` : [{de, a, montant}] déjà versés entre associés, retirés du solde. */
+  function comptesAssocies(L, parts, reglements) {
     const noms = Object.keys(parts);
     const C = Object.fromEntries(noms.map(n => [n, { avance_en_cours: 0, avance_vendues: 0, encaisse: 0, part_benefice: 0, solde: 0 }]));
     let hors = 0;
     for (const v of L) {
-      if (v.etape === "abandonnee" && !(v.depenses || []).length) continue;
-      const fini = vendue(v);
+      const fini = soldee(v);
       for (const d of v.depenses || []) {
         if (!C[d.payeur]) { hors += num(d.montant); continue; }
         C[d.payeur][fini ? "avance_vendues" : "avance_en_cours"] += num(d.montant);
       }
       if (fini) {
-        const benef = num(v.vente.prix) - coutReel(v);
+        const benef = recette(v) - coutReel(v);
         for (const n of noms) C[n].part_benefice += benef * parts[n];
-        if (C[v.vente.encaisse_par]) C[v.vente.encaisse_par].encaisse += num(v.vente.prix); else hors += num(v.vente.prix);
+        if (vendue(v)) { if (C[v.vente.encaisse_par]) C[v.vente.encaisse_par].encaisse += recette(v); else hors += recette(v); }
       }
     }
-    for (const n of noms) C[n].solde = Math.round((C[n].encaisse - C[n].avance_vendues - C[n].part_benefice) * 100) / 100;
+    for (const n of noms) C[n].regle = 0;
+    for (const r of reglements || []) { if (C[r.de] && C[r.a]) { C[r.de].regle += num(r.montant); C[r.a].regle -= num(r.montant); } }
+    for (const n of noms) C[n].solde = Math.round((C[n].encaisse - C[n].avance_vendues - C[n].part_benefice - C[n].regle) * 100) / 100;
     let reglement = null;
     if (noms.length === 2 && !hors) {
       const [a, b] = noms;
@@ -127,7 +132,7 @@ const Gestion = (() => {
   /* Nettoie une voiture venue d'un fichier importé : types forcés, textes bornés, champs inconnus jetés. */
   const txt = (x, n) => (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || 200);
   const date = x => (isNaN(jour(x)) ? "" : x);
-  const horodatage = x => (typeof x === "string" && !isNaN(Date.parse(x)) ? x : "");
+  const horodatage = x => (typeof x === "string" && !isNaN(Date.parse(x)) ? new Date(x).toISOString() : "");
   function nettoyer(v) {
     if (!v || typeof v !== "object" || !txt(v.id, 60)) return null;
     const e = v.estime && typeof v.estime === "object" ? v.estime : {};
@@ -142,26 +147,50 @@ const Gestion = (() => {
         montant: Math.max(num(d.montant), 0), payeur: txt(d.payeur, 30), note: txt(d.note, 200) })),
       vente: v.vente && typeof v.vente === "object" && num(v.vente.prix) > 0 ? { date: date(v.vente.date), prix: num(v.vente.prix), encaisse_par: txt(v.vente.encaisse_par, 30) } : null,
       journal: (Array.isArray(v.journal) ? v.journal : []).filter(j => j && typeof j === "object").slice(0, 500).map(j => ({ date: date(j.date), auteur: txt(j.auteur, 30), texte: txt(j.texte, 1000) })),
+      retires: (Array.isArray(v.retires) ? v.retires : []).slice(0, 500).map(x => txt(x, 60)).filter(Boolean),
       cree: date(v.cree), depuis: date(v.depuis), maj: horodatage(v.maj),
     };
   }
-  /* Fusionne les voitures d'un fichier reçu dans les nôtres : par id, la plus récemment modifiée gagne.
-     Renvoie {voitures, ajoutees, remplacees, gardees, rejetees}. */
-  function fusionner(locales, recues) {
-    const M = new Map(locales.map(v => [v.id, v]));
-    const bilan = { ajoutees: 0, remplacees: 0, gardees: 0, rejetees: 0 };
-    for (const brut of Array.isArray(recues) ? recues : []) {
+  /* Réunit deux versions de la même voiture : les champs simples viennent de la plus récente, les dépenses et
+     le journal sont réunis (rien de ce que l'un a saisi ne se perd), sauf les dépenses retirées par l'un des deux. */
+  function reunir(a, b) {
+    const [neuve, vieille] = (b.maj || "") > (a.maj || "") ? [b, a] : [a, b];
+    const retires = [...new Set([...(a.retires || []), ...(b.retires || [])])];
+    const D = new Map();
+    for (const d of [...vieille.depenses, ...neuve.depenses]) if (!retires.includes(d.id)) D.set(d.id || JSON.stringify(d), d);
+    const J = new Map();
+    for (const j of [...vieille.journal, ...neuve.journal]) J.set(j.date + "|" + j.auteur + "|" + j.texte, j);
+    return Object.assign({}, neuve, { depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
+  }
+  /* Fusionne un fichier reçu dans nos données, sans rien perdre de ce que chacun a saisi.
+     `local` et `recu` : {voitures, supprimees:{id: horodatage}, reglements:[{id, date, de, a, montant}]}.
+     Une voiture supprimée par l'un reste supprimée, sauf si l'autre l'a modifiée après la suppression.
+     Renvoie {voitures, supprimees, reglements, ajoutees, mises_a_jour, inchangees, rejetees}. */
+  function fusionner(local, recu) {
+    recu = recu && typeof recu === "object" ? recu : {};
+    const sup = Object.assign({}, local.supprimees || {});
+    for (const [id, quand] of Object.entries(recu.supprimees && typeof recu.supprimees === "object" ? recu.supprimees : {})) {
+      const h = horodatage(quand); if (h && h > (sup[id] || "")) sup[txt(id, 60)] = h;
+    }
+    const M = new Map((local.voitures || []).map(v => [v.id, v]));
+    const bilan = { ajoutees: 0, mises_a_jour: 0, inchangees: 0, rejetees: 0 };
+    for (const brut of Array.isArray(recu.voitures) ? recu.voitures : []) {
       const v = nettoyer(brut);
       if (!v) { bilan.rejetees++; continue; }
       const l = M.get(v.id);
-      if (!l) { M.set(v.id, v); bilan.ajoutees++; }
-      else if ((v.maj || "") > (l.maj || "")) { M.set(v.id, v); bilan.remplacees++; }
-      else bilan.gardees++;
+      if (!l) { M.set(v.id, v); bilan.ajoutees++; continue; }
+      const r = reunir(l, v);
+      if (JSON.stringify(r) === JSON.stringify(l)) bilan.inchangees++; else { M.set(v.id, r); bilan.mises_a_jour++; }
     }
-    return Object.assign({ voitures: [...M.values()] }, bilan);
+    const voitures = [...M.values()].filter(v => !(sup[v.id] && sup[v.id] >= (v.maj || "")));
+    const R = new Map();
+    for (const r of [...(local.reglements || []), ...(Array.isArray(recu.reglements) ? recu.reglements : [])]) {
+      if (r && typeof r === "object" && txt(r.id, 60) && num(r.montant) > 0) R.set(txt(r.id, 60), { id: txt(r.id, 60), date: date(r.date), de: txt(r.de, 30), a: txt(r.a, 30), montant: num(r.montant) });
+    }
+    return Object.assign({ voitures, supprimees: sup, reglements: [...R.values()] }, bilan);
   }
 
   return { ETAPES, CATEGORIES, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
-    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, fusionner, possedee, vendue };
+    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;

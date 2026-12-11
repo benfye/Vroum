@@ -25,6 +25,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
 .prive{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:14px;max-width:80ch}
+.rappel{font-size:14px;font-weight:600;margin:8px 0 0}
+.regle .btn{margin-left:8px}
 .alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
 .ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:20px}
@@ -100,7 +102,8 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
   <button class="btn sec" data-act="importer">Importer</button>
   <input type="file" id="fichier" accept="application/json,.json" hidden>
  </div>
- <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté et la version la plus récente de chaque voiture est gardée.</p>
+ <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
+ <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
 <main>

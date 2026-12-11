@@ -28,7 +28,7 @@ const tests = {
   tresorerie() {
     const L = [voiture({ depenses: [dep("achat", 5000, "fye")] }), voiture({ id: "v2", etape: "contactee", depenses: [dep("autre", 80, "fye")] }),
       voiture({ id: "v3", etape: "vendue", depenses: [dep("achat", 3000, "fye")], vente: { date: "2026-02-01", prix: 4000, encaisse_par: "fye" } }),
-      voiture({ id: "v4", etape: "abandonnee", depenses: [dep("achat", 9999, "fye")] })];
+      voiture({ id: "v4", etape: "abandonnee" })];
     assert.strictEqual(G.tresorerieImmobilisee(L), 5000); assert.strictEqual(G.margeRealisee(L), 1000);
   },
   bilan_par_modele() {
@@ -76,12 +76,56 @@ const tests = {
     assert.strictEqual(v.vente, null); assert.deepStrictEqual(v.journal, []); assert.strictEqual(v.inconnu, undefined);
     assert.strictEqual(G.nettoyer(null), null); assert.strictEqual(G.nettoyer({ titre: "sans id" }), null);
   },
-  fusionner_la_plus_recente_gagne() {
-    const locales = [voiture({ id: "a", titre: "ancienne", maj: "2026-01-01T00:00:00Z" }), voiture({ id: "b", titre: "la mienne", maj: "2026-03-01T00:00:00Z" })];
-    const r = G.fusionner(locales, [voiture({ id: "a", titre: "nouvelle", maj: "2026-02-01T00:00:00Z" }), voiture({ id: "b", titre: "la sienne", maj: "2026-02-01T00:00:00Z" }), voiture({ id: "c" }), 42]);
-    assert.deepStrictEqual([r.ajoutees, r.remplacees, r.gardees, r.rejetees], [1, 1, 1, 1]);
-    assert.deepStrictEqual(r.voitures.map(v => v.titre), ["nouvelle", "la mienne", "190 E"]);
-    assert.strictEqual(G.fusionner(locales, "pas une liste").voitures.length, 2);
+  fusionner_ne_perd_la_saisie_de_personne() {
+    // fye ajoute une dépense le 08 ; Jerem, parti d'une copie du 07, note le journal le 09 ; fye importe le fichier de Jerem.
+    const base = voiture({ id: "a", depenses: [dep("achat", 5000, "fye")], maj: "2026-12-07T10:00:00.000Z" });
+    const fye = voiture({ id: "a", depenses: [dep("achat", 5000, "fye"), dep("travaux", 800, "fye")], maj: "2026-12-08T10:00:00.000Z" });
+    const jerem = Object.assign({}, base, { action: "Rappeler", journal: [{ date: "2026-12-09", auteur: "Jerem", texte: "Vu le vendeur" }], maj: "2026-12-09T10:00:00.000Z" });
+    const r = G.fusionner({ voitures: [G.nettoyer(fye)] }, { voitures: [jerem] });
+    assert.strictEqual(G.coutReel(r.voitures[0]), 5800); assert.strictEqual(r.voitures[0].journal.length, 1); assert.strictEqual(r.voitures[0].action, "Rappeler");
+    assert.deepStrictEqual([r.ajoutees, r.mises_a_jour, r.inchangees, r.rejetees], [0, 1, 0, 0]);
+  },
+  fusionner_une_depense_retiree_ne_revient_pas() {
+    const moi = G.nettoyer(voiture({ id: "a", depenses: [dep("achat", 5000, "fye")], retires: ["travaux800"], maj: "2026-12-09T10:00:00.000Z" }));
+    const lui = voiture({ id: "a", depenses: [dep("achat", 5000, "fye"), dep("travaux", 800, "fye")], maj: "2026-12-08T10:00:00.000Z" });
+    assert.strictEqual(G.coutReel(G.fusionner({ voitures: [moi] }, { voitures: [lui] }).voitures[0]), 5000);
+  },
+  fusionner_ajoute_rejette_et_laisse_l_identique() {
+    const a = G.nettoyer(voiture({ id: "a" }));
+    const r = G.fusionner({ voitures: [a] }, { voitures: [voiture({ id: "a" }), voiture({ id: "c" }), 42] });
+    assert.deepStrictEqual([r.ajoutees, r.mises_a_jour, r.inchangees, r.rejetees], [1, 0, 1, 1]);
+    assert.strictEqual(G.fusionner({ voitures: [a] }, "pas un objet").voitures.length, 1);
+  },
+  fusionner_une_voiture_supprimee_ne_revient_pas() {
+    const vieille = voiture({ id: "a", maj: "2026-12-01T00:00:00.000Z" });
+    const r = G.fusionner({ voitures: [], supprimees: { a: "2026-12-05T00:00:00.000Z" } }, { voitures: [vieille] });
+    assert.strictEqual(r.voitures.length, 0);
+    const r2 = G.fusionner({ voitures: [], supprimees: { a: "2026-12-05T00:00:00.000Z" } }, { voitures: [voiture({ id: "a", maj: "2026-12-06T00:00:00.000Z" })] });
+    assert.strictEqual(r2.voitures.length, 1);   // l'autre l'a modifiée après la suppression : on la garde
+    const r3 = G.fusionner({ voitures: [G.nettoyer(vieille)] }, { voitures: [], supprimees: { a: "2026-12-05T00:00:00.000Z" } });
+    assert.strictEqual(r3.voitures.length, 0);
+  },
+  abandonnee_apres_achat_la_perte_se_partage() {
+    const v = voiture({ etape: "abandonnee", depenses: [dep("achat", 10000, "fye")] });
+    const c = G.comptesAssocies([v], { fye: 0.5, Jerem: 0.5 });
+    assert.deepStrictEqual(c.reglement, { de: "Jerem", a: "fye", montant: 5000 });
+    assert.strictEqual(G.margeRealisee([v]), -10000); assert.strictEqual(G.tresorerieImmobilisee([v]), 0);
+  },
+  une_vente_saisie_compte_quelle_que_soit_l_etape() {
+    const v = voiture({ etape: "en-vente", depenses: [dep("achat", 5000, "fye")], vente: { date: "2026-03-01", prix: 7000, encaisse_par: "Jerem" } });
+    assert.strictEqual(G.margeRealisee([v]), 2000); assert.strictEqual(G.tresorerieImmobilisee([v]), 0);
+    assert.deepStrictEqual(G.comptesAssocies([v], { fye: 0.5, Jerem: 0.5 }).reglement, { de: "Jerem", a: "fye", montant: 6000 });
+  },
+  un_reglement_fait_solde_les_comptes() {
+    const v = voiture({ etape: "vendue", depenses: [dep("achat", 5000, "fye"), dep("travaux", 1000, "Jerem")], vente: { date: "2026-03-01", prix: 8000, encaisse_par: "fye" } });
+    const c = G.comptesAssocies([v], { fye: 0.5, Jerem: 0.5 }, [{ id: "r1", de: "fye", a: "Jerem", montant: 1500 }]);
+    assert.deepStrictEqual(c.reglement, { de: "fye", a: "Jerem", montant: 500 });
+    assert.strictEqual(G.comptesAssocies([v], { fye: 0.5, Jerem: 0.5 }, [{ id: "r1", de: "fye", a: "Jerem", montant: 2000 }]).reglement, null);
+  },
+  fusionner_reunit_les_reglements() {
+    const r = G.fusionner({ voitures: [], reglements: [{ id: "r1", date: "2026-03-02", de: "fye", a: "Jerem", montant: 100 }] },
+      { voitures: [], reglements: [{ id: "r1", date: "2026-03-02", de: "fye", a: "Jerem", montant: 100 }, { id: "r2", de: "x", a: "y", montant: 5 }, { montant: 9 }] });
+    assert.strictEqual(r.reglements.length, 2);
   },
 };
 let rates = 0;

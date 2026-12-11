@@ -25,6 +25,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
 .prive{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:14px;max-width:80ch}
+.rappel{font-size:14px;font-weight:600;margin:8px 0 0}
+.regle .btn{margin-left:8px}
 .alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
 .ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
 .tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:20px}
@@ -100,7 +102,8 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
   <button class="btn sec" data-act="importer">Importer</button>
   <input type="file" id="fichier" accept="application/json,.json" hidden>
  </div>
- <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté et la version la plus récente de chaque voiture est gardée.</p>
+ <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
+ <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
 <main>
@@ -150,8 +153,11 @@ const Gestion = (() => {
     return isNaN(a) || isNaN(b) ? null : Math.round((b - a) / 86400000);
   }
   const somme = L => L.reduce((s, x) => s + x, 0);
-  const possedee = v => RANG[v.etape] >= ACHETEE && v.etape !== "abandonnee" && v.etape !== "vendue";
-  const vendue = v => v.etape === "vendue" && !!v.vente && num(v.vente.prix) > 0;
+  const possedee = v => RANG[v.etape] >= ACHETEE && v.etape !== "abandonnee" && v.etape !== "vendue" && !(v.vente && num(v.vente.prix) > 0);
+  const vendue = v => !!v.vente && num(v.vente.prix) > 0;   // une vente saisie fait foi, quelle que soit l'étape
+  /* Opération terminée : vendue, ou abandonnée après avoir coûté de l'argent (recette nulle, la perte se partage). */
+  const soldee = v => vendue(v) || (v.etape === "abandonnee" && (v.depenses || []).length > 0);
+  const recette = v => (vendue(v) ? num(v.vente.prix) : 0);
 
   function depenses(v, categorie) {
     return somme((v.depenses || []).filter(d => !categorie || d.categorie === categorie).map(d => num(d.montant)));
@@ -189,7 +195,7 @@ const Gestion = (() => {
   }
   /* Argent sorti pour des voitures qu'on possède encore. */
   const tresorerieImmobilisee = L => somme(L.filter(possedee).map(coutReel));
-  const margeRealisee = L => somme(L.filter(vendue).map(v => num(v.vente.prix) - coutReel(v)));
+  const margeRealisee = L => somme(L.filter(soldee).map(v => recette(v) - coutReel(v)));
 
   /* Bilan des voitures vendues regroupées par `cle` ("modele", "pays", "source"). */
   function bilanPar(L, cle) {
@@ -206,27 +212,29 @@ const Gestion = (() => {
   }
 
   /* Comptes entre associés. `parts` : {fye: 0.5, Jerem: 0.5}.
-     Voitures vendues : chacun a droit à ce qu'il a avancé plus sa part du bénéfice (ou de la perte).
+     Voitures vendues, ou abandonnées après des dépenses (recette nulle) : chacun a droit à ce qu'il a avancé plus sa part du bénéfice (ou de la perte).
      solde = encaissé − dû : positif, il détient de l'argent qui revient à l'autre.
-     Voitures en cours : seulement ce que chacun a avancé (rien n'est dû avant la vente). */
-  function comptesAssocies(L, parts) {
+     Voitures en cours : seulement ce que chacun a avancé (rien n'est dû avant la vente).
+     `reglements` : [{de, a, montant}] déjà versés entre associés, retirés du solde. */
+  function comptesAssocies(L, parts, reglements) {
     const noms = Object.keys(parts);
     const C = Object.fromEntries(noms.map(n => [n, { avance_en_cours: 0, avance_vendues: 0, encaisse: 0, part_benefice: 0, solde: 0 }]));
     let hors = 0;
     for (const v of L) {
-      if (v.etape === "abandonnee" && !(v.depenses || []).length) continue;
-      const fini = vendue(v);
+      const fini = soldee(v);
       for (const d of v.depenses || []) {
         if (!C[d.payeur]) { hors += num(d.montant); continue; }
         C[d.payeur][fini ? "avance_vendues" : "avance_en_cours"] += num(d.montant);
       }
       if (fini) {
-        const benef = num(v.vente.prix) - coutReel(v);
+        const benef = recette(v) - coutReel(v);
         for (const n of noms) C[n].part_benefice += benef * parts[n];
-        if (C[v.vente.encaisse_par]) C[v.vente.encaisse_par].encaisse += num(v.vente.prix); else hors += num(v.vente.prix);
+        if (vendue(v)) { if (C[v.vente.encaisse_par]) C[v.vente.encaisse_par].encaisse += recette(v); else hors += recette(v); }
       }
     }
-    for (const n of noms) C[n].solde = Math.round((C[n].encaisse - C[n].avance_vendues - C[n].part_benefice) * 100) / 100;
+    for (const n of noms) C[n].regle = 0;
+    for (const r of reglements || []) { if (C[r.de] && C[r.a]) { C[r.de].regle += num(r.montant); C[r.a].regle -= num(r.montant); } }
+    for (const n of noms) C[n].solde = Math.round((C[n].encaisse - C[n].avance_vendues - C[n].part_benefice - C[n].regle) * 100) / 100;
     let reglement = null;
     if (noms.length === 2 && !hors) {
       const [a, b] = noms;
@@ -255,7 +263,7 @@ const Gestion = (() => {
   /* Nettoie une voiture venue d'un fichier importé : types forcés, textes bornés, champs inconnus jetés. */
   const txt = (x, n) => (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || 200);
   const date = x => (isNaN(jour(x)) ? "" : x);
-  const horodatage = x => (typeof x === "string" && !isNaN(Date.parse(x)) ? x : "");
+  const horodatage = x => (typeof x === "string" && !isNaN(Date.parse(x)) ? new Date(x).toISOString() : "");
   function nettoyer(v) {
     if (!v || typeof v !== "object" || !txt(v.id, 60)) return null;
     const e = v.estime && typeof v.estime === "object" ? v.estime : {};
@@ -270,27 +278,51 @@ const Gestion = (() => {
         montant: Math.max(num(d.montant), 0), payeur: txt(d.payeur, 30), note: txt(d.note, 200) })),
       vente: v.vente && typeof v.vente === "object" && num(v.vente.prix) > 0 ? { date: date(v.vente.date), prix: num(v.vente.prix), encaisse_par: txt(v.vente.encaisse_par, 30) } : null,
       journal: (Array.isArray(v.journal) ? v.journal : []).filter(j => j && typeof j === "object").slice(0, 500).map(j => ({ date: date(j.date), auteur: txt(j.auteur, 30), texte: txt(j.texte, 1000) })),
+      retires: (Array.isArray(v.retires) ? v.retires : []).slice(0, 500).map(x => txt(x, 60)).filter(Boolean),
       cree: date(v.cree), depuis: date(v.depuis), maj: horodatage(v.maj),
     };
   }
-  /* Fusionne les voitures d'un fichier reçu dans les nôtres : par id, la plus récemment modifiée gagne.
-     Renvoie {voitures, ajoutees, remplacees, gardees, rejetees}. */
-  function fusionner(locales, recues) {
-    const M = new Map(locales.map(v => [v.id, v]));
-    const bilan = { ajoutees: 0, remplacees: 0, gardees: 0, rejetees: 0 };
-    for (const brut of Array.isArray(recues) ? recues : []) {
+  /* Réunit deux versions de la même voiture : les champs simples viennent de la plus récente, les dépenses et
+     le journal sont réunis (rien de ce que l'un a saisi ne se perd), sauf les dépenses retirées par l'un des deux. */
+  function reunir(a, b) {
+    const [neuve, vieille] = (b.maj || "") > (a.maj || "") ? [b, a] : [a, b];
+    const retires = [...new Set([...(a.retires || []), ...(b.retires || [])])];
+    const D = new Map();
+    for (const d of [...vieille.depenses, ...neuve.depenses]) if (!retires.includes(d.id)) D.set(d.id || JSON.stringify(d), d);
+    const J = new Map();
+    for (const j of [...vieille.journal, ...neuve.journal]) J.set(j.date + "|" + j.auteur + "|" + j.texte, j);
+    return Object.assign({}, neuve, { depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
+  }
+  /* Fusionne un fichier reçu dans nos données, sans rien perdre de ce que chacun a saisi.
+     `local` et `recu` : {voitures, supprimees:{id: horodatage}, reglements:[{id, date, de, a, montant}]}.
+     Une voiture supprimée par l'un reste supprimée, sauf si l'autre l'a modifiée après la suppression.
+     Renvoie {voitures, supprimees, reglements, ajoutees, mises_a_jour, inchangees, rejetees}. */
+  function fusionner(local, recu) {
+    recu = recu && typeof recu === "object" ? recu : {};
+    const sup = Object.assign({}, local.supprimees || {});
+    for (const [id, quand] of Object.entries(recu.supprimees && typeof recu.supprimees === "object" ? recu.supprimees : {})) {
+      const h = horodatage(quand); if (h && h > (sup[id] || "")) sup[txt(id, 60)] = h;
+    }
+    const M = new Map((local.voitures || []).map(v => [v.id, v]));
+    const bilan = { ajoutees: 0, mises_a_jour: 0, inchangees: 0, rejetees: 0 };
+    for (const brut of Array.isArray(recu.voitures) ? recu.voitures : []) {
       const v = nettoyer(brut);
       if (!v) { bilan.rejetees++; continue; }
       const l = M.get(v.id);
-      if (!l) { M.set(v.id, v); bilan.ajoutees++; }
-      else if ((v.maj || "") > (l.maj || "")) { M.set(v.id, v); bilan.remplacees++; }
-      else bilan.gardees++;
+      if (!l) { M.set(v.id, v); bilan.ajoutees++; continue; }
+      const r = reunir(l, v);
+      if (JSON.stringify(r) === JSON.stringify(l)) bilan.inchangees++; else { M.set(v.id, r); bilan.mises_a_jour++; }
     }
-    return Object.assign({ voitures: [...M.values()] }, bilan);
+    const voitures = [...M.values()].filter(v => !(sup[v.id] && sup[v.id] >= (v.maj || "")));
+    const R = new Map();
+    for (const r of [...(local.reglements || []), ...(Array.isArray(recu.reglements) ? recu.reglements : [])]) {
+      if (r && typeof r === "object" && txt(r.id, 60) && num(r.montant) > 0) R.set(txt(r.id, 60), { id: txt(r.id, 60), date: date(r.date), de: txt(r.de, 30), a: txt(r.a, 30), montant: num(r.montant) });
+    }
+    return Object.assign({ voitures, supprimees: sup, reglements: [...R.values()] }, bilan);
   }
 
   return { ETAPES, CATEGORIES, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
-    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, fusionner, possedee, vendue };
+    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;
 
@@ -309,17 +341,26 @@ if (typeof module !== "undefined") module.exports = Gestion;
   const NOM = Object.fromEntries(Gestion.ETAPES);
   const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", PT: "Portugal" };
 
-  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [] };
-  let ouverte = null, message = "", erreur = false, stockage = true;
+  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [], supprimees: {}, reglements: [], exporte: "", modifie: "" };
+  var ouverte = null, message = "", erreur = false, stockage = true;
   try {
-    const brut = JSON.parse(localStorage.getItem(CLE) || "null");
-    if (brut && Array.isArray(brut.voitures)) {
-      etat.voitures = brut.voitures.map(Gestion.nettoyer).filter(Boolean);
-      etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+    const texte = localStorage.getItem(CLE);
+    try {
+      const brut = JSON.parse(texte || "null");
+      if (brut && Array.isArray(brut.voitures)) {
+        Object.assign(etat, Gestion.fusionner({ voitures: [] }, brut));
+        ["ajoutees", "mises_a_jour", "inchangees", "rejetees"].forEach(k => delete etat[k]);
+        etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+        etat.exporte = typeof brut.exporte === "string" ? brut.exporte : ""; etat.modifie = typeof brut.modifie === "string" ? brut.modifie : "";
+      }
+    } catch (e) {   // données illisibles : on les met de côté au lieu de les écraser à la première saisie
+      localStorage.setItem(CLE + "-illisible", texte); erreur = true;
+      message = "Les données enregistrées dans ce navigateur sont illisibles. Elles ont été mises de côté ; importe ton dernier export pour repartir.";
     }
   } catch (e) { stockage = false; }
   function sauver(v) {
     if (v) v.maj = new Date().toISOString();
+    etat.modifie = new Date().toISOString();
     try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { stockage = false; }
   }
   const trouver = id => etat.voitures.find(v => v.id === id);
@@ -345,6 +386,8 @@ if (typeof module !== "undefined") module.exports = Gestion;
       [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`]]
       .map(([n, t, d]) => `<div class="tuile"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
+    const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
+    $("#rappel").textContent = !etat.voitures.length ? "" : aSauver ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
     $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton ci-dessus.</p>`
@@ -356,19 +399,20 @@ if (typeof module !== "undefined") module.exports = Gestion;
 
   function rendreComptes() {
     const L = etat.voitures.filter(v => v.depenses.length || Gestion.vendue(v)), jour = aujourdhui();
-    if (!L.length) { $("#comptes").innerHTML = `<p class="vide">Les comptes se remplissent dès la première dépense saisie sur une voiture.</p>`; return; }
+    if (!L.length && !etat.reglements.length) { $("#comptes").innerHTML = `<p class="vide">Les comptes se remplissent dès la première dépense saisie sur une voiture.</p>`; return; }
     const lignes = L.map(v => { const b = Gestion.bilanVoiture(v, jour); return `<tr><th scope="row"><button class="lien" data-act="ouvrir" data-id="${esc(v.id)}">${esc(v.titre)}</button><small>${esc(NOM[v.etape])}</small></th>
       <td>${b.cout_estime ? eur(b.cout_estime) : "–"}</td><td>${eur(b.cout_hors_travaux)}${b.ecart_cout !== null ? `<small class="${cls(-b.ecart_cout)}">${sig(b.ecart_cout)}</small>` : ""}</td>
       <td>${eur(b.travaux_reels)}${b.depassement_travaux ? `<small class="neg">réserve dépassée de ${eur(b.depassement_travaux)}</small>` : ""}</td>
       <td>${Gestion.vendue(v) ? eur(v.vente.prix) : "–"}</td><td>${b.marge !== null ? `<b class="${cls(b.marge)}">${sig(b.marge)}</b><small>avant travaux ${sig(b.marge_avant_travaux)}</small>` : "–"}</td><td>${b.jours_stock !== null ? b.jours_stock + " j" : "–"}</td></tr>`; }).join("");
     const groupe = (titre, cle, nom) => { const B = Gestion.bilanPar(etat.voitures, cle); return B.length ? `<h3>${titre}</h3><div class="defile"><table><thead><tr><th>${titre.replace("Bilan par ", "").replace(/^./, c => c.toUpperCase())}</th><th>Vendues</th><th>Bénéfice</th><th>Sur le coût</th><th>Jours en stock</th></tr></thead><tbody>${B.map(b => `<tr><th scope="row">${esc(nom ? nom[b.cle] || b.cle : b.cle)}</th><td>${b.voitures}</td><td class="${cls(b.marge)}">${sig(b.marge)}</td><td>${b.marge_pct === null ? "–" : b.marge_pct + " %"}</td><td>${b.jours_moyens === null ? "–" : b.jours_moyens + " j"}</td></tr>`).join("")}</tbody></table></div>` : ""; };
-    const c = Gestion.comptesAssocies(etat.voitures, etat.parts);
+    const c = Gestion.comptesAssocies(etat.voitures, etat.parts, etat.reglements);
     const assoc = Object.entries(c.associes).map(([n, a]) => `<tr><th scope="row">${esc(n)}</th><td>${eur(a.avance_en_cours)}</td><td>${eur(a.avance_vendues)}</td><td>${eur(a.encaisse)}</td><td class="${cls(a.part_benefice)}">${sig(a.part_benefice)}</td></tr>`).join("");
     const regle = c.non_attribue ? `<p class="alerte">${eur(c.non_attribue)} de dépenses ou de ventes n'ont pas de nom (payé par, encaissé par). Complète-les pour calculer qui doit quoi.</p>`
-      : c.reglement ? `<p class="regle"><b>${esc(c.reglement.de)} doit ${eur(c.reglement.montant)} à ${esc(c.reglement.a)}</b> pour solder les voitures vendues.</p>` : `<p class="regle">Rien à régler entre vous sur les voitures vendues.</p>`;
+      : c.reglement ? `<p class="regle"><b>${esc(c.reglement.de)} doit ${eur(c.reglement.montant)} à ${esc(c.reglement.a)}</b> pour solder les voitures vendues ou abandonnées. <button class="btn sec" data-act="regler" data-de="${esc(c.reglement.de)}" data-a="${esc(c.reglement.a)}" data-montant="${c.reglement.montant}">Noter que c'est versé</button></p>` : `<p class="regle">Rien à régler entre vous sur les voitures vendues.</p>`;
+    const verses = etat.reglements.length ? `<ul class="depenses">${etat.reglements.map(r => `<li><span>${dateFr(r.date)} · ${esc(r.de)} a versé à ${esc(r.a)}</span><b>${eur(r.montant)}</b><button data-act="oter-reglement" data-reg="${esc(r.id)}" aria-label="Annuler ce versement de ${eur(r.montant)}">Annuler</button></li>`).join("")}</ul>` : "";
     $("#comptes").innerHTML = `<h3>Par voiture</h3><div class="defile"><table><thead><tr><th>Voiture</th><th>Coût estimé</th><th>Coût réel hors travaux</th><th>Travaux</th><th>Vendue</th><th>Bénéfice</th><th>En stock</th></tr></thead><tbody>${lignes}</tbody></table></div>
       ${groupe("Bilan par modèle", "modele")}${groupe("Bilan par pays d'achat", "pays", PAYS)}
-      <h3>Entre associés</h3><div class="defile"><table><thead><tr><th>Associé</th><th>Avancé, voitures en cours</th><th>Avancé, voitures vendues</th><th>Encaissé</th><th>Part du bénéfice</th></tr></thead><tbody>${assoc}</tbody></table></div>${regle}
+      <h3>Entre associés</h3><div class="defile"><table><thead><tr><th>Associé</th><th>Avancé, voitures en cours</th><th>Avancé, voitures vendues</th><th>Encaissé</th><th>Part du bénéfice</th></tr></thead><tbody>${assoc}</tbody></table></div>${regle}${verses}
       <p class="note">Bénéfice partagé moitié-moitié. Chacun récupère ce qu'il a avancé plus sa part, une fois la voiture vendue. Ces chiffres ne sont pas une comptabilité : ni TVA, ni impôt.</p>`;
   }
 
@@ -390,7 +434,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
     d.innerHTML = `<form method="dialog" class="tetefiche"><h2>${esc(v.titre)}</h2><button class="fermer" aria-label="Fermer la fiche">Fermer</button></form>
      ${v.url ? `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a></p>` : ""}
      <div class="grille">
-      <label>Étape<select data-champ="etape">${options(Gestion.ETAPES, v.etape)}</select></label>
+      <label>Étape${v.vente ? " (vendue : annule la vente pour la changer)" : ""}<select data-champ="etape"${v.vente ? " disabled" : ""}>${options(Gestion.ETAPES, v.etape)}</select></label>
       <label>Responsable<select data-champ="responsable">${options(Gestion.ASSOCIES, v.responsable, "Personne")}</select></label>
       ${champ("Prochaine action", "action", v.action, "text", 'maxlength="200" placeholder="Appeler le vendeur"')}
       ${champ("Pour le", "echeance", v.echeance, "date")}
@@ -413,6 +457,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
       <label>Prix de vente (€)<input type="number" name="prix" min="1" step="1" inputmode="decimal" value="${v.vente ? v.vente.prix : ""}" required></label>
       <label>Encaissé par<select name="encaisse_par" required>${options(Gestion.ASSOCIES, v.vente ? v.vente.encaisse_par : etat.moi, "Choisir")}</select></label>
       <button class="plein">${v.vente ? "Corriger la vente" : "Enregistrer la vente"}</button></form>
+     ${v.vente ? `<p><button class="lien" data-act="annuler-vente">Annuler la vente (la voiture repasse « En vente »)</button></p>` : ""}
      <h3>Journal et décisions</h3>
      ${v.journal.length ? `<ul class="journal">${v.journal.slice().reverse().map(j => `<li><small>${dateFr(j.date)} · ${esc(j.auteur || "?")}</small>${esc(j.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de noté. Écris ici ce qui a été dit au vendeur, le prix proposé, pourquoi on continue ou on arrête.</p>`}
      <form class="ajout" data-form="journal"><label>Nouvelle note<textarea name="texte" rows="2" maxlength="1000" required></textarea></label><button class="plein">Noter</button></form>
@@ -431,15 +476,22 @@ if (typeof module !== "undefined") module.exports = Gestion;
     const act = b.dataset.act, v = trouver(ouverte);
     if (act === "ouvrir") { ouverte = b.dataset.id; rendreFiche(); }
     else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
-    else if (act === "oter-depense" && v) { v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); sauver(v); rendreFond(); rendreFiche(); }
+    else if (act === "oter-depense" && v) {
+      if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer"; return; }
+      v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); v.retires = [...(v.retires || []), b.dataset.dep]; sauver(v); rendreFond(); rendreFiche();
+    }
+    else if (act === "annuler-vente" && v) { v.vente = null; v.etape = "en-vente"; v.depuis = aujourdhui(); sauver(v); rendreFond(); rendreFiche(); }
+    else if (act === "regler") { etat.reglements.push({ id: uid(), date: aujourdhui(), de: b.dataset.de, a: b.dataset.a, montant: parseFloat(b.dataset.montant) || 0 }); sauver(); rendreFond(); }
+    else if (act === "oter-reglement") { etat.reglements = etat.reglements.filter(r => r.id !== b.dataset.reg); sauver(); rendreFond(); }
     else if (act === "supprimer" && v) {
-      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
+      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); etat.supprimees[v.id] = new Date().toISOString(); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
       else { b.dataset.sur = "1"; b.textContent = "Appuie encore pour supprimer définitivement (dépenses et journal compris)"; }
     }
     else if (act === "exporter") {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ vroum_gestion: 1, exporte: new Date().toISOString(), voitures: etat.voitures }, null, 1)], { type: "application/json" }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ vroum_gestion: 1, exporte: new Date().toISOString(), voitures: etat.voitures, supprimees: etat.supprimees, reglements: etat.reglements }, null, 1)], { type: "application/json" }));
       a.download = `vroum-gestion-${aujourdhui()}.json`; a.click(); URL.revokeObjectURL(a.href);
+      etat.exporte = new Date().toISOString(); try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { stockage = false; }
       erreur = false; message = "Fichier exporté. Il contient vos prix et vos notes : ne le mets pas sur le site ni dans un dépôt public."; rendreFond();
     }
     else if (act === "importer") $("#fichier").click();
@@ -449,9 +501,11 @@ if (typeof module !== "undefined") module.exports = Gestion;
     if (t.id === "moi") { etat.moi = t.value; sauver(); return; }
     if (t.id === "fichier" && t.files[0]) {
       t.files[0].text().then(txt => {
-        const r = Gestion.fusionner(etat.voitures, (JSON.parse(txt) || {}).voitures);
-        etat.voitures = r.voitures; sauver();
-        message = `Import terminé : ${r.ajoutees} ajoutée(s), ${r.remplacees} mise(s) à jour, ${r.gardees} gardée(s) telles quelles (plus récentes ici)${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}.`;
+        const recu = JSON.parse(txt);
+        if (!recu || recu.vroum_gestion !== 1 || !Array.isArray(recu.voitures)) throw new Error("pas un export");
+        const r = Gestion.fusionner(etat, recu);
+        etat.voitures = r.voitures; etat.supprimees = r.supprimees; etat.reglements = r.reglements; sauver();
+        message = `Import terminé : ${r.ajoutees} voiture(s) ajoutée(s), ${r.mises_a_jour} complétée(s), ${r.inchangees} déjà à jour${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}. Rien de ce que tu avais saisi n'a été retiré.`;
       erreur = false; }).catch(() => { erreur = true; message = "Ce fichier n'est pas un export Vroum lisible. Rien n'a été changé."; }).finally(() => { t.value = ""; rendreFond(); });
       return;
     }

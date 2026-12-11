@@ -13,17 +13,26 @@
   const NOM = Object.fromEntries(Gestion.ETAPES);
   const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", PT: "Portugal" };
 
-  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [] };
-  let ouverte = null, message = "", erreur = false, stockage = true;
+  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [], supprimees: {}, reglements: [], exporte: "", modifie: "" };
+  var ouverte = null, message = "", erreur = false, stockage = true;
   try {
-    const brut = JSON.parse(localStorage.getItem(CLE) || "null");
-    if (brut && Array.isArray(brut.voitures)) {
-      etat.voitures = brut.voitures.map(Gestion.nettoyer).filter(Boolean);
-      etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+    const texte = localStorage.getItem(CLE);
+    try {
+      const brut = JSON.parse(texte || "null");
+      if (brut && Array.isArray(brut.voitures)) {
+        Object.assign(etat, Gestion.fusionner({ voitures: [] }, brut));
+        ["ajoutees", "mises_a_jour", "inchangees", "rejetees"].forEach(k => delete etat[k]);
+        etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+        etat.exporte = typeof brut.exporte === "string" ? brut.exporte : ""; etat.modifie = typeof brut.modifie === "string" ? brut.modifie : "";
+      }
+    } catch (e) {   // données illisibles : on les met de côté au lieu de les écraser à la première saisie
+      localStorage.setItem(CLE + "-illisible", texte); erreur = true;
+      message = "Les données enregistrées dans ce navigateur sont illisibles. Elles ont été mises de côté ; importe ton dernier export pour repartir.";
     }
   } catch (e) { stockage = false; }
   function sauver(v) {
     if (v) v.maj = new Date().toISOString();
+    etat.modifie = new Date().toISOString();
     try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { stockage = false; }
   }
   const trouver = id => etat.voitures.find(v => v.id === id);
@@ -49,6 +58,8 @@
       [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`]]
       .map(([n, t, d]) => `<div class="tuile"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
+    const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
+    $("#rappel").textContent = !etat.voitures.length ? "" : aSauver ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
     $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton ci-dessus.</p>`
@@ -60,19 +71,20 @@
 
   function rendreComptes() {
     const L = etat.voitures.filter(v => v.depenses.length || Gestion.vendue(v)), jour = aujourdhui();
-    if (!L.length) { $("#comptes").innerHTML = `<p class="vide">Les comptes se remplissent dès la première dépense saisie sur une voiture.</p>`; return; }
+    if (!L.length && !etat.reglements.length) { $("#comptes").innerHTML = `<p class="vide">Les comptes se remplissent dès la première dépense saisie sur une voiture.</p>`; return; }
     const lignes = L.map(v => { const b = Gestion.bilanVoiture(v, jour); return `<tr><th scope="row"><button class="lien" data-act="ouvrir" data-id="${esc(v.id)}">${esc(v.titre)}</button><small>${esc(NOM[v.etape])}</small></th>
       <td>${b.cout_estime ? eur(b.cout_estime) : "–"}</td><td>${eur(b.cout_hors_travaux)}${b.ecart_cout !== null ? `<small class="${cls(-b.ecart_cout)}">${sig(b.ecart_cout)}</small>` : ""}</td>
       <td>${eur(b.travaux_reels)}${b.depassement_travaux ? `<small class="neg">réserve dépassée de ${eur(b.depassement_travaux)}</small>` : ""}</td>
       <td>${Gestion.vendue(v) ? eur(v.vente.prix) : "–"}</td><td>${b.marge !== null ? `<b class="${cls(b.marge)}">${sig(b.marge)}</b><small>avant travaux ${sig(b.marge_avant_travaux)}</small>` : "–"}</td><td>${b.jours_stock !== null ? b.jours_stock + " j" : "–"}</td></tr>`; }).join("");
     const groupe = (titre, cle, nom) => { const B = Gestion.bilanPar(etat.voitures, cle); return B.length ? `<h3>${titre}</h3><div class="defile"><table><thead><tr><th>${titre.replace("Bilan par ", "").replace(/^./, c => c.toUpperCase())}</th><th>Vendues</th><th>Bénéfice</th><th>Sur le coût</th><th>Jours en stock</th></tr></thead><tbody>${B.map(b => `<tr><th scope="row">${esc(nom ? nom[b.cle] || b.cle : b.cle)}</th><td>${b.voitures}</td><td class="${cls(b.marge)}">${sig(b.marge)}</td><td>${b.marge_pct === null ? "–" : b.marge_pct + " %"}</td><td>${b.jours_moyens === null ? "–" : b.jours_moyens + " j"}</td></tr>`).join("")}</tbody></table></div>` : ""; };
-    const c = Gestion.comptesAssocies(etat.voitures, etat.parts);
+    const c = Gestion.comptesAssocies(etat.voitures, etat.parts, etat.reglements);
     const assoc = Object.entries(c.associes).map(([n, a]) => `<tr><th scope="row">${esc(n)}</th><td>${eur(a.avance_en_cours)}</td><td>${eur(a.avance_vendues)}</td><td>${eur(a.encaisse)}</td><td class="${cls(a.part_benefice)}">${sig(a.part_benefice)}</td></tr>`).join("");
     const regle = c.non_attribue ? `<p class="alerte">${eur(c.non_attribue)} de dépenses ou de ventes n'ont pas de nom (payé par, encaissé par). Complète-les pour calculer qui doit quoi.</p>`
-      : c.reglement ? `<p class="regle"><b>${esc(c.reglement.de)} doit ${eur(c.reglement.montant)} à ${esc(c.reglement.a)}</b> pour solder les voitures vendues.</p>` : `<p class="regle">Rien à régler entre vous sur les voitures vendues.</p>`;
+      : c.reglement ? `<p class="regle"><b>${esc(c.reglement.de)} doit ${eur(c.reglement.montant)} à ${esc(c.reglement.a)}</b> pour solder les voitures vendues ou abandonnées. <button class="btn sec" data-act="regler" data-de="${esc(c.reglement.de)}" data-a="${esc(c.reglement.a)}" data-montant="${c.reglement.montant}">Noter que c'est versé</button></p>` : `<p class="regle">Rien à régler entre vous sur les voitures vendues.</p>`;
+    const verses = etat.reglements.length ? `<ul class="depenses">${etat.reglements.map(r => `<li><span>${dateFr(r.date)} · ${esc(r.de)} a versé à ${esc(r.a)}</span><b>${eur(r.montant)}</b><button data-act="oter-reglement" data-reg="${esc(r.id)}" aria-label="Annuler ce versement de ${eur(r.montant)}">Annuler</button></li>`).join("")}</ul>` : "";
     $("#comptes").innerHTML = `<h3>Par voiture</h3><div class="defile"><table><thead><tr><th>Voiture</th><th>Coût estimé</th><th>Coût réel hors travaux</th><th>Travaux</th><th>Vendue</th><th>Bénéfice</th><th>En stock</th></tr></thead><tbody>${lignes}</tbody></table></div>
       ${groupe("Bilan par modèle", "modele")}${groupe("Bilan par pays d'achat", "pays", PAYS)}
-      <h3>Entre associés</h3><div class="defile"><table><thead><tr><th>Associé</th><th>Avancé, voitures en cours</th><th>Avancé, voitures vendues</th><th>Encaissé</th><th>Part du bénéfice</th></tr></thead><tbody>${assoc}</tbody></table></div>${regle}
+      <h3>Entre associés</h3><div class="defile"><table><thead><tr><th>Associé</th><th>Avancé, voitures en cours</th><th>Avancé, voitures vendues</th><th>Encaissé</th><th>Part du bénéfice</th></tr></thead><tbody>${assoc}</tbody></table></div>${regle}${verses}
       <p class="note">Bénéfice partagé moitié-moitié. Chacun récupère ce qu'il a avancé plus sa part, une fois la voiture vendue. Ces chiffres ne sont pas une comptabilité : ni TVA, ni impôt.</p>`;
   }
 
@@ -94,7 +106,7 @@
     d.innerHTML = `<form method="dialog" class="tetefiche"><h2>${esc(v.titre)}</h2><button class="fermer" aria-label="Fermer la fiche">Fermer</button></form>
      ${v.url ? `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a></p>` : ""}
      <div class="grille">
-      <label>Étape<select data-champ="etape">${options(Gestion.ETAPES, v.etape)}</select></label>
+      <label>Étape${v.vente ? " (vendue : annule la vente pour la changer)" : ""}<select data-champ="etape"${v.vente ? " disabled" : ""}>${options(Gestion.ETAPES, v.etape)}</select></label>
       <label>Responsable<select data-champ="responsable">${options(Gestion.ASSOCIES, v.responsable, "Personne")}</select></label>
       ${champ("Prochaine action", "action", v.action, "text", 'maxlength="200" placeholder="Appeler le vendeur"')}
       ${champ("Pour le", "echeance", v.echeance, "date")}
@@ -117,6 +129,7 @@
       <label>Prix de vente (€)<input type="number" name="prix" min="1" step="1" inputmode="decimal" value="${v.vente ? v.vente.prix : ""}" required></label>
       <label>Encaissé par<select name="encaisse_par" required>${options(Gestion.ASSOCIES, v.vente ? v.vente.encaisse_par : etat.moi, "Choisir")}</select></label>
       <button class="plein">${v.vente ? "Corriger la vente" : "Enregistrer la vente"}</button></form>
+     ${v.vente ? `<p><button class="lien" data-act="annuler-vente">Annuler la vente (la voiture repasse « En vente »)</button></p>` : ""}
      <h3>Journal et décisions</h3>
      ${v.journal.length ? `<ul class="journal">${v.journal.slice().reverse().map(j => `<li><small>${dateFr(j.date)} · ${esc(j.auteur || "?")}</small>${esc(j.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de noté. Écris ici ce qui a été dit au vendeur, le prix proposé, pourquoi on continue ou on arrête.</p>`}
      <form class="ajout" data-form="journal"><label>Nouvelle note<textarea name="texte" rows="2" maxlength="1000" required></textarea></label><button class="plein">Noter</button></form>
@@ -135,15 +148,22 @@
     const act = b.dataset.act, v = trouver(ouverte);
     if (act === "ouvrir") { ouverte = b.dataset.id; rendreFiche(); }
     else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
-    else if (act === "oter-depense" && v) { v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); sauver(v); rendreFond(); rendreFiche(); }
+    else if (act === "oter-depense" && v) {
+      if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer"; return; }
+      v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); v.retires = [...(v.retires || []), b.dataset.dep]; sauver(v); rendreFond(); rendreFiche();
+    }
+    else if (act === "annuler-vente" && v) { v.vente = null; v.etape = "en-vente"; v.depuis = aujourdhui(); sauver(v); rendreFond(); rendreFiche(); }
+    else if (act === "regler") { etat.reglements.push({ id: uid(), date: aujourdhui(), de: b.dataset.de, a: b.dataset.a, montant: parseFloat(b.dataset.montant) || 0 }); sauver(); rendreFond(); }
+    else if (act === "oter-reglement") { etat.reglements = etat.reglements.filter(r => r.id !== b.dataset.reg); sauver(); rendreFond(); }
     else if (act === "supprimer" && v) {
-      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
+      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); etat.supprimees[v.id] = new Date().toISOString(); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
       else { b.dataset.sur = "1"; b.textContent = "Appuie encore pour supprimer définitivement (dépenses et journal compris)"; }
     }
     else if (act === "exporter") {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ vroum_gestion: 1, exporte: new Date().toISOString(), voitures: etat.voitures }, null, 1)], { type: "application/json" }));
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ vroum_gestion: 1, exporte: new Date().toISOString(), voitures: etat.voitures, supprimees: etat.supprimees, reglements: etat.reglements }, null, 1)], { type: "application/json" }));
       a.download = `vroum-gestion-${aujourdhui()}.json`; a.click(); URL.revokeObjectURL(a.href);
+      etat.exporte = new Date().toISOString(); try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { stockage = false; }
       erreur = false; message = "Fichier exporté. Il contient vos prix et vos notes : ne le mets pas sur le site ni dans un dépôt public."; rendreFond();
     }
     else if (act === "importer") $("#fichier").click();
@@ -153,9 +173,11 @@
     if (t.id === "moi") { etat.moi = t.value; sauver(); return; }
     if (t.id === "fichier" && t.files[0]) {
       t.files[0].text().then(txt => {
-        const r = Gestion.fusionner(etat.voitures, (JSON.parse(txt) || {}).voitures);
-        etat.voitures = r.voitures; sauver();
-        message = `Import terminé : ${r.ajoutees} ajoutée(s), ${r.remplacees} mise(s) à jour, ${r.gardees} gardée(s) telles quelles (plus récentes ici)${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}.`;
+        const recu = JSON.parse(txt);
+        if (!recu || recu.vroum_gestion !== 1 || !Array.isArray(recu.voitures)) throw new Error("pas un export");
+        const r = Gestion.fusionner(etat, recu);
+        etat.voitures = r.voitures; etat.supprimees = r.supprimees; etat.reglements = r.reglements; sauver();
+        message = `Import terminé : ${r.ajoutees} voiture(s) ajoutée(s), ${r.mises_a_jour} complétée(s), ${r.inchangees} déjà à jour${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}. Rien de ce que tu avais saisi n'a été retiré.`;
       erreur = false; }).catch(() => { erreur = true; message = "Ce fichier n'est pas un export Vroum lisible. Rien n'a été changé."; }).finally(() => { t.value = ""; rendreFond(); });
       return;
     }
