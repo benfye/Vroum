@@ -6,10 +6,9 @@
 #
 # Ce qui est publié : uniquement index.html (page autonome) et robots.txt.
 # Ce qui ne l'est jamais : la base, config.json, listings.jsonl, le code.
-# Les vignettes des annonces ne sont PAS publiées par défaut (audit du 11/12/2026,
-# point 19 validé par jérém, issue #161) : ce sont les photos des vendeurs, et la règle
-# du projet est de ne rien republier tel quel. fye les avait voulues le 10/12 : pour les
-# remettre, créer la variable de dépôt PAGES_PHOTOS = 1 (Settings > Secrets and variables > Actions > Variables).
+# Les vignettes des annonces SONT publiées (fye le 10/12/2026, jérém le 11/12/2026 :
+# « remet les photos », issue #169). Pour les retirer : créer la variable de dépôt
+# PAGES_PHOTOS = 0 (Settings > Secrets and variables > Actions > Variables).
 #
 # Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
 name: Publier le site
@@ -39,12 +38,13 @@ jobs:
       - uses: actions/checkout@v6
       - name: Tests
         run: python3 -m unittest discover -s tests
-      - name: Retirer les vignettes des annonces sauf si PAGES_PHOTOS vaut 1
-        # Comparaison faite dans le shell : une variable absente vaut chaîne vide, donc photos retirées.
+      - name: Retirer les vignettes des annonces si PAGES_PHOTOS vaut 0
+        # Comparaison faite dans le shell : dans une expression GitHub, une variable absente
+        # est convertie en 0 et « vars.PAGES_PHOTOS == '0' » serait vraie à tort.
         env:
           PAGES_PHOTOS: ${{ vars.PAGES_PHOTOS }}
         run: |
-          if [ "$PAGES_PHOTOS" = "1" ]; then echo "Photos gardées."; else rm -rf site/photos; echo "Photos retirées."; fi
+          if [ "$PAGES_PHOTOS" = "0" ]; then rm -rf site/photos; echo "Photos retirées."; else echo "Photos gardées."; fi
       - name: Générer la page
         run: python3 site/build.py
       - name: Ajouter l'onglet Acheteurs
@@ -70,10 +70,10 @@ jobs:
         run: |
           # pipefail : sans lui, tee masquerait le refus du contrôle et la page partirait quand même.
           set -o pipefail
-          if [ "$PAGES_PHOTOS" = "1" ]; then PHOTOS="--photos"; else PHOTOS=""; fi
+          if [ "$PAGES_PHOTOS" = "0" ]; then PHOTOS=""; else PHOTOS="--photos"; fi
           python3 site/verifier_public.py _site $PHOTOS | tee -a "$GITHUB_STEP_SUMMARY"
-          # Photos demandées : une page sans aucune photo signale un défaut de construction.
-          if [ "$PAGES_PHOTOS" = "1" ] && ! grep -q 'data:image/' _site/index.html; then
+          # Les photos sont voulues : une page sans aucune photo signale un défaut de construction.
+          if [ "$PAGES_PHOTOS" != "0" ] && ! grep -q 'data:image/' _site/index.html; then
             echo "Aucune photo dans la page alors qu'elles doivent être publiées." >&2
             exit 1
           fi

@@ -131,7 +131,7 @@ Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
 `python3 site/build.py && python3 site/acheteurs.py` ajoute l'onglet « Acheteurs » à `site/index.html` : des demandes publiques de recherche de l'année (`site/acheteurs.jsonl`, un lien vers le post, jamais de nom ni de coordonnées) rapprochées des voitures de `site/data.json`. Sans ce second script, l'onglet reste caché.
 
 ### Publication
-`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Avant l'envoi, `site/verifier_public.py` contrôle que le dossier publié ne contient que ce qui est prévu. Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ». Détail : `docs/publication.md`.
+`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les vignettes des annonces sont publiées (variable de dépôt `PAGES_PHOTOS = 0` pour les retirer). Avant l'envoi, `site/verifier_public.py` contrôle que le dossier publié ne contient que ce qui est prévu. Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ». Détail : `docs/publication.md`.
 
 `site/build.py` réécrit `site/index.html` et `site/data.json`, qui sont versionnés : committe-les avec le changement qui les a produits.
 
