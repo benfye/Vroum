@@ -152,6 +152,28 @@ def frais_carte_grise(cv, age, conf):
     return round(regionale + conf["taxes_fixes_carte_grise_eur"])
 
 
+def tva_revente(a, revente, conf):
+    """TVA qu'une société assujettie doit sur la revente (0 pour un particulier). Sources dans config.py.
+
+    Import hors UE : TVA sur tout le prix de vente, 5,5 % en collection, sinon 20 %.
+    Achat en France ou dans l'UE à un particulier : TVA sur la marge seulement.
+    Renvoie (montant, explication).
+    """
+    if conf.get("statut_acheteur") != "societe" or not revente:
+        return 0, None
+    pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
+    if a.get("pays") == "GB":
+        modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
+        taux = conf["taxe_import_collection"] if est_collection(a, conf) and not modifiee else conf["tva_revente_normale"]
+        return round(revente * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur tout le prix de revente (bien importé)"
+    if not a.get("prix_eur"):
+        return 0, None  # prix d'achat inconnu : marge inconnue, rien à calculer
+    # Tout autre pays est traité comme la France ou l'UE, comme dans cout_rendu (douane comptée pour GB seulement).
+    taux = conf["tva_revente_normale"]
+    marge = max(0, revente - a["prix_eur"])
+    return round(marge * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur la marge (achat à un particulier, hypothèse)"
+
+
 def cout_rendu(a, fiche, conf):
     """Coût total pour avoir la voiture immatriculée en France, provision de remise en état comprise."""
     prix = a.get("prix_eur") or 0
@@ -166,16 +188,19 @@ def cout_rendu(a, fiche, conf):
     pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
     if pays == "GB":
         assiette = prix + transport
+        societe = conf.get("statut_acheteur") == "societe"  # la TVA d'import se déduit : seuls les droits restent
         if collection and not modifiee:
-            detail["taxes_import"] = round(assiette * conf["taxe_import_collection"])
+            detail["taxes_import"] = 0 if societe else round(assiette * conf["taxe_import_collection"])
             detail["note_taxes"] = f"véhicule de collection ({conf['age_collection']} ans ou plus, d'origine) : {pct(conf['taxe_import_collection'])}"
             if a.get("annee") and date.today().year - a["annee"] == conf["age_collection"]:
                 detail["note_taxes"] += f" ; attention : les {conf['age_collection']} ans se comptent à la date de 1re immatriculation, à vérifier avant d'acheter"
         else:
             droits = assiette * conf["droits_douane_normal"]
-            detail["taxes_import"] = round(droits + (assiette + droits) * conf["tva_import_normale"])
+            detail["taxes_import"] = round(droits if societe else droits + (assiette + droits) * conf["tva_import_normale"])
             detail["note_taxes"] = (f"moins de {conf['age_collection']} ans ou modifiée : {pct(conf['droits_douane_normal'])} de droits"
                                     f" + {pct(conf['tva_import_normale'])} de TVA")
+        if societe:
+            detail["note_taxes"] += " ; société : TVA d'import déduite, non comptée"
     # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute
     # l'attestation FFVE (collection) ou le certificat de conformité (homologation).
     age = date.today().year - a["annee"] if a.get("annee") else None
@@ -221,7 +246,10 @@ def evaluer_tout(con, fiches, conf):
         if revente and any(x["code"] == "modifiee" for x in alertes):
             revente = round(revente * 0.75)
             detail["note_revente"] = (detail.get("note_revente", "") + " ; décote de 25 % : voiture modifiée, moins recherchée par les collectionneurs").strip(" ;")
-        marge = round(revente - cout) if revente else None
+        tva, note_tva = tva_revente(a, revente, conf)
+        if note_tva:
+            detail["note_tva_revente"] = f"{note_tva} : {tva} EUR retirés de la marge"
+        marge = round(revente - cout - tva) if revente else None
 
         risque = sum(x["poids"] for x in alertes) - sum(f["bonus"] for f in forts)
         risque = max(0, min(100, risque))

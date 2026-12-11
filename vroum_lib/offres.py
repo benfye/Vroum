@@ -216,7 +216,10 @@ def evaluer(a, fiches, conf):
         titre = "Démarches en Espagne" if "demarches_espagne" in detail else "Autres frais comptés"
         etapes.insert(len(etapes) - 1, (titre, "Frais administratifs du pays d'achat, comptés comme dans l'outil.", reste))
 
-    benefice = revente - cout
+    tva, note_tva = score.tva_revente(voiture, revente, conf)
+    if note_tva:
+        raisons.append(("-", note_tva[0].upper() + note_tva[1:] + f" : {_eur(tva)} €"))
+    benefice = revente - cout - tva
     ecart = (prix_eur - repere) / repere * 100
     if round(ecart) == 0:
         raisons.insert(0, ("=", f"Prix d'achat au niveau du marché français ({_eur(repere)}\u00a0€)"))

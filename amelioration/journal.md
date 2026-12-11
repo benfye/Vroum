@@ -1,5 +1,6 @@
 # journal.md
 Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source (PR ou fichier). Ne pas ajouter de nouveau titre `##` : `tests/test_doc.py` le refuse.
+
 ## Essais
 <!-- date | sujet | levier changé | notes par axe | regard neuf | verdict humain | décision -->
 2026-12-10 | V1 aperçu, 35 annonces Car & Classic (Prelude, 190) | première version | marge, risque, fiches | regard neuf : non fait (provisoire) | verdict humain : en attente | garder
@@ -20,6 +21,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | onglet Acheteurs, tour 2, reporté sur la refonte (#53) | preparer() écarte ou neutralise une saisie fautive + devise inconnue non convertie + rendu hors de France non chiffré + travaux écrits sur la ligne | justesse 7 · honnêteté 7 (seules les demandes de 2026 restent) · lisibilité 6 · utilité 6 · fiabilité 7 (20 saisies fautives, 0 plantage) ; notes provisoires, sans second regard neuf | verdict humain : en attente | arrêt (fiabilité +2) ; niveau 6, reste lisibilité et utilité
 2026-12-10 | onglet Acheteurs, tour 3 | plafond écrit dans le titre de la carte (« à proposer X au plus ») + vert seulement si le budget tient travaux compris + 11 saisies fautives de plus neutralisées (special non texte, budget infini, inversé ou invraisemblable, pays et devise en minuscules, années en texte, date avec heure) + date illisible signalée au lieu de faire disparaître la demande | juge sans contexte, avant ces corrections : justesse 6 · honnêteté 6,5 · lisibilité 6 · utilité 5 · fiabilité 6,5 (27 saisies sur 30 sans plantage) ; après, non rejugé : justesse et fiabilité estimées à 7 | verdict humain : remplacé par le juge (règle de fye du 10/12/2026) | arrêt à 3 tours ; niveau 5, plafonné par la donnée
 2026-12-10 | unification site/vroum_lib (PR #34), boucle sur le résultat livré (#54) | tour 1 : validation des annonces + filet dans construire ; tour 2 : pays normalisé, doublons, dates, réserve relevée par les alertes de signaux | regard neuf avant : source unique 5, même coût 4, robustesse 3, justesse des règles 4, lisibilité 5 ; après tour 1 : 6, 5, 5, 5, 6 ; après tour 2 (ma note, provisoire) : 6, 6, 7, 6, 6 | regard neuf : 2 passes du vérificateur, 24 puis 15 annonces hostiles | verdict humain : en attente | décision : PR, cible 7 atteinte sur la robustesse seulement, le reste dépend de score.py, config.py et modeles.json (tâches #41, #5, #7)
+
 ## Échecs
 <!-- date | ce qui a fait baisser la note | à la place -->
 2026-12-10 | Prix de 205 GTI jugés « trop beaux » contre un repère de cote de voitures en bel état | alerte prix assouplie quand la revente vient d'un repère (confiance faible)
@@ -50,17 +52,21 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | boucle menée sur une branche pendant qu'une refonte de la même page était fusionnée (#53) : un tour entier à reporter à la main | à la place : relire main avant chaque tour quand la fusion automatique est active
 2026-12-10 | onglet Acheteurs : écart en vert alors que les travaux dépassent ce qui reste (+299 € avec 1 500 € de travaux) | à la place : l'écart reste avant travaux (règle du projet) mais n'est vert que s'il tient travaux compris, et le titre compte les deux
 2026-12-10 | onglet Acheteurs : utilité plafonnée à 5 par la donnée, pas par le code : 5 demandes de 2026, toutes britanniques, une seule avec budget et aucune voiture pour elle | à la place : chercher des demandes françaises de 2026 avec budget avant tout nouveau tour sur la page
+2026-12-10 | relecture de la page en ligne fondée sur un texte de la page (« Meilleures offres »), retiré par une refonte : déploiement rouge à tort (PR #57) | à la place : balise `vroum-commit` posée par le workflow et relue en ligne
 2026-12-10 | site livré en ne testant que le cas normal : 8 plantages sur 24 annonces hostiles, prix 0 classé « à creuser » en tête, pays « gb » chiffré sans taxes UK | valider chaque champ à l'entrée (type, bornes, valeurs permises) et écarter avec la vraie raison ; un test par cas hostile
 2026-12-10 | test qui figeait un comportement faux (pays « JP » chiffré comme un import de l'Union) | un test de tolérance ne vaut que si le résultat toléré est juste : sinon c'est un cas à écarter
+
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 2026-12-10 | onglet Acheteurs, tour 2 | mes notes 7 / 7 / 6 / 6 / 7 | juge sans contexte 6 / 6,5 / 6 / 5 / 6,5 | écart moyen +0,6 : je note trop haut ici, à l'inverse de la tendance connue | pas de correction avant 3 mesures
+
 ## Règles
 <!-- cause vue 2 fois : règle | source | date -->
 Revente = ventes conclues, jamais un prix affiché ni une cote ; repère fragile plafonné | coffre/regles/revente-ventes-conclues.md (205 GTI, PR #47, PR #50) | 2026-12-10
 Un chiffre, une commande ou un fichier cité dans la doc est vérifié par un test | coffre/regles/doc-verifiee-par-test.md (README, PR #35) | 2026-12-10
 Le journal n'a que ses 5 rubriques ; une entrée = une ligne dans sa rubrique | PR #26, PR #47, tests/test_doc.py | 2026-12-10
 Mesurer ce que l'utilisateur voit (score.repere), pas un calcul intermédiaire : la première mesure (26 %) ignorait la décote et repere_fr | regard neuf et auditeur, PR 47 | 2026-12-10
+
 ## Prompts
 <!-- date | avant /14 | après /14 | passes utiles | résultat au test | astuce -->
 
