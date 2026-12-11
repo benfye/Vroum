@@ -103,14 +103,14 @@ jobs:
         run: python3 site/acheteurs.py
       - name: Générer le tableau de bord (annonces à appeler, gestion)
         # gestion.html ne contient aucune donnée de gestion : le suivi et les comptes restent dans le navigateur de chacun.
-        run: python3 site/tableau.py && python3 site/gestion.py && python3 site/dossiers.py
+        run: python3 site/tableau.py && python3 site/gestion.py && python3 site/dossiers.py && python3 site/encheres.py
       - name: Assembler ce qui sera public
         run: |
           mkdir _site
           # Demande aux moteurs de recherche de ne pas référencer la page
           # (discrétion, pas une protection : l'adresse reste ouverte à tous).
           # La balise vroum-commit sert à vérifier, après déploiement, que la page en ligne est bien cette version.
-          for page in index tableau gestion dossiers; do
+          for page in index tableau gestion dossiers encheres; do
             sed "0,/<head>/s//<head>\n<meta name=\"robots\" content=\"noindex,nofollow\">\n<meta name=\"vroum-commit\" content=\"$GITHUB_SHA\">/" "site/$page.html" > "_site/$page.html"
           done
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
