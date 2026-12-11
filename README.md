@@ -20,7 +20,12 @@ python vroum.py serve
 ```
 Puis ouvre http://127.0.0.1:8765 dans ton navigateur. Le serveur occupe ce terminal : ouvre-en un second pour les autres commandes. Si `python` n'est pas reconnu (Mac, Linux), écris `python3`.
 
-Essai avec des annonces d'exemple (fictives) : `python vroum.py import exemples/annonces_exemple.csv`
+Essai avec des annonces d'exemple (fictives), dans le second terminal :
+```
+python vroum.py import exemples/annonces_exemple.csv
+python vroum.py top 5
+```
+L'import note les annonces tout seul ; `python vroum.py score` sert à tout recalculer après un changement de `config.json` ou des fiches. `--config AUTRE.json` (avant la commande) choisit un autre fichier de réglages.
 
 ## D'où viennent les annonces (et ce qui est autorisé)
 
@@ -39,7 +44,7 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 3. `python vroum.py ebay` (ou `python vroum.py ebay --modele honda-prelude mercedes-190`). Tu peux le lancer chaque matin avec le planificateur de tâches de Windows ou cron.
 
 ### La passe du jour
-`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/`, interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md`.
+`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/` (chacun une seule fois), interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md` (`--rapport DOSSIER` pour écrire ailleurs).
 - **Le rapport** tient sur un écran de téléphone : une phrase de tête (« 2 à creuser sur 35 nouvelles annonces »), les annonces qui valent un regard en 3 lignes chacune, les marges à risque élevé à part, les doublons probables, les baisses de prix. Les « Trop cher » sont seulement comptées.
 - **Rien ne se perd** : les nouveautés se comptent depuis la dernière passe terminée. Une passe coupée, un CSV illisible ou eBay en panne n'empêchent pas le rapport ; la ligne commence alors par « ! ». Code de sortie : 0 complète, 1 incomplète, 2 eBay injoignable.
 - **CSV** : séparateur virgule, colonne `url` obligatoire. Un fichier corrigé est repris tout seul à la passe suivante.
@@ -121,7 +126,9 @@ Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
 `python3 site/build.py && python3 site/acheteurs.py` ajoute l'onglet « Acheteurs » à `site/index.html` : des demandes publiques de recherche de l'année (`site/acheteurs.jsonl`, un lien vers le post, jamais de nom ni de coordonnées) rapprochées des voitures de `site/data.json`. Sans ce second script, l'onglet reste caché.
 
 ### Publication
-`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
+`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Avant l'envoi, `site/verifier_public.py` contrôle que le dossier publié ne contient que ce qui est prévu. Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ». Détail : `docs/publication.md`.
+
+`site/build.py` réécrit `site/index.html` et `site/data.json`, qui sont versionnés : committe-les avec le changement qui les a produits.
 
 ## Travailler sur le projet (toi ou ton Claude)
 | Tu cherches | Va voir |
@@ -134,5 +141,7 @@ Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
 | Les meilleures affaires de la semaine | `outputs/top-hebdo/` |
 | Les annonces passées au crible des risques | `coffre/resultats/risques/` |
 | Les options et prix de rapatriement (Royaume-Uni, Espagne) | `docs/logistique/` |
+| D'où vient chaque frais d'import | `docs/baremes-import.md` |
+| Comment la page est publiée et ce qui part en ligne | `docs/publication.md` |
 
 Avant de dire qu'un changement est fini : `python -m unittest discover -s tests`. `tests/test_doc.py` vérifie que ce README cite bien les commandes, les modules et le nombre de fiches qui existent : s'il échoue, corrige le README, pas le test.

@@ -27,6 +27,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | fiches fiabilité (data/modeles.json, 30 → 81 fiches) | 14 sous-agents : 5 vérifient les 30 fiches, 9 écrivent 51 fiches, chacun ne cite que des pages ouvertes ; validateur commun (schéma + titres de test + non-régression) | avant le tour 1 : exactitude 7, couverture 6, détection 7, repère de prix 6, utilité à la visite 7 | regard neuf (marchand, sans contexte) : 35 affirmations sur 42 retrouvées telles quelles dans la page citée (83 %), 0 contredite ; 38 titres inventés sur 40 bien classés | verdict humain : en attente | décision : tour 1 appliqué (ci-dessous), PR ouverte
 2026-12-11 | fiches fiabilité, tour 1 | leviers : pannes chères ajoutées avec leur page (Seat 1.8T, Clio 16S, Boxster, W124) ; 2 motifs (Boxster année en tête, Impreza diesel ou récente) ; champ `carrosseries` sur 306, E36, W124, R129 ; bonus de version (E30 325i, Corrado VR6 et G60, Integrale Evo) proposés par le regard neuf mais NON appliqués : les clés et bonus de version servent au calage sur les ventes réelles (data/ventes), à trancher côté revente | notes estimées après correctifs : couverture 7, repère de prix 6 à 7, autres inchangées (provisoire, pas de second regard neuf) | auditeur des oublis : non passé (limite d'usage atteinte pendant son lancement) | verdict humain : en attente
 2026-12-11 | fiches fiabilité, reste à faire d'après le regard neuf | 15 versions dont le prix sort trop bas d'un facteur 2 selon le marchand (190 Evo, 850CSi, 928 GTS, 944 Turbo, 405 T16, R21 Turbo, BX Sport, 106 Rallye) : opinion non sourcée, à recaler sur des ventes réelles ; 6 repères toutes générations à passer à null ; Impreza non turbo d'avant 2008 encore prise par la fiche GT ; écrire le chiffre avec sa source dans la phrase quand il vient d'une autre page.
+2026-12-10 | documentation et journal, tour 3 (dernier) | les 3 corrections du juge Fable : test de doc étendu (276 ventes, plafond du site, port, règles du coffre), parcours import → top et renvois vers publication et barèmes dans le README, leçons toutes sourcées, règle sur les workflows | visé 7 partout ; non renoté (3 tours atteints) : niveau retenu 6, la dernière note d'un regard neuf | regard neuf : non refait | verdict humain : remplacé par la note Fable | décision : PR, arrêt à 3 tours ; reste : `aspects.md` périmée (hors zone), clés de config sans ligne
 
 ## Échecs
 <!-- date | ce qui a fait baisser la note | à la place -->
@@ -71,6 +72,8 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 2026-12-10 | onglet Acheteurs, tour 2 | mes notes 7 / 7 / 6 / 6 / 7 | juge sans contexte 6 / 6,5 / 6 / 5 / 6,5 | écart moyen +0,6 : je note trop haut ici, à l'inverse de la tendance connue | pas de correction avant 3 mesures
+2026-12-10 | décision de fye : il ne note plus chaque résultat. La note de calibrage vient d'un sous-agent Fable expert du domaine, sans contexte (regard neuf) ; les décisions courantes lui sont posées aussi. Restent à fye : dépendance, compte, paiement, contact vendeur, suppression de données (`CLAUDE.md`) | source : message de fye du 10/12/2026 au soir | retirée par fye le soir même (« Fable crame trop mes crédits ») : plus de sous-agent Fable, retour à la configuration d'avant ; le regard neuf revient au sous-agent `verificateur` du dépôt
+2026-12-10 | documentation, tour 2 : ma note 7 / 7 / 7 / 7 / 7 | note Fable 6 / 7 / 6 / 6 / 6 | écart moyen −0,8 | je me note 1 point trop haut sur ma propre doc (l'inverse de la tendance écrite dans `CLAUDE.md`) : retirer 1 point à mes notes non confirmées par un regard neuf ; à revoir après 3 notes
 
 ## Règles
 <!-- cause vue 2 fois : règle | source | date -->
@@ -80,6 +83,8 @@ Le journal n'a que ses 5 rubriques ; une entrée = une ligne dans sa rubrique | 
 Mesurer ce que l'utilisateur voit (score.repere), pas un calcul intermédiaire : la première mesure (26 %) ignorait la décote et repere_fr | regard neuf et auditeur, PR 47 | 2026-12-10
 un motif de modèle ou de version ne s'ajoute qu'avec ses titres de test (bons et pièges) dans tests/titres_modeles.json | vu 2 fois (fiches d'origine, tour 1) | 2026-12-11
 `prix_repere.valeur` = version de base ; null quand la page mélange plusieurs générations | vu 2 fois (205/Clio, E30) | 2026-12-11
+Un workflow qui ne tourne que sur `main` se relit avant fusion : droits du job pour chaque étape, `set -o pipefail` devant tout tube | coffre/regles/workflow-relu-avant-fusion.md (PR #52, PR #57) | 2026-12-10
+Le journal n'a que ses 6 rubriques ; une entrée = une ligne dans sa rubrique | PR #26, PR #47, tests/test_doc.py | 2026-12-10
 
 ## Prompts
 <!-- date | avant /14 | après /14 | passes utiles | résultat au test | astuce -->

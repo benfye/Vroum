@@ -30,7 +30,7 @@ Python 3 pur, sans dépendance, SQLite. CLI + serveur local (`vroum.py`, `vroum_
 - **Bénéfice avant travaux** : les travaux s'affichent à part, jamais déduits d'office de la marge.
 - **Comparables propres** : versions spéciales (ex. 190 2.5-16 Evolution) et voitures modifiées hors des comparables de la version normale.
 - **Revente = ventes conclues** : un repère de revente vient de `data/ventes/` (ventes réellement conclues), pas d'un prix affiché ni d'une cote. Un repère fragile ne donne jamais « À creuser » à lui seul (`coffre/regles/revente-ventes-conclues.md`).
-- **Un chiffre de doc se vérifie par un test** : commande, nombre de fiches ou de tests, nom de fichier cités dans la doc sont contrôlés par `tests/test_doc.py`, ou renvoient à la source au lieu de la recopier (`coffre/regles/doc-verifiee-par-test.md`).
+- **Un chiffre de doc se vérifie par un test** : commande, nombre de fiches, valeur de réglage ou nom de fichier cités dans la doc sont contrôlés par `tests/test_doc.py`, ou renvoient à la source au lieu de la recopier (`coffre/regles/doc-verifiee-par-test.md`).
 - **Corriger plutôt que relancer** : nommer le défaut, trouver la cause, changer une chose, comparer avant et après.
 
 ## Démarrage de chaque session
