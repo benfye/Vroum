@@ -81,7 +81,7 @@ Toutes les clés sont dans `config.example.json` ; `vroum_lib/config.py` donne p
 ## Fichiers
 - `vroum.py` : les commandes (`ebay`, `quotidien`, `import`, `score`, `top`, `mot`, `serve`, `modeles`) ; `python vroum.py --help` les décrit.
 - `data/modeles.json` : les 37 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
-- `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
+- `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), ordre de traitement des annonces du tableau de bord (`priorite.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
 - `data/ventes/` : 276 ventes conclues qui calent la revente (`README.md` du dossier pour la méthode et les limites).
 - `docs/baremes-import.md` : d'où vient chaque frais d'import (source officielle et date, ou « non vérifié »).
 - `web/` : tableau de bord, marque-page.
@@ -107,6 +107,11 @@ Page autonome (un seul `index.html`, photos intégrées) qui classe les annonces
 python3 site/build.py              # taux GBP du jour (BCE), comme vroum.py
 python3 site/build.py --hors-ligne # taux de la configuration
 ```
+
+### Tableau de bord (`site/tableau.py`, `site/gestion.py`)
+- `python3 site/tableau.py` écrit `site/tableau.html`, « Annonces à appeler » : les annonces dans l'ordre où les traiter (règles dans `vroum_lib/priorite.py`), le risque à côté de chaque bénéfice, le prix d'achat maximum et ce qui a bougé entre deux relevés.
+- `python3 site/gestion.py` écrit `site/gestion.html`, « Gestion » : suivi de chaque voiture par étape, dépenses réelles, vente, journal, comptes et solde entre associés. La page publiée ne contient aucune donnée de gestion : tout est saisi dans le navigateur et y reste ; « Exporter » et « Importer » servent à sauvegarder et à partager avec son associé. Calculs dans `site/gestion.js`, testés par `node tests/gestion_test.js` (lancé par `tests/test_gestion.py` quand node est installé).
+- Besoins, sources et plan par lots : `docs/tableau-de-bord/carte-des-besoins.md`, `plans/tableau-de-bord.md`.
 
 Repères de prix en France (exemplaire sain, volant à gauche), dans cet ordre : repère calculé sur les ventes conclues de `data/ventes/` s'il n'est pas fragile, sinon champ `repere_fr` de la fiche (`data/modeles.json`, prix français relevé à la main, avec sa source), sinon repère de ventes fragile. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
 

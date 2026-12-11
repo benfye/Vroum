@@ -13,7 +13,8 @@ import re
 import sys
 
 # Seuls fichiers qui ont le droit d'être publiés (liste blanche).
-AUTORISES = {"index.html", "robots.txt", ".nojekyll"}
+AUTORISES = {"index.html", "tableau.html", "gestion.html", "robots.txt", ".nojekyll"}
+AUTRES_PAGES = ("tableau.html", "gestion.html")  # contrôlées si présentes
 TAILLE_MIN = 5000  # octets : une page plus petite n'a pas ses annonces
 COURRIEL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}\s*(?:@|\[at\]|\(at\))\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 # Numéros français (06 12 34 56 78, 06-12-34-56-78, 0612 345 678, +33 (0)6 12 34 56 78)
@@ -67,6 +68,23 @@ def defauts(dossier, photos=False):
         d.append(f"adresse e-mail dans la page : {m}")
     for m in sorted(set(TELEPHONE.findall(texte))):
         d.append(f"numéro de téléphone dans la page : {m}")
+    # Pages du tableau de bord : mêmes interdits (coordonnées, photos, gabarit non rempli), et jamais de données de gestion.
+    for nom in AUTRES_PAGES:
+        chemin = os.path.join(dossier, nom)
+        if not os.path.exists(chemin):
+            continue
+        with open(chemin, encoding="utf-8") as f:
+            autre = f.read()
+        if not re.search(r'<meta name="robots" content="noindex', autre):
+            d.append(f"{nom} : balise noindex absente")
+        if re.search(r"__[A-Z]+__", autre.split("<script>")[0]):
+            d.append(f"{nom} : gabarit non rempli")
+        if "data:image/" in autre:
+            d.append(f"{nom} : photo intégrée")
+        if re.search(r'"(depenses|journal)"\s*:', autre):
+            d.append(f"{nom} : données de gestion (dépenses ou journal) dans la page publique")
+        for m in sorted(set(COURRIEL.findall(autre)) | set(TELEPHONE.findall(autre))):
+            d.append(f"{nom} : coordonnées dans la page : {m}")
     robots = os.path.join(dossier, "robots.txt")
     ferme = False
     if os.path.exists(robots):
