@@ -94,6 +94,28 @@ details.bloc[open] summary::after{content:"Masquer"}
  .phrase{font-size:16px}
 }
 .methode{color:var(--mut);font-size:14px}
+.prefs-boite{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0}
+.prefs-boite summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;list-style:none}
+.prefs-boite summary::-webkit-details-marker{display:none}
+.prefs-boite summary h2{margin:0;font-size:18px}
+.prefs-boite summary h2::after{content:" ▾";color:var(--mut);font-size:14px}
+.prefs-boite[open] summary h2::after{content:" ▴"}
+.prefs-bilan{color:var(--mut);font-size:14px}
+.prefs{display:grid;gap:14px;margin-top:14px}
+.prefs label span,.prefs legend{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.prefs-nb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.prefs input[type=number],.prefs select,.prefs textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.prefs input[type=number]{min-height:44px}
+.prefs fieldset{border:0;padding:0;margin:0}
+.prefs-pays{display:flex;flex-wrap:wrap;gap:6px 16px}
+.prefs .case{display:flex;align-items:center;gap:6px;min-height:44px}
+.prefs .case input{width:20px;height:20px}
+.prefs textarea{font:13px/1.4 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
+.prefs-aide{margin:0;color:var(--mut);font-size:14px}
+.prefs-boutons{display:flex;flex-wrap:wrap;gap:10px}
+.prefs button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.prefs button.discret{background:transparent;color:var(--ink);border-color:var(--line)}
+[hidden]{display:none!important}
 .methode p{margin:0 0 8px}
 __THEME__
 </style>
@@ -110,6 +132,7 @@ __THEME__
 <main>
 <div class="tuiles">__TUILES__</div>
 <p class="pays">Annonces suivies : __PAYS__</p>
+__PREFS__
 <h2>À appeler d'abord</h2>
 <p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
 __APPELER__
@@ -130,5 +153,8 @@ __BOUGE__
 <dl class="glossaire">__GLOSSAIRE__</dl>
 </main>
 </div>
+<script>
+__PREFSJS__
+</script>
 </body>
 </html>

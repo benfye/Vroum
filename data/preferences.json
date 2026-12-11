@@ -1,0 +1,10 @@
+{
+  "_aide": "Réglage de recherche de fye, lu par la collecte eBay et par les pages du site (vroum_lib/preferences.py). Se règle aussi depuis la page « À appeler ». modeles vide = tous ; km_max et marge_min_eur à null = sans limite.",
+  "budget_max_eur": 9000,
+  "annee_min": 1975,
+  "annee_max": 2006,
+  "pays": ["FR", "GB", "ES", "DE", "BE"],
+  "modeles": [],
+  "km_max": null,
+  "marge_min_eur": null
+}

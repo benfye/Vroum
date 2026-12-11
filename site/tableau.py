@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(ICI))
 sys.path.insert(0, ICI)
 
 import build  # noqa: E402
-from vroum_lib import offres, priorite  # noqa: E402
+from vroum_lib import preferences, priorite  # noqa: E402
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noqa: E402
 
 PAYS = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "PT": "Portugal", "HU": "Hongrie", "DE": "Allemagne",
@@ -97,6 +97,41 @@ def preparer(annonces, fiches, conf, avant, apres):
     return devant, reste, ecarts
 
 
+CHAMPS_PREFS = ("prix_eur", "annee", "pays", "modele_id", "km", "marge")
+EDITION_PREFS = "https://github.com/benfye/Vroum/edit/main/data/preferences.json"
+
+
+def attr_prefs(o):
+    """Attribut lu par site/preferences.js pour filtrer la carte selon les préférences."""
+    return f' data-prefs="{e(json.dumps({k: o.get(k) for k in CHAMPS_PREFS}), quote=True)}"'
+
+
+def panneau_prefs(prefs, fiches):
+    """Formulaire « Mes préférences » : valeurs de data/preferences.json, modifiables dans le navigateur."""
+    def nb(cle, libelle, aide, pas=1):
+        v = "" if prefs[cle] is None else prefs[cle]
+        return (f'<label><span>{e(libelle)}</span><input name="{cle}" type="number" inputmode="numeric" step="{pas}" value="{v}" '
+                f'placeholder="{e(aide)}"></label>')
+    pays = "".join(f'<label class="case"><input type="checkbox" name="pays" value="{k}"{" checked" if k in prefs["pays"] else ""}> {e(v)}</label>'
+                   for k, v in preferences.PAYS_POSSIBLES.items())
+    noms = sorted(((f["id"], f["nom"]) for f in fiches if f["id"] != "autre"), key=lambda x: x[1].lower())
+    modeles = "".join(f'<option value="{e(i, quote=True)}"{" selected" if i in prefs["modeles"] else ""}>{e(n)}</option>' for i, n in noms)
+    return f"""<details class="prefs-boite"><summary><h2>Mes préférences de recherche</h2><span id="prefs-bilan" class="prefs-bilan" aria-live="polite"></span></summary>
+<form id="prefs" class="prefs">
+ <div class="prefs-nb">{nb("budget_max_eur", "Budget d'achat maximum (€)", "9000", 100)}{nb("km_max", "Kilométrage maximum", "sans limite", 1000)}
+  {nb("annee_min", "Année mini", "1975")}{nb("annee_max", "Année maxi", "2006")}{nb("marge_min_eur", "Bénéfice avant travaux mini (€)", "sans limite", 100)}</div>
+ <fieldset><legend>Pays à chercher</legend><div class="prefs-pays">{pays}</div></fieldset>
+ <label class="prefs-mod"><span>Modèles (aucun choisi = tous ; Ctrl ou appui long pour en choisir plusieurs)</span>
+  <select name="modeles" multiple size="6">{modeles}</select></label>
+ <p class="prefs-aide">Le filtre s'applique tout de suite sur cette page et reste dans ce navigateur. Pour que la collecte du matin
+  suive le même réglage, « Enregistrer pour la collecte » copie le fichier et ouvre data/preferences.json sur GitHub : colle-le à la place
+  du contenu, puis « Commit changes ». Le budget borne aussi les annonces publiées sur le site à la génération suivante.</p>
+ <div class="prefs-boutons"><button type="button" id="prefs-enregistrer">Enregistrer pour la collecte</button>
+  <button type="button" id="prefs-retour" class="discret">Revenir au réglage enregistré</button></div>
+ <textarea id="prefs-fichier" readonly rows="9" aria-label="Fichier de préférences à recopier"></textarea>
+</form></details>"""
+
+
 def lien(o, texte=None):
     t = e(texte or o["titre"])
     return f'<a href="{e(o["url"], quote=True)}" target="_blank" rel="noopener">{t}</a>' if o["url"].startswith(("http://", "https://")) else t
@@ -143,7 +178,7 @@ def carte(rang, o):
     parts = "".join(f'<li><span class="pts">{pts}<small>/{mx}</small></span><span><b>{e(lib)}</b> : {e(pq)}</span></li>' for lib, pts, mx, pq in p["parts"])
     risq = "".join(f'<li class="{PIED_RISQUE[s][0]}"><span class="pic" aria-hidden="true">{"!" if s == "!" else "−"}</span>'
                    f'<span><span class="vh">{PIED_RISQUE[s][1]} : </span>{e(t)}</span></li>' for s, t in R) or "<li>Rien de signalé dans l'annonce. Ce n'est pas une voiture sans risque : seule la visite le dira.</li>"
-    return f"""<article class="carte {e(o.get('palier', ''))}">
+    return f"""<article class="carte {e(o.get('palier', ''))}"{attr_prefs(o)}>
  <div class="tete"><span class="rang">{rang}</span>
   <div class="qui"><h3>{lien(o)}</h3><p class="meta"><span class="tag">{e(pays)}</span>{e(meta)}</p></div>
   <div class="note"><b>{p['total']}</b><small>/100</small><span>priorité</span></div></div>
@@ -166,7 +201,7 @@ def carte(rang, o):
 
 
 def ligne(o, extra=""):
-    return (f'<li><span class="l1">{lien(o)}</span><span class="l2">{e(PAYS.get(o["pays"], o["pays"]))} · {montant(o["prix"], o["devise"])}{extra}</span>'
+    return (f'<li{attr_prefs(o)}><span class="l1">{lien(o)}</span><span class="l2">{e(PAYS.get(o["pays"], o["pays"]))} · {montant(o["prix"], o["devise"])}{extra}</span>'
             f'<span class="l3 {"pos" if o["marge"] >= 0 else "neg"}">{signe(o["marge"])}</span></li>')
 
 
@@ -177,7 +212,7 @@ def bloc(titre, aide, items, vide, ouvert=False):
             f'<p class="aide">{e(aide)}</p><ul class="lignes">{"".join(items)}</ul></details>')
 
 
-def rendre(devant, reste, ecarts, conf, maj, gabarit):
+def rendre(devant, reste, ecarts, conf, maj, gabarit, fiches=None):
     tous = devant + reste
     par_id = {o["id"]: o for o in tous}
     nouvelles = sorted((par_id[i] for i in ecarts["nouvelles"] if i in par_id), key=lambda o: -o["marge"])
@@ -210,8 +245,14 @@ def rendre(devant, reste, ecarts, conf, maj, gabarit):
     glossaire = "".join(f"<div><dt>{e(m)}</dt><dd>{e(d)}</dd></div>" for m, d in GLOSSAIRE)
     with open(os.path.join(ICI, "theme.css"), encoding="utf-8") as f:
         theme = f.read()
-    valeurs = {"THEME": theme, "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
-               "MAJ": e(maj or "date non renseignée"), "PLAFOND": nombre(offres.PLAFOND_EUR),
+    prefs = preferences.de_conf(conf)
+    with open(os.path.join(ICI, "preferences.js"), encoding="utf-8") as f:
+        script = f.read()
+    # Données injectées dans un <script> : « </ » échappé pour qu'aucun texte ne ferme la balise.
+    donnees = json.dumps({"enregistre": prefs, "possibles": preferences.PAYS_POSSIBLES, "edition": EDITION_PREFS}).replace("</", "<\\/")
+    valeurs = {"THEME": theme, "PREFS": panneau_prefs(prefs, fiches if fiches is not None else charger_fiches(conf)),
+               "PREFSJS": script + "\nvar P = " + donnees + ";\nPrefs.installer(document, P.enregistre, P.possibles, P.edition);", "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
+               "MAJ": e(maj or "date non renseignée"), "PLAFOND": nombre(preferences.de_conf(conf)["budget_max_eur"]),
                "TAUX": f"{conf['taux_change']['GBP']:g}".replace(".", ","), "N": str(len(tous)),
                "PAYS": e(" · ".join(f"{PAYS.get(k, k)} {v}" for k, v in sorted(pays.items(), key=lambda kv: (-kv[1], kv[0]))))}
     # Une seule passe sur le gabarit : un texte d'annonce qui contient « __TAUX__ » reste tel quel.
@@ -227,10 +268,11 @@ def main(argv=None):
     if not args.hors_ligne:
         conf = maj_taux_bce(conf)
     annonces = build.charger_annonces()
-    devant, reste, ecarts = preparer(annonces, charger_fiches(), conf, releve_precedent(), releve_courant())
+    fiches = charger_fiches(conf)
+    devant, reste, ecarts = preparer(annonces, fiches, conf, releve_precedent(), releve_courant())
     with open(os.path.join(ICI, "tableau_page.html"), encoding="utf-8") as f:
         gabarit = f.read()
-    page = rendre(devant, reste, ecarts, conf, build.date_releve(annonces), gabarit)
+    page = rendre(devant, reste, ecarts, conf, build.date_releve(annonces), gabarit, fiches)
     with open(os.path.join(ICI, "tableau.html"), "w", encoding="utf-8") as f:
         f.write(page)
     for o in devant:

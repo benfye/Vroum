@@ -42,6 +42,8 @@ class TestKm(unittest.TestCase):
             ("mileage: 73,000", "GB", (117482, "miles")),
             ("mileage: 73,000", "FR", (73000, "km")),
             ("kilométrage : 150 000", None, (150000, "km")),
+            ("kilometerstand: 142.500", "DE", (142500, "km")),
+            ("chilometraggio: 98.000", "IT", (98000, "km")),
             ("", None, (None, None)),
             (None, None, (None, None)),
         ]
