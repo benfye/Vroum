@@ -35,6 +35,8 @@
   workflows/
 amelioration/
   experts/
+  fiches-sources/
+  methodes/
   retours/
 coffre/
   _modeles/
@@ -49,9 +51,11 @@ data/
 docs/
   logistique/
   methode/
+  tableau-de-bord/
 exemples/
 outputs/
   top-hebdo/
+plans/
 recherche/
 scripts/
 site/

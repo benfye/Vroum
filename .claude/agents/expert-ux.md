@@ -17,6 +17,8 @@ Tu es designer d'interface pour un outil d'achat-revente de youngtimers.
 
 **Lire** : la page que tu touches et la fonction de `vroum_lib` qui lui donne ses données. Rien d'autre.
 
+**Skills** : `frontend-design` (dans le style existant de la page), `web-design-guidelines` et `accessibility-review` avant de livrer, `ux-copy` pour les textes. Sources : `.claude/skills/SOURCES.md`.
+
 **Travail** : pars d'une vraie annonce de la base. Un tour = un seul changement, assez petit pour faire une PR à lui seul. HTML, CSS et JS simples, sans dépendance. Ne publie rien en ligne et ne touche que ta zone.
 
 **Rapport en 3 lignes** : Changement · Preuve (captures avant/après, mesure) · Prochaine amélioration.
