@@ -8,7 +8,7 @@ Pour chaque annonce, l'outil calcule :
 - la **marge estimée**, un **score d'opportunité** (0-100) et un **score de risque** (0-100) ;
 - un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter, ou À estimer quand la revente ne peut pas être calculée ;
 - les **signaux d'alerte** (arnaque, épave, papiers, compteur, rouille, modification, prix trop beau…) et les **points rassurants** (factures, première main, CT récent…) ;
-- la **fiche fiabilité** du modèle (37 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
+- la **fiche fiabilité** du modèle (81 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
 
 ## Installation (5 minutes)
 Il faut seulement Python 3.9 ou plus (python.org). Aucune autre installation.
@@ -80,7 +80,7 @@ Toutes les clés sont dans `config.example.json` ; `vroum_lib/config.py` donne p
 
 ## Fichiers
 - `vroum.py` : les commandes (`ebay`, `quotidien`, `import`, `score`, `top`, `mot`, `serve`, `modeles`) ; `python vroum.py --help` les décrit.
-- `data/modeles.json` : les 37 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
+- `data/modeles.json` : les 81 fiches fiabilité (modifiables). Chaque fiche cite 2 à 4 guides d'achat lus (détail affirmation par affirmation dans `amelioration/fiches-sources/`) ; à confirmer auprès du club du modèle avant un gros achat. `tests/titres_modeles.json` rejoue 700 titres d'annonces et plus sur la détection.
 - `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), ordre de traitement des annonces du tableau de bord (`priorite.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
 - `data/ventes/` : 276 ventes conclues qui calent la revente (`README.md` du dossier pour la méthode et les limites).
 - `docs/baremes-import.md` : d'où vient chaque frais d'import (source officielle et date, ou « non vérifié »).

@@ -44,6 +44,51 @@ class Extraction(unittest.TestCase):
             self.assertEqual(f["id"] if f else None, mid, titre)
             self.assertEqual(v["cle"] if v else None, ver, titre)
 
+    def test_titres_modeles(self):
+        """Chaque titre d'annonce de tests/titres_modeles.json arrive sur la fiche et la version attendues (pièges compris)."""
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "titres_modeles.json"), encoding="utf-8") as fic:
+            cas = json.load(fic)
+        self.assertGreater(len(cas), 700)
+        for titre, mid, ver in cas:
+            f, v = extract.detecter_modele(titre, FICHES)
+            self.assertEqual((f["id"] if f else None, v["cle"] if v else None), (mid, ver), titre)
+
+    def test_fiches_completes(self):
+        """Schéma des fiches : ids uniques, regex valides, sources https, « autre » en dernier."""
+        import re
+        obligatoires = {"id", "nom", "motifs", "annees", "generations", "versions", "demande", "provision_eur", "prix_repere",
+                        "problemes", "rouille", "a_verifier", "sources", "recherche"}
+        ids = [f["id"] for f in FICHES]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(ids[-1], "autre")
+        for f in FICHES:
+            self.assertFalse(obligatoires - set(f), f["id"])
+            for m in f["motifs"] + [v["motif"] for v in f["versions"]]:
+                re.compile(m)
+                self.assertEqual(m, extract.normaliser(m), f"{f['id']} : motif {m!r} non normalisé (minuscules, sans accent)")
+            self.assertLessEqual(f["annees"][0], f["annees"][1], f["id"])
+            self.assertIn(f["demande"], (1, 2, 3, 4, 5), f["id"])
+            for p in f["problemes"]:
+                self.assertIn(p["gravite"], ("critique", "important", "mineur"), f["id"])
+            if f["prix_repere"] and "versions" not in f["prix_repere"]:  # écrit à la main (pas calculé depuis data/ventes)
+                self.assertTrue(f["prix_repere"]["source"].startswith("https://"), f["id"])
+                self.assertIn(f["prix_repere"]["devise"], ("EUR", "GBP"), f["id"])
+            if f["id"] != "autre":
+                self.assertGreaterEqual(len(f["sources"]), 2, f["id"])
+                self.assertTrue(all(u.startswith("https://") for u in f["sources"]), f["id"])
+                self.assertGreaterEqual(len(f["problemes"]), 3, f["id"])
+                self.assertTrue(f["rouille"] and f["a_verifier"], f["id"])
+
+    def test_carrosseries(self):
+        cas = {"Peugeot 306 Cabriolet 2.0 16V": "cabriolet", "Peugeot 306 S16 3 portes": "berline", "BMW 328i E36 Touring": "break",
+               "BMW 318is E36 coupé": "coupe", "BMW 325i E36 convertible": "cabriolet", "BMW 316ti E36 Compact": "compact",
+               "Mercedes 300 CE W124": "coupe", "Mercedes 300 TE W124": "break", "Mercedes E 220 cabriolet W124": "cabriolet",
+               "Mercedes 230 E W124": "berline", "Mercedes SL 500 R129": "cabriolet", "Honda Prelude 2.2 VTi": None}
+        for titre, attendu in cas.items():
+            f, _ = extract.detecter_modele(titre, FICHES)
+            self.assertIsNotNone(f, titre)
+            self.assertEqual(extract.detecter_carrosserie(titre, f), attendu, titre)
+
     def test_pieces_exclues(self):
         a = normaliser_annonce({"url": "https://www.ebay.fr/itm/1", "titre": "Phare avant Honda Prelude 1994", "prix": 2000}, FICHES, CONF)
         self.assertFalse(garder(a, CONF)[0])
