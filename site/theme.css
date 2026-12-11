@@ -156,8 +156,9 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 .axe-m span{position:absolute;bottom:3px;transform:translateX(-50%);font:11px var(--mono);color:var(--gris);white-space:nowrap}
 .axe-m span:first-child{transform:none}.axe-m span:last-child{transform:translateX(-100%)}
 .modeles2{display:grid}
-.modeles2 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0 2px;border-bottom:1px solid var(--trait);cursor:default;outline-offset:0}
-.modeles2 li.actif{background:linear-gradient(to right,transparent,var(--papier) 8%,var(--papier) 92%,transparent)}
+.modeles2 li{border-bottom:1px solid var(--trait)}
+.modeles2 .lm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0 2px;cursor:default;outline-offset:0}
+.modeles2 .lm.actif{background:linear-gradient(to right,transparent,var(--papier) 8%,var(--papier) 92%,transparent)}
 .modeles2 .nom{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .modeles2 .nom small{font:11px var(--mono);color:var(--gris);margin-left:4px}
 .modeles2 .ecart{font:italic 900 18px var(--cond);font-stretch:75%;white-space:nowrap}
@@ -167,11 +168,11 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 .piste2 s.frais{margin-top:0}
 .piste2 em{position:absolute;top:50%;margin:-5px 0 0 -5px;translate:0 var(--dy,0px);box-shadow:0 0 0 2px var(--carte);transition:scale .12s}
 .piste2 em.m-c{box-shadow:0 0 0 2px var(--carte)}
-.modeles2 li.actif em{scale:1.3}
+.modeles2 .lm.actif em{scale:1.3}
 .pm .bulle{z-index:2}
 .chiffres-modeles table{font-size:13px}
 @media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
-@media(max-width:640px){.axe-m span:nth-child(even):not(:last-child){visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+@media(max-width:640px){.axe-m span.impair{visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .pm .bulle{max-width:100%;white-space:normal}
 /* Trésorerie : bulle dans une bande réservée en haut, montrée au survol seulement ; zéro et solde final écrits. */
 .courbe{padding-top:46px}

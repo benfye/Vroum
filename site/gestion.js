@@ -231,8 +231,6 @@ const Gestion = (() => {
     return out.sort((x, y) => y.date.localeCompare(x.date) || y.montant - x.montant).slice(0, n);
   }
 
-  /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
-     Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
   /* Mouvement des n derniers jours (30 par défaut), pour la ligne sous chaque chiffre clé :
      voitures ajoutées au suivi, argent dépensé (toutes voitures), bénéfice des voitures vendues dans la période. */
   function mouvement(L, aujourdhui, n) {
@@ -248,6 +246,8 @@ const Gestion = (() => {
     };
   }
 
+  /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
+     Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
   function echelle(min, max, nMax) {
     nMax = nMax || 6;
     if (!(isFinite(min) && isFinite(max))) return { de: 0, a: 1000, pas: 1000, graduations: [0, 1000] };
