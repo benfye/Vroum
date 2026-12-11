@@ -136,8 +136,12 @@
   const calme = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
   // Couleur de chaque étape : bleus pour la recherche, rouges pour l'achat et le rapatriement, jaune pour l'atelier, vert pour la vente.
-  const TEINTE = { reperee: "#8ea3e3", contactee: "#4f6fd1", vue: "#1b3fa8", achetee: "#e2231a", transport: "#f06a4f", papiers: "#b8160f",
-    travaux: "#ffd60a", "en-vente": "#c99700", vendue: "var(--vert)", abandonnee: "var(--gris)" };
+  /* Une couleur par phase, pas par étape : l'œil lit d'abord où en est l'argent (repérer, acheter et remettre en état,
+     vendre, clos). Les étapes d'une même phase se distinguent par leur nom dans la légende et le blanc entre les arcs. */
+  const PHASES = [["Prospection", "var(--bleu-trait)", ["reperee", "contactee", "vue"]],
+    ["Achat et remise", "var(--rouge-mag)", ["achetee", "transport", "papiers", "travaux"]],
+    ["Vente", "var(--encre)", ["en-vente"]], ["Vendue", "var(--vert)", ["vendue"]], ["Abandonnée", "var(--gris)", ["abandonnee"]]];
+  const TEINTE = Object.fromEntries(PHASES.flatMap(([, c, L]) => L.map(k => [k, c])));
   let periode = 6, anime = !calme();
 
   function rendreSalut() {
@@ -169,7 +173,10 @@
     $("#etapes").innerHTML = !total ? `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`
       : `<div class="anneau"><svg viewBox="0 0 42 42" role="img" aria-label="${esc(pleines.map(e => `${e.nom} ${e.n}`).join(", "))}"><circle r="${R}" cx="21" cy="21" stroke="var(--trait)"/>${parts}</svg>
         <p class="centre"><b>${enCours}</b><span>en cours</span><small>${total} suivie(s)</small></p></div>
-        <ul class="legende-etapes">${pleines.map(e => `<li><button data-act="voir-etape" data-etape="${esc(e.etape)}"><i style="background:${TEINTE[e.etape]}"></i>${esc(e.nom)}<b>${e.n}</b><small>${Math.round(100 * e.n / total)} %</small></button></li>`).join("")}</ul>
+        <div class="phases">${PHASES.map(([nom, c, K]) => { const P = pleines.filter(e => K.includes(e.etape)); if (!P.length) return ""; const n = P.reduce((s, e) => s + e.n, 0);
+          const tete = `<i style="background:${c}"></i>${esc(nom)}<b>${n}</b><small>${Math.round(100 * n / total)} %</small>`;
+          return K.length > 1 ? `<div class="phase"><p class="phase-nom">${tete}</p><ul class="legende-etapes">${P.map(e => `<li><button data-act="voir-etape" data-etape="${esc(e.etape)}">${esc(e.nom)}<b>${e.n}</b></button></li>`).join("")}</ul></div>`
+            : `<div class="phase"><button class="phase-nom" data-act="voir-etape" data-etape="${esc(P[0].etape)}">${tete}</button></div>`; }).join("")}</div>
         ${vides.length ? `<p class="note">Aucune voiture : ${esc(vides.map(e => e.nom.toLowerCase()).join(", "))}.</p>` : ""}`;
   }
 
