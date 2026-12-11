@@ -376,6 +376,7 @@ if(ach){tab.hidden=false;document.getElementById('n-acheteurs').textContent=ach.
     if(classe(o)==='c')voirTout=true;ouvert=null;ouvrir(o.id);});}
 document.querySelector('.onglets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vue(b.dataset.vue)});
 rendre(true);
+if(ach&&location.hash==='#acheteurs')vue('acheteurs');
 }
 </script>
 </body>

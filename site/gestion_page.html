@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vroum · gestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#d3d5d9,#33363c);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#7a4f00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414);--okbg:light-dark(#e6f4ec,#13281d)}
 *{box-sizing:border-box;min-width:0}
@@ -110,15 +113,17 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .danger{margin:24px 0 0;font-size:14px}
 .danger .lien{color:var(--bad);font-weight:400;min-height:44px}
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
+__THEME__
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
- <div class="brand">Vroum</div>
- <h1>Gestion</h1>
- <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p>
- <nav aria-label="Pages"><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
+ <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du __MAJ__</span><span>Tes données restent dans ce navigateur</span></div>
+ <div class="mag-tete"><a class="mag-logo" href="index.html">Vroum<span aria-hidden="true"></span></a><h1>Gestion</h1>
+  <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p></div>
+ <div class="mag-bandes" aria-hidden="true"></div>
+ <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
  <div class="barre">
   <button class="btn" data-act="nouvelle">Suivre une voiture</button>
   <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>

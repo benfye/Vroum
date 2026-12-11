@@ -208,7 +208,9 @@ def rendre(devant, reste, ecarts, conf, maj, gabarit):
               f"fraîcheur ({priorite.POINTS_FRAICHEUR}). Les annonces dont le bénéfice couvre la réserve passent toujours devant ; "
               "une annonce sans bénéfice avant travaux n'est jamais mise en avant. Ce barème est une hypothèse de travail : il sera recalé sur nos achats réels.")
     glossaire = "".join(f"<div><dt>{e(m)}</dt><dd>{e(d)}</dd></div>" for m, d in GLOSSAIRE)
-    valeurs = {"TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
+    with open(os.path.join(ICI, "theme.css"), encoding="utf-8") as f:
+        theme = f.read()
+    valeurs = {"THEME": theme, "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
                "MAJ": e(maj or "date non renseignée"), "PLAFOND": nombre(offres.PLAFOND_EUR),
                "TAUX": f"{conf['taux_change']['GBP']:g}".replace(".", ","), "N": str(len(tous)),
                "PAYS": e(" · ".join(f"{PAYS.get(k, k)} {v}" for k, v in sorted(pays.items(), key=lambda kv: (-kv[1], kv[0]))))}
