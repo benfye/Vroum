@@ -111,6 +111,22 @@ class Collecte(unittest.TestCase):
             classicdriver._requete = vrai
         self.assertEqual(stats["erreurs"], 2)
 
+    def test_blocage_cloudflare_arrete_les_autres_pays(self):
+        import email.message, io, urllib.error
+        h = email.message.Message(); h["cf-mitigated"] = "challenge"
+        def defi(req, timeout=None):
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", h, io.BytesIO(b""))
+        self.conf["preferences"] = preferences.valider({"pays": ["FR", "GB", "DE"]})
+        vrai, classicdriver.urllib.request.urlopen = classicdriver.urllib.request.urlopen, defi
+        try:
+            stats = classicdriver.collecter(self.con, FICHES, self.conf, log=lambda *_: None)
+        finally:
+            classicdriver.urllib.request.urlopen = vrai
+        self.assertEqual(stats["erreurs"], 1)
+        self.assertIn("Cloudflare", stats["blocage"])
+        b = quotidien.lancer(self.con, FICHES, self.conf, lambda *_: None, collecteur_cd=lambda *a: stats)
+        self.assertIn("bloqué par Cloudflare", quotidien.rapport_md(b, self.conf))
+
     def test_passe_du_jour_et_rapport(self):
         self.conf["releves"] = os.path.join(self.tmp.name, "releves")
         os.makedirs(self.conf["releves"])

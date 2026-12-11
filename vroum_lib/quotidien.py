@@ -191,7 +191,8 @@ def lancer(con, fiches, conf, log=print, collecteur=None, collecteur_cd=None):
         try:
             bilan["classicdriver"] = (collecteur_cd or classicdriver.collecter)(con, fiches, conf, log)
             err = bilan["classicdriver"]["erreurs"]
-            bilan["classicdriver_etat"] = "ok" if not err else f"{err} recherche(s) en échec"
+            bilan["classicdriver_etat"] = ("ok" if not err else f"{err} recherche(s) en échec") if not bilan["classicdriver"].get("blocage") else \
+                "bloqué par Cloudflare (défi anti-robot sur l'adresse du serveur), autres pays non interrogés"
             if err and bilan["etat"] == "ok":
                 bilan["etat"] = "partiel"
         except Exception as e:  # réponse inattendue : le reste de la passe continue
