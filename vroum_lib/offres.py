@@ -7,7 +7,7 @@ Ce module n'ajoute que les règles propres au site, nommées ci-dessous, et les 
 import re
 from datetime import date
 
-from . import extract, score, signaux, ventes
+from . import extract, rapatriement, score, signaux, ventes
 
 # Règles propres au site (le repère de la fiche vaut pour un exemplaire sain au kilométrage courant).
 KM_TRES_ELEVE = 250000
@@ -256,4 +256,5 @@ def evaluer(a, fiches, conf):
         connus=a.get("travaux_connus") or "L'annonce ne signale aucun travaux.", net=round(net),
         frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
                    immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0))),
-        etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp)
+        etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp,
+        ramener=rapatriement.options(pays, detail["transport"], revente, conf["marche_revente"]), paiement=rapatriement.PAIEMENT)
