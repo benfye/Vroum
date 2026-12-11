@@ -1,0 +1,36 @@
+/* Thème « magazine auto 90 » de l'accueil (site/page.html), repris par Gestion et À appeler.
+   Inséré à la fin du <style> de gestion_page.html et tableau_page.html (repère THEME du gabarit) : il remplace
+   les couleurs et la typographie de ces pages sans toucher à leur mise en page. */
+:root{
+--papier:light-dark(#f1ede4,#121210);--carte:light-dark(#faf8f3,#1a1a17);--encre:light-dark(#141414,#ece8df);--gris:light-dark(#6d685e,#9b968b);--trait:light-dark(#d8d1c3,#2d2c28);
+--jaune:#ffd60a;--rouge-mag:#e2231a;--bleu:#1b3fa8;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
+--cond:'Archivo','Arial Narrow',sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+--bg:var(--papier);--card:var(--carte);--ink:var(--encre);--mut:var(--gris);--line:var(--trait);--acc:var(--rouge-mag);
+--ok:var(--vert);--bad:var(--rouge);--warn:light-dark(#8a4b00,#f0b849);--warnbg:light-dark(#fbeccb,#2b2414);--okbg:light-dark(#e2efe3,#13281d)}
+body{font-family:var(--cond);font-stretch:100%;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--encre);outline-offset:2px;box-shadow:0 0 0 5px var(--jaune)}
+.wrap{padding-top:0}
+/* En-tête façon couverture, identique à l'accueil */
+.mag-barre{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--rouge-mag);color:#fff;box-shadow:0 0 0 100vmax var(--rouge-mag);clip-path:inset(0 -100vmax);padding:9px 0;font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.mag-barre b{background:var(--jaune);color:#141414;padding:0 6px}
+.mag-tete{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 40px;align-items:end;padding:14px 0 16px}
+.mag-logo{font:italic 900 clamp(56px,10vw,120px)/.8 var(--cond);font-stretch:62%;letter-spacing:-.01em;margin:0;text-transform:uppercase;text-decoration:none}
+.mag-logo span{display:inline-block;width:.2em;height:.2em;background:var(--jaune);margin-left:.05em}
+.mag-tete h1{margin:0;justify-self:end;text-align:right;font:italic 900 clamp(26px,4vw,44px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
+.mag-tete .sub{grid-column:1/-1;justify-self:end;text-align:right}
+.mag-bandes{height:18px;margin:0 0 2px;background:linear-gradient(to bottom,var(--rouge-mag) 0 33.3%,var(--jaune) 33.3% 66.6%,var(--bleu) 66.6%);transform:skewX(-20deg);transform-origin:left}
+nav.onglets{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--trait);margin:6px 0 0}
+nav.onglets a{font:italic 800 clamp(20px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;text-decoration:none;background:none;border:0;border-radius:0;color:var(--gris);padding:16px 0 12px;min-height:44px;border-bottom:4px solid transparent;margin-bottom:-1px}
+nav.onglets a[aria-current=page]{color:var(--encre);background:none;border-color:var(--rouge-mag)}
+@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 18px}}
+/* Titres, chiffres et étiquettes : mêmes polices que l'accueil */
+h2{font:italic 900 clamp(22px,3vw,30px)/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
+h3{font-family:var(--cond);font-stretch:85%}
+.tuile b,.carte .gros,.bilan dd{font-family:var(--cond);font-stretch:75%;font-weight:900}
+.tuile small,.l,.note,.eti,.pastille,thead th,.bilan dt{font-family:var(--mono);letter-spacing:.02em}
+.carte .eti{color:var(--rouge-mag)}
+/* Cartes et boutons : angles francs, ombre portée noire comme les photos de l'accueil */
+.tuile,.carte,.etape,.defile,.regle,dialog,.prive,.alerte,.ok,.chiffres div,.maxi,.suite,.bloc,.glossaire div{border-radius:0}
+.carte{border:2px solid var(--encre);box-shadow:6px 6px 0 var(--encre)}
+.btn,.plein{border-radius:0;font:italic 800 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.btn.sec,.fermer,.barre select,input,select,textarea,.voiture,.depenses button{border-radius:0}
