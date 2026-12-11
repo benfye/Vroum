@@ -228,13 +228,65 @@ class VentesReelles(unittest.TestCase):
         self.assertEqual(r["versions"]["sport"]["valeur"], 15000)
         fiche = dict(self.FICHE, prix_repere=r)
         self.assertEqual(ventes.valeur_repere(fiche, "sport")[0], 15000)   # ventes de la version
-        self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 50000)  # base × écart de version
+        self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 90000)  # 2 ventes de la version : préférées à base × écart
+        self.assertTrue(r["versions"]["course"]["fragile"])
+        sans = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, v[:3], CONF))
+        self.assertEqual(ventes.valeur_repere(sans, "course")[0], 50000)  # aucune vente « course » : base × écart de version
+
+    def test_ventes_de_la_version_avant_repere_fr_extrapole(self):
+        fiche = dict(self.FICHE, repere_fr={"valeur": 8000, "note": "guide"})
+        fiche["prix_repere"] = ventes.repere(fiche, [_vente(9000)] * 3 + [_vente(90000, version="course")], CONF)
+        self.assertEqual(score.repere(fiche, None, CONF), (8000, "guide"))        # base fragile : repere_fr d'abord
+        self.assertEqual(score.repere(fiche, "sport", CONF)[0], 12000)            # pas de vente « sport » : repere_fr × 1,5
+        self.assertEqual(score.repere(fiche, "course", CONF)[0], 90000)           # une vente réelle bat 8 000 × 5
+
+    def test_fenetre_glissante(self):
+        from datetime import date
+        v = [_vente(9000, date="2023-06-01")] * 3
+        self.assertIsNotNone(ventes.repere(self.FICHE, v, CONF, aujourdhui=date(2026, 12, 10)))
+        self.assertIsNone(ventes.repere(self.FICHE, v, CONF, aujourdhui=date(2027, 1, 1)))
+
+    def test_ligne_mal_saisie(self):
+        bonne = {"modele_id": "m", "version_cle": "base", "prix": "9000", "devise": "EUR", "frais": "inclus", "date_vente": "2025-05",
+                 "type": "enchere", "pays": "FR", "conduite": "gauche", "maison": "Osenat", "url": "https://x.invalid/1",
+                 "verifie": "page", "atypique": "non", "km": "120000"}
+        self.assertEqual(ventes.lire_vente(dict(bonne), 2)["km"], 120000)
+        directe = ventes.lire_vente(dict(bonne, url="", maison="vente directe", km=""), 2)
+        self.assertIsNone(directe["km"])
+        for champ, valeur in (("conduite", "Gauche"), ("devise", "eur"), ("pays", "France"), ("km", "120 000"), ("prix", "9 000 €"),
+                              ("date_vente", "2999-01-01"), ("date_vente", "12/05/2025"), ("frais", "oui"), ("url", "")):
+            with self.assertRaisesRegex(ValueError, "ligne 7 : " + ("prix ou km" if champ in ("km", "prix") else champ)):
+                ventes.lire_vente(dict(bonne, **{champ: valeur}), 7)
 
     def test_revente_depuis_les_ventes(self):
         fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
         valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
-        self.assertEqual(valeur, 8280)  # 9 000 × 0,92 : la décote de négociation reste appliquée
-        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France) · " + ventes.FRAGILE + ")")
+        self.assertEqual(valeur, 9000)  # prix conclus : pas de décote de négociation
+        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base "
+                               "(France, de 9 000 à 9 000 €) · " + ventes.FRAGILE + ")")
+
+    def test_revente_ajustee_du_kilometrage(self):
+        v = [dict(_vente(p), km=k) for p, k in ((8000, 150000), (10000, 100000), (12000, 50000))]
+        fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, v, CONF))
+        self.assertEqual((fiche["prix_repere"]["mini"], fiche["prix_repere"]["maxi"], fiche["prix_repere"]["km_median"]), (8000, 12000, 100000))
+        cible = {"id": 1, "modele_id": "m", "km": 200000}
+        valeur, base = score.valeur_marche(cible, [], fiche, CONF)
+        self.assertEqual(valeur, 8500)  # 10 000 × 0,85 (deux fois le km médian : −15 %)
+        self.assertIn("ajustée du kilométrage (médiane des ventes : 100 000 km)", base)
+        self.assertEqual(score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)[0], 10000)  # km inconnu : pas d'ajustement
+
+    def test_ecart_estime_reel(self):
+        # une vente de côté, estimée par les autres : 3 ventes à 9 000 et une à 12 000
+        v = [_vente(9000)] * 4 + [_vente(12000)]
+        e = sorted(ventes.controle([self.FICHE], CONF, v))
+        self.assertEqual(len(e), 5)
+        self.assertEqual((e[0], e[-1]), (-0.25, 0))  # la vente à 12 000 est estimée 9 000 : −25 %
+        self.assertIn("5 ventes · écart médian 0% · biais médian +0%", ventes.resume(e))
+        # sur le vrai fichier : garde-fou contre une dégradation du calcul
+        from statistics import median
+        e = ventes.controle(FICHES, CONF)
+        self.assertLessEqual(median(abs(x) for x in e), 0.29)   # 27 % mesuré le 10/12/2026
+        self.assertLessEqual(abs(median(e)), 0.05)              # biais médian −2 % mesuré le 10/12/2026
 
     def test_repere_fragile_jamais_a_creuser(self):
         def verdict(n_ventes):
@@ -258,12 +310,14 @@ class VentesReelles(unittest.TestCase):
         cles = {f["id"]: {"base"} | {v["cle"] for v in f["versions"]} for f in FICHES}
         for v in lignes:
             self.assertIn(v["version_cle"], cles[v["modele_id"]], v["url"])
-            self.assertTrue(v["url"].startswith("http") and "leboncoin" not in v["url"], v["url"])
+            self.assertNotIn("leboncoin", v["url"])
             self.assertRegex(v["date_vente"], r"^20\d\d(-\d\d){0,2}$")
             self.assertIn(v["type"], ("enchere", "annonce_vendue"))
             self.assertIn(v["verifie"], ("page", "extrait"))
             self.assertGreater(v["prix"], 0)
         self.assertGreaterEqual(sum(1 for f in FICHES if f["prix_repere"]), 27)
+        cles_ventes = [(v["modele_id"], v["prix"], v["date_vente"], v["maison"]) for v in lignes]
+        self.assertEqual(len(cles_ventes), len(set(cles_ventes)), "même vente saisie deux fois")
 class Site(unittest.TestCase):
     """Le site « Meilleures offres » passe par vroum_lib : mêmes chiffres, une seule source."""
     GB = {"id": "x1", "url": "https://exemple.test/x1", "titre": "1995 Honda Prelude S", "spec": "2300cc · 88,500 miles · Manual · RHD",
@@ -320,8 +374,8 @@ class Site(unittest.TestCase):
         fiche = next(f for f in FICHES if f["id"] == "honda-prelude")
         ailleurs = dict(CONF, marche_revente="GB")
         self.assertEqual(score.repere(fiche, None, CONF), (8500, fiche["repere_fr"]["note"]))
-        # hors de France : repère calé sur les ventes réelles (data/ventes/ventes.csv), moins la négociation
-        self.assertEqual(score.repere(fiche, None, ailleurs)[0], round(fiche["prix_repere"]["valeur"] * CONF["decote_negociation"]))
+        # hors de France : repère calé sur les ventes réelles (data/ventes/ventes.csv), sans décote : prix conclus
+        self.assertEqual(score.repere(fiche, None, ailleurs)[0], fiche["prix_repere"]["valeur"])
 
     def test_aucune_constante_en_dur_dans_build(self):
         with open(os.path.join(RACINE, "site", "build.py"), encoding="utf-8") as f:
