@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum · gestion</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#d3d5d9,#33363c);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#7a4f00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414);--okbg:light-dark(#e6f4ec,#13281d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:15px;margin:0;max-width:65ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em}
+h3{font-size:15px;margin:20px 0 8px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn,.plein{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+.prive{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:14px;max-width:80ch}
+.alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
+.ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:20px}
+.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid}
+.tuile b{font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tuile span{font-weight:600;font-size:15px}
+.tuile small{color:var(--mut);font-size:13px}
+@media(max-width:640px){.tuiles{grid-template-columns:1fr 1fr}.tuile b{font-size:22px}.tuile{padding:10px}}
+.vide{color:var(--mut);margin:0}
+ul{list-style:none;padding:0;margin:0}
+.taches li+li{margin-top:6px}
+.taches button{width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.pastille{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap;color:var(--mut)}
+.pastille.retard,.pastille.travaux{color:var(--bad)}.pastille.stock{color:var(--warn)}
+.suivi{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-items:start}
+.etape{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.etape h3{margin:2px 4px 8px;font-size:14px;display:flex;justify-content:space-between}
+.etape h3 span{color:var(--mut);font-weight:400}
+.etape.vide-etape{background:none;border-style:dashed}
+.etape.vide-etape h3{margin-bottom:2px;color:var(--mut)}
+.voiture{width:100%;text-align:left;display:grid;gap:2px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;min-height:48px}
+.voiture+.voiture{margin-top:6px}
+.voiture b{overflow-wrap:anywhere}
+.l{font-size:13px;color:var(--mut)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.l.neg{color:var(--bad);font-weight:600}
+.defile{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:8px 12px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}
+thead th{border-top:0;font-size:12px;color:var(--mut);font-weight:600;white-space:normal;vertical-align:bottom}
+th:first-child{text-align:left;white-space:normal;min-width:150px}
+td small,th small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+td small.neg{color:var(--bad)}td small.pos{color:var(--ok)}
+.lien{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left;font-weight:600;min-height:24px}
+.regle{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.note{color:var(--mut);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:16px;width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+.tetefiche{display:flex;justify-content:space-between;gap:12px;align-items:start;position:sticky;top:-16px;background:var(--card);padding:8px 0;margin-top:-8px;z-index:1}
+.tetefiche h2{margin:0;overflow-wrap:anywhere}
+.fermer{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+label.large{grid-column:1/-1}
+input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;color:var(--ink);width:100%}
+.plein{grid-column:1/-1;justify-self:start}
+.ajout{margin-top:10px}
+.bilan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
+.bilan div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.bilan dt{font-size:12px;color:var(--mut)}
+.bilan dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.bilan small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
+.depenses li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.depenses b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.depenses button{min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px}
+.journal li{padding:8px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.journal small{display:block;color:var(--mut);font-size:12px}
+.danger{margin:24px 0 0;font-size:14px}
+.danger .lien{color:var(--bad);font-weight:400;min-height:44px}
+.ou{color:var(--mut);margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand">Vroum</div>
+ <h1>Gestion</h1>
+ <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p>
+ <nav aria-label="Pages"><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">Annonces à appeler</a><a href="index.html">Meilleures offres</a></nav>
+ <div class="barre">
+  <button class="btn" data-act="nouvelle">Suivre une voiture</button>
+  <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
+  <button class="btn sec" data-act="exporter">Exporter</button>
+  <button class="btn sec" data-act="importer">Importer</button>
+  <input type="file" id="fichier" accept="application/json,.json" hidden>
+ </div>
+ <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté et la version la plus récente de chaque voiture est gardée.</p>
+ <div id="info"></div>
+</header>
+<main>
+<div class="tuiles" id="tuiles"></div>
+<h2>À faire</h2>
+<div id="afaire"></div>
+<h2>Suivi des voitures</h2>
+<div class="suivi" id="suivi"></div>
+<h2>Comptes</h2>
+<div id="comptes"></div>
+</main>
+</div>
+<dialog id="fiche" aria-label="Fiche de la voiture"></dialog>
+<dialog id="nouvelle" aria-labelledby="tn">
+ <form method="dialog" class="tetefiche"><h2 id="tn">Suivre une voiture</h2><button class="fermer">Fermer</button></form>
+ <form data-form="nouvelle">
+  <label>Depuis une annonce chiffrée par Vroum (31 au relevé du 10 décembre 2026)<select name="offre" id="choix"></select></label>
+  <p class="ou">ou une voiture trouvée ailleurs :</p>
+  <label>Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+  <p><button class="plein">Ajouter au suivi</button></p>
+ </form>
+</dialog>
+<style>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
+<script>
+const OFFRES = [{"id": "C2055868", "titre": "1988 Toyota Supra MK3 3.0i", "modele": "Toyota Supra", "pays": "PT", "url": "https://www.carandclassic.com/car/C2055868", "prix_eur": 3000, "cout": 5174, "revente": 9000, "travaux": 5000, "marge": 3826}, {"id": "C2055863", "titre": "1987 Toyota Celica GT Twin Cam AT160", "modele": "Toyota Celica", "pays": "PT", "url": "https://www.carandclassic.com/car/C2055863", "prix_eur": 3500, "cout": 5374, "revente": 9000, "travaux": 4000, "marge": 3626}, {"id": "C2228091", "titre": "1987 Mercedes 190 E 2.0", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2228091", "prix_eur": 5000, "cout": 5534, "revente": 8000, "travaux": 2000, "marge": 2466}, {"id": "C2246256", "titre": "1990 Mazda MX-5 NA Mk1", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2246256", "prix_eur": 3510, "cout": 5723, "revente": 6075, "travaux": 1500, "marge": 352}, {"id": "C2240865", "titre": "1992 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2240865", "prix_eur": 4680, "cout": 6957, "revente": 7125, "travaux": 2000, "marge": 168}, {"id": "E30FR1", "titre": "1984 BMW E30 318iA coupé", "modele": "BMW E30", "pays": "FR", "url": "https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn", "prix_eur": 8500, "cout": 9034, "revente": 8748, "travaux": 2500, "marge": -286}, {"id": "C2073396", "titre": "1984 Mercedes 190 D (W201)", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2073396", "prix_eur": 7000, "cout": 7534, "revente": 7000, "travaux": 2000, "marge": -534}, {"id": "C2120238", "titre": "1985 Mercedes 190 D 2.5 (W201)", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2120238", "prix_eur": 8500, "cout": 9034, "revente": 8500, "travaux": 2000, "marge": -534}, {"id": "C2243141", "titre": "1992 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2243141", "prix_eur": 4329, "cout": 6587, "revente": 6000, "travaux": 2000, "marge": -587}, {"id": "C2249213", "titre": "1990 Mazda MX-5 Mk1 NA", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2249213", "prix_eur": 4200, "cout": 6451, "revente": 5625, "travaux": 1500, "marge": -826}, {"id": "C2189959", "titre": "HONDA Prélude - 1993", "modele": "Honda Prelude", "pays": "FR", "url": "https://www.carandclassic.com/la/C2189959", "prix_eur": 9000, "cout": 9534, "revente": 8500, "travaux": 2000, "marge": -1034}, {"id": "C2244409", "titre": "1991 Mercedes 190 E 1.8 W201", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/car/C2244409", "prix_eur": 7500, "cout": 8034, "revente": 6800, "travaux": 2000, "marge": -1234}, {"id": "C2055415", "titre": "1988 Mercedes 190 D Pack Confort", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2055415", "prix_eur": 7800, "cout": 8334, "revente": 7000, "travaux": 2000, "marge": -1334}, {"id": "C2206111", "titre": "2006 Nissan 350Z Roadster", "modele": "Nissan 350Z", "pays": "GB", "url": "https://www.carandclassic.com/car/C2206111", "prix_eur": 8775, "cout": 14081, "revente": 12555, "travaux": 2000, "marge": -1526}, {"id": "C2210372", "titre": "1990 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2210372", "prix_eur": 5265, "cout": 7575, "revente": 6000, "travaux": 2000, "marge": -1575}, {"id": "C2085374", "titre": "1992 Mercedes 190 E 1.8 W201", "modele": "Mercedes 190", "pays": "autre", "url": "https://www.carandclassic.com/la/C2085374", "prix_eur": 7900, "cout": 9774, "revente": 8000, "travaux": 2000, "marge": -1774}, {"id": "C2250229", "titre": "1998 Mazda MX-5 NB Evolution Orange + hard-top", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250229", "prix_eur": 2334, "cout": 5579, "revente": 3750, "travaux": 1500, "marge": -1829}, {"id": "C2245145", "titre": "1986 Honda Prelude", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2245145", "prix_eur": 5265, "cout": 7575, "revente": 5738, "travaux": 2000, "marge": -1838}, {"id": "C2112765", "titre": "1982 Toyota Corolla DX KE70 1.3", "modele": "Toyota Corolla", "pays": "HU", "url": "https://www.carandclassic.com/l/C2112765", "prix_eur": 6500, "cout": 8374, "revente": 6000, "travaux": 1500, "marge": -2374}, {"id": "C2225114", "titre": "1994 Honda Prelude 2.3 4WS Automatic", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2225114", "prix_eur": 7014, "cout": 9420, "revente": 6506, "travaux": 2000, "marge": -2914}, {"id": "C2245675", "titre": "1991 Mercedes 190 E W201 1.8", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2245675", "prix_eur": 8769, "cout": 10971, "revente": 8000, "travaux": 2000, "marge": -2971}, {"id": "C2196028", "titre": "1982 Honda Civic Hondamatic", "modele": "Honda Civic", "pays": "GB", "url": "https://www.carandclassic.com/l/C2196028", "prix_eur": 5558, "cout": 7884, "revente": 4860, "travaux": 1500, "marge": -3024}, {"id": "C2236670", "titre": "1992 Mercedes 190 D 2.5 (W201)", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2236670", "prix_eur": 6429, "cout": 8803, "revente": 5419, "travaux": 2000, "marge": -3384}, {"id": "C2232021", "titre": "1991 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2232021", "prix_eur": 8190, "cout": 10660, "revente": 7125, "travaux": 2000, "marge": -3535}, {"id": "C2252881", "titre": "Mazda MX-5 Mk1 Eunos NA 1.6", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2252881", "prix_eur": 6780, "cout": 9173, "revente": 5625, "travaux": 1500, "marge": -3548}, {"id": "C2110953", "titre": "1993 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2110953", "prix_eur": 6429, "cout": 8803, "revente": 5100, "travaux": 2000, "marge": -3703}, {"id": "C2239339", "titre": "1994 Mazda MX-5 Eunos 1.8 V-Special", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2239339", "prix_eur": 6260, "cout": 8624, "revente": 4781, "travaux": 1500, "marge": -3843}, {"id": "C2227988", "titre": "1995 Honda Prelude S", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2227988", "prix_eur": 8014, "cout": 10475, "revente": 6375, "travaux": 2000, "marge": -4100}, {"id": "C2250856", "titre": "1996 Mazda MX-5 Mk1 NA 1.6 UK", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250856", "prix_eur": 7950, "cout": 10407, "revente": 6075, "travaux": 1500, "marge": -4332}, {"id": "C2252137", "titre": "1996 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2252137", "prix_eur": 8716, "cout": 11215, "revente": 6412, "travaux": 2000, "marge": -4802}, {"id": "C2250766", "titre": "1996 Mazda MX-5 NA 1.8", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250766", "prix_eur": 8716, "cout": 11215, "revente": 5625, "travaux": 1500, "marge": -5590}];
+/* Tableau de bord de gestion : calculs purs (sans page), testés par tests/gestion_test.js.
+   Une voiture suivie : {id, titre, modele, pays, source, url, etape, responsable, action, echeance,
+   estime:{achat, cout, revente, travaux}, depenses:[{id, date, categorie, montant, payeur, note}],
+   vente:{date, prix, encaisse_par}|null, journal:[{date, auteur, texte}], cree, depuis, maj}.
+   Montants en euros. Dates au format AAAA-MM-JJ. */
+const Gestion = (() => {
+  const ETAPES = [
+    ["reperee", "Repérée"], ["contactee", "Contactée"], ["vue", "Vue"], ["achetee", "Achetée"],
+    ["transport", "En transport"], ["papiers", "En papiers"], ["travaux", "En travaux"],
+    ["en-vente", "En vente"], ["vendue", "Vendue"], ["abandonnee", "Abandonnée"],
+  ];
+  const CATEGORIES = ["achat", "transport", "taxes d'import", "papiers", "travaux", "annonce", "autre"];
+  const ASSOCIES = ["fye", "Jerem"];
+  const STOCK_LONG = 90;        // jours en stock au-delà desquels on alerte (hypothèse, à régler sur nos ventes)
+  const RANG = Object.fromEntries(ETAPES.map(([k], i) => [k, i]));
+  const ACHETEE = RANG["achetee"];
+
+  const num = x => (typeof x === "number" && isFinite(x) ? x : 0);
+  const jour = d => (/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? Date.parse(d + "T00:00:00Z") : NaN);
+  function jours(debut, fin) {
+    const a = jour(debut), b = jour(fin);
+    return isNaN(a) || isNaN(b) ? null : Math.round((b - a) / 86400000);
+  }
+  const somme = L => L.reduce((s, x) => s + x, 0);
+  const possedee = v => RANG[v.etape] >= ACHETEE && v.etape !== "abandonnee" && v.etape !== "vendue";
+  const vendue = v => v.etape === "vendue" && !!v.vente && num(v.vente.prix) > 0;
+
+  function depenses(v, categorie) {
+    return somme((v.depenses || []).filter(d => !categorie || d.categorie === categorie).map(d => num(d.montant)));
+  }
+  /* Coût réel = toutes les dépenses saisies. Les travaux y sont, mais restent lisibles à part. */
+  const coutReel = v => depenses(v);
+  const coutHorsTravaux = v => depenses(v) - depenses(v, "travaux");
+  const dateAchat = v => {
+    const L = (v.depenses || []).filter(d => d.categorie === "achat" && !isNaN(jour(d.date))).map(d => d.date).sort();
+    return L[0] || null;
+  };
+  function joursEnStock(v, aujourdhui) {
+    const debut = dateAchat(v);
+    if (!debut) return null;
+    return jours(debut, vendue(v) && v.vente.date ? v.vente.date : aujourdhui);
+  }
+  /* Bilan d'une voiture : estimé contre réel. `marge` n'existe qu'une fois vendue. */
+  function bilanVoiture(v, aujourdhui) {
+    const e = v.estime || {};
+    const reel = coutReel(v), hors = coutHorsTravaux(v), travaux = depenses(v, "travaux");
+    const out = {
+      cout_estime: num(e.cout) || null, cout_reel: reel, cout_hors_travaux: hors, travaux_reels: travaux,
+      travaux_reserve: num(e.travaux) || null,
+      ecart_cout: num(e.cout) && RANG[v.etape] >= ACHETEE ? hors - num(e.cout) : null,
+      depassement_travaux: num(e.travaux) && travaux > num(e.travaux) ? travaux - num(e.travaux) : 0,
+      revente_estimee: num(e.revente) || null, jours_stock: joursEnStock(v, aujourdhui),
+      marge: null, marge_avant_travaux: null, marge_estimee: num(e.revente) && num(e.cout) ? num(e.revente) - num(e.cout) : null, ecart_revente: null,
+    };
+    if (vendue(v)) {
+      out.marge = num(v.vente.prix) - reel;
+      out.marge_avant_travaux = num(v.vente.prix) - hors;
+      out.ecart_revente = num(e.revente) ? num(v.vente.prix) - num(e.revente) : null;
+    }
+    return out;
+  }
+  /* Argent sorti pour des voitures qu'on possède encore. */
+  const tresorerieImmobilisee = L => somme(L.filter(possedee).map(coutReel));
+  const margeRealisee = L => somme(L.filter(vendue).map(v => num(v.vente.prix) - coutReel(v)));
+
+  /* Bilan des voitures vendues regroupées par `cle` ("modele", "pays", "source"). */
+  function bilanPar(L, cle) {
+    const G = {};
+    for (const v of L.filter(vendue)) {
+      const k = v[cle] || "non renseigné";
+      const g = (G[k] = G[k] || { cle: k, voitures: 0, ventes: 0, couts: 0, marge: 0, jours: [] });
+      g.voitures++; g.ventes += num(v.vente.prix); g.couts += coutReel(v); g.marge += num(v.vente.prix) - coutReel(v);
+      const j = joursEnStock(v); if (j !== null) g.jours.push(j);
+    }
+    return Object.values(G).map(g => ({ cle: g.cle, voitures: g.voitures, ventes: g.ventes, couts: g.couts, marge: g.marge,
+      marge_pct: g.couts ? Math.round(g.marge / g.couts * 100) : null,
+      jours_moyens: g.jours.length ? Math.round(somme(g.jours) / g.jours.length) : null })).sort((a, b) => b.marge - a.marge);
+  }
+
+  /* Comptes entre associés. `parts` : {fye: 0.5, Jerem: 0.5}.
+     Voitures vendues : chacun a droit à ce qu'il a avancé plus sa part du bénéfice (ou de la perte).
+     solde = encaissé − dû : positif, il détient de l'argent qui revient à l'autre.
+     Voitures en cours : seulement ce que chacun a avancé (rien n'est dû avant la vente). */
+  function comptesAssocies(L, parts) {
+    const noms = Object.keys(parts);
+    const C = Object.fromEntries(noms.map(n => [n, { avance_en_cours: 0, avance_vendues: 0, encaisse: 0, part_benefice: 0, solde: 0 }]));
+    let hors = 0;
+    for (const v of L) {
+      if (v.etape === "abandonnee" && !(v.depenses || []).length) continue;
+      const fini = vendue(v);
+      for (const d of v.depenses || []) {
+        if (!C[d.payeur]) { hors += num(d.montant); continue; }
+        C[d.payeur][fini ? "avance_vendues" : "avance_en_cours"] += num(d.montant);
+      }
+      if (fini) {
+        const benef = num(v.vente.prix) - coutReel(v);
+        for (const n of noms) C[n].part_benefice += benef * parts[n];
+        if (C[v.vente.encaisse_par]) C[v.vente.encaisse_par].encaisse += num(v.vente.prix); else hors += num(v.vente.prix);
+      }
+    }
+    for (const n of noms) C[n].solde = Math.round((C[n].encaisse - C[n].avance_vendues - C[n].part_benefice) * 100) / 100;
+    let reglement = null;
+    if (noms.length === 2 && !hors) {
+      const [a, b] = noms;
+      if (C[a].solde > 0.005) reglement = { de: a, a: b, montant: C[a].solde };
+      else if (C[b].solde > 0.005) reglement = { de: b, a: a, montant: C[b].solde };
+    }
+    return { associes: C, reglement, non_attribue: hors };
+  }
+
+  /* Ce qui demande une action, du plus urgent au moins urgent. */
+  function aFaire(L, aujourdhui) {
+    const out = [];
+    for (const v of L) {
+      if (v.etape === "vendue" || v.etape === "abandonnee") continue;
+      const retard = v.echeance ? jours(v.echeance, aujourdhui) : null;
+      if (v.action) out.push({ id: v.id, type: retard !== null && retard > 0 ? "retard" : "action", texte: v.action, echeance: v.echeance || null, retard: retard, responsable: v.responsable || null });
+      else out.push({ id: v.id, type: "sans-action", texte: "Aucune prochaine action notée", echeance: null, retard: null, responsable: v.responsable || null });
+      const b = bilanVoiture(v, aujourdhui);
+      if (possedee(v) && b.jours_stock !== null && b.jours_stock > STOCK_LONG) out.push({ id: v.id, type: "stock", texte: `${b.jours_stock} jours en stock : revoir le prix ou le canal de vente`, echeance: null, retard: null, responsable: v.responsable || null });
+      if (b.depassement_travaux > 0) out.push({ id: v.id, type: "travaux", texte: `Travaux au-dessus de la réserve de ${Math.round(b.depassement_travaux)} €`, echeance: null, retard: null, responsable: v.responsable || null });
+    }
+    const poids = { retard: 0, travaux: 1, stock: 2, action: 3, "sans-action": 4 };
+    return out.sort((x, y) => poids[x.type] - poids[y.type] || Math.max(y.retard || 0, 0) - Math.max(x.retard || 0, 0) || String(x.echeance || "9").localeCompare(String(y.echeance || "9")));
+  }
+
+  /* Nettoie une voiture venue d'un fichier importé : types forcés, textes bornés, champs inconnus jetés. */
+  const txt = (x, n) => (typeof x === "string" ? x : x == null ? "" : String(x)).slice(0, n || 200);
+  const date = x => (isNaN(jour(x)) ? "" : x);
+  const horodatage = x => (typeof x === "string" && !isNaN(Date.parse(x)) ? x : "");
+  function nettoyer(v) {
+    if (!v || typeof v !== "object" || !txt(v.id, 60)) return null;
+    const e = v.estime && typeof v.estime === "object" ? v.estime : {};
+    const url = txt(v.url, 500);
+    return {
+      id: txt(v.id, 60), titre: txt(v.titre, 120) || "Voiture sans titre", modele: txt(v.modele, 60), pays: txt(v.pays, 20), source: txt(v.source, 60),
+      url: /^https?:\/\//.test(url) ? url : "", etape: RANG[v.etape] === undefined ? "reperee" : v.etape,
+      responsable: txt(v.responsable, 30), action: txt(v.action, 200), echeance: date(v.echeance),
+      estime: { achat: num(e.achat), cout: num(e.cout), revente: num(e.revente), travaux: num(e.travaux) },
+      depenses: (Array.isArray(v.depenses) ? v.depenses : []).filter(d => d && typeof d === "object").slice(0, 500).map(d => ({
+        id: txt(d.id, 60), date: date(d.date), categorie: CATEGORIES.includes(d.categorie) ? d.categorie : "autre",
+        montant: Math.max(num(d.montant), 0), payeur: txt(d.payeur, 30), note: txt(d.note, 200) })),
+      vente: v.vente && typeof v.vente === "object" && num(v.vente.prix) > 0 ? { date: date(v.vente.date), prix: num(v.vente.prix), encaisse_par: txt(v.vente.encaisse_par, 30) } : null,
+      journal: (Array.isArray(v.journal) ? v.journal : []).filter(j => j && typeof j === "object").slice(0, 500).map(j => ({ date: date(j.date), auteur: txt(j.auteur, 30), texte: txt(j.texte, 1000) })),
+      cree: date(v.cree), depuis: date(v.depuis), maj: horodatage(v.maj),
+    };
+  }
+  /* Fusionne les voitures d'un fichier reçu dans les nôtres : par id, la plus récemment modifiée gagne.
+     Renvoie {voitures, ajoutees, remplacees, gardees, rejetees}. */
+  function fusionner(locales, recues) {
+    const M = new Map(locales.map(v => [v.id, v]));
+    const bilan = { ajoutees: 0, remplacees: 0, gardees: 0, rejetees: 0 };
+    for (const brut of Array.isArray(recues) ? recues : []) {
+      const v = nettoyer(brut);
+      if (!v) { bilan.rejetees++; continue; }
+      const l = M.get(v.id);
+      if (!l) { M.set(v.id, v); bilan.ajoutees++; }
+      else if ((v.maj || "") > (l.maj || "")) { M.set(v.id, v); bilan.remplacees++; }
+      else bilan.gardees++;
+    }
+    return Object.assign({ voitures: [...M.values()] }, bilan);
+  }
+
+  return { ETAPES, CATEGORIES, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, fusionner, possedee, vendue };
+})();
+if (typeof module !== "undefined") module.exports = Gestion;
+
+/* Tableau de bord de gestion : affichage. Les calculs sont dans gestion.js (objet Gestion).
+   Les données restent dans ce navigateur (localStorage) ; rien n'est envoyé nulle part. */
+(() => {
+  const CLE = "vroum-gestion-v1";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const eur = x => Math.round(Math.abs(x)).toLocaleString("fr-FR") + " €";
+  const sig = x => (x < 0 ? "−" : "+") + eur(x);
+  const cls = x => (x < 0 ? "neg" : "pos");
+  const aujourdhui = () => new Date().toISOString().slice(0, 10);
+  const dateFr = d => (d ? d.split("-").reverse().join("/") : "");
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const NOM = Object.fromEntries(Gestion.ETAPES);
+  const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", PT: "Portugal" };
+
+  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [] };
+  let ouverte = null, message = "", erreur = false, stockage = true;
+  try {
+    const brut = JSON.parse(localStorage.getItem(CLE) || "null");
+    if (brut && Array.isArray(brut.voitures)) {
+      etat.voitures = brut.voitures.map(Gestion.nettoyer).filter(Boolean);
+      etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+    }
+  } catch (e) { stockage = false; }
+  function sauver(v) {
+    if (v) v.maj = new Date().toISOString();
+    try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { stockage = false; }
+  }
+  const trouver = id => etat.voitures.find(v => v.id === id);
+  const options = (L, choisi, vide) => (vide ? `<option value="">${esc(vide)}</option>` : "") + L.map(x => { const [k, n] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(k)}"${k === choisi ? " selected" : ""}>${esc(n)}</option>`; }).join("");
+
+  function carteVoiture(v) {
+    const b = Gestion.bilanVoiture(v, aujourdhui());
+    const retard = v.echeance && Gestion.jours(v.echeance, aujourdhui()) > 0;
+    const argent = Gestion.vendue(v) ? `<span class="${cls(b.marge)}">${sig(b.marge)}</span>` : b.cout_reel ? `${eur(b.cout_reel)} sortis` : v.estime.achat ? `annonce à ${eur(v.estime.achat)}` : "";
+    return `<button class="voiture" data-act="ouvrir" data-id="${esc(v.id)}"><b>${esc(v.titre)}</b>
+      <span class="l">${esc(v.responsable || "sans responsable")}${b.jours_stock !== null ? ` · ${b.jours_stock} j en stock` : ""}${argent ? " · " + argent : ""}</span>
+      <span class="l ${retard ? "neg" : ""}">${v.action ? esc(v.action) + (v.echeance ? ` (${retard ? "en retard, " : ""}${dateFr(v.echeance)})` : "") : "Aucune prochaine action"}</span></button>`;
+  }
+
+  function rendreFond() {
+    const L = etat.voitures, jour = aujourdhui();
+    const cours = L.filter(v => v.etape !== "vendue" && v.etape !== "abandonnee");
+    const T = Gestion.aFaire(L, jour);
+    const retards = T.filter(t => t.type === "retard").length;
+    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`],
+      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock"],
+      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`],
+      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`]]
+      .map(([n, t, d]) => `<div class="tuile"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
+    $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
+    const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
+    $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton ci-dessus.</p>`
+      : !T.length ? `<p class="vide">Rien en attente.</p>`
+      : `<ul class="taches">${T.map(t => { const v = trouver(t.id); return `<li><button data-act="ouvrir" data-id="${esc(t.id)}"><span class="pastille ${t.type}">${LIB[t.type]}</span><span><b>${esc(v.titre)}</b> : ${esc(t.texte)}${t.echeance ? ` · pour le ${dateFr(t.echeance)}` : ""}${t.retard > 0 ? ` · ${t.retard} j de retard` : ""}${t.responsable ? ` · ${esc(t.responsable)}` : ""}</span></button></li>`; }).join("")}</ul>`;
+    $("#suivi").innerHTML = Gestion.ETAPES.map(([k, n]) => { const G = L.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
+    rendreComptes();
+  }
+
+  function rendreComptes() {
+    const L = etat.voitures.filter(v => v.depenses.length || Gestion.vendue(v)), jour = aujourdhui();
+    if (!L.length) { $("#comptes").innerHTML = `<p class="vide">Les comptes se remplissent dès la première dépense saisie sur une voiture.</p>`; return; }
+    const lignes = L.map(v => { const b = Gestion.bilanVoiture(v, jour); return `<tr><th scope="row"><button class="lien" data-act="ouvrir" data-id="${esc(v.id)}">${esc(v.titre)}</button><small>${esc(NOM[v.etape])}</small></th>
+      <td>${b.cout_estime ? eur(b.cout_estime) : "–"}</td><td>${eur(b.cout_hors_travaux)}${b.ecart_cout !== null ? `<small class="${cls(-b.ecart_cout)}">${sig(b.ecart_cout)}</small>` : ""}</td>
+      <td>${eur(b.travaux_reels)}${b.depassement_travaux ? `<small class="neg">réserve dépassée de ${eur(b.depassement_travaux)}</small>` : ""}</td>
+      <td>${Gestion.vendue(v) ? eur(v.vente.prix) : "–"}</td><td>${b.marge !== null ? `<b class="${cls(b.marge)}">${sig(b.marge)}</b><small>avant travaux ${sig(b.marge_avant_travaux)}</small>` : "–"}</td><td>${b.jours_stock !== null ? b.jours_stock + " j" : "–"}</td></tr>`; }).join("");
+    const groupe = (titre, cle, nom) => { const B = Gestion.bilanPar(etat.voitures, cle); return B.length ? `<h3>${titre}</h3><div class="defile"><table><thead><tr><th>${titre.replace("Bilan par ", "").replace(/^./, c => c.toUpperCase())}</th><th>Vendues</th><th>Bénéfice</th><th>Sur le coût</th><th>Jours en stock</th></tr></thead><tbody>${B.map(b => `<tr><th scope="row">${esc(nom ? nom[b.cle] || b.cle : b.cle)}</th><td>${b.voitures}</td><td class="${cls(b.marge)}">${sig(b.marge)}</td><td>${b.marge_pct === null ? "–" : b.marge_pct + " %"}</td><td>${b.jours_moyens === null ? "–" : b.jours_moyens + " j"}</td></tr>`).join("")}</tbody></table></div>` : ""; };
+    const c = Gestion.comptesAssocies(etat.voitures, etat.parts);
+    const assoc = Object.entries(c.associes).map(([n, a]) => `<tr><th scope="row">${esc(n)}</th><td>${eur(a.avance_en_cours)}</td><td>${eur(a.avance_vendues)}</td><td>${eur(a.encaisse)}</td><td class="${cls(a.part_benefice)}">${sig(a.part_benefice)}</td></tr>`).join("");
+    const regle = c.non_attribue ? `<p class="alerte">${eur(c.non_attribue)} de dépenses ou de ventes n'ont pas de nom (payé par, encaissé par). Complète-les pour calculer qui doit quoi.</p>`
+      : c.reglement ? `<p class="regle"><b>${esc(c.reglement.de)} doit ${eur(c.reglement.montant)} à ${esc(c.reglement.a)}</b> pour solder les voitures vendues.</p>` : `<p class="regle">Rien à régler entre vous sur les voitures vendues.</p>`;
+    $("#comptes").innerHTML = `<h3>Par voiture</h3><div class="defile"><table><thead><tr><th>Voiture</th><th>Coût estimé</th><th>Coût réel hors travaux</th><th>Travaux</th><th>Vendue</th><th>Bénéfice</th><th>En stock</th></tr></thead><tbody>${lignes}</tbody></table></div>
+      ${groupe("Bilan par modèle", "modele")}${groupe("Bilan par pays d'achat", "pays", PAYS)}
+      <h3>Entre associés</h3><div class="defile"><table><thead><tr><th>Associé</th><th>Avancé, voitures en cours</th><th>Avancé, voitures vendues</th><th>Encaissé</th><th>Part du bénéfice</th></tr></thead><tbody>${assoc}</tbody></table></div>${regle}
+      <p class="note">Bénéfice partagé moitié-moitié. Chacun récupère ce qu'il a avancé plus sa part, une fois la voiture vendue. Ces chiffres ne sont pas une comptabilité : ni TVA, ni impôt.</p>`;
+  }
+
+  function bilanFiche(v) {
+    const b = Gestion.bilanVoiture(v, aujourdhui());
+    const l = (t, x, c) => `<div><dt>${t}</dt><dd${c ? ` class="${c}"` : ""}>${x}</dd></div>`;
+    return l("Coût réel hors travaux", eur(b.cout_hors_travaux) + (b.ecart_cout !== null ? ` <small class="${cls(-b.ecart_cout)}">${sig(b.ecart_cout)} sur l'estimé</small>` : ""))
+      + l("Travaux", eur(b.travaux_reels) + (b.travaux_reserve ? ` <small class="${b.depassement_travaux ? "neg" : ""}">réserve ${eur(b.travaux_reserve)}</small>` : ""))
+      + (b.marge !== null ? l("Bénéfice avant travaux", sig(b.marge_avant_travaux), cls(b.marge_avant_travaux)) + l("Bénéfice réalisé", sig(b.marge), cls(b.marge))
+        : l("Bénéfice estimé avant travaux", b.marge_estimee === null ? "–" : sig(b.marge_estimee), b.marge_estimee === null ? "" : cls(b.marge_estimee)))
+      + l("En stock", b.jours_stock === null ? "pas encore achetée" : b.jours_stock + " jours");
+  }
+
+  function rendreFiche() {
+    const v = trouver(ouverte), d = $("#fiche");
+    if (!v) { if (d.open) d.close(); return; }
+    const champ = (lib, nom, val, type, extra) => `<label>${lib}<input type="${type || "text"}" data-champ="${nom}" value="${esc(val || (type === "number" ? "" : ""))}" ${extra || ""}></label>`;
+    const nb = (lib, nom, val) => champ(lib, nom, val || "", "number", 'min="0" step="1" inputmode="decimal"');
+    d.innerHTML = `<form method="dialog" class="tetefiche"><h2>${esc(v.titre)}</h2><button class="fermer" aria-label="Fermer la fiche">Fermer</button></form>
+     ${v.url ? `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a></p>` : ""}
+     <div class="grille">
+      <label>Étape<select data-champ="etape">${options(Gestion.ETAPES, v.etape)}</select></label>
+      <label>Responsable<select data-champ="responsable">${options(Gestion.ASSOCIES, v.responsable, "Personne")}</select></label>
+      ${champ("Prochaine action", "action", v.action, "text", 'maxlength="200" placeholder="Appeler le vendeur"')}
+      ${champ("Pour le", "echeance", v.echeance, "date")}
+     </div>
+     <h3>Bilan</h3><dl class="bilan" id="bilan">${bilanFiche(v)}</dl>
+     <h3>Estimation de départ</h3>
+     <div class="grille">${nb("Prix d'achat prévu (€)", "estime.achat", v.estime.achat)}${nb("Coût rendu en France, hors travaux (€)", "estime.cout", v.estime.cout)}${nb("Revente estimée (€)", "estime.revente", v.estime.revente)}${nb("Réserve de travaux (€)", "estime.travaux", v.estime.travaux)}</div>
+     <h3>Dépenses réelles</h3>
+     ${v.depenses.length ? `<ul class="depenses">${v.depenses.map(x => `<li><span>${dateFr(x.date) || "sans date"} · ${esc(x.categorie)}${x.note ? " · " + esc(x.note) : ""} · payé par ${esc(x.payeur || "?")}</span><b>${eur(x.montant)}</b><button data-act="oter-depense" data-dep="${esc(x.id)}" aria-label="Retirer cette dépense de ${eur(x.montant)}">Retirer</button></li>`).join("")}</ul>` : `<p class="vide">Aucune dépense saisie.</p>`}
+     <form class="grille ajout" data-form="depense">
+      <label>Date<input type="date" name="date" value="${aujourdhui()}" required></label>
+      <label>Nature<select name="categorie">${options(Gestion.CATEGORIES, v.depenses.some(x => x.categorie === "achat") ? "transport" : "achat")}</select></label>
+      <label>Montant (€)<input type="number" name="montant" min="0.01" step="0.01" inputmode="decimal" required></label>
+      <label>Payé par<select name="payeur" required>${options(Gestion.ASSOCIES, etat.moi, "Choisir")}</select></label>
+      <label class="large">Note<input type="text" name="note" maxlength="200" placeholder="Facture, devis, détail"></label>
+      <button class="plein">Ajouter la dépense</button></form>
+     <h3>Vente</h3>
+     <form class="grille ajout" data-form="vente">
+      <label>Date de vente<input type="date" name="date" value="${esc(v.vente ? v.vente.date : "")}" required></label>
+      <label>Prix de vente (€)<input type="number" name="prix" min="1" step="1" inputmode="decimal" value="${v.vente ? v.vente.prix : ""}" required></label>
+      <label>Encaissé par<select name="encaisse_par" required>${options(Gestion.ASSOCIES, v.vente ? v.vente.encaisse_par : etat.moi, "Choisir")}</select></label>
+      <button class="plein">${v.vente ? "Corriger la vente" : "Enregistrer la vente"}</button></form>
+     <h3>Journal et décisions</h3>
+     ${v.journal.length ? `<ul class="journal">${v.journal.slice().reverse().map(j => `<li><small>${dateFr(j.date)} · ${esc(j.auteur || "?")}</small>${esc(j.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de noté. Écris ici ce qui a été dit au vendeur, le prix proposé, pourquoi on continue ou on arrête.</p>`}
+     <form class="ajout" data-form="journal"><label>Nouvelle note<textarea name="texte" rows="2" maxlength="1000" required></textarea></label><button class="plein">Noter</button></form>
+     <p class="danger"><button data-act="supprimer" class="lien">Supprimer cette voiture du suivi</button></p>`;
+    if (!d.open) d.showModal();
+  }
+
+  function ajouter(o, titre) {
+    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : "",
+      etape: "reperee", responsable: etat.moi, estime: o ? { achat: o.prix_eur, cout: o.cout, revente: o.revente, travaux: o.travaux } : {}, cree: aujourdhui(), depuis: aujourdhui() });
+    etat.voitures.push(v); sauver(v); ouverte = v.id; message = ""; rendreFond(); rendreFiche();
+  }
+
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-act]"); if (!b) return;
+    const act = b.dataset.act, v = trouver(ouverte);
+    if (act === "ouvrir") { ouverte = b.dataset.id; rendreFiche(); }
+    else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
+    else if (act === "oter-depense" && v) { v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); sauver(v); rendreFond(); rendreFiche(); }
+    else if (act === "supprimer" && v) {
+      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
+      else { b.dataset.sur = "1"; b.textContent = "Appuie encore pour supprimer définitivement (dépenses et journal compris)"; }
+    }
+    else if (act === "exporter") {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ vroum_gestion: 1, exporte: new Date().toISOString(), voitures: etat.voitures }, null, 1)], { type: "application/json" }));
+      a.download = `vroum-gestion-${aujourdhui()}.json`; a.click(); URL.revokeObjectURL(a.href);
+      erreur = false; message = "Fichier exporté. Il contient vos prix et vos notes : ne le mets pas sur le site ni dans un dépôt public."; rendreFond();
+    }
+    else if (act === "importer") $("#fichier").click();
+  });
+  document.addEventListener("change", ev => {
+    const t = ev.target;
+    if (t.id === "moi") { etat.moi = t.value; sauver(); return; }
+    if (t.id === "fichier" && t.files[0]) {
+      t.files[0].text().then(txt => {
+        const r = Gestion.fusionner(etat.voitures, (JSON.parse(txt) || {}).voitures);
+        etat.voitures = r.voitures; sauver();
+        message = `Import terminé : ${r.ajoutees} ajoutée(s), ${r.remplacees} mise(s) à jour, ${r.gardees} gardée(s) telles quelles (plus récentes ici)${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}.`;
+      erreur = false; }).catch(() => { erreur = true; message = "Ce fichier n'est pas un export Vroum lisible. Rien n'a été changé."; }).finally(() => { t.value = ""; rendreFond(); });
+      return;
+    }
+    const v = trouver(ouverte), nom = t.dataset.champ; if (!v || !nom) return;
+    if (nom.startsWith("estime.")) v.estime[nom.slice(7)] = Math.max(parseFloat(t.value) || 0, 0);
+    else { if (nom === "etape" && v.etape !== t.value) v.depuis = aujourdhui(); v[nom] = t.value; }
+    sauver(v); rendreFond(); $("#bilan").innerHTML = bilanFiche(v);
+  });
+  document.addEventListener("submit", ev => {
+    const f = ev.target, type = f.dataset.form; if (!type) return;
+    ev.preventDefault();
+    const D = Object.fromEntries(new FormData(f));
+    if (type === "nouvelle") {
+      const o = OFFRES.find(x => x.id === D.offre);
+      if (!o && !D.titre.trim()) return;
+      $("#nouvelle").close(); f.reset(); ajouter(o, D.titre.trim()); return;
+    }
+    const v = trouver(ouverte); if (!v) return;
+    if (type === "depense") {
+      v.depenses.push({ id: uid(), date: D.date, categorie: D.categorie, montant: Math.max(parseFloat(D.montant) || 0, 0), payeur: D.payeur, note: D.note.slice(0, 200) });
+      if (D.categorie === "achat" && ["reperee", "contactee", "vue"].includes(v.etape)) { v.etape = "achetee"; v.depuis = aujourdhui(); }
+    } else if (type === "vente") {
+      v.vente = { date: D.date, prix: parseFloat(D.prix) || 0, encaisse_par: D.encaisse_par };
+      if (v.etape !== "vendue") { v.etape = "vendue"; v.depuis = aujourdhui(); }
+      v.action = ""; v.echeance = "";
+    } else if (type === "journal") v.journal.push({ date: aujourdhui(), auteur: etat.moi, texte: D.texte.slice(0, 1000) });
+    sauver(v); rendreFond(); rendreFiche();
+  });
+  $("#fiche").addEventListener("close", () => { ouverte = null; });
+  rendreFond();
+})();
+
+</script>
+</body>
+</html>
