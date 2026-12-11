@@ -303,6 +303,19 @@ class EncheresUK(unittest.TestCase):
         conf = dict(CONF, taux_change={**CONF["taux_change"], "GBP": 1.0})
         self.assertEqual(score.prime_encheres("https://swva.co.uk/lot/9", 1000, conf)["cout"], round(150 * 1.2))
 
+    def test_paliers_mathewsons(self):
+        conf = dict(CONF, taux_change={**CONF["taux_change"], "GBP": 1.0})
+        url = "https://www.mathewsons.co.uk/auction/lot/lot-2---1990-toyota-mr2/?lot=59100"
+        self.assertEqual(score.prime_encheres(url, 1500, conf)["cout"], round(1500 * 0.10 * 1.2))
+        self.assertEqual(score.prime_encheres(url, 8000, conf)["cout"], round(8000 * 0.075 * 1.2))
+        self.assertEqual(score.prime_encheres(url, 30000, conf)["cout"], round((20000 * 0.075 + 10000 * 0.05) * 1.2))
+
+    def test_catawiki_taux_plus_fixe_sans_tva(self):
+        p = score.prime_encheres("https://www.catawiki.com/en/l/105361772", 5000, CONF)
+        self.assertEqual(p["cout"], round(5000 * 0.09 + 3))
+        self.assertIn("Catawiki", p["note"])
+        self.assertEqual(score.prime_encheres("https://auction.catawiki.com/kavels/1", 5000, CONF)["cout"], p["cout"])
+
     def test_autre_site_sans_prime(self):
         self.assertIsNone(score.prime_encheres("https://www.carandclassic.com/l/C1", 5000, CONF))
 

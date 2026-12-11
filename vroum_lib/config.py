@@ -98,6 +98,13 @@ DEFAUT = {
                                     "source": "angliacarauctions.co.uk/classic/buying-a-classic, lu le 11/12/2026"},
         "swva.co.uk": {"nom": "South Western Vehicle Auctions", "taux": 0.10, "min_gbp": 150, "tva": 0.20,
                        "source": "swva.co.uk/classic-buying-a-classic, lu le 11/12/2026"},
+        # Petites ventes régionales et enchères en ligne (recherche/sources-niche.md, issue #179).
+        "mathewsons.co.uk": {"nom": "Mathewsons (Yorkshire)", "paliers": [[2000, 0.10], [20000, 0.075]],
+                             "taux_au_dela": 0.05, "tva": 0.20,
+                             "source": "mathewsons.co.uk/how-to-buy, lu le 11/12/2026 (TVA sur la commission seulement)"},
+        "catawiki.com": {"nom": "Catawiki", "taux": 0.09, "fixe_eur": 3, "tva": 0,
+                         "source": "catawiki.com, aide « What is the buyer protection fee », lue le 11/12/2026 ; "
+                                   "taux voitures non vérifié à part, livraison en plus"},
     },
     # Marchés eBay interrogés : ceux des pays retenus dans data/preferences.json (vroum_lib/preferences.py).
     "ebay": {"client_id": "", "client_secret": "",
