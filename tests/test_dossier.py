@@ -159,5 +159,21 @@ class Serveur(unittest.TestCase):
         self.assertEqual(self._req("/api/dossiers", entetes={"Sec-Fetch-Site": "cross-site"})[0], 403)
 
 
+class PagePublique(unittest.TestCase):
+    """Sur GitHub Pages, l'onglet Dossiers est une vitrine : aucun envoi possible tant que le site n'est pas protégé."""
+
+    def test_vitrine_sans_envoi_ni_dossier(self):
+        sys.path.insert(0, os.path.join(RACINE, "site"))
+        import dossiers as page
+        with open(os.path.join(RACINE, "site", "dossiers_page.html"), encoding="utf-8") as f:
+            html = page.rendre(f.read(), "")
+        self.assertIn("Envoi activé une fois l'accès protégé", html)
+        self.assertNotRegex(html, r"<form|fetch\(|XMLHttpRequest|<script")
+        for balise in __import__("re").findall(r"<(?:input|select|button)\b[^>]*>", html):
+            self.assertIn("disabled", balise)
+        self.assertNotIn("FICTIF", html)
+        self.assertNotIn("SPÉCIMEN", html)
+
+
 if __name__ == "__main__":
     unittest.main()

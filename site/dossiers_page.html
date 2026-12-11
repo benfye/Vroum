@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vroum · dossiers véhicule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ececee,#131416);--card:light-dark(#fff,#1b1c1f);--ink:light-dark(#111,#eceded);--mut:light-dark(#5c5e63,#a3a5ab);--line:light-dark(#dfe0e3,#2a2c31);--acc:light-dark(#b03500,#ff7a3d);--ok:light-dark(#0b7a43,#3ccf7e);--bad:light-dark(#b42318,#ff7a6e);--warn:light-dark(#8a5a00,#f0b849);--warnbg:light-dark(#fdf3dc,#2b2414)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.02em}
+.sub{color:var(--mut);font-size:15px;margin:0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:20px;margin:36px 0 4px;letter-spacing:-.01em}
+.h2aide{color:var(--mut);font-size:15px;margin:0 0 14px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:24px}
+.tuile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid}
+.tuile b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tuile span{font-weight:600;font-size:15px}
+.tuile small{color:var(--mut);font-size:13px}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.carte:first-of-type{border-color:var(--ink);border-width:2px}
+.tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.rang{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.qui h3{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.meta{margin:4px 0 0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);margin-right:6px;color:var(--ink)}
+.note{text-align:right;line-height:1.1}
+.note b{font-size:26px;font-variant-numeric:tabular-nums}
+.note small{color:var(--mut)}
+.note span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.phrase{font-size:17px;font-weight:500;margin:14px 0 10px;text-wrap:pretty}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0}
+.chiffres div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.chiffres dt{font-size:12px;color:var(--mut)}
+.chiffres dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chiffres .fort{border-color:var(--ink)}
+.chiffres .fort dd{font-size:22px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.maxi{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);font-weight:500}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px;font-weight:600}
+ul{list-style:none;padding:0;margin:0}
+.risques li,.parts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:5px 0;font-size:15px}
+.pic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:2px;border:1.5px solid currentColor}
+.moins .pic{color:var(--bad)}.alerte .pic{color:var(--warn)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pts{font-variant-numeric:tabular-nums;font-weight:700;min-width:48px}
+.pts small{color:var(--mut);font-weight:400}
+.verif{margin:8px 0 0;font-size:15px}
+.suite{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);font-size:15px}
+.src{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.bloc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.bloc h3{margin:0;font-size:17px}
+.bloc h3 span{color:var(--mut);font-weight:400}
+.aide{margin:2px 0 8px;color:var(--mut);font-size:14px}
+.lignes li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.l1{font-weight:500;overflow-wrap:anywhere}
+.l2{grid-column:1;color:var(--mut);font-size:14px}
+.l3{grid-column:2;grid-row:1/3;align-self:center;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vide{color:var(--mut);margin:0}
+.carte.si-saine{border-style:dashed}
+.suite h4{color:inherit}
+.suite ol{margin:0;padding-left:20px}
+.suite li{padding:2px 0}
+.qui h3 a,.l1 a{display:inline-block;padding:10px 0;margin:-10px 0;min-height:44px;line-height:24px}
+details.bloc summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.bloc summary::-webkit-details-marker{display:none}
+details.bloc summary::after{content:"Voir";margin-left:auto;font-size:14px;color:var(--mut);text-decoration:underline}
+details.bloc[open] summary::after{content:"Masquer"}
+.glossaire{display:grid;gap:6px;margin:0}
+.glossaire div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.glossaire dt{font-weight:600}
+.glossaire dd{margin:0;color:var(--mut);font-size:15px}
+.pays{color:var(--mut);font-size:14px;margin:8px 0 0}
+@media(max-width:640px){
+ .tuiles{grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px}
+ .tuile{padding:8px 4px;text-align:center;border-radius:10px}
+ .tuile b{font-size:22px}.tuile span{font-size:11px;font-weight:500;line-height:1.2}.tuile small{display:none}
+ h2{margin-top:24px}.h2aide{font-size:14px;margin-bottom:10px}
+ .carte{padding:12px}
+ .chiffres{grid-template-columns:1fr 1fr}
+ .chiffres div:nth-child(n+3){grid-column:auto}
+ .chiffres div:last-child{grid-column:1/-1}
+ .phrase{font-size:16px}
+}
+.methode{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+.methode p{margin:0 0 8px}
+__THEME__
+/* Dossiers véhicule (#143) : vitrine, envoi coupé tant que le site n'est pas protégé. */
+.verrou{display:flex;gap:10px;align-items:center;margin:24px 0 12px;padding:12px 14px;border:2px solid var(--encre,var(--ink));background:var(--warnbg)}
+.verrou b{font-size:15px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.form input,.form select{min-height:44px;padding:8px 10px;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);opacity:.6}
+.etapes{color:var(--mut);font-size:15px;padding-left:18px}.etapes li{margin-bottom:4px}
+button[disabled]{min-height:44px;padding:0 16px;font:inherit;border:0;background:var(--ink);color:var(--bg);opacity:.4;cursor:not-allowed}
+.sigle{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-size:12px;color:var(--mut);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="mag-barre"><span><b>Vroum</b> Dossiers véhicule</span><span>Réservé à fye et Jerem</span></div>
+ <div class="mag-tete"><a class="mag-logo" href="index.html">Vroum<span aria-hidden="true"></span></a><h1>Dossiers</h1>
+  <p class="sub">Le dossier papiers d'un vendeur, vérifié avant d'acheter.</p></div>
+ <div class="mag-bandes" aria-hidden="true"></div>
+ <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html">Gestion</a><a href="tableau.html">À appeler</a><a href="dossiers.html" aria-current="page">Dossiers</a></nav>
+</header>
+<main>
+<div class="verrou" role="status"><span aria-hidden="true">🔒</span><b>Envoi activé une fois l'accès protégé.</b></div>
+<section class="carte" aria-label="Nouveau dossier">
+ <h2 style="margin-top:0">Nouveau dossier</h2>
+ <div class="form">
+  <label>Voiture<input disabled placeholder="Honda Prelude 1994"></label>
+  <label>Pays du vendeur<select disabled><option>France</option><option>Royaume-Uni</option><option>Espagne</option></select></label>
+  <label>Pièce<select disabled><option>Carte grise</option><option>V5C</option><option>Permiso de circulación</option><option>Contrôle technique / MOT / ITV</option><option>Non-gage / informe DGT</option><option>Facture</option></select></label>
+  <label>Fichier (PDF ou photo)<input type="file" disabled></label>
+ </div>
+ <button type="button" disabled>Vérifier</button>
+</section>
+<section class="carte" aria-label="Ce que tu reçois">
+ <h2 style="margin-top:0">Ce que tu reçois</h2>
+ <ol class="etapes">
+  <li>Un verdict et un score de conformité en %.</li>
+  <li>Les seuls points qui posent problème, chacun avec sa bulle <span class="sigle" aria-hidden="true">§</span> : la règle et sa source officielle.</li>
+  <li>Ce qu'il reste à vérifier soi-même avant de payer.</li>
+ </ol>
+ <p class="sub">On repère les incohérences ; on ne peut pas prouver qu'un papier est vrai.</p>
+</section>
+<p class="sub">Aucun dossier.</p>
+</main>
+</div>
+</body>
+</html>

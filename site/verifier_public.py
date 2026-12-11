@@ -13,8 +13,8 @@ import re
 import sys
 
 # Seuls fichiers qui ont le droit d'être publiés (liste blanche).
-AUTORISES = {"index.html", "tableau.html", "gestion.html", "robots.txt", ".nojekyll"}
-AUTRES_PAGES = ("tableau.html", "gestion.html")  # contrôlées si présentes
+AUTORISES = {"index.html", "tableau.html", "gestion.html", "dossiers.html", "robots.txt", ".nojekyll"}
+AUTRES_PAGES = ("tableau.html", "gestion.html", "dossiers.html")  # contrôlées si présentes
 TAILLE_MIN = 5000  # octets : une page plus petite n'a pas ses annonces
 COURRIEL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}\s*(?:@|\[at\]|\(at\))\s*[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 # Numéros français (06 12 34 56 78, 06-12-34-56-78, 0612 345 678, +33 (0)6 12 34 56 78)
