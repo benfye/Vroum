@@ -431,6 +431,13 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
 .filtres .cherche input{padding-right:40px;border:1px solid var(--encre);font-size:16px}
 .filtres .cherche kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
 .filtres select{width:auto;flex:0 0 auto;max-width:220px}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.02em;color:var(--encre)}
 .puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}
 .puce[aria-pressed=true]::before{content:"✓ "}
@@ -458,6 +465,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
  section[aria-labelledby=r2]>#tuiles{order:5;margin-top:24px}
  .filtres{margin-top:16px;box-shadow:3px 3px 0 var(--encre)}
  .filtres select{flex:1 1 45%}
+ .filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}
  .suivi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:8px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px)}
  .suivi .etape{flex:0 0 84%;scroll-snap-align:start}
  .suivi .vide-etape{display:none}
@@ -511,10 +519,13 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
 <div class="tuiles" id="tuiles"></div>
 <div class="filtres" role="search" aria-label="Chercher et filtrer nos voitures">
  <label class="cherche"><span class="vh">Chercher une voiture</span><input type="search" id="q" placeholder="Chercher : modèle, action, note…" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
- <label class="vh" for="qui">Responsable</label><select id="qui"><option value="">Tout le monde</option><option value="fye">fye</option><option value="Jerem">Jerem</option><option value="personne">Sans responsable</option></select>
- <button type="button" class="puce" data-filtre="retard" aria-pressed="false">En retard</button>
- <button type="button" class="puce" data-filtre="actives" aria-pressed="false" title="Cache les vendues et les abandonnées">En cours seulement</button>
  <label class="vh" for="tri">Ordre dans chaque étape</label><select id="tri"><option value="urgence">Tri : urgence</option><option value="benefice">Tri : bénéfice</option><option value="stock">Tri : stock le plus vieux</option><option value="recent">Tri : modifiées récemment</option></select>
+ <details class="plus" id="f-plus"><summary class="puce">Plus de filtres<span id="f-actifs"></span></summary>
+  <div class="plus-corps">
+   <label class="vh" for="qui">Responsable</label><select id="qui"><option value="">Tout le monde</option><option value="fye">fye</option><option value="Jerem">Jerem</option><option value="personne">Sans responsable</option></select>
+   <button type="button" class="puce" data-filtre="retard" aria-pressed="false">En retard</button>
+   <button type="button" class="puce" data-filtre="actives" aria-pressed="false" title="Cache les vendues et les abandonnées">En cours seulement</button>
+  </div></details>
  <p class="compte" id="compte" role="status"></p>
 </div>
 <h3 id="titre-afaire">À faire</h3>
@@ -1166,6 +1177,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
   }
 
   // À faire et Par étape, selon la recherche et les filtres ; les chiffres clés restent sur toutes les voitures.
+  let plusVu = false;  // « Plus de filtres » ouvert une fois au chargement si des filtres y sont actifs
   function rendreListe() {
     const L = etat.voitures, jour = aujourdhui(), actif = filtreActif();
     const F = Gestion.trier(Gestion.filtrer(L, vue, jour), vue.tri, jour), garde = new Set(F.map(v => v.id));
@@ -1173,6 +1185,10 @@ if (typeof module !== "undefined") module.exports = Gestion;
     if (document.activeElement !== $("#q")) $("#q").value = vue.q;
     $("#qui").value = vue.qui; $("#tri").value = vue.tri;
     document.querySelectorAll("[data-filtre]").forEach(b => b.setAttribute("aria-pressed", !!vue[b.dataset.filtre]));
+    // Filtres repliés sous « Plus de filtres » : leur nombre reste visible sur le bouton.
+    const replies = (vue.qui ? 1 : 0) + (vue.retard ? 1 : 0) + (vue.actives ? 1 : 0);
+    $("#f-actifs").textContent = replies ? String(replies) : "";
+    if (replies && !plusVu) { $("#f-plus").open = true; plusVu = true; }
     $("#compte").innerHTML = !L.length ? "" : actif ? `${F.length} sur ${Gestion.pluriel(L.length, "voiture")} · ${Gestion.pluriel(T.length, "chose")} à faire<button type="button" class="lien" data-act="effacer-filtres">Tout afficher</button>` : `${Gestion.pluriel(L.length, "voiture suivie", "voitures suivies")} · ${Gestion.pluriel(T.length, "chose")} à faire`;
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
     const MAX = 6, vues = tachesToutes ? T : T.slice(0, MAX);

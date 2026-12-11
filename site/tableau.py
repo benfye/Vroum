@@ -99,7 +99,6 @@ def preparer(annonces, fiches, conf, avant, apres):
 
 
 CHAMPS_PREFS = ("prix_eur", "annee", "pays", "modele_id", "km", "marge")
-EDITION_PREFS = "https://github.com/benfye/Vroum/edit/main/data/preferences.json"
 
 
 def attr_prefs(o):
@@ -107,30 +106,30 @@ def attr_prefs(o):
     return f' data-prefs="{e(json.dumps({k: o.get(k) for k in CHAMPS_PREFS}), quote=True)}"'
 
 
-def panneau_prefs(prefs, fiches):
-    """Formulaire « Mes préférences » : valeurs de data/preferences.json, modifiables dans le navigateur."""
-    def nb(cle, libelle, aide, pas=1):
-        v = "" if prefs[cle] is None else prefs[cle]
-        return (f'<label><span>{e(libelle)}</span><input name="{cle}" type="number" inputmode="numeric" step="{pas}" value="{v}" '
-                f'placeholder="{e(aide)}"></label>')
-    pays = "".join(f'<label class="case"><input type="checkbox" name="pays" value="{k}"{" checked" if k in prefs["pays"] else ""}> {e(v)}</label>'
-                   for k, v in preferences.PAYS_POSSIBLES.items())
-    noms = sorted(((f["id"], f["nom"]) for f in fiches if f["id"] != "autre"), key=lambda x: x[1].lower())
-    modeles = "".join(f'<option value="{e(i, quote=True)}"{" selected" if i in prefs["modeles"] else ""}>{e(n)}</option>' for i, n in noms)
-    return f"""<details class="prefs-boite"><summary><h2>Mes préférences de recherche</h2><span id="prefs-bilan" class="prefs-bilan" aria-live="polite"></span></summary>
-<form id="prefs" class="prefs">
- <div class="prefs-nb">{nb("budget_max_eur", "Budget d'achat maximum (€)", "9000", 100)}{nb("km_max", "Kilométrage maximum", "sans limite", 1000)}
-  {nb("annee_min", "Année mini", "1975")}{nb("annee_max", "Année maxi", "2006")}{nb("marge_min_eur", "Bénéfice avant travaux mini (€)", "sans limite", 100)}</div>
- <fieldset><legend>Pays à chercher</legend><div class="prefs-pays">{pays}</div></fieldset>
- <label class="prefs-mod"><span>Modèles (aucun choisi = tous ; Ctrl ou appui long pour en choisir plusieurs)</span>
-  <select name="modeles" multiple size="6">{modeles}</select></label>
- <p class="prefs-aide">Le filtre s'applique tout de suite sur cette page et reste dans ce navigateur. Pour que la collecte du matin
-  suive le même réglage, « Enregistrer pour la collecte » copie le fichier et ouvre data/preferences.json sur GitHub : colle-le à la place
-  du contenu, puis « Commit changes ». Le budget borne aussi les annonces publiées sur le site à la génération suivante.</p>
- <div class="prefs-boutons"><button type="button" id="prefs-enregistrer">Enregistrer pour la collecte</button>
-  <button type="button" id="prefs-retour" class="discret">Revenir au réglage enregistré</button></div>
- <textarea id="prefs-fichier" readonly rows="9" aria-label="Fichier de préférences à recopier"></textarea>
-</form></details>"""
+def barre_filtres(prefs, pays_presents):
+    """Une seule barre (fye, 11/12/2026 : « compliqué pour rien ») : recherche, budget, pays, tri ;
+    le reste replié sous « Plus de filtres ». Le filtre reste dans ce navigateur (site/preferences.js)."""
+    plafond = prefs["budget_max_eur"]
+    budgets = [plafond] + [b for b in (7000, 5000, 3000) if b < plafond]
+    o_budget = "".join(f'<option value="{b}">Max {nombre(b)} €</option>' for b in budgets)
+    o_pays = '<option value="">Tous pays</option>' + "".join(
+        f'<option value="{e(k, quote=True)}">{e(PAYS.get(k, k))}</option>' for k in pays_presents)
+    def nb(id_, libelle, aide):
+        return f'<label><span>{e(libelle)}</span><input id="{id_}" type="number" inputmode="numeric" placeholder="{e(aide)}"></label>'
+    return f"""<div class="filtres" role="search" aria-label="Chercher et trier les annonces">
+ <label class="cherche"><span class="vh">Chercher une annonce</span><input type="search" id="q" placeholder="Chercher : 190, MX-5…" autocomplete="off"></label>
+ <label class="vh" for="f-budget">Budget d'achat</label><select id="f-budget">{o_budget}</select>
+ <label class="vh" for="f-pays">Pays</label><select id="f-pays">{o_pays}</select>
+ <label class="vh" for="f-tri">Ordre</label><select id="f-tri"><option value="">Tri : priorité</option><option value="marge">Tri : bénéfice</option><option value="prix">Tri : prix bas</option></select>
+ <details class="plus" id="f-plus"><summary class="puce">Plus de filtres<span id="f-actifs"></span></summary>
+  <div class="plus-corps">
+   {nb("f-annee-min", "Année mini", str(prefs["annee_min"]))}{nb("f-annee-max", "Année maxi", str(prefs["annee_max"]))}
+   {nb("f-km", "Kilométrage maxi", "sans limite")}{nb("f-marge", "Bénéfice mini (€)", "sans limite")}
+   <label class="case"><input type="checkbox" id="f-suivies"> Cacher celles déjà suivies</label>
+   <button type="button" class="puce" id="f-raz">Tout effacer</button>
+  </div></details>
+ <p class="compte" id="compte" role="status"></p>
+</div>"""
 
 
 def lien(o, texte=None):
@@ -273,11 +272,11 @@ def rendre(devant, reste, ecarts, conf, maj, gabarit, fiches=None):
     with open(os.path.join(ICI, "preferences.js"), encoding="utf-8") as f:
         script = f.read()
     # Données injectées dans un <script> : « </ » échappé pour qu'aucun texte ne ferme la balise.
-    donnees = json.dumps({"enregistre": prefs, "possibles": preferences.PAYS_POSSIBLES, "edition": EDITION_PREFS}).replace("</", "<\\/")
+    donnees = json.dumps({"enregistre": prefs, "possibles": preferences.PAYS_POSSIBLES}).replace("</", "<\\/")
     with open(os.path.join(ICI, "relief.js"), encoding="utf-8") as f:
         relief = f.read()
-    valeurs = {"RELIEF": relief, "THEME": theme, "PREFS": panneau_prefs(prefs, fiches if fiches is not None else charger_fiches(conf)),
-               "PREFSJS": script + "\nvar P = " + donnees + ";\nPrefs.installer(document, P.enregistre, P.possibles, P.edition);", "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
+    valeurs = {"RELIEF": relief, "THEME": theme, "BARRE": barre_filtres(prefs, [k for k, _ in sorted(pays.items(), key=lambda kv: (-kv[1], kv[0]))]),
+               "PREFSJS": script + "\nvar P = " + donnees + ";\nPrefs.installer(document, P.enregistre, P.possibles);", "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
                "MAJ": e(maj or "date non renseignée"), "PLAFOND": nombre(preferences.de_conf(conf)["budget_max_eur"]),
                "TAUX": f"{conf['taux_change']['GBP']:g}".replace(".", ","), "N": str(len(tous)),
                "PAYS": e(" · ".join(f"{PAYS.get(k, k)} {v}" for k, v in sorted(pays.items(), key=lambda kv: (-kv[1], kv[0]))))}
