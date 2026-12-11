@@ -1,5 +1,6 @@
 # journal.md
 Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source (PR ou fichier). Ne pas ajouter de nouveau titre `##` : `tests/test_doc.py` le refuse.
+
 ## Essais
 <!-- date | sujet | levier changé | notes par axe | regard neuf | verdict humain | décision -->
 2026-12-10 | V1 aperçu, 35 annonces Car & Classic (Prelude, 190) | première version | marge, risque, fiches | regard neuf : non fait (provisoire) | verdict humain : en attente | garder
@@ -19,9 +20,11 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | onglet Acheteurs, tour 1 | écart compté chez l'acheteur + budget −25 % si volant à droite pour un acheteur FR/ES (constante de vroum_lib) | justesse 5 → 6,5 | regard neuf (sous-agent) : justesse 5,5 · honnêteté 6 · lisibilité 6 · utilité 6 · fiabilité 5 (5 plantages sur 17 saisies fautives) | verdict humain : en attente | tour 2 sur la fiabilité
 2026-12-10 | onglet Acheteurs, tour 2, reporté sur la refonte (#53) | preparer() écarte ou neutralise une saisie fautive + devise inconnue non convertie + rendu hors de France non chiffré + travaux écrits sur la ligne | justesse 7 · honnêteté 7 (seules les demandes de 2026 restent) · lisibilité 6 · utilité 6 · fiabilité 7 (20 saisies fautives, 0 plantage) ; notes provisoires, sans second regard neuf | verdict humain : en attente | arrêt (fiabilité +2) ; niveau 6, reste lisibilité et utilité
 2026-12-10 | onglet Acheteurs, tour 3 | plafond écrit dans le titre de la carte (« à proposer X au plus ») + vert seulement si le budget tient travaux compris + 11 saisies fautives de plus neutralisées (special non texte, budget infini, inversé ou invraisemblable, pays et devise en minuscules, années en texte, date avec heure) + date illisible signalée au lieu de faire disparaître la demande | juge sans contexte, avant ces corrections : justesse 6 · honnêteté 6,5 · lisibilité 6 · utilité 5 · fiabilité 6,5 (27 saisies sur 30 sans plantage) ; après, non rejugé : justesse et fiabilité estimées à 7 | verdict humain : remplacé par le juge (règle de fye du 10/12/2026) | arrêt à 3 tours ; niveau 5, plafonné par la donnée
+2026-12-10 | unification site/vroum_lib (PR #34), boucle sur le résultat livré (#54) | tour 1 : validation des annonces + filet dans construire ; tour 2 : pays normalisé, doublons, dates, réserve relevée par les alertes de signaux | regard neuf avant : source unique 5, même coût 4, robustesse 3, justesse des règles 4, lisibilité 5 ; après tour 1 : 6, 5, 5, 5, 6 ; après tour 2 (ma note, provisoire) : 6, 6, 7, 6, 6 | regard neuf : 2 passes du vérificateur, 24 puis 15 annonces hostiles | verdict humain : en attente | décision : PR, cible 7 atteinte sur la robustesse seulement, le reste dépend de score.py, config.py et modeles.json (tâches #41, #5, #7)
 2026-12-10 | fiches fiabilité (data/modeles.json, 30 → 81 fiches) | 14 sous-agents : 5 vérifient les 30 fiches, 9 écrivent 51 fiches, chacun ne cite que des pages ouvertes ; validateur commun (schéma + titres de test + non-régression) | avant le tour 1 : exactitude 7, couverture 6, détection 7, repère de prix 6, utilité à la visite 7 | regard neuf (marchand, sans contexte) : 35 affirmations sur 42 retrouvées telles quelles dans la page citée (83 %), 0 contredite ; 38 titres inventés sur 40 bien classés | verdict humain : en attente | décision : tour 1 appliqué (ci-dessous), PR ouverte
 2026-12-11 | fiches fiabilité, tour 1 | leviers : pannes chères ajoutées avec leur page (Seat 1.8T, Clio 16S, Boxster, W124) ; 2 motifs (Boxster année en tête, Impreza diesel ou récente) ; champ `carrosseries` sur 306, E36, W124, R129 ; bonus de version (E30 325i, Corrado VR6 et G60, Integrale Evo) proposés par le regard neuf mais NON appliqués : les clés et bonus de version servent au calage sur les ventes réelles (data/ventes), à trancher côté revente | notes estimées après correctifs : couverture 7, repère de prix 6 à 7, autres inchangées (provisoire, pas de second regard neuf) | auditeur des oublis : non passé (limite d'usage atteinte pendant son lancement) | verdict humain : en attente
 2026-12-11 | fiches fiabilité, reste à faire d'après le regard neuf | 15 versions dont le prix sort trop bas d'un facteur 2 selon le marchand (190 Evo, 850CSi, 928 GTS, 944 Turbo, 405 T16, R21 Turbo, BX Sport, 106 Rallye) : opinion non sourcée, à recaler sur des ventes réelles ; 6 repères toutes générations à passer à null ; Impreza non turbo d'avant 2008 encore prise par la fiche GT ; écrire le chiffre avec sa source dans la phrase quand il vient d'une autre page.
+
 ## Échecs
 <!-- date | ce qui a fait baisser la note | à la place -->
 2026-12-10 | Prix de 205 GTI jugés « trop beaux » contre un repère de cote de voitures en bel état | alerte prix assouplie quand la revente vient d'un repère (confiance faible)
@@ -53,12 +56,16 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | onglet Acheteurs : écart en vert alors que les travaux dépassent ce qui reste (+299 € avec 1 500 € de travaux) | à la place : l'écart reste avant travaux (règle du projet) mais n'est vert que s'il tient travaux compris, et le titre compte les deux
 2026-12-10 | onglet Acheteurs : utilité plafonnée à 5 par la donnée, pas par le code : 5 demandes de 2026, toutes britanniques, une seule avec budget et aucune voiture pour elle | à la place : chercher des demandes françaises de 2026 avec budget avant tout nouveau tour sur la page
 2026-12-10 | relecture de la page en ligne fondée sur un texte de la page (« Meilleures offres »), retiré par une refonte : déploiement rouge à tort (PR #57) | à la place : balise `vroum-commit` posée par le workflow et relue en ligne
+2026-12-10 | site livré en ne testant que le cas normal : 8 plantages sur 24 annonces hostiles, prix 0 classé « à creuser » en tête, pays « gb » chiffré sans taxes UK | valider chaque champ à l'entrée (type, bornes, valeurs permises) et écarter avec la vraie raison ; un test par cas hostile
+2026-12-10 | test qui figeait un comportement faux (pays « JP » chiffré comme un import de l'Union) | un test de tolérance ne vaut que si le résultat toléré est juste : sinon c'est un cas à écarter
 2026-12-10 | motifs trop larges des fiches d'origine : `integra` prenait « intégrale » (toutes les Lancia Integrale partaient en Honda), `e ?30` « de 30 ans », `s ?124` « 124 000 km », `r\b` de la Volvo 850 prenait « BMW 850 CSi moteur », `sti` « Castilla » (+100 %) | à la place : bornes de mot, exclusions, et 726 titres rejoués par `test_titres_modeles`
 2026-12-10 | prix repère d'une version haute multiplié par son propre bonus (205 1.9 → 32 500 €, Clio Williams → 55 000 €, E30 325i +35 % sur une médiane 325i) | à la place : le repère est toujours celui de la version de base, la note le dit
 2026-12-10 | deux sous-agents ont écrit dans le même dossier de travail (/tmp/fiches/work) | à la place : un dossier de travail par agent, nommé dans le brief
+
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 2026-12-10 | onglet Acheteurs, tour 2 | mes notes 7 / 7 / 6 / 6 / 7 | juge sans contexte 6 / 6,5 / 6 / 5 / 6,5 | écart moyen +0,6 : je note trop haut ici, à l'inverse de la tendance connue | pas de correction avant 3 mesures
+
 ## Règles
 <!-- cause vue 2 fois : règle | source | date -->
 Revente = ventes conclues, jamais un prix affiché ni une cote ; repère fragile plafonné | coffre/regles/revente-ventes-conclues.md (205 GTI, PR #47, PR #50) | 2026-12-10
@@ -67,10 +74,11 @@ Le journal n'a que ses 5 rubriques ; une entrée = une ligne dans sa rubrique | 
 Mesurer ce que l'utilisateur voit (score.repere), pas un calcul intermédiaire : la première mesure (26 %) ignorait la décote et repere_fr | regard neuf et auditeur, PR 47 | 2026-12-10
 un motif de modèle ou de version ne s'ajoute qu'avec ses titres de test (bons et pièges) dans tests/titres_modeles.json | vu 2 fois (fiches d'origine, tour 1) | 2026-12-11
 `prix_repere.valeur` = version de base ; null quand la page mélange plusieurs générations | vu 2 fois (205/Clio, E30) | 2026-12-11
+
 ## Prompts
 <!-- date | avant /14 | après /14 | passes utiles | résultat au test | astuce -->
 
 ## Décisions
 <!-- date | question | options en conflit | décision du sous-agent Fable et raisons (sources) | issue -->
 2026-12-10 | CT français pour une voiture achetée en Espagne | conflit entre PR 27 (jamais de CT, contrôle UE accepté) et PR 46 (CT sauf ITV de moins de 6 mois) | décision de l'expert import : CT de 80 € compté par défaut ; exonéré seulement si l'ITV a 4 mois ou moins à la date de l'annonce (le contrôle doit avoir moins de 6 mois au dépôt de la carte grise : service-public F34300 ; reconnaissance UE : F16539). Seuil de 4 mois = hypothèse prudente (achat + transport + quitus) | #5, #9
-
+2026-12-10 | annonce eBay qui n'est plus en ligne : la garder inactive, la supprimer, ou n'en garder qu'une ligne anonyme | garder (plus de comparables) contre supprimer (licence de l'API eBay § 8.1(b)(1), lue par résumé automatique le 10/12/2026) | décision du sous-agent Fable : supprimer l'annonce et son historique de prix, inactive à 3 jours puis supprimée à 7 (`ebay.purger_disparues: true`) ; le délai de 7 jours est un choix du projet ; risque accepté : moins de comparables, historique perdu si suppression à tort ; à revoir si la licence relue mot à mot dit autre chose ; non tranché : § 9.5 et 8.1(d)(1) sur l'usage d'annonces eBay comme comparables de prix | #28, #11, PR #74

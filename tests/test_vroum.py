@@ -495,8 +495,9 @@ class Quotidien(unittest.TestCase):
         self.con.execute("UPDATE annonces SET derniere_vue='2000-01-01T00:00:00'")
         self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 0)
         vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 0}  # noqa: E731
-        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 1)
-        self.assertEqual(self.con.execute("SELECT actif FROM annonces").fetchone()[0], 0)
+        # non revue depuis plus de 7 jours : supprimée (licence eBay), et non plus seulement inactive
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["supprimees"], 1)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM annonces").fetchone()[0], 0)
 
     def test_cles_depuis_environnement(self):
         os.environ.update(EBAY_CLIENT_ID="id-env", EBAY_CLIENT_SECRET="secret-env", VROUM_BASE="/tmp/v.db")
