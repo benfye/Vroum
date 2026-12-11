@@ -72,7 +72,7 @@ def donnees_papiers(conf=None):
 
 
 def rendre(jointes, maj, haut=None, guide=None):
-    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "PAPIERS": _json(guide or donnees_papiers()), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js") + "\n" + lire("menu.js"), "RELIEF": lire("relief.js"),
+    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "PAPIERS": _json(guide or donnees_papiers()), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js") + "\n" + lire("menu.js"), "RELIEF": lire("relief.js") + "\n" + lire("mouvement.js"),
                "N": str(len(jointes)), "MAJ": maj or "date non renseignée"}
     return re.sub(r"__([A-Z]+)__", lambda m: valeurs.get(m.group(1), m.group(0)), lire("gestion_page.html"))
 
