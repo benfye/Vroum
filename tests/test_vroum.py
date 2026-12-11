@@ -107,12 +107,22 @@ class Chaine(unittest.TestCase):
         detail = json.loads(r["detail_cout"])
         self.assertIn("5,5", detail["note_taxes"])  # plus de 30 ans en 2026 : régime collection
         self.assertEqual(detail["adaptation_conduite_droite"], 300)
-        # 9 CV par défaut, plus de 10 ans : 9 x 60 / 2 + 13,76 = 284 ; FFVE véhicule importé 90
-        self.assertEqual((detail["immatriculation"], detail["homologation"]), (284, 90))
+        # 9 CV par défaut, plus de 10 ans : 9 x 55,40 / 2 + 13,76 = 263 ; FFVE véhicule importé 90
+        self.assertEqual((detail["immatriculation"], detail["homologation"]), (263, 90))
+        self.assertNotIn("note_tva_revente", detail)  # particulier par défaut
+        conf["statut_acheteur"] = "societe"
+        score.evaluer_tout(con, FICHES, conf)
+        s = db.lignes(con, "url=?", (uk["url"],))[0]
+        ds = json.loads(s["detail_cout"])
+        self.assertEqual(ds["taxes_import"], 0)       # collection : TVA d'import déduite
+        self.assertIn("société", ds["note_tva_revente"])
+        if r["marge_eur"] is not None:                # la TVA de revente sort de la marge
+            tva = score.tva_revente(dict(s, _alertes=[]), s["valeur_marche_eur"], conf)[0]
+            self.assertEqual(s["marge_eur"], round(s["valeur_marche_eur"] - s["cout_rendu_eur"] - tva))
         self.assertEqual(detail["controle_technique"], 80)  # MOT anglais non accepté
 
     def test_frais_import_sources_officielles(self):
-        conf = json.loads(json.dumps(DEFAUT))
+        conf = dict(json.loads(json.dumps(DEFAUT)), tarif_cheval_fiscal_eur=60.0)
         self.assertEqual(score.frais_carte_grise(7, 30, conf), 224)   # 7 x 60 / 2 + 13,76
         self.assertEqual(score.frais_carte_grise(7, 9, conf), 434)    # moins de 10 ans : plein tarif
         conf["tarif_cheval_fiscal_eur"] = 54.95                       # Île-de-France 2026
@@ -125,9 +135,34 @@ class Chaine(unittest.TestCase):
             if cle not in ("ebay", "dvsa"):
                 self.assertEqual(exemple.get(cle), valeur, cle)
 
-    def _cout(self, **kw):
+    def _cout(self, conf=None, **kw):
         a = {"prix_eur": 10000, "_alertes": [], **kw}
-        return score.cout_rendu(a, {"provision_eur": 0}, json.loads(json.dumps(DEFAUT)))
+        conf = dict(json.loads(json.dumps(DEFAUT)), tarif_cheval_fiscal_eur=60.0, **(conf or {}))  # 60 : plafond légal
+        return score.cout_rendu(a, {"provision_eur": 0}, conf)
+
+    def test_tarif_cheval_fiscal_par_defaut(self):
+        self.assertEqual(DEFAUT["tarif_cheval_fiscal_eur"], 55.4)  # moyenne métropolitaine 2026
+        self.assertEqual(score.frais_carte_grise(9, 30, DEFAUT), 263)  # 9 x 55,40 / 2 + 13,76
+
+    def test_statut_societe(self):
+        an = date.today().year
+        soc = {"statut_acheteur": "societe"}
+        _, d = self._cout(soc, pays="GB", annee=an - 31)
+        self.assertEqual(d["taxes_import"], 0)                 # collection : pas de droits, TVA déduite
+        _, d = self._cout(soc, pays="GB", annee=an - 20)
+        self.assertEqual(d["taxes_import"], 1120)              # 10 % de droits seulement
+        self.assertIn("déduite", d["note_taxes"])
+        conf = dict(json.loads(json.dumps(DEFAUT)), **soc)
+        gb_coll = {"prix_eur": 10000, "pays": "GB", "annee": an - 31}
+        self.assertEqual(score.tva_revente(gb_coll, 21100, conf)[0], 1100)        # 5,5 % sur tout le prix
+        self.assertEqual(score.tva_revente(dict(gb_coll, annee=an - 20), 12000, conf)[0], 2000)  # 20 % sur tout le prix
+        es = {"prix_eur": 6000, "pays": "ES", "annee": an - 31}
+        self.assertEqual(score.tva_revente(es, 12000, conf)[0], 1000)             # 20 % sur la marge de 6 000
+        self.assertEqual(score.tva_revente(es, 5000, conf)[0], 0)                 # pas de marge, pas de TVA
+        self.assertEqual(score.tva_revente(gb_coll, 21100, DEFAUT), (0, None))    # particulier : rien
+        self.assertEqual(score.tva_revente({"pays": "ES"}, 12000, conf), (0, None))  # prix d'achat inconnu
+        modif = dict(gb_coll, _alertes=[{"code": "modifiee"}])
+        self.assertEqual(score.tva_revente(modif, 12000, conf)[0], 2000)          # modifiée : plus de 5,5 %
 
     def test_import_espagne(self):
         total, d = self._cout(prix_eur=8000, pays="ES", annee=date.today().year - 31)
@@ -193,13 +228,65 @@ class VentesReelles(unittest.TestCase):
         self.assertEqual(r["versions"]["sport"]["valeur"], 15000)
         fiche = dict(self.FICHE, prix_repere=r)
         self.assertEqual(ventes.valeur_repere(fiche, "sport")[0], 15000)   # ventes de la version
-        self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 50000)  # base × écart de version
+        self.assertEqual(ventes.valeur_repere(fiche, "course")[0], 90000)  # 2 ventes de la version : préférées à base × écart
+        self.assertTrue(r["versions"]["course"]["fragile"])
+        sans = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, v[:3], CONF))
+        self.assertEqual(ventes.valeur_repere(sans, "course")[0], 50000)  # aucune vente « course » : base × écart de version
+
+    def test_ventes_de_la_version_avant_repere_fr_extrapole(self):
+        fiche = dict(self.FICHE, repere_fr={"valeur": 8000, "note": "guide"})
+        fiche["prix_repere"] = ventes.repere(fiche, [_vente(9000)] * 3 + [_vente(90000, version="course")], CONF)
+        self.assertEqual(score.repere(fiche, None, CONF), (8000, "guide"))        # base fragile : repere_fr d'abord
+        self.assertEqual(score.repere(fiche, "sport", CONF)[0], 12000)            # pas de vente « sport » : repere_fr × 1,5
+        self.assertEqual(score.repere(fiche, "course", CONF)[0], 90000)           # une vente réelle bat 8 000 × 5
+
+    def test_fenetre_glissante(self):
+        from datetime import date
+        v = [_vente(9000, date="2023-06-01")] * 3
+        self.assertIsNotNone(ventes.repere(self.FICHE, v, CONF, aujourdhui=date(2026, 12, 10)))
+        self.assertIsNone(ventes.repere(self.FICHE, v, CONF, aujourdhui=date(2027, 1, 1)))
+
+    def test_ligne_mal_saisie(self):
+        bonne = {"modele_id": "m", "version_cle": "base", "prix": "9000", "devise": "EUR", "frais": "inclus", "date_vente": "2025-05",
+                 "type": "enchere", "pays": "FR", "conduite": "gauche", "maison": "Osenat", "url": "https://x.invalid/1",
+                 "verifie": "page", "atypique": "non", "km": "120000"}
+        self.assertEqual(ventes.lire_vente(dict(bonne), 2)["km"], 120000)
+        directe = ventes.lire_vente(dict(bonne, url="", maison="vente directe", km=""), 2)
+        self.assertIsNone(directe["km"])
+        for champ, valeur in (("conduite", "Gauche"), ("devise", "eur"), ("pays", "France"), ("km", "120 000"), ("prix", "9 000 €"),
+                              ("date_vente", "2999-01-01"), ("date_vente", "12/05/2025"), ("frais", "oui"), ("url", "")):
+            with self.assertRaisesRegex(ValueError, "ligne 7 : " + ("prix ou km" if champ in ("km", "prix") else champ)):
+                ventes.lire_vente(dict(bonne, **{champ: valeur}), 7)
 
     def test_revente_depuis_les_ventes(self):
         fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, [_vente(9000)] * 3, CONF))
         valeur, base = score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)
-        self.assertEqual(valeur, 8280)  # 9 000 × 0,92 : la décote de négociation reste appliquée
-        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base (France) · " + ventes.FRAGILE + ")")
+        self.assertEqual(valeur, 9000)  # prix conclus : pas de décote de négociation
+        self.assertEqual(base, "repère de la fiche modèle (médiane de 3 ventes réelles de la version de base "
+                               "(France, de 9 000 à 9 000 €) · " + ventes.FRAGILE + ")")
+
+    def test_revente_ajustee_du_kilometrage(self):
+        v = [dict(_vente(p), km=k) for p, k in ((8000, 150000), (10000, 100000), (12000, 50000))]
+        fiche = dict(self.FICHE, prix_repere=ventes.repere(self.FICHE, v, CONF))
+        self.assertEqual((fiche["prix_repere"]["mini"], fiche["prix_repere"]["maxi"], fiche["prix_repere"]["km_median"]), (8000, 12000, 100000))
+        cible = {"id": 1, "modele_id": "m", "km": 200000}
+        valeur, base = score.valeur_marche(cible, [], fiche, CONF)
+        self.assertEqual(valeur, 8500)  # 10 000 × 0,85 (deux fois le km médian : −15 %)
+        self.assertIn("ajustée du kilométrage (médiane des ventes : 100 000 km)", base)
+        self.assertEqual(score.valeur_marche({"id": 1, "modele_id": "m"}, [], fiche, CONF)[0], 10000)  # km inconnu : pas d'ajustement
+
+    def test_ecart_estime_reel(self):
+        # une vente de côté, estimée par les autres : 3 ventes à 9 000 et une à 12 000
+        v = [_vente(9000)] * 4 + [_vente(12000)]
+        e = sorted(ventes.controle([self.FICHE], CONF, v))
+        self.assertEqual(len(e), 5)
+        self.assertEqual((e[0], e[-1]), (-0.25, 0))  # la vente à 12 000 est estimée 9 000 : −25 %
+        self.assertIn("5 ventes · écart médian 0% · biais médian +0%", ventes.resume(e))
+        # sur le vrai fichier : garde-fou contre une dégradation du calcul
+        from statistics import median
+        e = ventes.controle(FICHES, CONF)
+        self.assertLessEqual(median(abs(x) for x in e), 0.29)   # 27 % mesuré le 10/12/2026
+        self.assertLessEqual(abs(median(e)), 0.05)              # biais médian −2 % mesuré le 10/12/2026
 
     def test_repere_fragile_jamais_a_creuser(self):
         def verdict(n_ventes):
@@ -223,12 +310,14 @@ class VentesReelles(unittest.TestCase):
         cles = {f["id"]: {"base"} | {v["cle"] for v in f["versions"]} for f in FICHES}
         for v in lignes:
             self.assertIn(v["version_cle"], cles[v["modele_id"]], v["url"])
-            self.assertTrue(v["url"].startswith("http") and "leboncoin" not in v["url"], v["url"])
+            self.assertNotIn("leboncoin", v["url"])
             self.assertRegex(v["date_vente"], r"^20\d\d(-\d\d){0,2}$")
             self.assertIn(v["type"], ("enchere", "annonce_vendue"))
             self.assertIn(v["verifie"], ("page", "extrait"))
             self.assertGreater(v["prix"], 0)
         self.assertGreaterEqual(sum(1 for f in FICHES if f["prix_repere"]), 27)
+        cles_ventes = [(v["modele_id"], v["prix"], v["date_vente"], v["maison"]) for v in lignes]
+        self.assertEqual(len(cles_ventes), len(set(cles_ventes)), "même vente saisie deux fois")
 class Site(unittest.TestCase):
     """Le site « Meilleures offres » passe par vroum_lib : mêmes chiffres, une seule source."""
     GB = {"id": "x1", "url": "https://exemple.test/x1", "titre": "1995 Honda Prelude S", "spec": "2300cc · 88,500 miles · Manual · RHD",
@@ -251,6 +340,16 @@ class Site(unittest.TestCase):
         o = offres.evaluer(self.GB, FICHES, conf)
         self.assertEqual(o["prix_eur"], round(6850 * 1.25))
         self.assertEqual(o["etapes"][-1][2], 500)
+
+    def test_statut_societe_sur_le_site(self):
+        part = offres.evaluer(self.GB, FICHES, CONF)
+        soc = offres.evaluer(self.GB, FICHES, dict(json.loads(json.dumps(CONF)), statut_acheteur="societe"))
+        voiture = {"prix_eur": soc["prix_eur"], "pays": "GB", "annee": self.GB.get("annee") or 1995}
+        tva = score.tva_revente(voiture, soc["revente"], dict(CONF, statut_acheteur="societe"))[0]
+        self.assertLess(soc["cout"], part["cout"])                       # TVA d'import déduite
+        self.assertEqual(soc["marge"], soc["revente"] - soc["cout"] - tva)  # TVA de revente retirée
+        self.assertTrue(any("Société" in t for _, t in soc["raisons"]))
+        self.assertFalse(any("Société" in t for _, t in part["raisons"]))
 
     def test_modele_inconnu_ecarte_sans_planter(self):
         inconnue = dict(self.GB, id="x2", titre="1991 Trabant 601")
@@ -275,8 +374,8 @@ class Site(unittest.TestCase):
         fiche = next(f for f in FICHES if f["id"] == "honda-prelude")
         ailleurs = dict(CONF, marche_revente="GB")
         self.assertEqual(score.repere(fiche, None, CONF), (8500, fiche["repere_fr"]["note"]))
-        # hors de France : repère calé sur les ventes réelles (data/ventes/ventes.csv), moins la négociation
-        self.assertEqual(score.repere(fiche, None, ailleurs)[0], round(fiche["prix_repere"]["valeur"] * CONF["decote_negociation"]))
+        # hors de France : repère calé sur les ventes réelles (data/ventes/ventes.csv), sans décote : prix conclus
+        self.assertEqual(score.repere(fiche, None, ailleurs)[0], fiche["prix_repere"]["valeur"])
 
     def test_aucune_constante_en_dur_dans_build(self):
         with open(os.path.join(RACINE, "site", "build.py"), encoding="utf-8") as f:
@@ -351,8 +450,9 @@ class Quotidien(unittest.TestCase):
         self.con.execute("UPDATE annonces SET derniere_vue='2000-01-01T00:00:00'")
         self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 0)
         vide = lambda con, fiches, conf, modeles, log: {"vues": 0, "gardees": 0, "erreurs": 0}  # noqa: E731
-        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["desactivees"], 1)
-        self.assertEqual(self.con.execute("SELECT actif FROM annonces").fetchone()[0], 0)
+        # non revue depuis plus de 7 jours : supprimée (licence eBay), et non plus seulement inactive
+        self.assertEqual(quotidien.lancer(self.con, FICHES, self.conf, calme, vide)["supprimees"], 1)
+        self.assertEqual(self.con.execute("SELECT COUNT(*) FROM annonces").fetchone()[0], 0)
 
     def test_cles_depuis_environnement(self):
         os.environ.update(EBAY_CLIENT_ID="id-env", EBAY_CLIENT_SECRET="secret-env", VROUM_BASE="/tmp/v.db")

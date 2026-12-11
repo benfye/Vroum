@@ -55,11 +55,15 @@ def valeur_marche(a, toutes, fiche, conf):
         valeur = median([b["prix_eur"] for b in echant]) * facteur
         kms = [b["km"] for b in echant if b.get("km")]
         if a.get("km") and len(kms) >= 3:
-            r = a["km"] / median(kms)
-            valeur *= max(0.85, min(1.15, 1 - 0.15 * (r - 1)))
+            valeur *= facteur_km(a["km"], median(kms))
         return round(valeur * conf["decote_negociation"], 0), base
     valeur, note = repere(fiche, cle, conf)
     if valeur:
+        km_ref = ventes.km_repere(fiche, cle, note)
+        if a.get("km") and km_ref:
+            # même ajustement que pour les annonces comparables : km de l'annonce contre km médian des ventes
+            valeur = round(valeur * facteur_km(a["km"], km_ref), 0)
+            note += ", ajustée du kilométrage (médiane des ventes : " + f"{km_ref:,}".replace(",", " ") + " km)"
         return valeur, "repère de la fiche modèle (" + note + ")"
     return None, "pas assez de données : ajouter des annonces de ce modèle"
 
@@ -70,23 +74,32 @@ def repere(fiche, version, conf):
     Seule source des repères, pour l'outil comme pour le site. Ordre sur le marché français :
     1. `prix_repere` calé sur des ventes réelles et solide (vroum_lib/ventes.py : au moins 5 ventes en France
        ou en Europe à conduite à gauche, version non mélangée) ;
-    2. `repere_fr` (prix de revente réaliste d'un exemplaire sain à gauche, déjà prudent) ;
-    3. `prix_repere` fragile (peu de ventes, ventes britanniques) : la note le dit et le verdict est bridé.
-    La décote de négociation est retirée de `prix_repere`, pas de `repere_fr`.
+    2. `repere_fr` de la version ;
+    3. ventes réelles de cette version en France ou en Europe à gauche, même peu nombreuses (mieux qu'un écart
+       de version estimé) ;
+    4. `repere_fr` de la fiche × écart de version ;
+    5. `prix_repere` fragile (peu de ventes, ventes britanniques) : la note le dit et le verdict est bridé.
+    La décote de négociation est retirée d'un `prix_repere` écrit à la main (cote, prix affichés), pas d'un
+    repère calculé sur des ventes conclues ni de `repere_fr`.
     `version` : clé de version ou None.
     """
     fiche = fiche or {}
     v = next((x for x in fiche.get("versions", []) if x["cle"] == version), None) or {}
     bonus = v.get("bonus", 0.0)
-    rep = fiche.get("prix_repere")
+    rep = fiche.get("prix_repere") or {}
+    des_ventes = "versions" in rep  # repère calculé par vroum_lib/ventes.py, pas écrit à la main dans la fiche
     brut, note = ventes.valeur_repere(fiche, version or "base")
     valeur = en_eur(brut, rep.get("devise") or "EUR", conf) if brut else None
-    valeur = round(valeur * conf["decote_negociation"], 0) if valeur else None
-    solide = bool(valeur) and "fragile" in rep and ventes.FRAGILE not in note
+    if valeur:
+        # prix conclus : pas de décote de négociation (biais mesuré −10 % avec, −2 % sans : data/ventes/README.md)
+        valeur = round(valeur * (1 if des_ventes else conf["decote_negociation"]), 0)
+    solide = bool(valeur) and des_ventes and ventes.FRAGILE not in note
+    ventes_de_la_version = (bool(valeur) and bool(version)
+                            and rep.get("versions", {}).get(version, {}).get("niveau", ventes.NIVEAUX[3]) != ventes.NIVEAUX[3])
     if conf["marche_revente"] == "FR" and not solide:
         if v.get("repere_fr"):
             return round(v["repere_fr"]["valeur"]), v["repere_fr"]["note"]
-        if fiche.get("repere_fr"):
+        if fiche.get("repere_fr") and not ventes_de_la_version:
             return round(fiche["repere_fr"]["valeur"] * (1 + bonus)), fiche["repere_fr"]["note"]
     if valeur:
         return valeur, note
@@ -104,6 +117,11 @@ def est_collection(a, conf, aujourdhui=None):
     if not a.get("annee"):
         return False
     return (aujourdhui or date.today()).year - a["annee"] >= conf["age_collection"]
+
+
+def facteur_km(km, km_reference):
+    """Ajustement de la valeur selon le kilométrage : −15 % par doublement, borné à ±15 %."""
+    return max(0.85, min(1.15, 1 - 0.15 * (km / km_reference - 1)))
 
 
 def _modifiee(b):
@@ -134,6 +152,28 @@ def frais_carte_grise(cv, age, conf):
     return round(regionale + conf["taxes_fixes_carte_grise_eur"])
 
 
+def tva_revente(a, revente, conf):
+    """TVA qu'une société assujettie doit sur la revente (0 pour un particulier). Sources dans config.py.
+
+    Import hors UE : TVA sur tout le prix de vente, 5,5 % en collection, sinon 20 %.
+    Achat en France ou dans l'UE à un particulier : TVA sur la marge seulement.
+    Renvoie (montant, explication).
+    """
+    if conf.get("statut_acheteur") != "societe" or not revente:
+        return 0, None
+    pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
+    if a.get("pays") == "GB":
+        modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
+        taux = conf["taxe_import_collection"] if est_collection(a, conf) and not modifiee else conf["tva_revente_normale"]
+        return round(revente * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur tout le prix de revente (bien importé)"
+    if not a.get("prix_eur"):
+        return 0, None  # prix d'achat inconnu : marge inconnue, rien à calculer
+    # Tout autre pays est traité comme la France ou l'UE, comme dans cout_rendu (douane comptée pour GB seulement).
+    taux = conf["tva_revente_normale"]
+    marge = max(0, revente - a["prix_eur"])
+    return round(marge * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur la marge (achat à un particulier, hypothèse)"
+
+
 def cout_rendu(a, fiche, conf):
     """Coût total pour avoir la voiture immatriculée en France, provision de remise en état comprise."""
     prix = a.get("prix_eur") or 0
@@ -148,16 +188,19 @@ def cout_rendu(a, fiche, conf):
     pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
     if pays == "GB":
         assiette = prix + transport
+        societe = conf.get("statut_acheteur") == "societe"  # la TVA d'import se déduit : seuls les droits restent
         if collection and not modifiee:
-            detail["taxes_import"] = round(assiette * conf["taxe_import_collection"])
+            detail["taxes_import"] = 0 if societe else round(assiette * conf["taxe_import_collection"])
             detail["note_taxes"] = f"véhicule de collection ({conf['age_collection']} ans ou plus, d'origine) : {pct(conf['taxe_import_collection'])}"
             if a.get("annee") and date.today().year - a["annee"] == conf["age_collection"]:
                 detail["note_taxes"] += f" ; attention : les {conf['age_collection']} ans se comptent à la date de 1re immatriculation, à vérifier avant d'acheter"
         else:
             droits = assiette * conf["droits_douane_normal"]
-            detail["taxes_import"] = round(droits + (assiette + droits) * conf["tva_import_normale"])
+            detail["taxes_import"] = round(droits if societe else droits + (assiette + droits) * conf["tva_import_normale"])
             detail["note_taxes"] = (f"moins de {conf['age_collection']} ans ou modifiée : {pct(conf['droits_douane_normal'])} de droits"
                                     f" + {pct(conf['tva_import_normale'])} de TVA")
+        if societe:
+            detail["note_taxes"] += " ; société : TVA d'import déduite, non comptée"
     # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute
     # l'attestation FFVE (collection) ou le certificat de conformité (homologation).
     age = date.today().year - a["annee"] if a.get("annee") else None
@@ -203,7 +246,10 @@ def evaluer_tout(con, fiches, conf):
         if revente and any(x["code"] == "modifiee" for x in alertes):
             revente = round(revente * 0.75)
             detail["note_revente"] = (detail.get("note_revente", "") + " ; décote de 25 % : voiture modifiée, moins recherchée par les collectionneurs").strip(" ;")
-        marge = round(revente - cout) if revente else None
+        tva, note_tva = tva_revente(a, revente, conf)
+        if note_tva:
+            detail["note_tva_revente"] = f"{note_tva} : {tva} EUR retirés de la marge"
+        marge = round(revente - cout - tva) if revente else None
 
         risque = sum(x["poids"] for x in alertes) - sum(f["bonus"] for f in forts)
         risque = max(0, min(100, risque))
