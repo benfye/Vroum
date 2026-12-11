@@ -259,3 +259,19 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 button.phase-nom{width:100%;min-height:44px;background:none;border:0;border-bottom:2px solid var(--encre);color:var(--encre);cursor:pointer;text-align:left;padding:4px 0}
 @media(hover:hover){button.phase-nom:hover{background:var(--papier)}}
 .phases{align-items:start}
+
+/* Relief (#120) : 3D au pointeur, posée par site/relief.js (classe html.relief : souris et animations permises). */
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide){position:relative;transform-style:preserve-3d}
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide).souleve{transform:perspective(900px) translate3d(-3px,-3px,0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--sx,6px) var(--sy,6px) 0 var(--encre);transition:transform .08s linear,box-shadow .08s linear;z-index:2}
+html.relief .rapide.souleve{box-shadow:var(--sx,4px) var(--sy,4px) 0 var(--jaune)}
+html.relief .souleve::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.45),transparent 60%);mix-blend-mode:soft-light}
+html.relief .souleve>img,html.relief .souleve .vignette img{object-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));transition:object-position .08s linear}
+html.relief .souleve :is(.gros,.anneau-note,.anneau .centre,.rang){transform:translateZ(28px);transition:transform .2s}
+html.relief .souleve :is(.tete,.anneau){transform-style:preserve-3d}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button){transition:transform .08s,box-shadow .08s}
+html.relief :is(.btn,.plein,.suivre):hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--jaune)}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button):active{transform:translate(2px,2px);box-shadow:none}
+html.relief dialog[open]{animation:page .3s cubic-bezier(.2,.8,.2,1)}
+html.relief dialog[open]::backdrop{animation:voile .3s ease-out}
+@keyframes page{from{opacity:0;transform:perspective(1200px) rotateX(-12deg) translateY(28px)}}
+@keyframes voile{from{opacity:0}}
