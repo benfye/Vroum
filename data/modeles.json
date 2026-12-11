@@ -525,7 +525,7 @@
    "problemes": [
     {
      "gravite": "critique",
-     "texte": "Faisceau moteur à isolant biodégradable sur les moteurs multisoupapes arrivés en 1992-93 (220, 280, 320 ; aussi le V8) : l'isolant s'effrite, pannes et courts-circuits. Un isolant cassant se voit capot ouvert ; demander la facture de remplacement."
+     "texte": "Faisceau moteur à isolant biodégradable sur les moteurs multisoupapes arrivés en 1992-93 (220, 280, 320 ; aussi le V8) : l'isolant s'effrite, pannes et courts-circuits. Un isolant cassant se voit capot ouvert ; demander la facture de remplacement. Environ 1 200 £ posé par un professionnel (Hagerty)."
     },
     {
      "gravite": "important",
@@ -554,6 +554,10 @@
     {
      "gravite": "mineur",
      "texte": "Break (et coupé en option) : correcteur d'assiette arrière hydropneumatique, sphères à remplacer quand elles sont usées."
+    },
+    {
+     "gravite": "important",
+     "texte": "Climatisation : évaporateur qui fuit, placé derrière la planche de bord (une vingtaine d'heures de main-d'œuvre). Vérifier que l'air sort froid et que les moquettes avant sont sèches."
     }
    ],
    "rouille": [
@@ -580,9 +584,32 @@
     "https://www.theclassicvaluer.com/cars/mercedes-benz/%28w124%29-500-e",
     "https://classicsworld.co.uk/guides/mercedes-w124-buying-guide",
     "https://www.hagerty.co.uk/articles/buyers-guide-mercedes-w124",
-    "https://www.autoplus.fr/occasion/occasion-bien-choisir-une-mercedes-w124-1406975.html"
+    "https://www.autoplus.fr/occasion/occasion-bien-choisir-une-mercedes-w124-1406975.html",
+    "https://drive-my.com/mercedes-benz-500e-e500-and-e60-w124-series-buying-guide"
    ],
-   "recherche": "mercedes (w124,c124,a124,s124,500e,e500)"
+   "recherche": "mercedes (w124,c124,a124,s124,500e,e500)",
+   "carrosseries": [
+    {
+     "cle": "cabriolet",
+     "motif": "cabrio(let)?|convertible|descapotable|decapotable|\\bcc\\b|a ?124",
+     "nom": "Cabriolet (A124)"
+    },
+    {
+     "cle": "coupe",
+     "motif": "coupe|c ?124\\b|\\b(230|300|320|220) ?ce\\b",
+     "nom": "Coupé (C124)"
+    },
+    {
+     "cle": "break",
+     "motif": "break|estate|touring|familiar|\\bsw\\b|s ?124\\b|\\b(200|220|230|250|280|300|320) ?t(e|d)?\\b|\\be ?(200|220|250|280|300|320) ?t\\b",
+     "nom": "Break (S124)"
+    },
+    {
+     "cle": "berline",
+     "motif": "",
+     "nom": "Berline (W124)"
+    }
+   ]
   },
   {
    "id": "mercedes-sl-r129",
@@ -663,7 +690,14 @@
     "https://www.classic-trader.com/en/magazine/mercedes-benz-sl-r129-buying-guide",
     "https://www.hagerty.com/media/buying-and-selling/definitive-1990-2002-mercedes-benz-r129-sl-buyers-guide"
    ],
-   "recherche": "mercedes (r129,sl500,sl320,sl280,sl600,300sl,500sl)"
+   "recherche": "mercedes (r129,sl500,sl320,sl280,sl600,300sl,500sl)",
+   "carrosseries": [
+    {
+     "cle": "cabriolet",
+     "motif": "",
+     "nom": "Roadster (seule carrosserie de la R129)"
+    }
+   ]
   },
   {
    "id": "bmw-e30",
@@ -688,14 +722,20 @@
     {
      "cle": "325i",
      "motif": "325 ?i|325ix|cabrio|touring",
-     "bonus": 0.35,
+     "bonus": 0.0,
      "nom": "325i / cabrio / touring"
     },
     {
      "cle": "318is",
      "motif": "318 ?is",
-     "bonus": 0.2,
+     "bonus": 0.0,
      "nom": "318is"
+    },
+    {
+     "cle": "4-cylindres",
+     "motif": "\\b31[68] ?i?\\b",
+     "bonus": -0.45,
+     "nom": "316 / 316i / 318i"
     }
    ],
    "demande": 5,
@@ -859,7 +899,34 @@
     "https://www.pistonheads.com/news/general/bmw-m3-e36--ph-used-buying-guide/41121",
     "https://insurance.goodwood.com/buyers-guide/bmw-m3-e36"
    ],
-   "recherche": "bmw e36"
+   "recherche": "bmw e36",
+   "carrosseries": [
+    {
+     "cle": "cabriolet",
+     "motif": "cabrio(let)?|convertible|descapotable|decapotable|\\bcc\\b",
+     "nom": "Cabriolet"
+    },
+    {
+     "cle": "break",
+     "motif": "break|estate|touring|familiar|\\bsw\\b|\\bte\\b",
+     "nom": "Touring"
+    },
+    {
+     "cle": "compact",
+     "motif": "compact|\\b3(16|18|23) ?ti\\b",
+     "nom": "Compact"
+    },
+    {
+     "cle": "coupe",
+     "motif": "coupe|\\b(318|320|323|325|328) ?is\\b",
+     "nom": "Coupé"
+    },
+    {
+     "cle": "berline",
+     "motif": "",
+     "nom": "Berline"
+    }
+   ]
   },
   {
    "id": "bmw-e34",
@@ -1783,7 +1850,24 @@
     "https://www.largus.fr/actualite-automobile/guide-d-achat-collection-quelle-peugeot-306-cabriolet-choisir-30037989.html",
     "https://classics.honestjohn.co.uk/reviews/peugeot/306/"
    ],
-   "recherche": "peugeot 306 (s16,gti,rallye,cabriolet)"
+   "recherche": "peugeot 306 (s16,gti,rallye,cabriolet)",
+   "carrosseries": [
+    {
+     "cle": "cabriolet",
+     "motif": "cabrio(let)?|convertible|descapotable|decapotable|\\bcc\\b",
+     "nom": "Cabriolet"
+    },
+    {
+     "cle": "break",
+     "motif": "break|estate|touring|familiar|\\bsw\\b|\\bte\\b",
+     "nom": "Break"
+    },
+    {
+     "cle": "berline",
+     "motif": "",
+     "nom": "Berline 3 ou 5 portes"
+    }
+   ]
   },
   {
    "id": "peugeot-106-sport",
@@ -1926,6 +2010,10 @@
     {
      "gravite": "mineur",
      "texte": "Intérieur : sellerie velours qui s'use, garnitures de remplacement rares ; moquette humide côté passager = radiateur de chauffage qui fuit."
+    },
+    {
+     "gravite": "important",
+     "texte": "Courroie de distribution, galets tendeurs et pompe à eau : une des opérations les plus chères de l'entretien, demander la facture datée. Joint de culasse : il lâche si le moteur est sollicité avant que l'huile soit chaude."
     }
    ],
    "rouille": [
@@ -1940,7 +2028,8 @@
     "Plaque constructeur, numéro de série et carte grise concordants",
     "Jantes Speedline dorées et moquette bleue d'origine (Williams)",
     "Les trois indicateurs d'huile (niveau, pression, température) fonctionnent",
-    "Alignement des panneaux, géométrie et traces de choc"
+    "Alignement des panneaux, géométrie et traces de choc",
+    "Facture de courroie de distribution"
    ],
    "sources": [
     "https://www.caradisiac.com/renault-clio-16s-1991-1996-une-malaimee-qui-monte-des-9-500-eur-204377.htm",
@@ -2136,10 +2225,16 @@
    "generations": "1.8 16 soupapes et G60 (1988-92) ; restylage 1992 avec 2.0 16 soupapes et VR6 2.9 (1992-95) ; 2.0 8 soupapes (1994-95)",
    "versions": [
     {
-     "cle": "vr6-g60",
-     "motif": "vr6|g60",
+     "cle": "vr6",
+     "motif": "vr6",
+     "bonus": 1.0,
+     "nom": "VR6"
+    },
+    {
+     "cle": "g60",
+     "motif": "g60",
      "bonus": 0.2,
-     "nom": "VR6 / G60"
+     "nom": "G60"
     }
    ],
    "demande": 4,
@@ -2307,7 +2402,7 @@
     {
      "cle": "evo",
      "motif": "evo|evoluzione",
-     "bonus": 0.5,
+     "bonus": 1.0,
      "nom": "Evoluzione"
     }
    ],
@@ -2639,7 +2734,7 @@
    "id": "subaru-impreza-gt",
    "nom": "Subaru Impreza GT / WRX / STI (GC8, GD)",
    "motifs": [
-    "impreza"
+    "^(?!.*(\\b20(0[89]|[12]\\d)\\b|diesel|\\b2[.,]0 ?d\\b|\\bxv\\b)).*impreza"
    ],
    "annees": [
     1992,
@@ -4286,7 +4381,8 @@
     "porsche.{0,20}\\b986\\b",
     "boxster.{0,20}\\b2\\.5\\b",
     "boxster.{0,20}\\b550\\b",
-    "boxster.{0,30}\\b(199[6-9]|200[0-3])\\b(?! ?(km|kms|miles|euros?|€))"
+    "boxster.{0,30}\\b(199[6-9]|200[0-3])\\b(?! ?(km|kms|miles|euros?|€))",
+    "\\b(199[6-9]|200[0-3])\\b(?! ?(km|kms|miles|euros?|€)).{0,25}boxster(?!.{0,30}\\b98[127]\\b)"
    ],
    "annees": [
     1996,
@@ -4342,6 +4438,10 @@
     {
      "gravite": "mineur",
      "texte": "Capote : lunette plastique qui s'opacifie avant le restylage (environ 250 £), capote neuve chère. Évacuations bouchées : eau derrière les sièges, qui atteint un calculateur."
+    },
+    {
+     "gravite": "important",
+     "texte": "Trains roulants : silentblocs et bras de suspension à remplacer tous les 5 ans environ pour garder la tenue de route. Chercher les factures ; écouter les claquements sur route dégradée."
     }
    ],
    "rouille": [
@@ -6262,7 +6362,12 @@
    ],
    "demande": 3,
    "provision_eur": 2000,
-   "prix_repere": null,
+   "prix_repere": {
+    "valeur": 4000,
+    "devise": "EUR",
+    "note": "cote Cupra 2.0 16V donnée par L'Automobile Sportive en 2018 ; relevé ancien",
+    "source": "https://www.automobile-sportive.com/guide/seat/ibizacupra.php"
+   },
    "problemes": [
     {
      "gravite": "important",
@@ -6291,6 +6396,14 @@
     {
      "gravite": "mineur",
      "texte": "Cupra 2.0 16V : amortissement d'origine trop raide et ABS qui se déclenche tôt, défauts de conception et non pannes. Entretien régulier indispensable : les pièces du groupe Volkswagen ne sont pas bon marché."
+    },
+    {
+     "gravite": "critique",
+     "texte": "Cupra 1.8T et Cupra R : courroie de distribution. Des courroies ont cassé vers 110 000 à 130 000 km et le moteur est alors perdu. À refaire avec tendeur, galets et pompe à eau (turbine plastique d'origine) tous les 100 000 km ou 4 à 5 ans. Sans facture, à faire tout de suite."
+    },
+    {
+     "gravite": "important",
+     "texte": "Cupra 1.8T : huile de synthèse et vidanges rapprochées. Des vidanges espacées laissent des boues qui bouchent la crépine d'huile ; le turbo en souffre le premier. Bobines d'allumage : ratés et voyant moteur."
     }
    ],
    "rouille": [
@@ -6303,13 +6416,17 @@
     "Cupra R : série limitée, jantes OZ Racing 16 pouces, freins Brembo, cache moteur Seat Sport ; exiger des preuves",
     "Voiture d'origine : pas de reprogrammation ni de préparation sans factures",
     "Les deux lève-vitres, la centralisation et, sur 6K2, l'écran de console centrale",
-    "Passage de tous les rapports à froid et à chaud"
+    "Passage de tous les rapports à froid et à chaud",
+    "Facture de courroie de distribution et de pompe à eau (date et kilométrage), carnet de vidanges",
+    "Cupra R : série de 210 exemplaires, vérifier l'authenticité"
    ],
    "sources": [
     "https://www.automobile-sportive.com/guide/seat/ibizacupra.php",
     "https://www.automobile-sportive.com/guide/seat/ibiza2cupra.php",
     "https://www.autocasion.com/actualidad/reportajes/guia-de-compra-seat-ibiza-de-segunda-mano",
-    "https://www.fiches-auto.fr/fiabilite-seat/fiabilite-225-pannes-seat-ibiza.php"
+    "https://www.fiches-auto.fr/fiabilite-seat/fiabilite-225-pannes-seat-ibiza.php",
+    "https://www.caradvertcheck.co.uk/problems/seat/ibiza",
+    "https://www.torquecars.com/volkswagen/1-8t-problems.php"
    ],
    "recherche": "seat ibiza (cupra,gti)"
   },
@@ -7228,5 +7345,6 @@
    "sources": [],
    "recherche": ""
   }
- ]
+ ],
+ "_champs": "carrosseries (optionnel) : liste ordonnée de {cle, motif, nom} ; la première dont le motif correspond au titre gagne, un motif vide sert de valeur par défaut. Sert à séparer les comparables (cabriolet, coupé, break, berline) ; aucune surcote n'y est attachée tant qu'elle n'est pas sourcée."
 }

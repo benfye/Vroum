@@ -121,6 +121,13 @@ def detecter_modele(texte, fiches):
     return None, None
 
 
+def detecter_carrosserie(texte, fiche):
+    """Clé de carrosserie (cabriolet, coupe, break, berline...) pour les fiches qui en distinguent, sinon None."""
+    t = normaliser(texte)
+    for c in (fiche or {}).get("carrosseries", []):
+        if not c["motif"] or re.search(c["motif"], t):
+            return c["cle"]
+    return None
 
 
 def parse_immat_uk(texte):

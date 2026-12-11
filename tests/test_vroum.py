@@ -72,6 +72,16 @@ class Extraction(unittest.TestCase):
                 self.assertGreaterEqual(len(f["problemes"]), 3, f["id"])
                 self.assertTrue(f["rouille"] and f["a_verifier"], f["id"])
 
+    def test_carrosseries(self):
+        cas = {"Peugeot 306 Cabriolet 2.0 16V": "cabriolet", "Peugeot 306 S16 3 portes": "berline", "BMW 328i E36 Touring": "break",
+               "BMW 318is E36 coupé": "coupe", "BMW 325i E36 convertible": "cabriolet", "BMW 316ti E36 Compact": "compact",
+               "Mercedes 300 CE W124": "coupe", "Mercedes 300 TE W124": "break", "Mercedes E 220 cabriolet W124": "cabriolet",
+               "Mercedes 230 E W124": "berline", "Mercedes SL 500 R129": "cabriolet", "Honda Prelude 2.2 VTi": None}
+        for titre, attendu in cas.items():
+            f, _ = extract.detecter_modele(titre, FICHES)
+            self.assertIsNotNone(f, titre)
+            self.assertEqual(extract.detecter_carrosserie(titre, f), attendu, titre)
+
     def test_pieces_exclues(self):
         a = normaliser_annonce({"url": "https://www.ebay.fr/itm/1", "titre": "Phare avant Honda Prelude 1994", "prix": 2000}, FICHES, CONF)
         self.assertFalse(garder(a, CONF)[0])
