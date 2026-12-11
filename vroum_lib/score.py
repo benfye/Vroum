@@ -65,6 +65,9 @@ def valeur_marche(a, toutes, fiche, conf):
             valeur = round(valeur * facteur_km(a["km"], km_ref), 0)
             note += ", ajustée du kilométrage (médiane des ventes : " + f"{km_ref:,}".replace(",", " ") + " km)"
         return valeur, "repère de la fiche modèle (" + note + ")"
+    devise = ((fiche or {}).get("prix_repere") or {}).get("devise") or "EUR"
+    if devise.upper() not in conf["taux_change"]:
+        return None, f"pas assez de données : repère de la fiche en {devise}, devise sans taux de change"
     return None, "pas assez de données : ajouter des annonces de ce modèle"
 
 
@@ -180,6 +183,8 @@ def cout_rendu(a, fiche, conf):
     pays = a.get("pays") or "autre"
     transport = conf["transport_eur"].get(pays, conf["transport_eur"]["autre"]) if pays != conf["marche_revente"] else conf["transport_eur"].get(pays, 0)
     detail = {"prix": prix, "transport": transport}
+    if not prix:
+        detail["note_prix"] = "prix absent de l'annonce : coût calculé hors prix d'achat, marge non calculée"
     if pays == "ES" and pays != conf["marche_revente"]:
         detail.update(espagne.couts(a, conf, transport))
         transport = detail["transport"]
@@ -225,31 +230,54 @@ def cout_rendu(a, fiche, conf):
     return round(total), detail
 
 
+def _alertes_ajoutees(con, a):
+    """Alertes qui ne viennent pas du texte ni du prix : Espagne, dernière vérification."""
+    alertes = espagne.alertes(a) if a.get("pays") == "ES" else []
+    verif = con.execute("SELECT alertes FROM verifications WHERE annonce_id=? ORDER BY id DESC LIMIT 1", (a["id"],)).fetchone()
+    return alertes + (json.loads(verif[0] or "[]") if verif else [])
+
+
+def _analyser(a, toutes, fiche, conf):
+    valeur, base = valeur_marche(a, toutes, fiche, conf)
+    alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
+    return valeur, base, alertes, forts
+
+
 def evaluer_tout(con, fiches, conf):
+    """Note toutes les annonces. Le résultat ne dépend que des données, pas d'un calcul précédent.
+
+    Les comparables excluent les annonces modifiées ou bloquantes. Ces exclusions se recalculent ici, en deux
+    temps : d'abord sur les alertes hors prix, ce qui donne des valeurs provisoires et désigne les prix irréels ;
+    puis les prix irréels sortent à leur tour des comparables pour le calcul définitif.
+    """
     par_id = {f["id"]: f for f in fiches}
     toutes = lignes(con)
+    ajoutees, hors_prix = {}, {}
+    for a in toutes:
+        ajoutees[a["id"]] = _alertes_ajoutees(con, a)
+        hors_prix[a["id"]] = signaux.analyser(a, par_id.get(a.get("modele_id")))[0] + ajoutees[a["id"]]
+        a["alertes"] = json.dumps(hors_prix[a["id"]], ensure_ascii=False)
+    irreels = [a for a in toutes
+               if any(x["code"] == "prix-irreel" for x in _analyser(a, toutes, par_id.get(a.get("modele_id")), conf)[2])]
+    for a in irreels:
+        a["alertes"] = json.dumps(hors_prix[a["id"]] + [{"code": "prix-irreel", "gravite": "bloquant"}], ensure_ascii=False)
     for a in toutes:
         fiche = par_id.get(a.get("modele_id"))
-        valeur, base = valeur_marche(a, toutes, fiche, conf)
-        alertes, forts = signaux.analyser(a, fiche, valeur, confiance_forte=bool(base) and base.startswith("médiane"))
-        if a.get("pays") == "ES":
-            alertes += espagne.alertes(a)
-        verif = con.execute("SELECT alertes FROM verifications WHERE annonce_id=? ORDER BY id DESC LIMIT 1", (a["id"],)).fetchone()
-        if verif:
-            alertes += json.loads(verif[0] or "[]")
+        valeur, base, alertes, forts = _analyser(a, toutes, fiche, conf)
+        alertes += ajoutees[a["id"]]
         a["_alertes"] = alertes
         cout, detail = cout_rendu(a, fiche, conf)
         revente = valeur
         if valeur and a.get("conduite") == "droite" and conf["marche_revente"] == "FR":
             revente = round(valeur * (1 - conf["decote_conduite_droite"]))
-            detail["note_revente"] = f"décote conduite à droite de {conf['decote_conduite_droite']:.0%} appliquée à la revente en France"
+            detail["note_revente"] = f"décote conduite à droite de {conf['decote_conduite_droite'] * 100:g} % appliquée à la revente en France"
         if revente and any(x["code"] == "modifiee" for x in alertes):
             revente = round(revente * 0.75)
             detail["note_revente"] = (detail.get("note_revente", "") + " ; décote de 25 % : voiture modifiée, moins recherchée par les collectionneurs").strip(" ;")
         tva, note_tva = tva_revente(a, revente, conf)
         if note_tva:
             detail["note_tva_revente"] = f"{note_tva} : {tva} EUR retirés de la marge"
-        marge = round(revente - cout - tva) if revente else None
+        marge = round(revente - cout - tva) if revente and a.get("prix_eur") else None
 
         risque = sum(x["poids"] for x in alertes) - sum(f["bonus"] for f in forts)
         risque = max(0, min(100, risque))
