@@ -44,7 +44,7 @@ class Acheteurs(unittest.TestCase):
 
     def test_fusion_ajoute_onglet(self):
         page = '<html><body><main></main><!--ACHETEURS--></body></html>'
-        d = {"id": "z", "titre": "WTB <MX5>", "source": "s", "url": "https://e.x/1", "pays": "GB",
+        d = {"id": "z", "titre": "WTB <MX5>", "source": "s", "url": "https://e.x/1", "pays": "FR",
              "date": "2026-01-02", "modeles": ["Mazda MX-5"], "budget": None, "detail": "d", "verifie": "x"}
         out = A.fusion(page, [d], OFFRES)
         self.assertIn('id="acheteurs"', out)
@@ -173,6 +173,24 @@ class Acheteurs(unittest.TestCase):
         self.assertIn("Budget invraisemblable", page[9])
         self.assertIn("Budget invraisemblable", page[10])
         self.assertNotIn("ac-e", page[10])
+
+    def test_seulement_france_et_belgique(self):
+        dems = [dict(BASE, pays=p) for p in ("FR", "BE", "GB", "ES")]
+        self.assertEqual([d["pays"] for d in A.cibles(dems)], ["FR", "BE"])
+        page = A.section([dict(BASE, id="gb", pays="GB")], OFFRES)
+        self.assertNotIn('class="demande"', page)
+        self.assertIn("Aucune demande publique", page)
+
+    def test_belge_ecart_de_marche_france_belgique(self):
+        o = [dict(OFFRES[2], revente=5000)]  # rendue 4 000 €, vaut 5 000 € en France
+        d = dict(BASE, pays="BE", budget=[None, 6000])
+        r = A.correspondances(d, o, TAUX)[0]
+        self.assertEqual(r["ecart"], 2000)             # chiffré pour un acheteur belge
+        self.assertEqual(A.marche_be(r), (2000, 1000, 1000))
+        carte = A._carte(d, o)
+        self.assertIn("Vendue à lui (Belgique) +2\u202f000 €", carte)
+        self.assertIn("mieux en Belgique, à lui (+1\u202f000 €)", carte)
+        self.assertNotIn('class="marche"', A._carte(dict(d, pays="FR"), o))  # seulement pour un Belge
 
     def test_donnees_sans_coordonnees(self):
         import re
