@@ -8,7 +8,7 @@ Règles qui ont marché : **chercher d'abord un skill existant** (mode C du skil
 | `amelioration-continue` | boucle « niveau 10 », experts, prompts en passes, projet entier par agents | ce kit (`skill/`) |
 | `debrief-matin` | point du matin pour toute l'équipe : fait, abandonné, oublié, à nettoyer | ce kit (`skills/`) |
 | `coffre-lecons` | tenir le coffre des résultats notés et transformer les retours en règles | ce kit (`skills/`) |
-| `humanizer` | réécrire un texte qui « sonne IA » | communauté (ex. dépôts « humanizer » pour Claude) |
+| `humanizer` | réécrire un texte qui « sonne IA » (installé dans Vroum, auto) | communauté (MIT), copié de Morphex Studio |
 | `skill-creator` | créer, tester et améliorer un skill | intégré à claude.ai (Anthropic) |
 | `find-skills` | trouver un skill pour un besoin | intégré à claude.ai |
 | `docx`, `pdf`, `pptx`, `xlsx` | lire et produire des fichiers bureautiques | intégrés (Anthropic) |
@@ -18,7 +18,7 @@ Règles qui ont marché : **chercher d'abord un skill existant** (mode C du skil
 ## 2. Selon le type de projet
 | Type | Skills qui ont servi | Source |
 |---|---|---|
-| Marketing, lancement | `copywriting`, `ad-creative`, `social`, `launch` | packs marketing de la communauté |
+| Marketing, lancement | `copywriting`, `ad-creative` (installés dans Vroum en appel manuel, pour les annonces de revente), `social`, `launch` | packs marketing de la communauté (MIT) |
 | Design, UI | `design:design-critique`, `design:accessibility-review`, `design:ux-copy`, `design:design-system` | plugin design (Anthropic) |
 | Vidéo par le code | `remotion-*`, `motion-reel` | plugins remotion / motion-reel |
 | 3D web | `threejs-fundamentals`, `-geometry`, `-lighting`, `-materials`, `-loaders`, `-interaction` | pack threejs-skills |
