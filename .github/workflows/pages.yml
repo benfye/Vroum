@@ -6,9 +6,9 @@
 #
 # Ce qui est publié : uniquement index.html (page autonome) et robots.txt.
 # Ce qui ne l'est jamais : la base, config.json, listings.jsonl, le code.
-# Les vignettes des annonces ne sont PAS publiées par défaut (photos des
-# vendeurs, à ne pas republier). Pour les inclure quand même : créer la
-# variable de dépôt PAGES_PHOTOS = 1 (Settings > Secrets and variables > Actions > Variables).
+# Les vignettes des annonces SONT publiées (décision de fye du 10/12/2026 :
+# « met les images sur le site »). Pour les retirer : créer la variable de
+# dépôt PAGES_PHOTOS = 0 (Settings > Secrets and variables > Actions > Variables).
 #
 # Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
 name: Publier le site
@@ -39,7 +39,7 @@ jobs:
       - name: Tests
         run: python3 -m unittest discover -s tests
       - name: Retirer les vignettes des annonces
-        if: vars.PAGES_PHOTOS != '1'
+        if: vars.PAGES_PHOTOS == '0'
         run: rm -rf site/photos
       - name: Générer la page
         run: python3 site/build.py
@@ -54,15 +54,15 @@ jobs:
           mkdir _site
           # Demande aux moteurs de recherche de ne pas référencer la page
           # (discrétion, pas une protection : l'adresse reste ouverte à tous).
-          sed '0,/<head>/s//<head>\n<meta name="robots" content="noindex,nofollow">/' site/index.html > _site/index.html
-          for page in tableau gestion; do
-            sed '0,/<head>/s//<head>\n<meta name="robots" content="noindex,nofollow">/' "site/$page.html" > "_site/$page.html"
+          # La balise vroum-commit sert à vérifier, après déploiement, que la page en ligne est bien cette version.
+          for page in index tableau gestion; do
+            sed "0,/<head>/s//<head>\n<meta name=\"robots\" content=\"noindex,nofollow\">\n<meta name=\"vroum-commit\" content=\"$GITHUB_SHA\">/" "site/$page.html" > "_site/$page.html"
           done
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
           touch _site/.nojekyll
       - name: Dernier contrôle avant mise en ligne
         env:
-          PHOTOS: ${{ vars.PAGES_PHOTOS == '1' && '--photos' || '' }}
+          PHOTOS: ${{ vars.PAGES_PHOTOS == '0' && ' ' || '--photos' }}
         run: |
           # pipefail : sans lui, tee masquerait le refus du contrôle et la page partirait quand même.
           set -o pipefail
@@ -88,9 +88,9 @@ jobs:
         env:
           ADRESSE: ${{ steps.deploiement.outputs.page_url }}
         run: |
-          # La page servie doit répondre et être la nôtre (8 essais, le temps que Pages la diffuse).
+          # La page servie doit répondre et être cette version, sans dépendre du texte de la page (8 essais, le temps que Pages la diffuse).
           for essai in 1 2 3 4 5 6 7 8; do
-            if curl -fsSL --max-time 20 "$ADRESSE" -o page.html && grep -q 'Meilleures offres' page.html && grep -q 'name="robots" content="noindex' page.html; then
+            if curl -fsSL --max-time 20 "$ADRESSE" -o page.html && grep -q "name=\"vroum-commit\" content=\"$GITHUB_SHA\"" page.html && grep -q 'name="robots" content="noindex' page.html; then
               echo "En ligne : $ADRESSE ($(wc -c < page.html) octets)" | tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

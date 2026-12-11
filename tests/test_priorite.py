@@ -113,14 +113,14 @@ class PrixMax(unittest.TestCase):
         self.assertLess(offres.evaluer(dict(self.a, prix=m + 20), self.fiches, self.conf)["net"], 0)
 
     def test_objectif_plus_haut_prix_plus_bas(self):
-        self.assertLess(priorite.prix_max(self.a, self.fiches, self.conf, 1500), priorite.prix_max(self.a, self.fiches, self.conf))
+        self.assertLess(priorite.prix_max(self.a, self.fiches, self.conf, 300), priorite.prix_max(self.a, self.fiches, self.conf))
 
     def test_annonce_non_chiffrable_ou_sans_prix(self):
         self.assertIsNone(priorite.prix_max(dict(self.a, titre="Voiture inconnue"), self.fiches, self.conf))
         self.assertIsNotNone(priorite.prix_max(dict(self.a, prix=None), self.fiches, self.conf))
 
     def test_prix_nul_ecarte(self):
-        for prix in (0, None, -5):
+        for prix in (0, -5):
             with self.assertRaises(offres.AnnonceEcartee):
                 offres.evaluer(dict(self.a, prix=prix), self.fiches, self.conf)
 

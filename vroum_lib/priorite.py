@@ -4,7 +4,7 @@ Aucun calcul de coût ni de revente ici : tout part d'une offre déjà chiffrée
 Ce module ajoute seulement les règles du classement, nommées ci-dessous. Ce sont des hypothèses de
 travail (10/12/2026), à ajuster quand des achats réels diront ce qui prédit une bonne affaire.
 """
-from . import offres
+from . import offres, score
 
 # Barème de la priorité, sur 100.
 POINTS_MARGE = 50       # bénéfice après réserve de travaux, rapporté au coût rendu
@@ -97,12 +97,18 @@ def prix_max(a, fiches, conf, objectif_net=0):
     def net(prix):
         return offres.evaluer(dict(a, prix=prix), fiches, conf)["net"]
 
+    # Plus petit prix que le chiffrage accepte (en dessous de `prix_min_eur`, l'annonce est écartée).
+    taux = score.en_eur(1, a.get("devise") or "EUR", conf)
+    if not taux:
+        return None
+    bas = int(conf.get("prix_min_eur", 0) / taux) + 1
     try:
-        if net(1) < objectif_net:
+        if net(bas) < objectif_net:
             return None
     except offres.AnnonceEcartee:
         return None
-    bas, haut = 1, max(a.get("prix") or 1, 1)
+    prix = a.get("prix")
+    haut = max(prix if isinstance(prix, (int, float)) and prix == prix else bas, bas)
     while net(haut) >= objectif_net:
         bas, haut = haut, haut * 2
         if haut > 10 ** 7:
