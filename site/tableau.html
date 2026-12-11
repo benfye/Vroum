@@ -94,27 +94,6 @@ details.bloc[open] summary::after{content:"Masquer"}
  .phrase{font-size:16px}
 }
 .methode{color:var(--mut);font-size:14px}
-.prefs-boite{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0}
-.prefs-boite summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;list-style:none}
-.prefs-boite summary::-webkit-details-marker{display:none}
-.prefs-boite summary h2{margin:0;font-size:18px}
-.prefs-boite summary h2::after{content:" ▾";color:var(--mut);font-size:14px}
-.prefs-boite[open] summary h2::after{content:" ▴"}
-.prefs-bilan{color:var(--mut);font-size:14px}
-.prefs{display:grid;gap:14px;margin-top:14px}
-.prefs label span,.prefs legend{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
-.prefs-nb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.prefs input[type=number],.prefs select,.prefs textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.prefs input[type=number]{min-height:44px}
-.prefs fieldset{border:0;padding:0;margin:0}
-.prefs-pays{display:flex;flex-wrap:wrap;gap:6px 16px}
-.prefs .case{display:flex;align-items:center;gap:6px;min-height:44px}
-.prefs .case input{width:20px;height:20px}
-.prefs textarea{font:13px/1.4 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
-.prefs-aide{margin:0;color:var(--mut);font-size:14px}
-.prefs-boutons{display:flex;flex-wrap:wrap;gap:10px}
-.prefs button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
-.prefs button.discret{background:transparent;color:var(--ink);border-color:var(--line)}
 [hidden]{display:none!important}
 .methode p{margin:0 0 8px}
 /* Thème « magazine auto 90 » de l'accueil (site/page.html), repris par Gestion et À appeler.
@@ -436,12 +415,24 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 
 /* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
-.filtres .cherche{flex:1 1 260px;display:block}
+.filtres .cherche{flex:1 1 180px;display:block}
 .filtres input{width:100%;min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:8px 10px;font:inherit;font-size:16px}
 .puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);border-radius:0;background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;color:var(--encre)}
 .puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}.puce[aria-pressed=true]::before{content:"✓ "}
 .compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
 .cache-q,.cache-suivie{display:none!important}
+.filtres select{min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:0 8px;font:inherit;font-size:15px;flex:0 0 auto}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:10px}
+.plus-corps label span{display:block;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris);margin-bottom:4px}
+.plus-corps .case{display:flex;align-items:center;gap:8px;min-height:44px}
+.plus-corps .case input{width:20px;height:20px;min-height:0}
+@media (max-width:600px){.filtres select{flex:1 1 30%;min-width:0;font-size:14px;padding:0 4px}.filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}}
 .gestes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
 .gestes .suivre{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--encre);color:var(--papier);text-decoration:none;font:italic 800 16px/1 var(--cond);text-transform:uppercase}
 .gestes .deja{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
@@ -460,29 +451,24 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 <main>
 <div class="tuiles"><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><b>1</b><span>à appeler</span><small>le bénéfice couvre la réserve de travaux</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><b>4</b><span>si elles sont saines</span><small>bénéfice avant travaux seulement</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><b>20</b><span>nouvelles</span><small>depuis le relevé précédent</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l7 7 4-4 7 7"/><path d="M21 10v5h-5"/></svg></span><b>0</b><span>baisses de prix</span><small>depuis le relevé précédent</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>7</b><span>pas revues</span><small>à revérifier avant d&#x27;appeler</small></div></div>
 <p class="pays">Annonces suivies : Royaume-Uni 20 · France 7 · Portugal 2 · Hongrie 1 · autre pays 1</p>
-<details class="prefs-boite"><summary><h2>Mes préférences de recherche</h2><span id="prefs-bilan" class="prefs-bilan" aria-live="polite"></span></summary>
-<form id="prefs" class="prefs">
- <div class="prefs-nb"><label><span>Budget d&#x27;achat maximum (€)</span><input name="budget_max_eur" type="number" inputmode="numeric" step="100" value="9000" placeholder="9000"></label><label><span>Kilométrage maximum</span><input name="km_max" type="number" inputmode="numeric" step="1000" value="" placeholder="sans limite"></label>
-  <label><span>Année mini</span><input name="annee_min" type="number" inputmode="numeric" step="1" value="1975" placeholder="1975"></label><label><span>Année maxi</span><input name="annee_max" type="number" inputmode="numeric" step="1" value="2006" placeholder="2006"></label><label><span>Bénéfice avant travaux mini (€)</span><input name="marge_min_eur" type="number" inputmode="numeric" step="100" value="" placeholder="sans limite"></label></div>
- <fieldset><legend>Pays à chercher</legend><div class="prefs-pays"><label class="case"><input type="checkbox" name="pays" value="FR" checked> France</label><label class="case"><input type="checkbox" name="pays" value="GB" checked> Royaume-Uni</label><label class="case"><input type="checkbox" name="pays" value="ES" checked> Espagne</label><label class="case"><input type="checkbox" name="pays" value="DE" checked> Allemagne</label><label class="case"><input type="checkbox" name="pays" value="BE" checked> Belgique</label><label class="case"><input type="checkbox" name="pays" value="NL"> Pays-Bas</label><label class="case"><input type="checkbox" name="pays" value="IT"> Italie</label></div></fieldset>
- <label class="prefs-mod"><span>Modèles (aucun choisi = tous ; Ctrl ou appui long pour en choisir plusieurs)</span>
-  <select name="modeles" multiple size="6"><option value="alfa-155">Alfa Romeo 155 (Twin Spark, V6, Q4)</option><option value="alfa-164">Alfa Romeo 164 (V6, QV, Q4)</option><option value="alfa-916">Alfa Romeo GTV / Spider (916)</option><option value="alpine-gta-a610">Alpine GTA (V6 GT, V6 Turbo, Le Mans) / A610</option><option value="audi-80-sport">Audi Coupé (B3) / S2 / RS2</option><option value="audi-tt-8n">Audi TT (8N) coupé et roadster</option><option value="bmw-e30">BMW Série 3 (E30)</option><option value="bmw-e36">BMW Série 3 (E36) / M3</option><option value="bmw-e34">BMW Série 5 (E34) / M5</option><option value="bmw-e39">BMW Série 5 (E39) / M5</option><option value="bmw-e31">BMW Série 8 (E31) : 840Ci, 850i / 850Ci, 850CSi</option><option value="bmw-z3">BMW Z3 (roadster, coupé, M Roadster / M Coupé)</option><option value="citroen-ax-sport">Citroën AX Sport / GT / GTI</option><option value="citroen-bx-sport">Citroën BX GTI / 16 Soupapes / Sport</option><option value="citroen-saxo-vts">Citroën Saxo VTS / VTR</option><option value="citroen-xantia-activa">Citroën Xantia Activa / V6</option><option value="fiat-barchetta">Fiat Barchetta</option><option value="fiat-coupe">Fiat Coupé (16V, 20V, Turbo)</option><option value="fiat-uno-turbo">Fiat Uno Turbo i.e. / Punto GT</option><option value="ford-escort-rs">Ford Escort XR3i / RS Turbo / RS2000 / RS Cosworth</option><option value="ford-fiesta-xr2">Ford Fiesta XR2 / XR2i / RS Turbo / RS1800</option><option value="ford-sierra-cosworth">Ford Sierra RS Cosworth / XR4i</option><option value="honda-civic-1g">Honda Civic 1re et 2e génération (1972-1983)</option><option value="honda-civic-sport">Honda Civic VTi / Type R EK9 (EG/EK)</option><option value="honda-crx">Honda CRX / CRX del Sol</option><option value="honda-integra-dc2">Honda Integra DC2 (Type R)</option><option value="honda-nsx">Honda NSX (NA1/NA2)</option><option value="honda-prelude">Honda Prelude (1978-2001)</option><option value="honda-s2000">Honda S2000 (AP1)</option><option value="jaguar-xjs">Jaguar XJ-S / XJS</option><option value="jaguar-xk8">Jaguar XK8 / XKR (X100)</option><option value="lancia-delta-integrale">Lancia Delta HF 4WD / HF Integrale</option><option value="lotus-elise-s1">Lotus Elise S1</option><option value="mazda-mx5-na">Mazda MX-5 NA / Eunos Roadster</option><option value="mazda-mx5-nb">Mazda MX-5 NB (Mk2, 1998-2005)</option><option value="mazda-rx7-fd">Mazda RX-7 (SA/FB, FC, FD)</option><option value="mercedes-190">Mercedes 190 (W201)</option><option value="mercedes-w124">Mercedes 200-500 E / Classe E (W124, S124, C124, A124)</option><option value="mercedes-w126">Mercedes Classe S (W126) et coupé SEC (C126)</option><option value="mercedes-sl-r129">Mercedes SL (R129)</option><option value="mercedes-slk-r170">Mercedes SLK (R170)</option><option value="mg-f">MG F / MG TF</option><option value="mitsubishi-3000gt">Mitsubishi 3000GT / GTO</option><option value="mitsubishi-lancer-evo">Mitsubishi Lancer Evolution I à VI</option><option value="nissan-200sx">Nissan 200SX / Silvia (S13, S14, S15)</option><option value="nissan-300zx">Nissan 300ZX (Z32)</option><option value="nissan-350z">Nissan 350Z (Z33, 2002-2009)</option><option value="nissan-skyline">Nissan Skyline R32 / R33 / R34</option><option value="opel-calibra">Opel / Vauxhall Calibra</option><option value="peugeot-106-sport">Peugeot 106 Rallye / XSi / S16 (GTI)</option><option value="peugeot-205-gti">Peugeot 205 GTI / CTI / Rallye</option><option value="peugeot-306-sport">Peugeot 306 S16 / GTI-6 / Rallye / XSi / Cabriolet</option><option value="peugeot-309-gti">Peugeot 309 GTI / GTI 16</option><option value="peugeot-405-mi16">Peugeot 405 Mi16 / T16</option><option value="porsche-911-964-993">Porsche 911 (964 / 993)</option><option value="porsche-928">Porsche 928 (S4, GT, GTS)</option><option value="porsche-944-968">Porsche 944 / 968</option><option value="porsche-boxster-986">Porsche Boxster (986)</option><option value="renault-19-16s">Renault 19 16S / 16V</option><option value="renault-21-turbo">Renault 21 2L Turbo / Quadra</option><option value="renault-5-gt-turbo">Renault 5 GT Turbo (Supercinq)</option><option value="renault-clio-sport">Renault Clio 16S (16V) / Williams / Baccara</option><option value="renault-megane-coupe">Renault Mégane I Coupé 2.0 16V / Cabriolet</option><option value="renault-spider">Renault Sport Spider</option><option value="rover-mini">Rover Mini (1990-2000, Cooper SPi / MPi)</option><option value="saab-900-turbo">Saab 900 classique (Turbo, T16, Aero, cabriolet)</option><option value="seat-ibiza-cupra">Seat Ibiza GTI / Cupra (6K)</option><option value="subaru-impreza-gt">Subaru Impreza GT / WRX / STI (GC8, GD)</option><option value="toyota-celica-gt4">Toyota Celica GT-Four</option><option value="toyota-celica-t160">Toyota Celica T160 (AT160 / ST162, 1985-1989)</option><option value="toyota-celica">Toyota Celica T18 / T20 (hors GT-Four)</option><option value="toyota-corolla-ke70">Toyota Corolla E70 (KE70, 1979-1987)</option><option value="toyota-mr2-sw20">Toyota MR2 (AW11, SW20, ZZW30)</option><option value="toyota-supra-mk3">Toyota Supra MK3 (A70, 1986-1993)</option><option value="toyota-supra-mk4">Toyota Supra MK4 (A80, 1993-2002)</option><option value="tvr-chimaera-griffith">TVR Chimaera / Griffith</option><option value="vw-corrado">Volkswagen Corrado</option><option value="vw-golf-gti">Volkswagen Golf GTI / G60 / VR6 (Mk2, Mk3)</option><option value="vw-polo-g40">Volkswagen Polo G40 / GTI (86C, 6N)</option><option value="volvo-850-t5">Volvo 850 T5 / T-5R / R</option></select></label>
- <p class="prefs-aide">Le filtre s'applique tout de suite sur cette page et reste dans ce navigateur. Pour que la collecte du matin
-  suive le même réglage, « Enregistrer pour la collecte » copie le fichier et ouvre data/preferences.json sur GitHub : colle-le à la place
-  du contenu, puis « Commit changes ». Le budget borne aussi les annonces publiées sur le site à la génération suivante.</p>
- <div class="prefs-boutons"><button type="button" id="prefs-enregistrer">Enregistrer pour la collecte</button>
-  <button type="button" id="prefs-retour" class="discret">Revenir au réglage enregistré</button></div>
- <textarea id="prefs-fichier" readonly rows="9" aria-label="Fichier de préférences à recopier"></textarea>
-</form></details>
-<div class="filtres" role="search" aria-label="Chercher une annonce">
- <label class="cherche"><span class="vh">Chercher une annonce</span><input type="search" id="q" placeholder="Chercher : 190, MX-5, Royaume-Uni, 1989…" autocomplete="off"></label>
- <button type="button" class="puce" id="cacher-suivies" aria-pressed="false">Cacher celles déjà suivies</button>
+<div class="filtres" role="search" aria-label="Chercher et trier les annonces">
+ <label class="cherche"><span class="vh">Chercher une annonce</span><input type="search" id="q" placeholder="Chercher : 190, MX-5…" autocomplete="off"></label>
+ <label class="vh" for="f-budget">Budget d'achat</label><select id="f-budget"><option value="9000">Max 9 000 €</option><option value="7000">Max 7 000 €</option><option value="5000">Max 5 000 €</option><option value="3000">Max 3 000 €</option></select>
+ <label class="vh" for="f-pays">Pays</label><select id="f-pays"><option value="">Tous pays</option><option value="GB">Royaume-Uni</option><option value="FR">France</option><option value="PT">Portugal</option><option value="HU">Hongrie</option><option value="autre">autre pays</option></select>
+ <label class="vh" for="f-tri">Ordre</label><select id="f-tri"><option value="">Tri : priorité</option><option value="marge">Tri : bénéfice</option><option value="prix">Tri : prix bas</option></select>
+ <details class="plus" id="f-plus"><summary class="puce">Plus de filtres<span id="f-actifs"></span></summary>
+  <div class="plus-corps">
+   <label><span>Année mini</span><input id="f-annee-min" type="number" inputmode="numeric" placeholder="1975"></label><label><span>Année maxi</span><input id="f-annee-max" type="number" inputmode="numeric" placeholder="2006"></label>
+   <label><span>Kilométrage maxi</span><input id="f-km" type="number" inputmode="numeric" placeholder="sans limite"></label><label><span>Bénéfice mini (€)</span><input id="f-marge" type="number" inputmode="numeric" placeholder="sans limite"></label>
+   <label class="case"><input type="checkbox" id="f-suivies"> Cacher celles déjà suivies</label>
+   <button type="button" class="puce" id="f-raz">Tout effacer</button>
+  </div></details>
  <p class="compte" id="compte" role="status"></p>
 </div>
 <p class="vide-filtre" id="vide-filtre" hidden>Aucune annonce ne correspond. <button type="button" class="puce" id="tout-afficher">Tout afficher</button></p>
 <h2>À appeler d'abord</h2>
 <p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
-<article class="carte appeler" data-prefs="{&quot;prix_eur&quot;: 5000, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 136000, &quot;marge&quot;: 2487}" data-texte="1987 Mercedes 190 E 2.0 Mercedes 190 France 1987" data-url="https://www.carandclassic.com/la/C2228091">
+<div class="liste"><article class="carte appeler" data-prefs="{&quot;prix_eur&quot;: 5000, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 136000, &quot;marge&quot;: 2487}" data-texte="1987 Mercedes 190 E 2.0 Mercedes 190 France 1987" data-url="https://www.carandclassic.com/la/C2228091">
  <div class="tete"><span class="rang">1</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/la/C2228091" target="_blank" rel="noopener">1987 Mercedes 190 E 2.0</a></h3><p class="meta"><span class="tag">France</span>1987 · 136 000 km</p></div>
   <div class="note anneau-note" style="--p:58" role="img" aria-label="priorité 58 sur 100"><b>58</b><span>/100</span></div></div>
@@ -502,10 +488,10 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
   <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:36">18<small>/50</small></span><span><b>Bénéfice après réserve</b> : +487 € après la réserve de travaux, soit 9 % du coût rendu</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:100">25<small>/25</small></span><span><b>Risque</b> : aucune alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:0">0<small>/10</small></span><span><b>Fraîcheur</b> : déjà vue au relevé précédent</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 250 € · papiers 263 €. Repère du marché français : 8 000 €. Source : Capcar : 190 E 2.0 entre 8 000 et 12 000 € en bon état.</p>
-</article>
+</article></div>
 <h2>Rentables seulement si elles sont saines</h2>
 <p class="h2aide">Bénéfice avant travaux, mais il ne couvre pas la réserve. À n'appeler que si l'annonce prouve un bon état.</p>
-<article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3510, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 93342, &quot;marge&quot;: 373}" data-texte="1990 Mazda MX-5 NA Mk1 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2246256">
+<div class="liste"><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3510, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 93342, &quot;marge&quot;: 373}" data-texte="1990 Mazda MX-5 NA Mk1 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2246256">
  <div class="tete"><span class="rang">2</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1990 · 93 342 km · volant à droite</p></div>
   <div class="note anneau-note" style="--p:46" role="img" aria-label="priorité 46 sur 100"><b>46</b><span>/100</span></div></div>
@@ -585,7 +571,7 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
   <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 153 € après la réserve de travaux, soit -22 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:4">1<small>/25</small></span><span><b>Risque</b> : 5 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 500 € · papiers 653 €. Repère du marché français : 12 000 € (estimation sans vente comparable, non vérifiée). Source : estimation : Supra MK3 turbo à gauche vendues 25 000 à 28 000 € (Car &amp; Classic, Italie), une 3.0i auto vaut bien moins. Ramené à 9 000 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
-</article>
+</article></div>
 <h2>Ce qui a bougé</h2>
 <p class="h2aide">Écarts entre le dernier relevé et le précédent.</p>
 <section class="bloc"><h3>Baisses de prix <span>0</span></h3><p class="vide">Aucune baisse entre les deux relevés.</p></section><details class="bloc"><summary><h3>Nouvelles annonces <span>20</span></h3></summary><p class="aide">Absentes du relevé précédent. À droite, le bénéfice avant travaux.</p><ul class="lignes"><li data-prefs="{&quot;prix_eur&quot;: 3000, &quot;annee&quot;: 1988, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-supra-mk3&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3847}" data-texte="1988 Toyota Supra MK3 3.0i Toyota Supra Portugal 1988" data-url="https://www.carandclassic.com/car/C2055868"><span class="l1"><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></span><span class="l2">Portugal · 3 000 €</span><span class="l3 pos">+3 847 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 3500, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-celica-t160&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3647}" data-texte="1987 Toyota Celica GT Twin Cam AT160 Toyota Celica Portugal 1987" data-url="https://www.carandclassic.com/car/C2055863"><span class="l1"><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></span><span class="l2">Portugal · 3 500 €</span><span class="l3 pos">+3 647 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 3510, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 93342, &quot;marge&quot;: 373}" data-texte="1990 Mazda MX-5 NA Mk1 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2246256"><span class="l1"><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></span><span class="l2">Royaume-Uni · 3 000 £</span><span class="l3 pos">+373 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 4680, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 141622, &quot;marge&quot;: 189}" data-texte="1992 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2240865"><span class="l1"><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 4 000 £</span><span class="l3 pos">+189 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8500, &quot;annee&quot;: 1984, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;bmw-e30&quot;, &quot;km&quot;: 75061, &quot;marge&quot;: -265}" data-texte="1984 BMW E30 318iA coupé BMW E30 France 1984" data-url="https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn"><span class="l1"><a href="https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn" target="_blank" rel="noopener">1984 BMW E30 318iA coupé</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−265 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7000, &quot;annee&quot;: 1984, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 168000, &quot;marge&quot;: -513}" data-texte="1984 Mercedes 190 D (W201) Mercedes 190 France 1984" data-url="https://www.carandclassic.com/la/C2073396"><span class="l1"><a href="https://www.carandclassic.com/la/C2073396" target="_blank" rel="noopener">1984 Mercedes 190 D (W201)</a></span><span class="l2">France · 7 000 €</span><span class="l3 neg">−513 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8500, &quot;annee&quot;: 1985, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 184769, &quot;marge&quot;: -513}" data-texte="1985 Mercedes 190 D 2.5 (W201) Mercedes 190 France 1985" data-url="https://www.carandclassic.com/la/C2120238"><span class="l1"><a href="https://www.carandclassic.com/la/C2120238" target="_blank" rel="noopener">1985 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−513 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 4200, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: null, &quot;marge&quot;: -805}" data-texte="1990 Mazda MX-5 Mk1 NA Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2249213"><span class="l1"><a href="https://www.carandclassic.com/l/C2249213" target="_blank" rel="noopener">1990 Mazda MX-5 Mk1 NA</a></span><span class="l2">Royaume-Uni · 3 590 £</span><span class="l3 neg">−805 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7800, &quot;annee&quot;: 1988, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 179000, &quot;marge&quot;: -1313}" data-texte="1988 Mercedes 190 D Pack Confort Mercedes 190 France 1988" data-url="https://www.carandclassic.com/la/C2055415"><span class="l1"><a href="https://www.carandclassic.com/la/C2055415" target="_blank" rel="noopener">1988 Mercedes 190 D Pack Confort</a></span><span class="l2">France · 7 800 €</span><span class="l3 neg">−1 313 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8775, &quot;annee&quot;: 2006, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;nissan-350z&quot;, &quot;km&quot;: 99779, &quot;marge&quot;: -1505}" data-texte="2006 Nissan 350Z Roadster Nissan 350Z Royaume-Uni 2006" data-url="https://www.carandclassic.com/car/C2206111"><span class="l1"><a href="https://www.carandclassic.com/car/C2206111" target="_blank" rel="noopener">2006 Nissan 350Z Roadster</a></span><span class="l2">Royaume-Uni · 7 500 £</span><span class="l3 neg">−1 505 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 2334, &quot;annee&quot;: 1998, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-nb&quot;, &quot;km&quot;: 110610, &quot;marge&quot;: -1808}" data-texte="1998 Mazda MX-5 NB Evolution Orange + hard-top Mazda MX-5 Royaume-Uni 1998" data-url="https://www.carandclassic.com/l/C2250229"><span class="l1"><a href="https://www.carandclassic.com/l/C2250229" target="_blank" rel="noopener">1998 Mazda MX-5 NB Evolution Orange + hard-top</a></span><span class="l2">Royaume-Uni · 1 995 £</span><span class="l3 neg">−1 808 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6500, &quot;annee&quot;: 1982, &quot;pays&quot;: &quot;HU&quot;, &quot;modele_id&quot;: &quot;toyota-corolla-ke70&quot;, &quot;km&quot;: 138000, &quot;marge&quot;: -2353}" data-texte="1982 Toyota Corolla DX KE70 1.3 Toyota Corolla Hongrie 1982" data-url="https://www.carandclassic.com/l/C2112765"><span class="l1"><a href="https://www.carandclassic.com/l/C2112765" target="_blank" rel="noopener">1982 Toyota Corolla DX KE70 1.3</a></span><span class="l2">Hongrie · 6 500 €</span><span class="l3 neg">−2 353 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 5558, &quot;annee&quot;: 1982, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;honda-civic-1g&quot;, &quot;km&quot;: 61765, &quot;marge&quot;: -3003}" data-texte="1982 Honda Civic Hondamatic Honda Civic Royaume-Uni 1982" data-url="https://www.carandclassic.com/l/C2196028"><span class="l1"><a href="https://www.carandclassic.com/l/C2196028" target="_blank" rel="noopener">1982 Honda Civic Hondamatic</a></span><span class="l2">Royaume-Uni · 4 750 £</span><span class="l3 neg">−3 003 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6429, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 267151, &quot;marge&quot;: -3363}" data-texte="1992 Mercedes 190 D 2.5 (W201) Mercedes 190 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2236670"><span class="l1"><a href="https://www.carandclassic.com/l/C2236670" target="_blank" rel="noopener">1992 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 363 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8190, &quot;annee&quot;: 1991, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 190546, &quot;marge&quot;: -3514}" data-texte="1991 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1991" data-url="https://www.carandclassic.com/l/C2232021"><span class="l1"><a href="https://www.carandclassic.com/l/C2232021" target="_blank" rel="noopener">1991 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 000 £</span><span class="l3 neg">−3 514 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6780, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 130357, &quot;marge&quot;: -3527}" data-texte="Mazda MX-5 Mk1 Eunos NA 1.6 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2252881"><span class="l1"><a href="https://www.carandclassic.com/l/C2252881" target="_blank" rel="noopener">Mazda MX-5 Mk1 Eunos NA 1.6</a></span><span class="l2">Royaume-Uni · 5 795 £</span><span class="l3 neg">−3 527 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6260, &quot;annee&quot;: 1994, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 305775, &quot;marge&quot;: -3822}" data-texte="1994 Mazda MX-5 Eunos 1.8 V-Special Mazda MX-5 Royaume-Uni 1994" data-url="https://www.carandclassic.com/l/C2239339"><span class="l1"><a href="https://www.carandclassic.com/l/C2239339" target="_blank" rel="noopener">1994 Mazda MX-5 Eunos 1.8 V-Special</a></span><span class="l2">Royaume-Uni · 5 350 £</span><span class="l3 neg">−3 822 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7950, &quot;annee&quot;: 1996, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 88450, &quot;marge&quot;: -4311}" data-texte="1996 Mazda MX-5 Mk1 NA 1.6 UK Mazda MX-5 Royaume-Uni 1996" data-url="https://www.carandclassic.com/l/C2250856"><span class="l1"><a href="https://www.carandclassic.com/l/C2250856" target="_blank" rel="noopener">1996 Mazda MX-5 Mk1 NA 1.6 UK</a></span><span class="l2">Royaume-Uni · 6 795 £</span><span class="l3 neg">−4 311 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8716, &quot;annee&quot;: 1996, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 170850, &quot;marge&quot;: -4782}" data-texte="1996 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1996" data-url="https://www.carandclassic.com/l/C2252137"><span class="l1"><a href="https://www.carandclassic.com/l/C2252137" target="_blank" rel="noopener">1996 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−4 782 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8716, &quot;annee&quot;: 1996, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 102998, &quot;marge&quot;: -5569}" data-texte="1996 Mazda MX-5 NA 1.8 Mazda MX-5 Royaume-Uni 1996" data-url="https://www.carandclassic.com/l/C2250766"><span class="l1"><a href="https://www.carandclassic.com/l/C2250766" target="_blank" rel="noopener">1996 Mazda MX-5 NA 1.8</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−5 569 €</span></li></ul></details><details class="bloc"><summary><h3>Pas revues au dernier relevé <span>7</span></h3></summary><p class="aide">Peut-être vendues ou retirées. Elles restent affichées tant qu&#x27;on ne l&#x27;a pas vérifié.</p><ul class="lignes"><li data-prefs="{&quot;prix_eur&quot;: 4329, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 186917, &quot;marge&quot;: -566}" data-texte="1992 Mercedes 190 E W201 2.0 Mercedes 190 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2243141"><span class="l1"><a href="https://www.carandclassic.com/l/C2243141" target="_blank" rel="noopener">1992 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 3 700 £</span><span class="l3 neg">−566 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 9000, &quot;annee&quot;: 1993, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;honda-prelude&quot;, &quot;km&quot;: 173000, &quot;marge&quot;: -1013}" data-texte="HONDA Prélude - 1993 Honda Prelude France 1993" data-url="https://www.carandclassic.com/la/C2189959"><span class="l1"><a href="https://www.carandclassic.com/la/C2189959" target="_blank" rel="noopener">HONDA Prélude - 1993</a></span><span class="l2">France · 9 000 €</span><span class="l3 neg">−1 013 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7500, &quot;annee&quot;: 1991, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 330000, &quot;marge&quot;: -1213}" data-texte="1991 Mercedes 190 E 1.8 W201 Mercedes 190 France 1991" data-url="https://www.carandclassic.com/car/C2244409"><span class="l1"><a href="https://www.carandclassic.com/car/C2244409" target="_blank" rel="noopener">1991 Mercedes 190 E 1.8 W201</a></span><span class="l2">France · 7 500 €</span><span class="l3 neg">−1 213 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 5265, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 231746, &quot;marge&quot;: -1554}" data-texte="1990 Mercedes 190 E W201 2.0 Mercedes 190 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2210372"><span class="l1"><a href="https://www.carandclassic.com/l/C2210372" target="_blank" rel="noopener">1990 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 4 500 £</span><span class="l3 neg">−1 554 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7900, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;autre&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 133000, &quot;marge&quot;: -1753}" data-texte="1992 Mercedes 190 E 1.8 W201 Mercedes 190 autre pays 1992" data-url="https://www.carandclassic.com/la/C2085374"><span class="l1"><a href="https://www.carandclassic.com/la/C2085374" target="_blank" rel="noopener">1992 Mercedes 190 E 1.8 W201</a></span><span class="l2">autre pays · 7 900 €</span><span class="l3 neg">−1 753 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8769, &quot;annee&quot;: 1991, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 147000, &quot;marge&quot;: -2950}" data-texte="1991 Mercedes 190 E W201 1.8 Mercedes 190 Royaume-Uni 1991" data-url="https://www.carandclassic.com/l/C2245675"><span class="l1"><a href="https://www.carandclassic.com/l/C2245675" target="_blank" rel="noopener">1991 Mercedes 190 E W201 1.8</a></span><span class="l2">Royaume-Uni · 7 495 £</span><span class="l3 neg">−2 950 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6429, &quot;annee&quot;: 1993, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 318650, &quot;marge&quot;: -3682}" data-texte="1993 Mercedes 190 E W201 2.0 Mercedes 190 Royaume-Uni 1993" data-url="https://www.carandclassic.com/l/C2110953"><span class="l1"><a href="https://www.carandclassic.com/l/C2110953" target="_blank" rel="noopener">1993 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 682 €</span></li></ul></details>
@@ -601,13 +587,15 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 </main>
 </div>
 <script>
-/* Préférences de recherche dans le navigateur (issue #111).
- * Même règle que vroum_lib/preferences.py `ecarts` : testée contre elle par tests/test_preferences.py.
- * Le réglage enregistré (data/preferences.json) arrive dans la page ; le navigateur garde la version de fye
- * dans localStorage tant qu'il ne revient pas au réglage enregistré. */
+/* Barre « Chercher et trier » de la page À appeler (issues #111 et suivantes).
+ * Tout reste dans ce navigateur (localStorage) : rien n'est envoyé ni enregistré ailleurs.
+ * `ecarts` applique la même règle que vroum_lib/preferences.py, testée contre elle par tests/test_preferences.py. */
 (function (racine) {
   "use strict";
-  const CLE = "vroum.preferences";
+  const CLE = "vroum.appeler.filtres";
+  const SUIVI = "vroum-gestion-v1";
+  const NOM = { reperee: "Repérée", contactee: "Contactée", vue: "Vue", achetee: "Achetée", transport: "En transport", papiers: "En papiers",
+    travaux: "En travaux", "en-vente": "En vente", vendue: "Vendue", abandonnee: "Abandonnée" };
 
   function ecarts(a, p, possibles) {
     const r = [];
@@ -626,70 +614,95 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
     return Number.isFinite(n) ? n : null;
   }
 
-  // Pour l'enregistrement : le fichier data/preferences.json tel que la collecte le lit.
-  function fichier(p) {
-    return JSON.stringify({ budget_max_eur: p.budget_max_eur, annee_min: p.annee_min, annee_max: p.annee_max,
-      pays: p.pays, modeles: p.modeles, km_max: p.km_max, marge_min_eur: p.marge_min_eur }, null, 2) + "\n";
-  }
+  const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const pl = (k, un, plusieurs) => `${k} ${k >= 2 ? plusieurs : un}`;
 
-  function installer(doc, enregistre, possibles, edition) {
-    const f = doc.getElementById("prefs");
-    if (!f) return;
-    const champ = n => f.elements[n];
-    let p = enregistre;
-    try { const l = JSON.parse(racine.localStorage.getItem(CLE)); if (l && l.pays) p = Object.assign({}, enregistre, l); } catch (e) { /* réglage local illisible : on prend l'enregistré */ }
+  function installer(doc, base, possibles) {
+    const $ = id => doc.getElementById(id);
+    const q = $("q");
+    if (!q) return;
+    const items = Array.from(doc.querySelectorAll("[data-prefs]"));
+    items.forEach((el, i) => { el.dataset.rang = i; });
 
-    function remplir(v) {
-      ["budget_max_eur", "annee_min", "annee_max", "km_max", "marge_min_eur"].forEach(n => { champ(n).value = v[n] == null ? "" : v[n]; });
-      f.querySelectorAll("input[name=pays]").forEach(c => { c.checked = v.pays.indexOf(c.value) >= 0; });
-      Array.from(champ("modeles").options).forEach(o => { o.selected = v.modeles.indexOf(o.value) >= 0; });
+    // Repère « déjà suivie » : lit le suivi de Gestion gardé dans ce navigateur.
+    const suivies = new Map();
+    try { for (const v of (JSON.parse(racine.localStorage.getItem(SUIVI) || "{}").voitures || [])) if (v.url) suivies.set(v.url, v.etape); } catch (e) { /* pas de suivi */ }
+    for (const el of items) {
+      const etape = suivies.get(el.dataset.url);
+      if (!el.dataset.url || etape === undefined) continue;
+      el.dataset.suivie = "1";
+      const d = el.querySelector(".deja"), s = el.querySelector(".suivre");
+      if (d) { d.hidden = false; d.textContent = "Déjà suivie · " + (NOM[etape] || etape); }
+      if (s) s.textContent = "Ouvrir sa fiche";
     }
+
+    const champs = { budget: $("f-budget"), pays: $("f-pays"), tri: $("f-tri"), anMin: $("f-annee-min"), anMax: $("f-annee-max"),
+      km: $("f-km"), marge: $("f-marge"), suivies: $("f-suivies") };
     function lire() {
-      const v = {
-        budget_max_eur: nombre(champ("budget_max_eur").value) || enregistre.budget_max_eur,
-        annee_min: nombre(champ("annee_min").value) || enregistre.annee_min,
-        annee_max: nombre(champ("annee_max").value) || enregistre.annee_max,
-        km_max: nombre(champ("km_max").value), marge_min_eur: nombre(champ("marge_min_eur").value),
-        pays: Array.from(f.querySelectorAll("input[name=pays]:checked")).map(c => c.value),
-        modeles: Array.from(champ("modeles").selectedOptions).map(o => o.value),
-      };
-      if (!v.pays.length) v.pays = enregistre.pays.slice();
-      return v;
+      return { q: q.value, budget: champs.budget.value, pays: champs.pays.value, tri: champs.tri.value, anMin: champs.anMin.value,
+        anMax: champs.anMax.value, km: champs.km.value, marge: champs.marge.value, suivies: champs.suivies.checked };
     }
-    function appliquer(v) {
+    function remplir(v) {
+      q.value = v.q || "";
+      for (const k of ["budget", "pays", "tri", "anMin", "anMax", "km", "marge"]) {
+        if (v[k] == null) continue;
+        champs[k].value = v[k];
+        if (champs[k].tagName === "SELECT" && champs[k].selectedIndex < 0) champs[k].selectedIndex = 0;  // option disparue
+      }
+      champs.suivies.checked = !!v.suivies;
+    }
+    try { remplir(JSON.parse(racine.localStorage.getItem(CLE)) || {}); } catch (e) { /* réglage illisible : valeurs de départ */ }
+
+    function appliquer() {
+      const v = lire();
+      try { racine.localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* navigation privée */ }
+      const p = { budget_max_eur: nombre(v.budget) || base.budget_max_eur, annee_min: nombre(v.anMin) || base.annee_min,
+        annee_max: nombre(v.anMax) || base.annee_max, km_max: nombre(v.km), marge_min_eur: nombre(v.marge),
+        pays: Object.keys(possibles), modeles: [] };
+      const mots = plat(v.q).split(/\s+/).filter(Boolean);
       let vus = 0, total = 0;
-      doc.querySelectorAll("[data-prefs]").forEach(el => {
-        const a = JSON.parse(el.getAttribute("data-prefs"));
-        const cache = ecarts(a, v, possibles).length > 0;
-        el.hidden = cache;
+      for (const el of items) {
+        const a = JSON.parse(el.dataset.prefs);
+        const cache = ecarts(a, p, possibles).length > 0 || (v.pays && a.pays !== v.pays) ||
+          !mots.every(m => plat(el.dataset.texte).includes(m)) || (v.suivies && el.dataset.suivie === "1");
+        el.hidden = !!cache;
         if (el.tagName === "ARTICLE") { total++; if (!cache) vus++; }
+      }
+      // Tri dans chaque liste de cartes ; « priorité » rend l'ordre de la page.
+      const cle = { marge: el => -JSON.parse(el.dataset.prefs).marge, prix: el => JSON.parse(el.dataset.prefs).prix_eur }[v.tri];
+      doc.querySelectorAll(".liste").forEach(liste => {
+        const cartes = Array.from(liste.children).filter(el => el.dataset.prefs);
+        cartes.sort((x, y) => (cle ? cle(x) - cle(y) : 0) || x.dataset.rang - y.dataset.rang).forEach(el => liste.appendChild(el));
       });
-      const mod = fichier(v) !== fichier(enregistre);
-      doc.getElementById("prefs-bilan").textContent = vus + " annonce" + (vus > 1 ? "s" : "") + " à appeler affichée" + (vus > 1 ? "s" : "") +
-        " sur " + total + (mod ? ". Réglage changé dans ce navigateur, pas encore pour la collecte." : ". Réglage enregistré.");
-      doc.getElementById("prefs-fichier").value = fichier(v);
+      const plus = [v.anMin, v.anMax, v.km, v.marge].filter(x => x !== "").length + (v.suivies ? 1 : 0);
+      $("f-actifs").textContent = plus ? String(plus) : "";
+      const actif = mots.length || v.pays || plus || champs.budget.selectedIndex > 0;
+      $("compte").textContent = (actif ? `${vus} sur ${pl(total, "fiche", "fiches")}` : pl(total, "fiche détaillée", "fiches détaillées")) +
+        (suivies.size ? " · " + pl(items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length, "déjà suivie", "déjà suivies") : "");
+      $("vide-filtre").hidden = !actif || vus > 0;
     }
-    remplir(p);
-    appliquer(p);
-    f.addEventListener("input", () => { const v = lire(); racine.localStorage.setItem(CLE, JSON.stringify(v)); appliquer(v); });
-    f.addEventListener("submit", ev => ev.preventDefault());
-    doc.getElementById("prefs-retour").addEventListener("click", () => {
-      racine.localStorage.removeItem(CLE); remplir(enregistre); appliquer(enregistre);
-    });
-    doc.getElementById("prefs-enregistrer").addEventListener("click", () => {
-      const texte = doc.getElementById("prefs-fichier");
-      texte.select();
-      const fin = () => racine.open(edition, "_blank", "noopener");
-      if (racine.navigator.clipboard) racine.navigator.clipboard.writeText(texte.value).then(fin, fin); else { doc.execCommand("copy"); fin(); }
-    });
+    function effacer() {
+      q.value = ""; champs.budget.selectedIndex = 0; champs.pays.value = ""; champs.tri.value = "";
+      for (const k of ["anMin", "anMax", "km", "marge"]) champs[k].value = "";
+      champs.suivies.checked = false;
+      appliquer();
+    }
+    doc.querySelector(".filtres").addEventListener("input", appliquer);
+    doc.querySelector(".filtres").addEventListener("change", appliquer);
+    $("f-raz").addEventListener("click", effacer);
+    $("tout-afficher").addEventListener("click", effacer);
+    q.addEventListener("keydown", ev => { if (ev.key === "Escape" && q.value) { q.value = ""; appliquer(); } });
+    doc.addEventListener("keydown", ev => { if (ev.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); q.focus(); } });
+    appliquer();
+    if ($("f-actifs").textContent) $("f-plus").open = true;  // filtres repliés en cours : on les montre
   }
 
-  const Prefs = { ecarts: ecarts, fichier: fichier, installer: installer, nombre: nombre };
+  const Prefs = { ecarts: ecarts, installer: installer, nombre: nombre };
   if (typeof module !== "undefined" && module.exports) module.exports = Prefs; else racine.Prefs = Prefs;
 })(typeof window !== "undefined" ? window : this);
 
-var P = {"enregistre": {"budget_max_eur": 9000, "annee_min": 1975, "annee_max": 2006, "pays": ["FR", "GB", "ES", "DE", "BE"], "modeles": [], "km_max": null, "marge_min_eur": null}, "possibles": {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "DE": "Allemagne", "BE": "Belgique", "NL": "Pays-Bas", "IT": "Italie"}, "edition": "https://github.com/benfye/Vroum/edit/main/data/preferences.json"};
-Prefs.installer(document, P.enregistre, P.possibles, P.edition);
+var P = {"enregistre": {"budget_max_eur": 9000, "annee_min": 1975, "annee_max": 2006, "pays": ["FR", "GB", "ES", "DE", "BE"], "modeles": [], "km_max": null, "marge_min_eur": null}, "possibles": {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "DE": "Allemagne", "BE": "Belgique", "NL": "Pays-Bas", "IT": "Italie"}};
+Prefs.installer(document, P.enregistre, P.possibles);
 </script>
 <script>
 /* Relief (#120) : interactions 3D dans la D.A. magazine, communes à Gestion et À appeler.
@@ -730,47 +743,6 @@ Prefs.installer(document, P.enregistre, P.possibles, P.edition);
   }
 })();
 
-</script>
-<script>
-/* Recherche dans les annonces et repère « déjà suivie » : lit le suivi de Gestion gardé dans ce navigateur (rien n'est envoyé). */
-(() => {
-  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  let suivies = new Map();
-  try { for (const v of (JSON.parse(localStorage.getItem("vroum-gestion-v1") || "{}").voitures || [])) if (v.url) suivies.set(v.url, v.etape); } catch (e) { /* pas de suivi */ }
-  const NOM = { reperee: "Repérée", contactee: "Contactée", vue: "Vue", achetee: "Achetée", transport: "En transport", papiers: "En papiers", travaux: "En travaux", "en-vente": "En vente", vendue: "Vendue", abandonnee: "Abandonnée" };
-  const items = [...document.querySelectorAll("[data-texte]")], q = document.getElementById("q"), bouton = document.getElementById("cacher-suivies");
-  for (const el of items) {
-    const etape = suivies.get(el.dataset.url); if (!el.dataset.url || etape === undefined) continue;
-    el.dataset.suivie = "1";
-    const d = el.querySelector(".deja"), s = el.querySelector(".suivre");
-    if (d) { d.hidden = false; d.textContent = "Déjà suivie · " + (NOM[etape] || etape); }
-    if (s) s.textContent = "Ouvrir sa fiche";
-  }
-  let cacher = false;
-  try { cacher = localStorage.getItem("vroum-appeler-cacher") === "1"; } catch (e) { /* défaut */ }
-  function filtrer() {
-    const mots = plat(q.value).split(/\s+/).filter(Boolean);
-    let n = 0;
-    for (const el of items) {
-      el.classList.toggle("cache-q", !mots.every(m => plat(el.dataset.texte).includes(m)));
-      el.classList.toggle("cache-suivie", cacher && el.dataset.suivie === "1");
-      if (el.tagName === "ARTICLE" && !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie")) n++;
-    }
-    bouton.setAttribute("aria-pressed", cacher);
-    document.getElementById("vide-filtre").hidden = !(mots.length || cacher) || items.some(el => !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie"));
-    const total = items.filter(el => el.tagName === "ARTICLE").length, actif = mots.length || cacher;
-    const pl = (k, un, plusieurs) => `${k} ${k >= 2 ? plusieurs : un}`;   // accord au vrai nombre (règles Apple, #128)
-    const nSuivies = items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length;
-    document.getElementById("compte").textContent = actif ? `${n} sur ${pl(total, "fiche", "fiches")} · ${suivies.size ? pl(nSuivies, "déjà suivie", "déjà suivies") : "aucune suivie dans ce navigateur"}`
-      : `${pl(total, "fiche détaillée", "fiches détaillées")}${suivies.size ? " · " + pl(nSuivies, "déjà suivie", "déjà suivies") : ""}`;
-  }
-  q.addEventListener("input", filtrer);
-  document.getElementById("tout-afficher").addEventListener("click", () => { q.value = ""; cacher = false; try { localStorage.setItem("vroum-appeler-cacher", "0"); } catch (e) { /* sans effet */ } filtrer(); });
-  q.addEventListener("keydown", ev => { if (ev.key === "Escape" && q.value) { q.value = ""; filtrer(); } });
-  bouton.addEventListener("click", () => { cacher = !cacher; try { localStorage.setItem("vroum-appeler-cacher", cacher ? "1" : "0"); } catch (e) { /* sans effet */ } filtrer(); });
-  document.addEventListener("keydown", ev => { if (ev.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); q.focus(); } });
-  filtrer();
-})();
 </script>
 </body>
 </html>

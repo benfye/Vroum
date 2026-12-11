@@ -298,6 +298,7 @@
   }
 
   // À faire et Par étape, selon la recherche et les filtres ; les chiffres clés restent sur toutes les voitures.
+  let plusVu = false;  // « Plus de filtres » ouvert une fois au chargement si des filtres y sont actifs
   function rendreListe() {
     const L = etat.voitures, jour = aujourdhui(), actif = filtreActif();
     const F = Gestion.trier(Gestion.filtrer(L, vue, jour), vue.tri, jour), garde = new Set(F.map(v => v.id));
@@ -305,6 +306,10 @@
     if (document.activeElement !== $("#q")) $("#q").value = vue.q;
     $("#qui").value = vue.qui; $("#tri").value = vue.tri;
     document.querySelectorAll("[data-filtre]").forEach(b => b.setAttribute("aria-pressed", !!vue[b.dataset.filtre]));
+    // Filtres repliés sous « Plus de filtres » : leur nombre reste visible sur le bouton.
+    const replies = (vue.qui ? 1 : 0) + (vue.retard ? 1 : 0) + (vue.actives ? 1 : 0);
+    $("#f-actifs").textContent = replies ? String(replies) : "";
+    if (replies && !plusVu) { $("#f-plus").open = true; plusVu = true; }
     $("#compte").innerHTML = !L.length ? "" : actif ? `${F.length} sur ${Gestion.pluriel(L.length, "voiture")} · ${Gestion.pluriel(T.length, "chose")} à faire<button type="button" class="lien" data-act="effacer-filtres">Tout afficher</button>` : `${Gestion.pluriel(L.length, "voiture suivie", "voitures suivies")} · ${Gestion.pluriel(T.length, "chose")} à faire`;
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
     const MAX = 6, vues = tachesToutes ? T : T.slice(0, MAX);

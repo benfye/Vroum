@@ -90,14 +90,6 @@ class MemeRegleDansLeNavigateur(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), attendu)
 
-    def test_fichier_enregistre_relu_par_python(self):
-        if not shutil.which("node"):
-            self.skipTest("node absent")
-        p = preferences.valider({"budget_max_eur": 6500, "pays": ["FR", "IT"], "km_max": 180000})
-        r = subprocess.run(["node", "-e", "const P=require(process.argv[1]);process.stdout.write(P.fichier(JSON.parse(process.argv[2])))",
-                            os.path.join(RACINE, "site", "preferences.js"), json.dumps(p)], capture_output=True, text=True, timeout=30)
-        self.assertEqual(preferences.valider(json.loads(r.stdout)), p)
-
 
 class Page(unittest.TestCase):
     def test_tableau_porte_le_panneau_et_les_filtres(self):
@@ -109,10 +101,12 @@ class Page(unittest.TestCase):
         devant, reste, ec = tableau.preparer(tableau.build.charger_annonces(), fiches, conf, tableau.releve_precedent(), tableau.releve_courant())
         with open(os.path.join(RACINE, "site", "tableau_page.html"), encoding="utf-8") as f:
             page = tableau.rendre(devant, reste, ec, conf, "x", f.read(), fiches)
-        self.assertIn('id="prefs"', page)
+        self.assertIn('id="f-budget"', page)
+        self.assertNotIn("Enregistrer pour la collecte", page)  # fye, 11/12/2026 : pas de passage par GitHub
         self.assertEqual(page.count("<article"), page.count("<article class=\"carte") , "chaque carte porte ses données de filtre")
         self.assertEqual(page.count("data-prefs="), page.count("<article") + page.count('<li data-prefs'))
         self.assertIn("Prefs.installer(document", page)
+        self.assertEqual(page.count('<div class="liste">'), 2, "listes de cartes à trier")
         self.assertNotIn("__PREFS", page)
 
 

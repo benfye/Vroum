@@ -94,38 +94,29 @@ details.bloc[open] summary::after{content:"Masquer"}
  .phrase{font-size:16px}
 }
 .methode{color:var(--mut);font-size:14px}
-.prefs-boite{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:18px 0}
-.prefs-boite summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;list-style:none}
-.prefs-boite summary::-webkit-details-marker{display:none}
-.prefs-boite summary h2{margin:0;font-size:18px}
-.prefs-boite summary h2::after{content:" ▾";color:var(--mut);font-size:14px}
-.prefs-boite[open] summary h2::after{content:" ▴"}
-.prefs-bilan{color:var(--mut);font-size:14px}
-.prefs{display:grid;gap:14px;margin-top:14px}
-.prefs label span,.prefs legend{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
-.prefs-nb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.prefs input[type=number],.prefs select,.prefs textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.prefs input[type=number]{min-height:44px}
-.prefs fieldset{border:0;padding:0;margin:0}
-.prefs-pays{display:flex;flex-wrap:wrap;gap:6px 16px}
-.prefs .case{display:flex;align-items:center;gap:6px;min-height:44px}
-.prefs .case input{width:20px;height:20px}
-.prefs textarea{font:13px/1.4 "IBM Plex Mono",ui-monospace,monospace;resize:vertical}
-.prefs-aide{margin:0;color:var(--mut);font-size:14px}
-.prefs-boutons{display:flex;flex-wrap:wrap;gap:10px}
-.prefs button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
-.prefs button.discret{background:transparent;color:var(--ink);border-color:var(--line)}
 [hidden]{display:none!important}
 .methode p{margin:0 0 8px}
 __THEME__
 /* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
-.filtres .cherche{flex:1 1 260px;display:block}
+.filtres .cherche{flex:1 1 180px;display:block}
 .filtres input{width:100%;min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:8px 10px;font:inherit;font-size:16px}
 .puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);border-radius:0;background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;color:var(--encre)}
 .puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}.puce[aria-pressed=true]::before{content:"✓ "}
 .compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
 .cache-q,.cache-suivie{display:none!important}
+.filtres select{min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:0 8px;font:inherit;font-size:15px;flex:0 0 auto}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:10px}
+.plus-corps label span{display:block;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris);margin-bottom:4px}
+.plus-corps .case{display:flex;align-items:center;gap:8px;min-height:44px}
+.plus-corps .case input{width:20px;height:20px;min-height:0}
+@media (max-width:600px){.filtres select{flex:1 1 30%;min-width:0;font-size:14px;padding:0 4px}.filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}}
 .gestes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
 .gestes .suivre{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--encre);color:var(--papier);text-decoration:none;font:italic 800 16px/1 var(--cond);text-transform:uppercase}
 .gestes .deja{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
@@ -144,19 +135,14 @@ __THEME__
 <main>
 <div class="tuiles">__TUILES__</div>
 <p class="pays">Annonces suivies : __PAYS__</p>
-__PREFS__
-<div class="filtres" role="search" aria-label="Chercher une annonce">
- <label class="cherche"><span class="vh">Chercher une annonce</span><input type="search" id="q" placeholder="Chercher : 190, MX-5, Royaume-Uni, 1989…" autocomplete="off"></label>
- <button type="button" class="puce" id="cacher-suivies" aria-pressed="false">Cacher celles déjà suivies</button>
- <p class="compte" id="compte" role="status"></p>
-</div>
+__BARRE__
 <p class="vide-filtre" id="vide-filtre" hidden>Aucune annonce ne correspond. <button type="button" class="puce" id="tout-afficher">Tout afficher</button></p>
 <h2>À appeler d'abord</h2>
 <p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
-__APPELER__
+<div class="liste">__APPELER__</div>
 <h2>Rentables seulement si elles sont saines</h2>
 <p class="h2aide">Bénéfice avant travaux, mais il ne couvre pas la réserve. À n'appeler que si l'annonce prouve un bon état.</p>
-__SAINES__
+<div class="liste">__SAINES__</div>
 <h2>Ce qui a bougé</h2>
 <p class="h2aide">Écarts entre le dernier relevé et le précédent.</p>
 __BOUGE__
@@ -176,47 +162,6 @@ __PREFSJS__
 </script>
 <script>
 __RELIEF__
-</script>
-<script>
-/* Recherche dans les annonces et repère « déjà suivie » : lit le suivi de Gestion gardé dans ce navigateur (rien n'est envoyé). */
-(() => {
-  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  let suivies = new Map();
-  try { for (const v of (JSON.parse(localStorage.getItem("vroum-gestion-v1") || "{}").voitures || [])) if (v.url) suivies.set(v.url, v.etape); } catch (e) { /* pas de suivi */ }
-  const NOM = { reperee: "Repérée", contactee: "Contactée", vue: "Vue", achetee: "Achetée", transport: "En transport", papiers: "En papiers", travaux: "En travaux", "en-vente": "En vente", vendue: "Vendue", abandonnee: "Abandonnée" };
-  const items = [...document.querySelectorAll("[data-texte]")], q = document.getElementById("q"), bouton = document.getElementById("cacher-suivies");
-  for (const el of items) {
-    const etape = suivies.get(el.dataset.url); if (!el.dataset.url || etape === undefined) continue;
-    el.dataset.suivie = "1";
-    const d = el.querySelector(".deja"), s = el.querySelector(".suivre");
-    if (d) { d.hidden = false; d.textContent = "Déjà suivie · " + (NOM[etape] || etape); }
-    if (s) s.textContent = "Ouvrir sa fiche";
-  }
-  let cacher = false;
-  try { cacher = localStorage.getItem("vroum-appeler-cacher") === "1"; } catch (e) { /* défaut */ }
-  function filtrer() {
-    const mots = plat(q.value).split(/\s+/).filter(Boolean);
-    let n = 0;
-    for (const el of items) {
-      el.classList.toggle("cache-q", !mots.every(m => plat(el.dataset.texte).includes(m)));
-      el.classList.toggle("cache-suivie", cacher && el.dataset.suivie === "1");
-      if (el.tagName === "ARTICLE" && !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie")) n++;
-    }
-    bouton.setAttribute("aria-pressed", cacher);
-    document.getElementById("vide-filtre").hidden = !(mots.length || cacher) || items.some(el => !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie"));
-    const total = items.filter(el => el.tagName === "ARTICLE").length, actif = mots.length || cacher;
-    const pl = (k, un, plusieurs) => `${k} ${k >= 2 ? plusieurs : un}`;   // accord au vrai nombre (règles Apple, #128)
-    const nSuivies = items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length;
-    document.getElementById("compte").textContent = actif ? `${n} sur ${pl(total, "fiche", "fiches")} · ${suivies.size ? pl(nSuivies, "déjà suivie", "déjà suivies") : "aucune suivie dans ce navigateur"}`
-      : `${pl(total, "fiche détaillée", "fiches détaillées")}${suivies.size ? " · " + pl(nSuivies, "déjà suivie", "déjà suivies") : ""}`;
-  }
-  q.addEventListener("input", filtrer);
-  document.getElementById("tout-afficher").addEventListener("click", () => { q.value = ""; cacher = false; try { localStorage.setItem("vroum-appeler-cacher", "0"); } catch (e) { /* sans effet */ } filtrer(); });
-  q.addEventListener("keydown", ev => { if (ev.key === "Escape" && q.value) { q.value = ""; filtrer(); } });
-  bouton.addEventListener("click", () => { cacher = !cacher; try { localStorage.setItem("vroum-appeler-cacher", cacher ? "1" : "0"); } catch (e) { /* sans effet */ } filtrer(); });
-  document.addEventListener("keydown", ev => { if (ev.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); q.focus(); } });
-  filtrer();
-})();
 </script>
 </body>
 </html>
