@@ -101,9 +101,10 @@ button.tuile:focus-visible{outline:3px solid var(--encre);outline-offset:-3px}
 .fiche h3{margin:16px 0 2px;font:800 23px/1.1 var(--cond);font-stretch:85%;text-wrap:balance}
 .spec{font:13px/1.5 var(--mono);color:var(--gris);margin:0}
 .bulles{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:8px 0 8px}
-.bulles li{font:italic 800 12px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;padding:6px 10px 5px;border-radius:99px;background:var(--bleu);color:#fff;position:relative}
-.bulles li:nth-child(3n+2){background:var(--rouge-mag)}.bulles li:nth-child(3n){background:var(--jaune);color:#141414}
-.bulles li:first-child::before{content:"";position:absolute;left:10px;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:var(--bleu)}
+.bulles li{display:inline-flex;align-items:center;gap:5px;font:italic 800 12px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;padding:6px 10px 5px;border-radius:99px;background:var(--bleu);color:#fff;position:relative}
+.bulles li.f-moteur{background:var(--rouge-mag)}.bulles li.f-chassis{background:var(--bleu)}.bulles li.f-caisse{background:var(--jaune);color:#141414}.bulles li.f-rare{background:var(--encre);color:var(--papier)}
+.pic{width:17px;height:17px;flex:none;fill:currentColor;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
 .chiffres{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--trait)}
 .chiffres span{display:block;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
 .gain{font:italic 900 clamp(30px,3.4vw,38px)/1 var(--cond);font-stretch:80%;font-variant-numeric:tabular-nums}
@@ -218,6 +219,27 @@ footer p{margin:0;max-width:75ch}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ic-4ws" viewBox="0 0 24 24"><rect x="3" y="3" width="4" height="7" rx="1"/><rect x="17" y="3" width="4" height="7" rx="1"/><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/><path d="M7 6.5h10M7 17.5h10M12 6.5v11" fill="none"/></symbol>
+<symbol id="ic-vtec" viewBox="0 0 24 24"><path d="M12 3c4 0 6 3 6 8s-2.5 10-6 10-6-5-6-10 2-8 6-8z" fill="none"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="ic-moteur" viewBox="0 0 24 24"><path d="M4 9h3l2-3h6l2 3h3v8h-3l-2 2H9l-2-2H4z" fill="none"/><path d="M1 11v4M23 11v4" fill="none"/></symbol>
+<symbol id="ic-phares" viewBox="0 0 24 24"><path d="M3 14l4-6h9l5 6z" fill="none"/><path d="M7 8l2-4h6" fill="none"/><path d="M14 17l3 3M18 16l4 2M10 18l1 4" fill="none"/></symbol>
+<symbol id="ic-generation" viewBox="0 0 24 24"><path d="M4 20V10M10 20V6M16 20v-8M22 20V4" fill="none"/></symbol>
+<symbol id="ic-propulsion" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3" fill="none"/><circle cx="18" cy="17" r="3"/><path d="M3 12h12l3-4h3" fill="none"/><path d="M13 5l-4 3 4 3" fill="none"/></symbol>
+<symbol id="ic-roadster" viewBox="0 0 24 24"><path d="M2 15h20l-2-4h-6l-3-3H8l-2 3H3z" fill="none"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="ic-hardtop" viewBox="0 0 24 24"><path d="M6 10l3-5h7l3 5z"/><path d="M2 15h20l-2-4H4z" fill="none"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="ic-coupe" viewBox="0 0 24 24"><path d="M2 15h20v-3l-4-1-3-4H8l-3 4-3 1z" fill="none"/><circle cx="7" cy="16" r="2"/><circle cx="17" cy="16" r="2"/></symbol>
+<symbol id="ic-central" viewBox="0 0 24 24"><path d="M2 15h20l-2-5-4-1-3-3H8l-3 4-3 1z" fill="none"/><rect x="12" y="10" width="5" height="4"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="ic-cylindres" viewBox="0 0 24 24"><rect x="2" y="4" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="9" rx="1"/><rect x="18" y="4" width="4" height="9" rx="1"/><path d="M4 13v7M12 16v4M20 13v7M2 20h20" fill="none"/></symbol>
+<symbol id="ic-suspension" viewBox="0 0 24 24"><path d="M12 2v4l-4 2 8 2-8 2 8 2-4 2v4" fill="none"/><circle cx="12" cy="21" r="2"/></symbol>
+<symbol id="ic-diesel" viewBox="0 0 24 24"><path d="M12 2c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/></symbol>
+<symbol id="ic-injection" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="1" fill="none"/><path d="M6 7h6M14 8l4 2v7a2 2 0 0 0 4 0V9l-3-3" fill="none"/></symbol>
+<symbol id="ic-boite" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><path d="M5 7v12M12 7v12M19 7v5H5" fill="none"/></symbol>
+<symbol id="ic-compteur" viewBox="0 0 24 24"><path d="M3 18a9 9 0 1 1 18 0" fill="none"/><path d="M12 18l5-6" fill="none"/><circle cx="12" cy="18" r="2"/></symbol>
+<symbol id="ic-collection" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></symbol>
+<symbol id="ic-serie" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6" fill="none"/><path d="M8 14l-2 8 6-3 6 3-2-8" fill="none"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="ic-japon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1" fill="none"/><circle cx="12" cy="12" r="4"/></symbol>
+</defs></svg>
 <div class="page">
 <header>
   <div class="barre"><span><b>N°1</b> Relevé du __MAJ__</span><span>France · Royaume-Uni · Espagne</span><span>Moins de __PLAFOND__ €</span></div>
@@ -251,43 +273,45 @@ footer p{margin:0;max-width:75ch}
 {
 const D=__DATA__;
 const POINTS=/*POINTS-FORTS:DEBUT*/[
- {"m":"Honda Prelude","t":"4WS","txt":"4WS : 4 roues directrices"},
- {"m":"Honda Prelude","t":"VTEC","txt":"VTEC"},
- {"m":"Honda Prelude","t":"2\\.3","txt":"2.3 16 soupapes"},
- {"m":"Honda Prelude","a":[1983,1991],"txt":"Phares escamotables"},
- {"m":"Honda Prelude","a":[1992,1996],"txt":"4e génération"},
- {"m":"Mazda MX-5","txt":"Propulsion"},
- {"m":"Mazda MX-5","txt":"Roadster"},
- {"m":"Mazda MX-5","a":[1989,1997],"txt":"Phares escamotables"},
- {"m":"Mazda MX-5","t":"1\\.8","txt":"1.8 16 soupapes"},
- {"m":"Mazda MX-5","t":"V-Special","txt":"Série V-Special"},
- {"m":"Mazda MX-5","t":"Eunos","txt":"Eunos (modèle japonais)"},
- {"m":"Mazda MX-5","t":"Evolution Orange","txt":"Série limitée Evolution Orange"},
- {"m":"Mazda MX-5","t":"hard-top","txt":"Hard-top fourni"},
- {"m":"Toyota MR2","txt":"Moteur central arrière"},
- {"m":"Toyota MR2","txt":"Propulsion"},
- {"m":"Toyota Supra","txt":"6 cylindres en ligne 3.0"},
- {"m":"Toyota Supra","txt":"Propulsion"},
- {"m":"Toyota Supra","txt":"Phares escamotables"},
- {"m":"Toyota Celica","t":"Twin Cam","txt":"Twin Cam 16 soupapes"},
- {"m":"Toyota Celica","t":"AT160","txt":"Phares escamotables"},
- {"m":"Mercedes 190","txt":"Propulsion"},
- {"m":"Mercedes 190","txt":"Essieu arrière multibras"},
- {"m":"Mercedes 190","t":"190 D 2\\.5","txt":"5 cylindres diesel"},
- {"m":"Mercedes 190","t":"190 E","txt":"Essence à injection"},
- {"m":"BMW E30","txt":"Propulsion"},
- {"m":"BMW E30","t":"coupé","txt":"Coupé 2 portes"},
- {"m":"Nissan 350Z","txt":"V6 3.5 de 280 ch"},
- {"m":"Nissan 350Z","txt":"Propulsion"},
- {"m":"Nissan 350Z","t":"Roadster","txt":"Roadster"},
- {"m":"Toyota Corolla","t":"KE70","txt":"Propulsion"},
- {"m":"Honda Civic","t":"Hondamatic","txt":"Boîte Hondamatic"},
- {"km":100000,"txt":"Moins de 100 000 km"},
- {"age":30,"txt":"Plus de 30 ans : collection"}
+ {"m": "Honda Prelude", "t": "4WS", "txt": "4WS : 4 roues directrices", "i": "4ws"},
+ {"m": "Honda Prelude", "t": "VTEC", "txt": "VTEC", "i": "vtec"},
+ {"m": "Honda Prelude", "t": "2\\.3", "txt": "2.3 16 soupapes", "i": "moteur"},
+ {"m": "Honda Prelude", "a": [1983, 1991], "txt": "Phares escamotables", "i": "phares"},
+ {"m": "Honda Prelude", "a": [1992, 1996], "txt": "4e génération", "i": "generation"},
+ {"m": "Mazda MX-5", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "Mazda MX-5", "txt": "Roadster", "i": "roadster"},
+ {"m": "Mazda MX-5", "a": [1989, 1997], "txt": "Phares escamotables", "i": "phares"},
+ {"m": "Mazda MX-5", "t": "1\\.8", "txt": "1.8 16 soupapes", "i": "moteur"},
+ {"m": "Mazda MX-5", "t": "V-Special", "txt": "Série V-Special", "i": "serie"},
+ {"m": "Mazda MX-5", "t": "Eunos", "txt": "Eunos (modèle japonais)", "i": "japon"},
+ {"m": "Mazda MX-5", "t": "Evolution Orange", "txt": "Série limitée Evolution Orange", "i": "serie"},
+ {"m": "Mazda MX-5", "t": "hard-top", "txt": "Hard-top fourni", "i": "hardtop"},
+ {"m": "Toyota MR2", "txt": "Moteur central arrière", "i": "central"},
+ {"m": "Toyota MR2", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "Toyota Supra", "txt": "6 cylindres en ligne 3.0", "i": "cylindres"},
+ {"m": "Toyota Supra", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "Toyota Supra", "txt": "Phares escamotables", "i": "phares"},
+ {"m": "Toyota Celica", "t": "Twin Cam", "txt": "Twin Cam 16 soupapes", "i": "vtec"},
+ {"m": "Toyota Celica", "t": "AT160", "txt": "Phares escamotables", "i": "phares"},
+ {"m": "Mercedes 190", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "Mercedes 190", "txt": "Essieu arrière multibras", "i": "suspension"},
+ {"m": "Mercedes 190", "t": "190 D 2\\.5", "txt": "5 cylindres diesel", "i": "diesel"},
+ {"m": "Mercedes 190", "t": "190 E", "txt": "Essence à injection", "i": "injection"},
+ {"m": "BMW E30", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "BMW E30", "t": "coupé", "txt": "Coupé 2 portes", "i": "coupe"},
+ {"m": "Nissan 350Z", "txt": "V6 3.5 de 280 ch", "i": "cylindres"},
+ {"m": "Nissan 350Z", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "Nissan 350Z", "t": "Roadster", "txt": "Roadster", "i": "roadster"},
+ {"m": "Toyota Corolla", "t": "KE70", "txt": "Propulsion", "i": "propulsion"},
+ {"m": "Honda Civic", "t": "Hondamatic", "txt": "Boîte Hondamatic", "i": "boite"},
+ {"collection": true, "txt": "Âge collection", "i": "collection"}
 ]/*POINTS-FORTS:FIN*/;
+/* Âge de collection : vient de vroum_lib (DEFAUT), posé par site/acheteurs.py ; sans lui, la bulle ne s'affiche pas. */
+const AGE_COLL=parseInt('__AGE_COLLECTION__',10)||0;
 /* Points forts recherchés : règles par modèle (texte du titre, années), plus kilométrage et âge. */
-function pointsForts(a){const an=new Date().getFullYear(),vus=new Set();return POINTS.filter(r=>(!r.m||r.m===a.modele)&&(!r.t||new RegExp(r.t,'i').test(a.titre||''))&&(!r.a||(a.annee>=r.a[0]&&a.annee<=r.a[1]))&&(!r.km||(a.km&&a.km<r.km))&&(!r.age||(a.annee&&an-a.annee>=r.age))).map(r=>r.txt).filter(t=>!vus.has(t)&&vus.add(t));}
-const bulles=a=>{const p=pointsForts(a);return p.length?`<ul class="bulles" aria-label="Points forts">${p.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''};
+function pointsForts(a){const an=new Date().getFullYear(),vus=new Set();return POINTS.filter(r=>(!r.m||r.m===a.modele)&&(!r.t||new RegExp(r.t,'i').test(a.titre||''))&&(!r.a||(a.annee>=r.a[0]&&a.annee<=r.a[1]))&&(!r.collection||(a.annee&&AGE_COLL>0&&an-a.annee>=AGE_COLL))).filter(r=>!vus.has(r.txt)&&vus.add(r.txt));}
+const FAMILLE={vtec:'moteur',moteur:'moteur',cylindres:'moteur',diesel:'moteur',injection:'moteur',central:'moteur',propulsion:'chassis','4ws':'chassis',suspension:'chassis',boite:'chassis',phares:'caisse',roadster:'caisse',hardtop:'caisse',coupe:'caisse',generation:'caisse',collection:'rare',serie:'rare',japon:'rare'};
+const bulles=a=>{const p=pointsForts(a);return p.length?`<ul class="bulles" aria-label="Points forts">${p.map(r=>`<li class="f-${FAMILLE[r.i]||'rare'}" title="${esc({moteur:'Moteur',chassis:'Châssis et transmission',caisse:'Carrosserie',rare:'Rareté'}[FAMILLE[r.i]]||'')}"><svg class="pic" aria-hidden="true"><use href="#ic-${esc(r.i)}"/></svg>${esc(r.txt)}</li>`).join('')}</ul>`:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ')+' €';
 const sig=v=>v==null?'—':(v>0?'+':v<0?'−':'')+eur(Math.abs(v));
