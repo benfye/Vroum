@@ -44,10 +44,13 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 3. `python vroum.py ebay` (ou `python vroum.py ebay --modele honda-prelude mercedes-190`). Tu peux le lancer chaque matin avec le planificateur de tâches de Windows ou cron.
 
 ### La passe du jour
-`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/` (chacun une seule fois), interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md` (`--rapport DOSSIER` pour écrire ailleurs) avec les nouvelles annonces (verdict, marge, coût rendu, alertes) et les baisses de prix.
+`python vroum.py quotidien` fait tout d'un coup : importe les CSV déposés dans `data/releves/` (chacun une seule fois), interroge eBay si les clés sont là, note tout, puis écrit `rapports/AAAA-MM-JJ.md` (`--rapport DOSSIER` pour écrire ailleurs).
+- **Le rapport** tient sur un écran de téléphone : une phrase de tête (« 2 à creuser sur 35 nouvelles annonces »), les annonces qui valent un regard en 3 lignes chacune, les marges à risque élevé à part, les doublons probables, les baisses de prix. Les « Trop cher » sont seulement comptées.
+- **Rien ne se perd** : les nouveautés se comptent depuis la dernière passe terminée. Une passe coupée, un CSV illisible ou eBay en panne n'empêchent pas le rapport ; la ligne commence alors par « ! ». Code de sortie : 0 complète, 1 incomplète, 2 eBay injoignable.
+- **CSV** : séparateur virgule, colonne `url` obligatoire. Un fichier corrigé est repris tout seul à la passe suivante.
+- **Pour le tableau de bord** : table `passes` de la base (une ligne par passe : état, compteurs, `nouvelles_ids`, `actives_par_pays`, taux de bonnes affaires) et `quotidien.derniere_passe(con)`.
 - Les clés peuvent venir de l'environnement au lieu de `config.json` : `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, et `VROUM_BASE` pour le chemin de la base.
-- Sans clés eBay, la passe tourne quand même sur les relevés CSV et écrit « eBay : non branché ».
-- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive. La licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public : `ebay.purger_disparues: true` les supprime de la base au lieu de les garder inactives.
+- Une annonce eBay non revue depuis 3 jours (`ebay.jours_avant_inactive`) passe inactive ; après 7 jours (`ebay.jours_avant_purge`) elle est supprimée de la base avec son historique de prix, parce que la licence de l'API eBay (§ 8.1(b)(1), lue le 10/12/2026) demande d'effacer un contenu qui n'est plus public. Le délai de 7 jours est un choix du projet. Rien ne disparaît si la recherche du modèle était tronquée ou en échec. Pour tout garder : `ebay.purger_disparues: false`. Une annonce hors eBay n'est jamais supprimée : non revue depuis 45 jours (`releves_jours_avant_inactive`), elle passe seulement inactive.
 - `rapports/` n'est pas versionné (contenu d'annonces, à ne pas republier).
 
 ### Vérifier l'historique officiel d'une voiture
