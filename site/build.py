@@ -77,7 +77,7 @@ def main(argv=None):
     if not args.hors_ligne:
         conf = maj_taux_bce(conf)
     annonces = charger_annonces()
-    out, ecartees = construire(annonces, charger_fiches(), conf)
+    out, ecartees = construire(annonces, charger_fiches(conf), conf)
     with open(os.path.join(ICI, "data.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     for o in out:

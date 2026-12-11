@@ -7,7 +7,7 @@ Carte tenue par le chef de projet. Une ligne = un aspect = une ou plusieurs tâc
 |---|---|---|---|---|---|---|---|
 | Une seule chaîne de calcul | dev-python | non mesuré | 7 | 1 | site/build.py, vroum_lib/score.py, config.py | #4 | fait (PR #34) |
 | Coût rendu en France | expert-import | non mesuré | 7 | 1 | docs/baremes-import.md, `DEFAUT` | #5 | fait (PR #27, #58) |
-| Revente estimée vs réelle | expert-cote | non mesuré | 7 | 1 | data/ventes/ | #6, #21 | #6 fait (PR #47, 276 ventes réelles) ; #21 à faire |
+| Revente estimée vs réelle | expert-cote | 5 (écart médian 27 % pour une cible de ±10 %, biais −2 %, 4 repères solides) | 7 | 1 | data/ventes/ | #6, #21 | #6 fait (PR #47, 276 ventes réelles) ; #21 à faire |
 | Fiches modèles et repères | inspecteur-risque | non mesuré | 7 | 2 | data/modeles.json | #7 | en cours |
 | Tests et CI | dev-python | 7 (263 tests) | 7 | 2 | tests/, workflow tests | #8 | fait (PR #35) |
 | Sources Espagne | expert-sourcing | non mesuré | 7 | 2 | extract.py (ES), fixtures/es | #9 | PR #46 en cours de fusion (décision CT Espagne tranchée) |
