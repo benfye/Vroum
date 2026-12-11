@@ -1008,7 +1008,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
   const offresListe = filtre => { const mots = filtre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(Boolean);
     const L = OFFRES.filter(o => { const t = `${o.titre} ${o.modele} ${o.pays}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return mots.every(m => t.includes(m)); });
     return options(L.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), mots.length && L.length ? L[0].id : "", L.length ? `Choisir une annonce (${L.length})` : "Aucune annonce ne correspond"); };
-  function ouvrirNouvelle() { $("#filtre-offres").value = ""; $("#choix").innerHTML = offresListe(""); $("#nouvelle").showModal(); $("#filtre-offres").focus(); }
+  function ouvrirNouvelle() { $("#filtre-offres").value = ""; $("#choix").innerHTML = offresListe(""); $("#nouvelle").showModal(); if (!TOAST.hidden) $("#nouvelle").appendChild(TOAST); $("#filtre-offres").focus(); }
 
   document.addEventListener("click", ev => {
     const b = ev.target.closest("[data-act]"); if (!b) return;
