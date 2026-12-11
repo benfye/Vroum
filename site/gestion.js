@@ -1,7 +1,8 @@
 /* Tableau de bord de gestion : calculs purs (sans page), testés par tests/gestion_test.js.
    Une voiture suivie : {id, titre, modele, pays, source, url, etape, responsable, action, echeance,
    estime:{achat, cout, revente, travaux}, depenses:[{id, date, categorie, montant, payeur, note}],
-   vente:{date, prix, encaisse_par}|null, journal:[{date, auteur, texte}], cree, depuis, maj}.
+   vente:{date, prix, encaisse_par}|null, journal:[{date, auteur, texte}], cree, depuis, maj,
+   annee (0 si inconnue), papiers:{id de démarche: date où elle a été faite}}.
    Montants en euros. Dates au format AAAA-MM-JJ. */
 const Gestion = (() => {
   const ETAPES = [
@@ -149,6 +150,9 @@ const Gestion = (() => {
       journal: (Array.isArray(v.journal) ? v.journal : []).filter(j => j && typeof j === "object").slice(0, 500).map(j => ({ date: date(j.date), auteur: txt(j.auteur, 30), texte: txt(j.texte, 1000) })),
       retires: (Array.isArray(v.retires) ? v.retires : []).slice(0, 500).map(x => txt(x, 60)).filter(Boolean),
       cree: date(v.cree), depuis: date(v.depuis), maj: horodatage(v.maj),
+      annee: num(v.annee) >= 1900 && num(v.annee) <= 2100 ? Math.round(num(v.annee)) : 0,
+      papiers: Object.fromEntries(Object.entries(v.papiers && typeof v.papiers === "object" ? v.papiers : {}).slice(0, 200)
+        .map(([k, d]) => [txt(k, 40), date(d) || "2000-01-01"]).filter(([k]) => /^[a-z0-9-]+$/.test(k))),
     };
   }
   /* Réunit deux versions de la même voiture : les champs simples viennent de la plus récente, les dépenses et
@@ -160,7 +164,10 @@ const Gestion = (() => {
     for (const d of [...vieille.depenses, ...neuve.depenses]) if (!retires.includes(d.id)) D.set(d.id || JSON.stringify(d), d);
     const J = new Map();
     for (const j of [...vieille.journal, ...neuve.journal]) J.set(j.date + "|" + j.auteur + "|" + j.texte, j);
-    return Object.assign({}, neuve, { depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
+    // Cases des papiers : réunies (une démarche cochée par l'un reste cochée), date la plus ancienne gardée.
+    const papiers = Object.assign({}, vieille.papiers || {});
+    for (const [k, d] of Object.entries(neuve.papiers || {})) if (!papiers[k] || d < papiers[k]) papiers[k] = d;
+    return Object.assign({}, neuve, { papiers, depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
   }
   /* Fusionne un fichier reçu dans nos données, sans rien perdre de ce que chacun a saisi.
      `local` et `recu` : {voitures, supprimees:{id: horodatage}, reglements:[{id, date, de, a, montant}]}.
@@ -295,12 +302,37 @@ const Gestion = (() => {
     return { de, a, pas, graduations };
   }
 
+
+  /* Papiers et démarches d'une voiture (issue #59). P = data/papiers.json (injecté dans la page).
+     Origine des règles : FR, UE ou GB d'après v.pays ; un pays inconnu montre tout. Collection (30 ans et plus)
+     d'après v.annee ; année inconnue : les deux cas restent affichés et marqués. statut : "particulier" ou "societe".
+     Une démarche « conseil » (pas une obligation) n'est jamais marquée oubliée.
+     Renvoie {origine, collection, groupes:[{etape, nom, items:[démarche + {fait, en_retard, courante}]}], maintenant, faites, total}. */
+  function origine(pays, P) {
+    const p = String(pays || "").toUpperCase();
+    return p === "FR" ? "FR" : p === "GB" || p === "UK" ? "GB" : ((P && P.pays_ue) || []).includes(p) ? "UE" : null;
+  }
+  function papiers(v, P, statut, aujourdhui) {
+    const vide = { origine: null, collection: null, groupes: [], maintenant: [], faites: 0, total: 0 };
+    if (!v || !P || !Array.isArray(P.demarches)) return vide;
+    const o = origine(v.pays, P), an = num(v.annee), annee = parseInt(String(aujourdhui || "").slice(0, 4), 10);
+    const collection = an > 1900 && annee ? annee - an >= 30 : null;
+    const faits = v.papiers && typeof v.papiers === "object" ? v.papiers : {};
+    const cur = v.etape === "abandonnee" ? null : Math.max(RANG[v.etape] === undefined ? RANG["vue"] : RANG[v.etape], RANG["vue"]);
+    const items = P.demarches.filter(d => (!o || d.origines.includes(o)) && (!d.statut || d.statut === statut)
+      && (d.collection === null || collection === null || d.collection === collection))
+      .map(d => { const r = RANG[d.etape], fait = !!faits[d.id];
+        return Object.assign({}, d, { fait, fait_le: fait ? faits[d.id] : "", courante: cur !== null && r === cur, en_retard: cur !== null && !fait && !d.conseil && r < cur, selon_age: d.collection !== null && collection === null }); });
+    const groupes = Object.keys(P.etapes || {}).map(e => ({ etape: e, nom: P.etapes[e], items: items.filter(d => d.etape === e) })).filter(g => g.items.length);
+    return { origine: o, collection, groupes, maintenant: items.filter(d => !d.fait && (d.courante || d.en_retard)), faites: items.filter(d => d.fait).length, total: items.length };
+  }
+
   // Textes (règles Apple, issue #128) : accord au vrai nombre au lieu de « voiture(s) », chiffres au même format partout.
   function pluriel(n, un, plusieurs) { return `${nombre(n)} ${Math.abs(n) >= 2 ? (plusieurs || un + "s") : un}`; }
   // Espace insécable ordinaire : l'espace fine de toLocaleString n'existe pas dans Archivo, d'où « 22720 € » collé.
   const nombre = x => Math.round(num(x)).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, "\u00a0").replace("-", "\u2212");
 
   return { ETAPES, echelle, pluriel, nombre, mouvement, CATEGORIES, parEtape, filtrer, trier, enRetard, etapeSuivante, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
-    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
+    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee, origine, papiers };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;
