@@ -21,7 +21,7 @@ Au premier lancement, `scripts/setup.sh` fait poser deux questions à l'humain :
 2. Pas d'issue ? `scripts/coord.sh creer "Titre" "Zone touchée"`.
 3. La zone recoupe une tâche prise par quelqu'un d'autre : ne pas commencer, prévenir son humain.
 4. `scripts/coord.sh prendre <n> "<branche>"` (échoue si quelqu'un l'a déjà).
-5. À chaque étape (début, push, blocage, fin) : `scripts/coord.sh avance <n> "où j'en suis"`. C'est ce que lit l'autre session, et ça part sur Discord.
+5. Au début, en cas de blocage et à la fin (en poussant la branche) : `scripts/coord.sh avance <n> "où j'en suis"`. C'est ce que lit l'autre session, et ça part sur Discord.
 6. Rester dans la zone annoncée ; si elle s'élargit, le dire sur l'issue avant.
 7. Avant chaque push : `scripts/coord.sh verifier <n>`.
 8. PR avec `Closes #<n>` : l'issue se ferme à la fusion.
@@ -30,7 +30,7 @@ Au premier lancement, `scripts/setup.sh` fait poser deux questions à l'humain :
 Pas besoin d'issue pour lire ou répondre à une question. Il en faut une pour toute modification.
 
 ## Savoir où en est l'autre
-`scripts/coord.sh etat` : qui a quoi et son dernier avancement (📍). `liste` est affiché au démarrage de chaque session ; lancer `etat` avant de toucher une zone proche de celle de l'autre. Pour poser une question à l'autre : un commentaire sur sa tâche + prévenir son humain.
+`scripts/coord.sh etat` : qui a quoi et son dernier avancement (📍). le démarrage de chaque session affiche tes tâches et le nombre des autres ; lancer `etat` avant de toucher une zone proche de celle de l'autre. Pour poser une question à l'autre : un commentaire sur sa tâche + prévenir son humain.
 
 ## Confier une tâche à l'autre
 `scripts/coord.sh confier "Titre" "Zone" <login> "détails"` : issue assignée au destinataire, label `a-faire-pour-<login>` (à créer une fois par membre). Garder la tâche courte et bien délimitée pour ménager les tokens de l'autre.

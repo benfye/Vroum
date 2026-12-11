@@ -1,33 +1,21 @@
 ---
 name: coffre-lecons
-description: Tenir le coffre des leçons (coffre/) pour que la qualité monte dans la durée : relire règles, prompts et références avant de produire, noter chaque résultat même raté, enregistrer la note et les retours de l'humain, transformer une cause vue deux fois en règle, revue de fin de semaine. À utiliser avant et après toute production notée.
+description: Relire les règles du coffre (coffre/regles/) avant de produire un résultat noté, et transformer une cause vue deux fois ou une note de fye en règle durable.
 ---
 
-# Coffre des leçons
+# Coffre des leçons (version économe)
 
-Structure et règles d'écriture : `coffre/README.md`. Modèles : `coffre/_modeles/`. La boucle d'amélioration elle-même : skill `amelioration-continue`.
+Le coffre (`coffre/`, voir `coffre/README.md`) garde seulement ce qui dure : règles, résultats notés par fye, références qu'il envoie.
 
-## 1. Avant de produire
-1. Règles actives du domaine : `grep -l 'statut: active' coffre/regles/*.md` puis celles dont `domaine` vaut le domaine visé ou `tous`. Les reporter dans « je veux / je ne veux pas » du prompt.
-2. Un prompt qui a marché : `coffre/prompts/` (même `famille`, meilleure note d'abord). Partir de son tronc commun.
-3. La référence (`coffre/references/`) : ses 3 traits mesurables.
-4. Les résultats mal notés de la même catégorie (`grep -l '^note: [12]$' coffre/resultats/<categorie>/*.md`) : lire « ce qui a raté ».
+## Avant de produire
+`grep -l 'statut: active' coffre/regles/*.md`, puis lire seulement les règles dont `domaine` vaut le domaine visé ou `tous`. Ne pas parcourir le reste du coffre.
 
-## 2. Après
-- Une note par résultat dans `coffre/resultats/<categorie>/` (modèle `Resultat`), **ratés compris** (verdict `refaire`).
-- Remplir `prompt`, `reference`, `regles` (celles relues), `note_claude`.
+## Quand fye juge un résultat
+- Une note dans `coffre/resultats/<categorie>/` (modèle `coffre/_modeles/Resultat.md`) : sa note, son verdict (`garder`, `refaire`, `référence`), son retour en une ligne datée.
+- Une image ou un lien qu'il envoie comme modèle : `coffre/references/` (modèle `Reference`, 3 traits mesurables).
 
-## 3. Quand l'humain juge
-- `note:`, `verdict: garder | refaire | référence`, son retour en une ligne datée.
-- Comparer à `note_claude` : l'écart se note au journal (Claude note en moyenne ~1 point trop sévèrement ; recalibrer sur l'humain).
-- **Une cause vue deux fois devient une règle** : une ligne (la cause, pas le cas), montrée à l'humain, puis `coffre/regles/<nom>.md` (modèle `Regle`) liée aux résultats concernés.
-- Un prompt bien noté deux fois → `coffre/prompts/` (modèle `Prompt`).
-- Une image ou un lien envoyé par l'humain = une référence (modèle `Reference`, 3 traits mesurables, ce qu'on n'en garde pas).
+## Quand une cause revient
+Une cause vue deux fois devient une règle : une ligne (la cause, pas le cas) dans `coffre/regles/<nom>.md` (modèle `Regle`) et dans la rubrique Règles de `amelioration/journal.md`.
 
-## 4. Revue de fin de semaine
-`coffre/revues/<AAAA-MM-JJ>.md` (modèle `Revue-hebdo`) : à noter, à refaire, règles créées, prompts promus, écart de calibrage. Résumer en 5 lignes à l'humain.
-
-## Règles fixes
-- Garder la méthode des références, jamais leur contenu.
-- Préférer le réel au synthétique quand l'humain l'a demandé (ex. vrais enregistrements plutôt que sons générés).
-- Les notes du coffre passent par une tâche et une PR.
+## Ce qu'on n'écrit plus (fye, 10/12/2026)
+Pas de note pour chaque essai que fye n'a pas jugé, pas de revue hebdomadaire sauf demande, pas de décision ici : les décisions vont dans l'issue GitHub. Les notes du coffre passent par une tâche et une PR.

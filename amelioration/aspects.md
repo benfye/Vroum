@@ -18,7 +18,7 @@ Carte tenue par le chef de projet. Une ligne = un aspect = une ou plusieurs tâc
 | Doublons | dev-python | non mesuré | 7 | 2 | db.py, importers.py | #12 | à faire |
 | Import CSV et capture | dev-python | non mesuré | 7 | 1 | importers.py | #40 | à faire (avant ou après #12) |
 | Extraction km et plaque UK | expert-sourcing | non mesuré | 7 | 1 | extract.py (parse_km, parse_immat_uk) | #39 | à faire |
-| Stabilité du score | dev-python | non mesuré | 7 | 1 | score.py | #41 | à faire (#4 fait ; question FFVE à trancher par un sous-agent Fable) |
+| Stabilité du score | dev-python | non mesuré | 7 | 1 | score.py | #41 | à faire (#4 fait ; question FFVE à trancher soi-même, décision notée dans l'issue) |
 | Historique officiel (MOT) | inspecteur-risque | non mesuré | 7 | 2 | mot.py | #13 | à faire (fye : inscription) |
 | Signaux d'alerte | inspecteur-risque | non mesuré | 7 | 2 | signaux.py, tests/test_signaux.py | #14 | à faire (Jerem) |
 | Tableau de bord | expert-ux | non mesuré | 7 | 2 | web/index.html, ajouter.html | #15 | à faire |
