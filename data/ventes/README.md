@@ -26,9 +26,15 @@ Ajouter une ligne à la main dans `ventes.csv` : une vente vue sur une page publ
 python3 -m unittest discover -s tests      # format du fichier, doublons, garde-fous
 python3 -m vroum_lib.ventes                # écart estimé / réel
 python3 -m vroum_lib.ventes --tableau      # tableau ci-dessous, à recoller ici
+python3 -m vroum_lib.ventes --photo        # photo datée des repères dans data/ventes/reperes/
+python3 -m vroum_lib.ventes --evolution    # repères qui ont bougé entre les deux dernières photos
+python3 -m vroum_lib.ventes --tendance     # médiane des ventes réelles par année (version de base)
 ```
 
 Où chercher (état au 10/12/2026) : prix lisibles sans compte chez Aguttes, Osenat, Artcurial, Anglia Car Auctions, Iconic Auctioneers, parfois Car & Classic ; agrégateurs classic.com, The Classic Valuer, bidstory.net (montants parfois différents de ceux de la maison). Prix masqués sans compte : Benzin.fr, Interenchères, Collecting Cars, CarJager. C'est là que se trouvent les ventes françaises manquantes.
+
+## Suivre l'évolution (pendant les 2 mois sans achat)
+À chaque relevé de ventes : ajouter les lignes, puis `--photo`. `--evolution` compare les deux dernières photos ; `--tendance` ne sort un modèle qu'avec au moins 3 ventes de la version de base sur deux années (au 11/12/2026, seule la SL R129). Première photo : `reperes/2026-12-11.csv`.
 
 ## Comment le repère est calculé
 1. **Hors calcul** : lignes `atypique`, ventes de plus de 3 ans (fenêtre glissante : année en cours et les 3 précédentes), devises sans taux dans la configuration (USD, CHF aujourd'hui).
