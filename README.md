@@ -6,9 +6,9 @@ Pour chaque annonce, l'outil calcule :
 - le **coût rendu en France** : prix, transport, taxes d'import, carte grise (et attestation FFVE), adaptation des phares si volant à droite, provision de remise en état ;
 - la **revente estimée** : médiane des annonces comparables (même modèle, même version, conduite à gauche), moins la négociation, ajustée du kilométrage ;
 - la **marge estimée**, un **score d'opportunité** (0-100) et un **score de risque** (0-100) ;
-- un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter ;
+- un **verdict** : À creuser, Neutre, Trop cher, Prudence, Écarter, ou À estimer quand la revente ne peut pas être calculée ;
 - les **signaux d'alerte** (arnaque, épave, papiers, compteur, rouille, modification, prix trop beau…) et les **points rassurants** (factures, première main, CT récent…) ;
-- la **fiche fiabilité** du modèle (36 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
+- la **fiche fiabilité** du modèle (37 modèles) : problèmes connus, zones de rouille, points à vérifier à la visite.
 
 ## Installation (5 minutes)
 Il faut seulement Python 3.9 ou plus (python.org). Aucune autre installation.
@@ -18,7 +18,7 @@ cd vroum
 copy config.example.json config.json      (Mac/Linux : cp config.example.json config.json)
 python vroum.py serve
 ```
-Puis ouvre http://127.0.0.1:8765 dans ton navigateur.
+Puis ouvre http://127.0.0.1:8765 dans ton navigateur. Le serveur occupe ce terminal : ouvre-en un second pour les autres commandes. Si `python` n'est pas reconnu (Mac, Linux), écris `python3`.
 
 Essai avec des annonces d'exemple (fictives) : `python vroum.py import exemples/annonces_exemple.csv`
 
@@ -28,6 +28,7 @@ Essai avec des annonces d'exemple (fictives) : `python vroum.py import exemples/
 |---|---|---|
 | eBay France, UK, Espagne | **Automatique** : `python vroum.py ebay` | API officielle eBay, gratuite. |
 | leboncoin, La Centrale, AutoScout24, Autotrader, Car & Classic, Wallapop, coches.net, Milanuncios… | **En un clic** avec le marque-page « + Vroum » (onglet Ajouter) | Ces sites interdisent la copie automatique de leurs annonces. leboncoin a fait condamner un site qui le faisait (cour d'appel de Paris, 2 février 2021, droit des bases de données). Tu ouvres toi-même l'annonce, le marque-page lit la page que tu regardes et l'envoie à ta base. |
+| Espagne : coches.net, Milanuncios, Wallapop, AutoScout24.es, coches.com, motor.es, Autocasión | **En un clic** avec le même marque-page | Vroum lit le prix comptant (« Contado », jamais le prix financé ni le prix neuf), l'année, les kilomètres, la province et le type de vendeur. Sur une page de liste, il refuse et te demande d'ouvrir la fiche. Aucune collecte automatique : les conditions de ces sites l'interdisent (celles de Wallapop sont les plus larges, elles visent aussi l'extraction ponctuelle par un outil). Si tu as installé le marque-page avant le 10/12/2026, réinstalle-le depuis l'onglet Ajouter. |
 | N'importe quelle annonce | Onglet **Ajouter** (copier-coller) ou fichier CSV (`python vroum.py import fichier.csv`) | Colonnes : url, titre, prix, devise, pays, annee, km, description |
 
 Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classic avec les liens de l'onglet **Recherches** ; quand une alerte arrive, ouvre l'annonce et clique sur « + Vroum ».
@@ -47,31 +48,41 @@ Astuce : crée des **alertes e-mail** sur leboncoin, La Centrale et Car & Classi
 ### Vérifier l'historique officiel d'une voiture
 - **Royaume-Uni** : l'historique MOT (contrôle technique anglais) donne le kilométrage à chaque contrôle, les défauts et la rouille relevés. Gratuit en ligne sur https://www.gov.uk/check-mot-history, ou automatique dans Vroum après inscription gratuite à l'API DVSA (https://documentation.history.mot.api.gov.uk/mot-history-api/register) : mets les identifiants reçus par e-mail dans `config.json`, section `dvsa`, puis bouton « Vérifier le MOT » sur l'annonce ou `python vroum.py mot AB12CDE --annonce 12`. Vroum signale un compteur qui recule, un kilométrage annoncé inférieur au dernier contrôle, la rouille récurrente et les défauts dangereux.
 - **France** : HistoVec (https://histovec.interieur.gouv.fr), avec le code que le vendeur te transmet : propriétaires, sinistres, gages, kilométrage relevé au CT.
-- **Espagne** : « Informe de vehículo » de la DGT (payant, par immatriculation).
+- **Espagne** : « Informe de vehículo » de la DGT par immatriculation. Le rapport réduit est gratuit (blocages), le rapport complet coûte 8,67 € (historique des ITV, kilométrage relevé, charges, reserva de dominio). Il se demande avec un identifiant espagnol (Cl@ve) : demande-le au vendeur avant tout acompte.
 
 ## Les règles de calcul (à ajuster dans config.json)
 | Réglage | Défaut | Commentaire |
 |---|---|---|
 | transport_eur | FR 250, ES 900, GB 1 200, autre 1 500 | Remplace par tes devis réels. |
+| espagne.transport_zone_eur | nord-est 775, nord 775, centre 875, sud 1 075, nord-ouest 1 075, Baléares 1 375, Canaries 2 475 | Milieux de fourchettes publiées par des transporteurs (2025-2026), non officiel. Sud, nord et nord-ouest : sans devis publié, non vérifié. Province inconnue : forfait `transport_eur.ES`. |
+| espagne.controle_technique_fr_eur | 80 | Compté sauf si l'annonce prouve une ITV de 4 mois ou moins (un contrôle fait dans l'UE est accepté s'il a moins de 6 mois au dépôt de la carte grise : service-public.gouv.fr F16539 et F34300). Prix : médiane prix-ct.com, non officiel. |
+| espagne.informe_dgt_eur | 8,67 | Rapport complet DGT, taxe 4.1 de 2026 (sede.dgt.gob.es). La radiation pour export (baja) est gratuite après 15 ans d'immatriculation espagnole. |
+| espagne.canaries_tva_import | 20 % | Canaries hors territoire TVA de l'UE (douane.gouv.fr). Le taux collection de 5,5 % n'est pas vérifié pour cette provenance, donc pas appliqué. |
+| garder_captures | false | À `true`, chaque clic sur « + Vroum » est aussi enregistré dans `captures/` (hors dépôt) pour en faire une page de test. |
 | Taxes UK → France | 5,5 % si 30 ans ou plus, d'origine et modèle plus fabriqué ; sinon 10 % de droits + 20 % de TVA | Statut collection : certificat 846 A en douane + attestation FFVE (90 € pour un véhicule importé depuis le 01/10/2026). |
 | Carte grise | 60 €/CV (plafond légal), moitié prix à partir de 10 ans, + 13,76 € ; 9 CV par défaut | Mets le tarif de ta région dans `tarif_cheval_fiscal_eur`. Pas de malus CO2 avant 2015. |
 | Contrôle technique | 80 € pour une voiture venant du Royaume-Uni | Le MOT anglais n'est pas accepté ; un contrôle fait dans l'UE l'est. Prix libre, non vérifié. |
 | Sources | en commentaire dans `vroum_lib/config.py` | Chaque frais y a sa source officielle et sa date, ou la mention « non vérifié ». |
 | decote_conduite_droite | 25 % | Hypothèse : un volant à droite se revend moins bien en France. |
-| decote_negociation | 8 % | Prix affiché → prix réellement payé. |
-| Voiture modifiée | −25 % à la revente | Les collectionneurs veulent l'origine. |
-| provision_eur | par modèle (1 500 à 6 000 €) | Augmentée si l'annonce parle de rouille (+1 000), d'accident (+1 000), de joint de culasse (+1 500), de voiture non roulante (+3 000). |
-| comparables_min | 4 | En dessous, la revente vient du repère calé sur les ventes réelles (`data/ventes/`, médiane des ventes conclues du modèle) et la confiance est faible (score d'opportunité plafonné à 70). |
+| decote_negociation | 0,92 (soit −8 %) | Prix affiché → prix réellement payé. Attention : c'est un multiplicateur (écris `0.92`, pas `0.08`), alors que `decote_conduite_droite` s'écrit `0.25`. |
+| prix_min_eur | 1 500 € | Une annonce moins chère est ignorée à l'import. |
+| frais_homologation_eur | 250 € | Certificat de conformité pour un import de moins de 30 ans (non vérifié, prix fixé par le constructeur). |
+| adaptation_conduite_droite_eur | 300 € | Phares et compteur d'un volant à droite (non vérifié). |
+| Voiture modifiée | −25 % à la revente | Les collectionneurs veulent l'origine. Valeur écrite dans `vroum_lib/score.py`, pas dans `config.json`. |
+| provision_eur | par modèle (1 500 à 6 000 €) | Augmentée si l'annonce parle de rouille (+1 000), d'accident (+1 000), de joint de culasse (+1 500), de voiture non roulante (+3 000), d'un contrôle technique défavorable (+600), ou si le MOT relève de la rouille (+1 000). |
+| comparables_min | 4 | En dessous, la revente vient du repère calé sur les ventes réelles (`data/ventes/`, médiane des ventes conclues du modèle) et la confiance est faible : score d'opportunité plafonné à 70, et à 59 si le repère est « fragile » (moins de 5 ventes, ventes britanniques ou versions mélangées), donc jamais « À creuser » sur ce seul repère. |
 
-Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possible.
+Toutes les clés sont dans `config.example.json` ; `vroum_lib/config.py` donne pour chacune sa valeur par défaut et sa source. Le taux livre/euro est mis à jour chaque jour depuis la BCE quand c'est possible ; sinon l'outil prend sans le dire le taux de la configuration.
 
 ## Fichiers
-- `vroum.py` : les commandes (`ebay`, `import`, `score`, `top`, `mot`, `serve`, `modeles`).
-- `data/modeles.json` : les 36 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
-- `vroum_lib/` : extraction, signaux, score, eBay, MOT, serveur local.
+- `vroum.py` : les commandes (`ebay`, `quotidien`, `import`, `score`, `top`, `mot`, `serve`, `modeles`) ; `python vroum.py --help` les décrit.
+- `data/modeles.json` : les 37 fiches fiabilité (modifiables ; les 6 fiches reprises du site sont à compléter avec un guide d'achat). Les lignes « sources » sont vérifiées ; le reste est une synthèse à confirmer auprès du club du modèle avant un gros achat.
+- `vroum_lib/` : extraction (`extract.py`), import (`importers.py`), signaux (`signaux.py`), score et coût rendu (`score.py`), réglages et barèmes (`config.py`), repères tirés des ventes réelles (`ventes.py`), sites et coûts espagnols (`espagne.py`), règles du site (`offres.py`), passe du jour (`quotidien.py`), eBay (`ebay.py`), MOT (`mot.py`), base (`db.py`), serveur local (`server.py`).
+- `data/ventes/` : 276 ventes conclues qui calent la revente (`README.md` du dossier pour la méthode et les limites).
+- `docs/baremes-import.md` : d'où vient chaque frais d'import (source officielle et date, ou « non vérifié »).
 - `web/` : tableau de bord, marque-page.
 - `vroum.db` : ta base (SQLite, créée au premier lancement). Export CSV depuis le tableau de bord.
-- `tests/` : `python -m unittest tests/test_vroum.py`.
+- `tests/` : `python -m unittest discover -s tests` (toute la suite, environ 1 seconde, sans réseau).
 
 ## Limites honnêtes
 - La marge est une estimation : elle s'améliore avec le nombre d'annonces en base (plus de comparables).
@@ -93,6 +104,26 @@ python3 site/build.py              # taux GBP du jour (BCE), comme vroum.py
 python3 site/build.py --hors-ligne # taux de la configuration
 ```
 
-Repères de prix en France (exemplaire sain, volant à gauche) et sources : champ `repere_fr` des fiches de `data/modeles.json`. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
+Repères de prix en France (exemplaire sain, volant à gauche), dans cet ordre : repère calculé sur les ventes conclues de `data/ventes/` s'il n'est pas fragile, sinon champ `repere_fr` de la fiche (`data/modeles.json`, prix français relevé à la main, avec sa source), sinon repère de ventes fragile. Les valeurs sans source sont marquées comme estimations. La date affichée vient du champ `releve` des annonces de `site/listings.jsonl`.
 
 Relevé brut du 10/12/2026 : `data/releves/carandclassic_2026-12-10.csv`.
+
+### Onglet « Acheteurs »
+`python3 site/build.py && python3 site/acheteurs.py` ajoute l'onglet « Acheteurs » à `site/index.html` : des demandes publiques de recherche de l'année (`site/acheteurs.jsonl`, un lien vers le post, jamais de nom ni de coordonnées) rapprochées des voitures de `site/data.json`. Sans ce second script, l'onglet reste caché.
+
+### Publication
+`.github/workflows/pages.yml` publie `index.html` sur GitHub Pages à chaque fusion sur `main` qui touche le site, `vroum_lib/` ou `data/`. Une page GitHub Pages est **publique** pour qui a l'adresse, même si le dépôt est privé. Les photos des vendeurs ne partent pas par défaut (variable de dépôt `PAGES_PHOTOS = 1` pour les inclure). Mise en route (une fois, par fye) : Settings > Pages > Source : « GitHub Actions ».
+
+## Travailler sur le projet (toi ou ton Claude)
+| Tu cherches | Va voir |
+|---|---|
+| Les règles du projet : ton, autonomie, axes de qualité, règles du métier | `CLAUDE.md` |
+| Le plan du dépôt et la mise en route d'une machine | `PROJET.md` |
+| Qui fait quoi, comment prendre une tâche, la fusion automatique | `COORDINATION.md` |
+| Où en est chaque aspect et sa tâche GitHub | `amelioration/aspects.md` (carte du chef de projet ; l'état à jour est dans les tâches GitHub) |
+| Ce qui a été essayé, ce qui a raté, les règles qui en sortent | `amelioration/journal.md`, `coffre/regles/` |
+| Les meilleures affaires de la semaine | `outputs/top-hebdo/` |
+| Les annonces passées au crible des risques | `coffre/resultats/risques/` |
+| Les options et prix de rapatriement (Royaume-Uni, Espagne) | `docs/logistique/` |
+
+Avant de dire qu'un changement est fini : `python -m unittest discover -s tests`. `tests/test_doc.py` vérifie que ce README cite bien les commandes, les modules et le nombre de fiches qui existent : s'il échoue, corrige le README, pas le test.

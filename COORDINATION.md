@@ -49,7 +49,7 @@ Pas besoin d'issue pour lire ou répondre à une question. Il en faut une pour t
 
 ## Fusion automatique des PR
 - `.github/workflows/fusion-auto.yml` fusionne une PR vers `main` dès que ses contrôles sont verts et l'annonce sur Discord.
-- **Très gros changements** (liste `SENSIBLE` du workflow : `.github/`, `coord.sh`, `setup.sh`, `.claude/settings*`, hooks, `.equipe.conf`, préférences…) ou plus de 100 suppressions : label `a-valider`, mention du directeur, fusion à la main par lui.
+- **Très gros changements** (liste `SENSIBLE` du workflow : `.github/`, `coord.sh`, `setup.sh`, `.claude/settings*`, hooks, `.equipe.conf`, préférences…) ou plus de 100 suppressions : label `a-valider` et mention du directeur ; le workflow ne fusionne pas. Depuis la décision de fye du 10/12/2026 (`CLAUDE.md`, `preferences.md`), le Claude qui porte la PR la fusionne lui-même une fois verte, sans attendre.
 - Pour ne pas attendre : une PR pour le contenu (fusion seule), une autre pour le système.
 - Pas concernées : brouillons, PR empilées, forks.
 
