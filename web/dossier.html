@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Vroum · Dossiers véhicule</title>
+<style>
+:root{--fond:#f6f5f2;--carte:#fff;--texte:#1d1d1b;--doux:#6b6a66;--ligne:#e4e2dc;--vert:#1f7a4d;--orange:#b8640b;--rouge:#b3261e;--bleu:#2b5bab}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fond);color:var(--texte)}
+header{display:flex;gap:16px;align-items:center;padding:14px 22px;background:#1d1d1b;color:#fff;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650}header a{color:#cfcfcb}header .prive{font-size:12px;color:#cfcfcb;margin-left:auto}
+main{display:grid;grid-template-columns:260px 1fr;gap:18px;padding:18px 22px;max-width:1300px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr;padding:12px}}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:12px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.5px;color:var(--doux)}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--doux);gap:3px}
+.champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+select,input{font:inherit;padding:6px 8px;border:1px solid var(--ligne);border-radius:6px;background:#fff;color:var(--texte)}
+label.case{flex-direction:row;align-items:center;gap:6px;color:var(--texte);font-size:13px}
+.btn{background:var(--texte);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}.btn.sec{background:#eeede9;color:var(--texte)}
+.liste a{display:flex;justify-content:space-between;gap:8px;padding:8px;border-radius:6px;text-decoration:none;color:var(--texte)}
+.liste a:hover,.liste a.actif{background:#eeede9}.liste .badge{align-self:flex-start}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.coherent{background:#dff1e6;color:var(--vert)}.reserves{background:#fdf3e2;color:var(--orange)}.incomplet{background:#eeede9;color:var(--doux)}.incoherent{background:#f8dcd9;color:var(--rouge)}
+.piece{border:1px solid var(--ligne);border-radius:8px;padding:10px;margin-bottom:8px;background:#fbfaf8}
+.piece .tete{display:flex;gap:8px;align-items:end;margin-bottom:8px;flex-wrap:wrap}
+ul.ctl{list-style:none;padding:0;margin:0}ul.ctl li{padding:7px 10px;border-radius:6px;margin-bottom:4px}
+li.ok{background:#dff1e6}li.attention{background:#fdf3e2}li.manque{background:#eeede9}li.bloquant{background:#f8dcd9}
+.score{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}.doux{color:var(--doux)}a{color:var(--bleu)}
+.bulle{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;background:none;color:var(--doux);font:600 11px/1 system-ui;cursor:pointer;margin-left:6px;vertical-align:1px}
+.info{display:none;margin-top:6px;padding:8px 10px;background:#fff;border:1px solid var(--ligne);border-radius:6px;font-size:13px}.info.ouvert{display:block}
+details{margin-top:10px}summary{cursor:pointer;color:var(--doux);font-size:13px}
+.vide{padding:30px;text-align:center;color:var(--doux)}.limite{font-size:12px;color:var(--doux);border-left:3px solid var(--ligne);padding-left:10px}
+</style>
+</head>
+<body>
+<header><h1>Vroum · Dossiers véhicule</h1><a href="/">← Annonces</a><span class="prive">Privé · sur ce PC</span></header>
+<main>
+<aside>
+  <div class="carte"><button class="btn" id="nouveau" style="width:100%">+ Nouveau dossier</button>
+  <h3>Dossiers</h3><div class="liste" id="liste"><p class="doux">Aucun dossier pour l'instant.</p></div></div>
+</aside>
+<section id="zone"><div class="carte vide">Aucun dossier ouvert. « + Nouveau dossier » pour en déposer un.</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPES={carte_grise:"Carte grise (FR)",v5c:"V5C (UK)",permiso_circulacion:"Permiso de circulación (ES)",ficha_itv:"Tarjeta ITV (ES)",
+ ct:"Contrôle technique (FR)",mot:"MOT (UK)",itv:"ITV (ES)",non_gage:"Non-gage / situation administrative (FR)",informe_dgt:"Informe DGT (ES)",
+ ivtm:"IVTM payé (ES)",facture:"Facture / entretien",cession:"Certificat de cession","846a":"Certificat 846 A",quitus:"Quitus fiscal",coc:"COC",ffve:"Attestation FFVE",autre:"Autre"};
+const VERDICTS={coherent:"Cohérent",reserves:"Cohérent avec réserves",incomplet:"Incomplet",incoherent:"Incohérent"};
+const ETATS={ok:"OK",attention:"À voir",manque:"Manque",bloquant:"Bloquant"};
+const TITRE=["carte_grise","v5c","permiso_circulacion"];
+// Champs par type de pièce : [clé, libellé, type d'input]
+const CHAMPS={commun:[["date","Date de la pièce","date"],["vin","VIN","text"],["immat","Immatriculation","text"],["km","Kilométrage","number"]],
+ titre:[["titulaire","Titulaire","text"],["premiere_immat","1re immatriculation","date"]],
+ ct:[["resultat","Résultat","sel:favorable,contre-visite,defavorable"]],mot:[["resultat","Résultat","sel:pass,fail"],["expiration","Expire le","date"]],
+ itv:[["resultat","Résultat","sel:favorable,desfavorable,negativa"],["expiration","Expire le","date"]],v5c:[["numero_serie","N° de série du V5C","text"]],
+ non_gage:[["gage","Gage inscrit","case"],["opposition","Opposition inscrite","case"]],
+ informe_dgt:[["cargas","Charges","case"],["embargo","Saisie (embargo)","case"],["reserva_dominio","Réserve de propriété","case"],["baja","Baja","case"]],
+ ivtm:[["annee","Année payée","number"]]};
+let courant=null,pieces=[];
+
+function champsDe(t){return [...CHAMPS.commun,...(TITRE.includes(t)?CHAMPS.titre:[]),...(CHAMPS[t]||[])]}
+function champ([k,l,ty],v){
+  if(ty==="case")return `<label class="case"><input type="checkbox" data-k="${k}" ${v?"checked":""}> ${esc(l)}</label>`;
+  if(ty.startsWith("sel:"))return `<label>${esc(l)}<select data-k="${k}"><option value=""></option>${ty.slice(4).split(",").map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select></label>`;
+  return `<label>${esc(l)}<input type="${ty}" data-k="${k}" value="${esc(v)}"></label>`}
+function pieceHTML(d,i){
+  return `<div class="piece" data-i="${i}"><div class="tete"><label>Pièce<select data-k="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===d.type?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
+  <label>Fichier (PDF ou photo)<input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic" data-f></label>
+  ${d.fichier?`<span class="doux">${esc(d.fichier)}</span>`:""}${d.km!=null&&d.km!==""?"":""}
+  <button class="btn sec" data-suppr>Retirer</button></div>
+  <div class="champs">${champsDe(d.type).map(c=>champ(c,d[c[0]])).join("")}${(u=>`<label>Unité<select data-k="unite"><option value="km" ${u==="km"?"selected":""}>km</option><option value="mi" ${u==="mi"?"selected":""}>miles</option></select></label>`)(d.unite||(["mot","v5c"].includes(d.type)?"mi":"km"))}</div></div>`}
+
+function lireForm(){
+  const f={titre:$("#f-titre").value.trim(),pays:$("#f-pays").value,vendeur:$("#f-vendeur").value.trim(),date_vente:$("#f-date").value||null,collection:$("#f-coll").checked,documents:[]};
+  document.querySelectorAll(".piece").forEach(p=>{const d={};p.querySelectorAll("[data-k]").forEach(e=>{const v=e.type==="checkbox"?e.checked:e.value.trim();if(v!==""&&v!==false)d[e.dataset.k]=e.type==="number"?Number(v):v});
+    const fi=p.querySelector("[data-f]").files[0];const ancien=(courant?.fiche?.documents||[])[p.dataset.i]?.fichier;if(fi)d.fichier=fi.name;else if(ancien)d.fichier=ancien;f.documents.push(d)});return f}
+
+function afficher(dos){
+  courant=dos;const f=dos.fiche||{documents:[]},a=dos.analyse;
+  $("#zone").innerHTML=`${a?analyseHTML(a,f.titre):""}<details class="carte" ${a?"":"open"}><summary>${a?"Pièces et saisie ("+(f.documents||[]).length+")":"Nouveau dossier"}</summary><div class="champs" style="margin-top:10px">
+  <label>Voiture<input id="f-titre" value="${esc(f.titre)}" placeholder="Honda Prelude 2.2 VTEC 1994"></label>
+  <label>Pays du vendeur<select id="f-pays">${["FR","GB","ES"].map(p=>`<option ${p===f.pays?"selected":""}>${p}</option>`).join("")}</select></label>
+  <label>Nom du vendeur<input id="f-vendeur" value="${esc(f.vendeur)}"></label><label>Date de vente prévue<input type="date" id="f-date" value="${esc(f.date_vente)}"></label>
+  <label class="case"><input type="checkbox" id="f-coll" ${f.collection?"checked":""}> Carte grise de collection</label></div>
+  <h3>Pièces du dossier</h3><div id="pieces">${(f.documents||[]).map(pieceHTML).join("")||'<p class="doux">Une ligne par pièce.</p>'}</div>
+  <button class="btn sec" id="ajout">+ Pièce</button> <button class="btn" id="verif">Enregistrer et vérifier</button> <span id="etat" class="doux"></span>
+  ${(dos.pieces||[]).length?`<h3>Fichiers gardés sur ce PC</h3>${dos.pieces.map(n=>`<a href="/api/dossier/${dos.id}/piece/${encodeURIComponent(n)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(" · ")}`:""}</details>`;
+  $("#ajout").onclick=()=>{const g=lireForm();g.documents.push({type:"carte_grise"});afficher({...courant,fiche:g,analyse:null})};
+  $("#verif").onclick=enregistrer;
+  document.querySelectorAll(".piece [data-k=type]").forEach(s=>s.onchange=()=>{const g=lireForm();afficher({...courant,fiche:g,analyse:null})});
+  document.querySelectorAll("[data-suppr]").forEach(b=>b.onclick=()=>{const g=lireForm();g.documents.splice(+b.closest(".piece").dataset.i,1);afficher({...courant,fiche:g,analyse:null})});
+  document.querySelectorAll(".liste a").forEach(x=>x.classList.toggle("actif",x.dataset.id===dos.id));
+}
+function analyseHTML(a,titre){
+  const src=k=>k&&a.sources[k]?`<br><a href="${esc(a.sources[k].url||"#")}" target="_blank" rel="noopener noreferrer">${esc(a.sources[k].titre)}</a> <span class="doux">(${esc(a.sources[k].date)})</span>`:"";
+  const ligne=c=>`<li class="${c.etat}"><b>${esc(c.titre)}</b><button class="bulle" title="Règle et source" aria-label="Règle et source">§</button><br>${esc(c.detail)}<div class="info">${esc(c.regle)}${src(c.source)}</div></li>`;
+  const pb=a.controles.filter(c=>c.etat!=="ok"),ok=a.controles.filter(c=>c.etat==="ok");
+  return `<div class="carte"><h2>${esc(titre||"Dossier")}</h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="score">${a.score} %</span><span class="badge ${a.verdict}">${VERDICTS[a.verdict]}</span><span class="doux" style="font-size:12px">${esc(a.limite_courte)}</span></div>
+  ${pb.length?`<ul class="ctl" style="margin-top:12px">${pb.map(ligne).join("")}</ul>`:""}
+  ${ok.length?`<details><summary>${ok.length} contrôle(s) OK</summary><ul class="ctl">${ok.map(ligne).join("")}</ul></details>`:""}
+  <details><summary>À faire avant de payer${a.demarches_import.length?" · démarches d'import":""}</summary><ul>${a.a_faire.map(x=>`<li>${esc(x)}</li>`).join("")}${a.demarches_import.map(d=>`<li>${esc(d.texte)}</li>`).join("")}</ul><p class="limite">${esc(a.limite)}</p></details></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest(".bulle");if(b)b.parentElement.querySelector(".info").classList.toggle("ouvert")});
+async function api(url,corps){const r=await fetch(url,corps?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)}:{});const j=await r.json();if(!r.ok)throw new Error(j.erreur||r.status);return j}
+const b64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(f)});
+async function enregistrer(){
+  const fiche=lireForm(),fichiers=[...document.querySelectorAll(".piece [data-f]")].map(e=>e.files[0]).filter(Boolean);
+  $("#etat").textContent="Vérification…";
+  try{const r=await api("/api/dossier"+(courant?.id?"/"+courant.id:""),{fiche});
+    for(const f of fichiers)await api(`/api/dossier/${r.id}/piece`,{nom:f.name,contenu:await b64(f)});
+    await charger();await ouvrir(r.id)}catch(e){$("#etat").textContent="Refusé : "+e.message}}
+async function ouvrir(id){afficher(await api("/api/dossier/"+id))}
+async function charger(){const l=await api("/api/dossiers");
+  $("#liste").innerHTML=l.length?l.map(d=>`<a href="#" data-id="${d.id}"><span>${esc(d.titre)} <span class="doux">${esc(d.pays)}</span></span><span class="badge ${d.verdict}">${d.score} %</span></a>`).join(""):'<p class="doux">Aucun dossier pour l\'instant.</p>';
+  document.querySelectorAll(".liste a").forEach(x=>x.onclick=e=>{e.preventDefault();ouvrir(x.dataset.id)})}
+$("#nouveau").onclick=()=>afficher({id:null,fiche:{pays:"FR",documents:[{type:"carte_grise"}]}});
+charger().catch(e=>$("#liste").textContent="Serveur injoignable : "+e.message);
+</script>
+</body>
+</html>
