@@ -23,7 +23,6 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
-h2 .n{font-size:15px;font-weight:600;color:var(--mut);margin-left:2px;font-variant-numeric:tabular-nums}
 main:focus{outline:0}
 h3{font-size:15px;margin:20px 0 8px}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -31,12 +30,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
-.prive{margin:12px 0 0;font-size:14px;max-width:80ch;color:var(--mut)}
-.prive summary{cursor:pointer;min-height:24px;width:fit-content}
-.prive p{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--ink)}
 .rappel{font-size:14px;margin:8px 0 0;color:var(--mut)}
 .rappel:empty{display:none}
-.rappel.alerte{color:var(--warn);font-weight:600}
 .regle .btn{margin-left:8px}
 .alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
 .ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
@@ -64,12 +59,6 @@ a.tuile:hover span{text-decoration:underline}
 .barres i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
 .barres li.zero i{background:var(--line)}
 .barres li b{text-align:right;font-variant-numeric:tabular-nums}
-.modeles li{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
-.modeles li:first-child{border-top:0}
-.piste{position:relative;height:16px;margin:2px 0}
-.piste span{position:absolute;top:7px;height:2px;background:var(--line)}
-.piste em{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--card)}
-.piste .pa{background:var(--mut)}.piste .pc{background:var(--warn)}.piste .pr{background:var(--ok)}
 .legende{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:0}
 .legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .vide{color:var(--mut);margin:0}
@@ -125,7 +114,7 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
 /* Thème « magazine auto 90 » de l'accueil (site/page.html), repris par Gestion et À appeler.
    Inséré à la fin du <style> de gestion_page.html et tableau_page.html (repère THEME du gabarit) : il remplace
-   les couleurs et la typographie de ces pages sans toucher à leur mise en page. */
+   les couleurs et la typographie de ces pages sans toucher à leur mise en page. La fin du fichier ajoute les composants du tableau de bord (issue #113). */
 :root{
 --papier:light-dark(#f1ede4,#121210);--carte:light-dark(#faf8f3,#1a1a17);--encre:light-dark(#141414,#ece8df);--gris:light-dark(#6d685e,#9b968b);--trait:light-dark(#d8d1c3,#2d2c28);
 --jaune:#ffd60a;--rouge-mag:#e2231a;--bleu:#1b3fa8;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
@@ -147,79 +136,482 @@ body{font-family:var(--cond);font-stretch:100%;-webkit-font-smoothing:antialiase
 nav.onglets{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--trait);margin:6px 0 0}
 nav.onglets a{font:italic 800 clamp(20px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;text-decoration:none;background:none;border:0;border-radius:0;color:var(--gris);padding:16px 0 12px;min-height:44px;border-bottom:4px solid transparent;margin-bottom:-1px}
 nav.onglets a[aria-current=page]{color:var(--encre);background:none;border-color:var(--rouge-mag)}
-@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 18px}}
+@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.onglets a{font-size:19px;white-space:nowrap;flex:none}}
 /* Titres, chiffres et étiquettes : mêmes polices que l'accueil */
 h2{font:italic 900 clamp(22px,3vw,30px)/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
 h3{font-family:var(--cond);font-stretch:85%}
 .tuile b,.carte .gros,.bilan dd{font-family:var(--cond);font-stretch:75%;font-weight:900}
-.tuile small,.l,.note,.eti,.pastille,thead th,.bilan dt{font-family:var(--mono);letter-spacing:.02em}
+.eti,.pastille,thead th,.bilan dt,.legende{font-family:var(--mono);letter-spacing:.02em}
 .carte .eti{color:var(--rouge-mag)}
 /* Cartes et boutons : angles francs, ombre portée noire comme les photos de l'accueil */
 .tuile,.carte,.etape,.defile,.regle,dialog,.prive,.alerte,.ok,.chiffres div,.maxi,.suite,.bloc,.glossaire div{border-radius:0}
 .carte{border:2px solid var(--encre);box-shadow:6px 6px 0 var(--encre)}
 .btn,.plein{border-radius:0;font:italic 800 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
 .btn.sec,.fermer,.barre select,input,select,textarea,.voiture,.depenses button{border-radius:0}
+/* Rubriques numérotées, comme « 01 À acheter » sur l'accueil */
+.rubrique{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:44px 0 16px;border-top:3px solid var(--encre);padding-top:14px}
+.rubrique .num{font:800 15px var(--mono);background:var(--bleu);color:#fff;width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.rubrique h2{margin:0;font:italic 900 clamp(26px,4vw,40px)/1 var(--cond);font-stretch:70%;text-transform:uppercase;justify-self:start;background:var(--rouge-mag);color:#fff;padding:6px 16px 4px 12px;transform:skewX(-8deg)}
+.rubrique p{grid-column:2;margin:2px 0 0;color:var(--gris);font-size:15px}
+.carte h3{margin:0;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;margin:28px 0 10px}
+/* ---- Veille dashboards (issue #113) : pictos, chiffres clés, anneau, courbe, actions rapides, survols.
+   Même D.A. : angles francs, trait encre 2 px, ombre portée décalée, rouge-jaune-bleu, capitales italiques. */
+:root{--bleu-trait:light-dark(#1b3fa8,#8aa6f5)}
+.picto{width:22px;height:22px;flex:none}
+/* Sommaire collant des rubriques */
+.sommaire{position:sticky;top:0;flex-wrap:nowrap;z-index:5;display:flex;gap:0 22px;overflow-x:auto;scrollbar-width:none;background:var(--papier);border-bottom:2px solid var(--encre);margin:14px 0 0;padding:0 2px}
+.sommaire a{flex:none;border:0;border-radius:0;background:none;padding:0;display:inline-flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap;text-decoration:none;font:italic 800 15px/1 var(--cond);font-stretch:80%;text-transform:uppercase;color:var(--gris);border-bottom:4px solid transparent;margin-bottom:-2px;transition:color .15s}
+.sommaire a span{font:500 11px var(--mono);font-style:normal;background:var(--encre);color:var(--papier);padding:2px 5px}
+.sommaire a:hover,.sommaire a.ici{color:var(--encre);border-color:var(--rouge-mag)}
+.sommaire a.ici span{background:var(--rouge-mag);color:#fff}
+.sommaire em{font:700 12px var(--mono);font-style:normal;background:#b8160f;color:#fff;min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;padding:0 4px}
+/* Salut du matin et actions rapides */
+.salut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;margin:0 0 18px;padding:14px 16px;background:#141414;color:#f1ede4;box-shadow:6px 6px 0 var(--rouge-mag)}
+.salut p{margin:0}.salut .date{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--jaune)}
+.salut .bonjour{font:italic 900 clamp(30px,5vw,46px)/1 var(--cond);font-stretch:68%;text-transform:uppercase;margin:4px 0 6px}
+.salut .resume{font-size:15px}.salut .neg{color:#ff8a7f}.salut .pos{color:#7fe0a8}
+.rapides{display:flex;flex-wrap:wrap;gap:8px}
+.rapide{display:grid;justify-items:center;gap:4px;width:86px;min-height:70px;padding:9px 4px 7px;background:#f1ede4;color:#141414;border:0;text-decoration:none;cursor:pointer;font:italic 800 12px/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;text-align:center;transition:transform .15s,box-shadow .15s}
+.rapide em{font:700 11px var(--mono);font-style:normal;background:#b8160f;color:#fff;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.rapide:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--jaune)}
+.rapide:nth-child(1) .picto{color:var(--rouge-mag)}.rapide:nth-child(3) .picto{color:var(--bleu)}
+@media(max-width:640px){.salut{grid-template-columns:1fr}.rapides{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rapide{width:auto;font-size:10.5px;padding:8px 2px 6px}}
+/* Chiffres clés : picto dans un carré de couleur, bande de couleur en tête */
+.tuile{border:2px solid var(--encre);border-top-width:7px;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;transition:transform .15s,box-shadow .15s}
+.tuile:nth-child(4n+1){border-top-color:var(--rouge-mag)}.tuile:nth-child(4n+2){border-top-color:var(--jaune)}.tuile:nth-child(4n+3){border-top-color:var(--bleu)}.tuile:nth-child(4n+4){border-top-color:var(--encre)}
+.tuile .ico{grid-row:1/4;width:44px;height:44px;display:grid;place-items:center;background:var(--encre);color:var(--papier);align-self:start}
+.tuile:nth-child(4n+1) .ico{background:var(--rouge-mag);color:#fff}.tuile:nth-child(4n+2) .ico{background:var(--jaune);color:#141414}.tuile:nth-child(4n+3) .ico{background:var(--bleu);color:#fff}
+.tuile b,.tuile span,.tuile small{grid-column:2}.tuile span.ico{grid-column:1}
+.tuile b{font-size:32px}
+.tuile:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--encre)}
+@media(max-width:640px){.tuile{grid-template-columns:1fr}.tuile .ico{grid-row:auto;width:32px;height:32px;margin-bottom:4px}.tuile .ico .picto{width:18px;height:18px}.tuile b,.tuile span,.tuile small,.tuile span.ico{grid-column:1}.tuile b{font-size:24px}}
+/* Cartes : légère levée au survol */
+.carte{transition:transform .15s,box-shadow .15s}
+@media(hover:hover){.carte:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--encre)}}
+/* Anneau des étapes */
+.anneau{position:relative;width:min(220px,70%);margin:6px auto 4px}
+.anneau svg{display:block;width:100%;transform:none}
+.anneau circle{fill:none;stroke-width:6}
+.anneau .part{transition:stroke-width .15s;animation:tracer .9s ease-out both}
+.anneau .part:hover{stroke-width:7.5}
+@keyframes tracer{from{stroke-dasharray:0 100}}
+.anneau .centre{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;line-height:1}
+.anneau .centre b{font:italic 900 52px/.9 var(--cond);font-stretch:70%}
+.anneau .centre span{font:italic 800 14px var(--cond);text-transform:uppercase}
+.anneau .centre small{font:12px var(--mono);color:var(--gris);margin-top:3px}
+.legende-etapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin:8px 0 4px}
+.legende-etapes button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;min-height:40px;padding:4px 6px;border:0;border-bottom:1px solid var(--trait);background:none;cursor:pointer;text-align:left;font-size:14px}
+.legende-etapes button:hover{background:var(--papier)}
+.legende-etapes i{width:12px;height:12px}
+.legende-etapes b{font:italic 900 18px var(--cond)}.legende-etapes small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.etape{border-top:5px solid var(--teinte,var(--trait))}.etape.vide-etape{border-top-style:solid;opacity:.8}
+.etape.eclair{animation:eclair 1.2s ease-out}
+@keyframes eclair{0%,40%{box-shadow:0 0 0 4px var(--jaune)}100%{box-shadow:0 0 0 0 transparent}}
+/* Courbe de trésorerie */
+.titre-outil{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.segments{display:inline-flex;border:2px solid var(--encre)}
+.segments button{min-height:34px;padding:0 10px;border:0;background:none;cursor:pointer;font:500 12px var(--mono);text-transform:uppercase}
+.segments button[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.courbe{position:relative;touch-action:pan-y}
+.courbe svg{display:block;width:100%;height:auto;overflow:visible;cursor:crosshair}
+.courbe text{font:10px var(--mono);fill:var(--gris)}
+.courbe .zero{stroke:var(--gris);stroke-dasharray:3 3;stroke-width:1}
+.courbe .trace{fill:none;stroke:var(--bleu-trait);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:1;animation:dessiner 1s ease-out both}
+@keyframes dessiner{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.courbe .guide{stroke:var(--encre);stroke-width:1;opacity:0;transition:opacity .15s}
+.courbe.actif .guide{opacity:.4}
+.courbe .point{fill:var(--jaune);stroke:var(--encre);stroke-width:2}
+.bulle{position:absolute;transform:translate(var(--dx,-50%),calc(-100% - 12px));margin:0;padding:5px 8px;background:var(--encre);color:var(--papier);font:12px/1.3 var(--mono);white-space:nowrap;pointer-events:none;box-shadow:3px 3px 0 var(--rouge-mag);transition:left .12s,top .12s;background:#141414;color:#f1ede4}
+.bulle b{font:italic 900 16px var(--cond);color:var(--jaune)}.bulle span{color:#bdb7ab;font-size:11px}
+.courbe[data-n] .bulle{max-width:none}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 0}
+.mini div{border-top:2px solid var(--encre);padding-top:4px}
+.mini dt{font:11px var(--mono);text-transform:uppercase;color:var(--gris)}
+.mini dd{margin:0;font:italic 900 20px var(--cond);font-stretch:75%;white-space:nowrap}
+/* Dernières opérations */
+.operations li+li{border-top:1px solid var(--trait)}
+.operations button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:6px 4px;border:0;background:none;cursor:pointer;text-align:left}
+.operations button:hover{background:var(--papier)}
+.operations .cat{font:500 11px var(--mono);text-transform:uppercase;background:var(--encre);color:var(--papier);padding:3px 6px;width:7.5em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations .cat.vente{background:var(--vert);color:#fff}
+.operations .quoi{display:grid}.operations .quoi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations small{color:var(--gris);font-size:12px}
+.operations button>b{font:italic 900 18px var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Pastilles pleines, lisibles d'un coup d'œil */
+.pastille{border-radius:0;background:var(--carte)}
+.pastille.retard{background:#b8160f;color:#fff;border-color:#b8160f}
+.pastille.travaux{background:var(--jaune);color:#141414;border-color:var(--jaune)}
+.pastille.stock{background:var(--warnbg)}
+.taches button,.voiture,.legende-etapes button{transition:transform .12s,box-shadow .12s,background .12s}
+@media(hover:hover){.taches button:hover,.voiture:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--encre)}}
+/* Points du graphique par modèle plus gros */
+/* À appeler : priorité en anneau, points de la note en barre */
+.anneau-note{--p:0;width:68px;height:68px;line-height:1;text-align:center!important;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--carte) 74%,transparent 75%),conic-gradient(var(--rouge-mag) calc(var(--p)*1%),var(--trait) 0)}
+.anneau-note b{font:italic 900 24px/1 var(--cond);font-stretch:75%}
+.anneau-note span{display:block;font:10px var(--mono);letter-spacing:0;text-transform:uppercase;color:var(--gris)}
+.pts{position:relative;padding-bottom:6px}
+.pts::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--w,0)*1%);background:var(--bleu)}
+.pts::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--trait)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){.operations button{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.operations .cat{grid-column:1;justify-self:start;width:auto;font-size:10px;padding:2px 5px}.operations .quoi{grid-column:1}.operations button>b{grid-column:2;grid-row:1/3}}
+/* ---- Passe de détail UI (issue #117) : un seul langage d'angle, de trait et de titre partout ---- */
+/* Angles francs partout (il restait des arrondis hérités) */
+.taches button,.voiture,.defile,.regle,.bloc,.glossaire div,.prefs-boite,.prefs input[type=number],.prefs select,.prefs textarea,.chiffres div,.maxi,.suite,.tag,.depenses button,.bilan div{border-radius:0}
+/* Titres de second niveau : même voix (capitales italiques condensées) dans toutes les rubriques */
+#comptes h3,.bloc h3,details.bloc summary h3,.prefs-boite summary h2{font:italic 900 19px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0;margin:26px 0 8px}
+.bloc h3,details.bloc summary h3,.prefs-boite summary h2{margin:0}
+#comptes h3:first-child{margin-top:4px}
+.bloc h3 span,.prefs-boite summary h2 span{font:500 13px var(--mono);font-style:normal;color:var(--gris);margin-left:4px}
+details.bloc summary::after,.prefs-boite summary h2::after{font:500 12px var(--mono);text-transform:uppercase;text-decoration:none;border:1.5px solid currentColor;padding:3px 7px;color:var(--encre)}
+.prefs-boite summary h2::after{content:"Régler";margin-left:10px;vertical-align:3px}.prefs-boite[open] summary h2::after{content:"Fermer"}
+/* Encadrés : trait plein de 2 px pour les blocs qui comptent, filet fin pour le reste */
+.bloc,.prefs-boite,.defile{border:2px solid var(--encre)}
+.glossaire dt{font:italic 800 16px var(--cond);font-stretch:80%;text-transform:uppercase}
+.tag{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.03em;background:var(--encre);color:var(--papier);border-color:var(--encre);padding:2px 6px;vertical-align:1px}
+.rang{background:var(--bleu);color:#fff;font:800 14px var(--mono)}
+.carte.si-saine{border:2px dashed var(--encre);box-shadow:6px 6px 0 var(--trait)}
+.chiffres div{border-color:var(--trait)}.chiffres .fort{border:2px solid var(--encre)}
+.chiffres dt{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.chiffres dd{font:italic 900 22px var(--cond);font-stretch:80%}.chiffres .fort dd{font-size:28px}
+.suite{background:var(--warnbg);border-left:5px solid var(--jaune)}
+.maxi{border-left:5px solid var(--encre)}
+.qui h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+h4{font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+/* Rubriques : sur téléphone, le chapeau prend toute la largeur au lieu d'un retrait perdu */
+@media(max-width:640px){.rubrique p{grid-column:1/-1}.rubrique{margin-top:36px}}
+/* Tableaux de comptes : en-têtes sur une ligne, première colonne fixe au défilement, ombre qui dit « ça défile » */
+thead th{text-transform:uppercase;font-size:11px;line-height:1.25;background:var(--carte)}
+tbody tr{transition:background .12s}
+@media(hover:hover){tbody tr:hover{background:var(--papier)}}
+.defile{background:linear-gradient(to right,var(--carte) 30%,transparent),linear-gradient(to left,var(--carte) 30%,transparent) 100% 0,radial-gradient(farthest-side at 0 50%,rgb(0 0 0/.18),transparent),radial-gradient(farthest-side at 100% 50%,rgb(0 0 0/.18),transparent) 100% 0;background-repeat:no-repeat;background-size:40px 100%,40px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll;background-color:var(--carte)}
+@media(max-width:640px){.defile th:first-child,.defile td:first-child{position:sticky;left:0;background:var(--carte);z-index:1;box-shadow:2px 0 0 var(--trait);min-width:132px}}
+/* À faire : la pastille au-dessus du texte sur téléphone, pour que la phrase garde toute la largeur */
+.taches button{border:1.5px solid var(--encre);background:var(--carte)}
+@media(max-width:640px){.taches button{grid-template-columns:1fr;gap:4px}.taches .pastille{justify-self:start}}
+/* Par étape : sur téléphone, les étapes vides deviennent de petites tuiles deux par ligne */
+@media(max-width:640px){.suivi{grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}.etape:not(.vide-etape){grid-column:1/-1}.etape.vide-etape{padding:6px 8px}.etape.vide-etape h3{margin:0;font-size:13px}}
+.voiture{background:var(--carte);border:1.5px solid var(--trait)}
+.etape{background:var(--papier)}
+/* Barre d'action de la rubrique 02 : « Qui es-tu ? » visible et aligné */
+.qui-suis{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris)}
+.qui-suis select{width:auto;min-width:9em;border:2px solid var(--encre);font:600 15px var(--cond);text-transform:none;color:var(--encre)}
+/* Sommaire : un fondu au bord droit dit qu'il défile sur téléphone */
+@media(max-width:640px){.sommaire{mask-image:linear-gradient(to right,#000 85%,transparent);-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);padding-right:30px}}
+/* Cibles tactiles d'au moins 44 px */
+.legende-etapes button{min-height:44px}
+.segments button{min-height:40px}
+/* Champs : un seul style, focus jaune comme le reste */
+input,select,textarea{border:1.5px solid var(--encre)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--encre);box-shadow:0 0 0 5px var(--jaune)}
+/* Fiche d'une voiture : en-tête magazine */
+dialog{border:2px solid var(--encre);box-shadow:8px 8px 0 var(--rouge-mag)}
+.tetefiche h2{font:italic 900 clamp(22px,4vw,30px)/1.05 var(--cond);font-stretch:72%;text-transform:uppercase}
+.fermer{border:2px solid var(--encre);font:500 12px var(--mono);text-transform:uppercase}
+.bilan div{border:0;border-top:2px solid var(--encre);padding:6px 0 0}
+.bilan dt{text-transform:uppercase;font-size:11px}
+/* Cinq chiffres clés sur une ligne (À appeler) : picto au-dessus du chiffre pour garder la largeur au texte */
+.tuiles:has(.tuile:nth-child(5)) .tuile{grid-template-columns:1fr}
+.tuiles:has(.tuile:nth-child(5)) .tuile span.ico{grid-row:auto;grid-column:1;width:36px;height:36px;margin-bottom:6px}
+.tuiles:has(.tuile:nth-child(5)) .tuile b,.tuiles:has(.tuile:nth-child(5)) .tuile span,.tuiles:has(.tuile:nth-child(5)) .tuile small{grid-column:1}
+/* Prix par modèle (rendreModeles) : axe commun gradué, une ligne par modèle, trait de marge vert ou rouge. */
+.legende-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 4px;font:12px var(--mono);color:var(--gris)}
+.legende-m span{display:inline-flex;align-items:center;gap:6px}
+.legende-m em,.piste2 em{display:inline-block;width:10px;height:10px;box-sizing:border-box}
+.legende-m s{display:inline-block;width:12px;height:4px;text-decoration:none}
+.legende-m s+s{margin-left:-6px}
+.m-a{border:2px solid var(--gris);border-radius:50%;background:var(--carte)}
+.m-c{background:var(--encre);transform:rotate(45deg) scale(.85)}
+.m-r{background:var(--bleu-trait);border-radius:50%}
+s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background:var(--gris);height:1px!important;opacity:.7}
+.pm{position:relative;margin-top:6px}
+.axe-m{position:relative;height:18px;margin:0 7px;border-bottom:1px solid var(--trait)}
+.axe-m span{position:absolute;bottom:3px;transform:translateX(-50%);font:11px var(--mono);color:var(--gris);white-space:nowrap}
+.axe-m span:first-child{transform:none}.axe-m span:last-child{transform:translateX(-100%)}
+.modeles2{display:grid}
+.modeles2 li{border-bottom:1px solid var(--trait)}
+.modeles2 .lm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0 2px;cursor:default;outline-offset:0}
+.modeles2 .lm.actif{background:linear-gradient(to right,transparent,var(--papier) 8%,var(--papier) 92%,transparent)}
+.modeles2 .nom{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modeles2 .nom small{font:11px var(--mono);color:var(--gris);margin-left:4px}
+.modeles2 .ecart{font:italic 900 18px var(--cond);font-stretch:75%;white-space:nowrap}
+.piste2{grid-column:1/-1;position:relative;height:24px;margin:0 7px}
+.piste2 .g{position:absolute;top:0;bottom:0;width:1px;background:var(--trait)}
+.piste2 s{position:absolute;top:50%;height:4px;margin-top:-2px;text-decoration:none}
+.piste2 s.frais{margin-top:0}
+.piste2 em{position:absolute;top:50%;margin:-5px 0 0 -5px;translate:0 var(--dy,0px);box-shadow:0 0 0 2px var(--carte);transition:scale .12s}
+.piste2 em.m-c{box-shadow:0 0 0 2px var(--carte)}
+.modeles2 .lm.actif em{scale:1.3}
+.pm .bulle{z-index:2}
+.chiffres-modeles table{font-size:13px}
+@media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
+@media(max-width:640px){.axe-m span.impair{visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.pm .bulle{max-width:100%;white-space:normal}
+/* Trésorerie : bulle dans une bande réservée en haut, montrée au survol seulement ; zéro et solde final écrits. */
+.courbe{padding-top:46px}
+.courbe .bulle{top:0;transform:translateX(var(--dx,-50%));opacity:0;transition:opacity .12s,left .12s}
+.courbe.actif .bulle{opacity:1}
+.courbe.actif .fin{opacity:0}
+.courbe .fin{font:italic 900 13px var(--cond);font-stretch:75%;fill:var(--encre);transition:opacity .12s}
+.courbe .axe0{font-size:9px}
+.courbe .base{stroke:var(--trait);stroke-width:1}
+.courbe svg:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+.courbe::before{content:"Survole ou touche un mois pour le détail";position:absolute;top:14px;left:0;font:11px var(--mono);color:var(--gris);transition:opacity .12s}
+.courbe.actif::before{opacity:0}
+/* Chiffres clés : ligne des 30 derniers jours */
+.tuile .mvt{grid-column:2;font:500 12px/1.3 var(--mono);font-style:normal;color:var(--encre);margin-top:6px;padding-top:6px;border-top:1px dashed var(--trait)}
+.tuile .mvt i{font-style:normal;color:var(--gris)}
+.tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
+@media(max-width:640px){.tuile .mvt{grid-column:1}}
+/* Étapes groupées par phase : une couleur par phase, les étapes en dessous */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;margin:10px 0 4px}
+.phase-nom{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0;padding:0 0 4px;border-bottom:2px solid var(--encre);font:italic 800 15px var(--cond);font-stretch:80%;text-transform:uppercase}
+.phase-nom i{width:12px;height:12px}
+.phase-nom b{font:italic 900 20px var(--cond)}.phase-nom small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.phase .legende-etapes{display:block;margin:0}
+.phase .legende-etapes button{grid-template-columns:minmax(0,1fr) auto;min-height:40px;padding:4px 2px 4px 20px}
+button.phase-nom{width:100%;min-height:44px;background:none;border:0;border-bottom:2px solid var(--encre);color:var(--encre);cursor:pointer;text-align:left;padding:4px 0}
+@media(hover:hover){button.phase-nom:hover{background:var(--papier)}}
+.phases{align-items:start}
 
+/* Relief (#120) : 3D au pointeur, posée par site/relief.js (classe html.relief : souris et animations permises). */
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide){position:relative;transform-style:preserve-3d}
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide).souleve{transform:perspective(900px) translate3d(-3px,-3px,0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--sx,6px) var(--sy,6px) 0 var(--encre);transition:transform .08s linear,box-shadow .08s linear;z-index:2}
+html.relief .rapide.souleve{box-shadow:var(--sx,4px) var(--sy,4px) 0 var(--jaune)}
+html.relief .souleve::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.45),transparent 60%);mix-blend-mode:soft-light}
+html.relief .souleve>img,html.relief .souleve .vignette img{object-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));transition:object-position .08s linear}
+html.relief .souleve :is(.gros,.anneau-note,.anneau .centre,.rang){transform:translateZ(28px);transition:transform .2s}
+html.relief .souleve :is(.tete,.anneau){transform-style:preserve-3d}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button){transition:transform .08s,box-shadow .08s}
+html.relief :is(.btn,.plein,.suivre):hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--jaune)}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button):active{transform:translate(2px,2px);box-shadow:none}
+html.relief dialog[open]{animation:page .3s cubic-bezier(.2,.8,.2,1)}
+html.relief dialog[open]::backdrop{animation:voile .3s ease-out}
+@keyframes page{from{opacity:0;transform:perspective(1200px) rotateX(-12deg) translateY(28px)}}
+@keyframes voile{from{opacity:0}}
+
+/* ---- Règles Apple design (issue #128, skill .claude/skills/apple-design) : hiérarchie, retour, accessibilité.
+   Même D.A. : on ne touche ni aux couleurs de marque, ni aux polices, ni aux angles ; on règle tailles, ordre et contrastes. */
+/* Accessibilité : étiquette rouge des cartes à 4,5:1 (le rouge vif #e2231a donnait 4,41 sur clair, 3,73 sur sombre) */
+.carte .eti{color:light-dark(#c01810,#ff6b5f)}
+/* Accessibilité : aucun texte sous 11 px */
+.anneau-note span,.operations .cat{font-size:11px}
+/* Accessibilité : cibles de 44 px au doigt, 28 px à la souris */
+details>summary{min-height:28px;display:list-item;padding-block:3px}
+.segments button{min-height:44px}
+@media(pointer:coarse),(max-width:640px){details>summary{min-height:44px;padding-block:11px}.lien{min-height:44px}label.case{min-height:44px;display:inline-flex;align-items:center;gap:8px}}
+/* Hiérarchie : sur téléphone le contenu arrive dans le premier écran ; l'en-tête passe de 3 lignes de bandeau à 1, le logo et le titre sur une ligne */
+@media(max-width:640px){
+ .mag-barre{flex-wrap:nowrap;padding:7px 0;font-size:11px}
+ .mag-barre span:first-child,.mag-barre .tel-cache{display:none}
+ .rapide{position:relative}.rapide em{position:absolute;top:4px;right:4px;margin:0}
+ .mag-tete{grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;padding:10px 0 10px}
+ .mag-logo{font-size:52px}
+ .mag-tete h1{justify-self:end;text-align:right;font-size:26px}
+ .mag-tete .sub.redite{display:none}
+ .mag-tete .sub{grid-column:1/-1;justify-self:start;text-align:left;font-size:14px;margin:4px 0 0}
+ .mag-bandes{height:12px}
+ /* Onglets : les quatre tiennent sur la largeur au lieu d'« À APPELE » coupé */
+ nav.onglets{gap:0 12px;justify-content:space-between}
+ nav.onglets a{font-size:clamp(15px,4.6vw,19px)}
+ .rubrique{margin-top:28px}
+ .rapide{font-size:11px}
+}
+/* Retour : l'avertissement d'export devient un bandeau avec l'action qui le règle */
+.rappel.a-sauver{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;background:var(--warnbg);border-left:5px solid var(--jaune);font-weight:600}
+.rappel.a-sauver span{flex:1 1 24ch}
+.rappel.a-sauver .btn{min-height:44px;border:2px solid var(--encre);background:var(--carte);color:var(--encre);font-size:14px}
+/* Hiérarchie : le bouton flottant ne recouvre pas le salut, qui porte déjà « Suivre une voiture » */
+body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)}
+.fab{transition:opacity .2s,transform .2s}
+/* Chiffres : alignés en colonnes (chasse fixe) dans les listes et tableaux */
+.mini dd,.modeles2 .ecart,.phase-nom b,td,.bilan dd{font-variant-numeric:tabular-nums}
+.lien{min-height:28px}.phase .legende-etapes button{min-height:44px}
+@media(max-width:640px){.mag-logo{display:inline-block;min-height:44px}.lien{min-height:44px}}
+
+/* Papiers et démarches (#59) : rubrique 05 et liste à cocher dans la fiche. */
+.pp-avert{border-left:4px solid var(--jaune);padding:8px 12px;background:var(--carte);margin:0 0 6px;max-width:75ch}
+.pp-barre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.pp-barre .eti{align-self:center;margin-right:4px;color:var(--gris);font-size:12px;text-transform:uppercase}
+.pp-choix{font:inherit;font-weight:700;border:1px solid var(--trait);background:var(--carte);color:var(--encre);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.pp-choix[aria-pressed=true]{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.pp-cols,.pp-regles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 32px;margin-top:14px}
+.pp-etape h3,.pp-theme h4{border-top:3px solid var(--rouge-mag);padding-top:8px;margin:14px 0 2px;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.pp-theme h4{border-top-color:var(--encre)}
+.pp-liste{list-style:none;margin:0;padding:0}
+.pp{border-bottom:1px solid var(--trait);padding:10px 0}
+.pp p{margin:4px 0;line-height:1.45}
+.pp-marques:empty{display:none}
+.pp-marques span{display:inline-block;font:600 11px/1.7 var(--mono);text-transform:uppercase;padding:0 6px;margin:4px 6px 0 0;border:1px solid currentColor}
+.pp-nv{color:var(--warn)}.pp-pro{color:light-dark(#1b3fa8,#9db1ff)}.pp-age{color:var(--gris)}.pp-r{color:var(--bad)}
+.pp-src{font-size:13px;color:var(--gris)}.pp-src a{color:inherit}
+.pp-fait>.pp-coche b{text-decoration:line-through;color:var(--gris)}
+.pp-coche,#fiche .pp-coche{display:flex;flex-direction:row;gap:10px;align-items:flex-start;cursor:pointer;min-height:32px;margin:0;color:var(--encre);font-size:16px}
+.pp-coche input,#fiche .pp-coche input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:1px 0 0;accent-color:var(--rouge-mag)}
+.pp>p:not(.pp-src):not(.note){font-size:15px}
+.pp-coche~*{margin-left:32px}
+.pp-groupe{border-top:1px solid var(--trait)}
+.pp-groupe summary{cursor:pointer;padding:10px 0;font-weight:800;min-height:44px;box-sizing:border-box}
+.pp-groupe summary small,h3 small{font:500 12px var(--mono);color:var(--gris);margin-left:6px}
+.pp-maintenant{font-weight:800;color:var(--rouge-mag)}
+.pp-titre-regles{margin-top:36px}
+/* Praticité (#114) : recherche et filtres, tâches faites en un geste, retour visuel, raccourcis, téléphone. */
+kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;margin-left:6px;opacity:.7;font-style:normal}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
+.filtres .cherche{flex:1 1 200px;position:relative;display:block}
+.filtres .cherche input{padding-right:40px;border:1px solid var(--encre);font-size:16px}
+.filtres .cherche kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
+.filtres select{width:auto;flex:0 0 auto;max-width:220px}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.02em;color:var(--encre)}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.puce[aria-pressed=true]::before{content:"✓ "}
+.compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
+.compte button{margin-left:8px}
+.taches li{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+.taches li>button:only-child{grid-column:1/-1}
+.taches li>button[data-act=ouvrir]{border-radius:0}
+.toast[hidden],#badge-retard[hidden]{display:none}
+.taches .fait{border-radius:0;min-height:48px;text-align:center;display:block;padding:0 12px;border:2px solid var(--vert);background:none;color:var(--vert);cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
+.taches .fait:hover{background:var(--vert);color:var(--papier)}
+.plus-taches{margin-top:8px}
+.passer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.passer .etiq{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
+.vide-filtre{padding:20px;border:2px dashed var(--trait);text-align:center;display:grid;gap:10px;justify-items:center}
+.vide-filtre b{font:italic 900 22px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:12px 16px;background:var(--encre);color:var(--papier);box-shadow:5px 5px 0 var(--jaune);font-size:15px}
+.toast button{flex:none;white-space:nowrap;min-height:40px;padding:0 12px;background:var(--jaune);color:#141414;border:0;cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
+@media(prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:monte .18s ease-out}@keyframes monte{from{opacity:0;transform:translate(-50%,12px)}}}
+.fab{display:none}
+.raccourcis kbd{margin:0 2px}
+@media(hover:none){.raccourcis,kbd{display:none}}
+@media(max-width:640px){
+ section[aria-labelledby=r2]{display:flex;flex-direction:column}
+ section[aria-labelledby=r2]>#tuiles{order:5;margin-top:24px}
+ .filtres{margin-top:16px;box-shadow:3px 3px 0 var(--encre)}
+ .filtres select{flex:1 1 45%}
+ .filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}
+ .suivi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:8px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px)}
+ .suivi .etape{flex:0 0 84%;scroll-snap-align:start}
+ .suivi .vide-etape{display:none}
+ .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:16px;z-index:15;width:58px;height:58px;border:2px solid var(--encre);background:var(--jaune);color:#141414;font:900 34px/1 var(--cond);box-shadow:4px 4px 0 var(--encre);cursor:pointer}
+ .toast{bottom:88px;left:12px;right:12px;transform:none;max-width:none}
+ @media(prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:monte-tel .18s ease-out}@keyframes monte-tel{from{opacity:0;transform:translateY(12px)}}}
+ .taches li{grid-template-columns:minmax(0,1fr) 64px}
+ .taches li>button[data-act=ouvrir]{grid-template-columns:1fr;gap:4px;justify-items:start}
+ .filtres .puce{flex:1 1 40%;padding:0 8px}
+}
+.suivi.filtre .vide-etape{display:none}
 </style>
 </head>
 <body>
 <a class="saut" href="#essentiel">Aller à l'essentiel</a>
 <div class="wrap">
 <header>
- <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du 10 décembre 2026</span><span>Tes données restent dans ce navigateur</span></div>
+ <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du 10 décembre 2026</span><span class="tel-cache">Tes données restent dans ce navigateur</span></div>
  <div class="mag-tete"><a class="mag-logo" href="index.html">Vroum<span aria-hidden="true"></span></a><h1>Gestion</h1>
-  <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p></div>
+  <p class="sub redite">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p></div>
  <div class="mag-bandes" aria-hidden="true"></div>
  <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
- <div class="barre">
-  <button class="btn" data-act="nouvelle">Suivre une voiture</button>
-  <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
-  <button class="btn sec" data-act="exporter">Exporter</button>
-  <button class="btn sec" data-act="importer">Importer</button>
-  <input type="file" id="fichier" accept="application/json,.json" hidden>
- </div>
- <details class="prive"><summary>Comment sauvegarder ou partager tes données</summary><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
- <p class="rappel" id="rappel" role="status" aria-live="polite"></p>
+ <nav class="sommaire" aria-label="Rubriques de la page"><a href="#r1"><span>01</span>L'essentiel</a><a href="#r2"><span>02</span>Nos voitures<em id="badge-retard" hidden></em></a><a href="#r3"><span>03</span>Comptes</a><a href="#r4"><span>04</span>Sauvegarde</a><a href="#r5"><span>05</span>Papiers</a></nav>
+ <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
 <main id="essentiel" tabindex="-1">
-<section class="accueil" aria-label="L'essentiel">
+<section aria-labelledby="r1">
+<div class="rubrique"><span class="num">01</span><h2><span id="r1">L'essentiel</span></h2><p>La meilleure affaire du relevé, qui pourrait l'acheter, où en sont nos voitures, ce que rapporte chaque modèle.</p></div>
+<div class="salut" id="salut"></div>
+<div class="accueil">
  <div class="vedettes">
   <article class="carte" id="meilleure"></article>
   <article class="carte" id="acheteur"></article>
  </div>
  <div class="graphes">
-  <article class="carte"><h2>Voitures par étape</h2><div id="etapes"></div></article>
-  <article class="carte"><h2>Achat, coût rendu et revente par modèle</h2><div id="modeles"></div></article>
+  <article class="carte"><h3>Nos voitures par étape</h3><div id="etapes"></div></article>
+  <article class="carte"><h3>Ce que rapporte chaque modèle</h3><div id="modeles"></div></article>
  </div>
+ <div class="graphes">
+  <article class="carte"><div class="titre-outil"><h3>Trésorerie</h3><div class="segments" role="group" aria-label="Période"><button data-act="periode" data-mois="6" aria-pressed="true">6 mois</button><button data-act="periode" data-mois="12" aria-pressed="false">12 mois</button></div></div><div id="tresorerie"></div></article>
+  <article class="carte"><h3>Dernières opérations</h3><div id="activite"></div></article>
+ </div>
+</div>
 </section>
+<section aria-labelledby="r2">
+<div class="rubrique"><span class="num">02</span><h2><span id="r2">Nos voitures</span></h2><p>Ce qu'il faut faire, puis chaque voiture à son étape. Touche une voiture pour ouvrir sa fiche.</p></div>
+<div class="barre">
+ <button class="btn" data-act="nouvelle" aria-keyshortcuts="n">Suivre une voiture <kbd>N</kbd></button>
+ <label class="qui-suis">Je suis <select id="moi"></select></label>
+</div>
 <div class="tuiles" id="tuiles"></div>
-<h2 id="h-afaire">À faire <span class="n" id="n-afaire"></span></h2>
+<div class="filtres" role="search" aria-label="Chercher et filtrer nos voitures">
+ <label class="cherche"><span class="vh">Chercher une voiture</span><input type="search" id="q" placeholder="Chercher : modèle, action, note…" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
+ <label class="vh" for="tri">Ordre dans chaque étape</label><select id="tri"><option value="urgence">Tri : urgence</option><option value="benefice">Tri : bénéfice</option><option value="stock">Tri : stock le plus vieux</option><option value="recent">Tri : modifiées récemment</option></select>
+ <details class="plus" id="f-plus"><summary class="puce">Plus de filtres<span id="f-actifs"></span></summary>
+  <div class="plus-corps">
+   <label class="vh" for="qui">Responsable</label><select id="qui"><option value="">Tout le monde</option><option value="fye">fye</option><option value="Jerem">Jerem</option><option value="personne">Sans responsable</option></select>
+   <button type="button" class="puce" data-filtre="retard" aria-pressed="false">En retard</button>
+   <button type="button" class="puce" data-filtre="actives" aria-pressed="false" title="Cache les vendues et les abandonnées">En cours seulement</button>
+  </div></details>
+ <p class="compte" id="compte" role="status"></p>
+</div>
+<h3 id="titre-afaire">À faire</h3>
 <div id="afaire"></div>
-<h2 id="h-suivi">Suivi des voitures <span class="n" id="n-suivi"></span></h2>
+<h3 id="titre-etapes">Par étape</h3>
 <div class="suivi" id="suivi"></div>
-<h2 id="h-comptes">Comptes</h2>
+<p class="note raccourcis" id="raccourcis">Raccourcis : <kbd>N</kbd> suivre une voiture · <kbd>/</kbd> chercher · <kbd>Échap</kbd> fermer · <kbd>?</kbd> rappel.</p>
+</section>
+<section aria-labelledby="r3">
+<div class="rubrique"><span class="num">03</span><h2><span id="r3">Comptes</span></h2><p>Ce que chaque voiture a coûté et rapporté, et qui doit quoi à qui.</p></div>
 <div id="comptes"></div>
+</section>
+<section aria-labelledby="r4">
+<div class="rubrique"><span class="num">04</span><h2><span id="r4">Sauvegarde</span></h2><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public.</p></div>
+<div class="barre">
+ <button class="btn sec" data-act="exporter">Exporter</button>
+ <button class="btn sec" data-act="importer">Importer</button>
+ <input type="file" id="fichier" accept="application/json,.json" hidden>
+</div>
+<p class="note">Exporte le fichier pour le sauvegarder ou le passer à ton associé ; il l'importe de son côté. Les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
+</section>
+<section aria-labelledby="r5">
+<div class="rubrique"><span class="num">05</span><h2><span id="r5">Papiers</span></h2><p>Ce que la loi demande à chaque étape, de l'annonce à la cession, selon le pays d'achat et notre statut. Chaque règle renvoie à sa source officielle et à sa date.</p></div>
+<div id="papiers"></div>
+</section>
 </main>
 </div>
+<button class="fab" data-act="nouvelle" aria-label="Suivre une voiture">+</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="fiche" aria-label="Fiche de la voiture"></dialog>
 <dialog id="nouvelle" aria-labelledby="tn">
  <form method="dialog" class="tetefiche"><h2 id="tn">Suivre une voiture</h2><button class="fermer">Fermer</button></form>
  <form data-form="nouvelle">
-  <label>Depuis une annonce chiffrée par Vroum (31 au relevé du 10 décembre 2026)<select name="offre" id="choix"></select></label>
+  <label>Depuis une annonce chiffrée par Vroum (31 au relevé du 10 décembre 2026)<input type="search" id="filtre-offres" placeholder="Filtrer : 205, Clio, UK…" autocomplete="off"></label>
+  <label><span class="vh">Annonce</span><select name="offre" id="choix"></select></label>
   <p class="ou">ou une voiture trouvée ailleurs :</p>
-  <label>Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+  <div class="grille">
+   <label class="large">Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+   <label>Prix demandé (€)<input type="number" name="prix" min="0" step="1" inputmode="decimal"></label>
+   <label>Lien de l'annonce<input type="url" name="url" maxlength="500" placeholder="https://…"></label>
+  </div>
   <p><button class="plein">Ajouter au suivi</button></p>
  </form>
 </dialog>
 <style>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
 <script>
-const OFFRES = [{"id": "C2055868", "titre": "1988 Toyota Supra MK3 3.0i", "modele": "Toyota Supra", "pays": "PT", "url": "https://www.carandclassic.com/car/C2055868", "prix_eur": 3000, "cout": 5153, "revente": 9000, "travaux": 5000.0, "marge": 3847}, {"id": "C2055863", "titre": "1987 Toyota Celica GT Twin Cam AT160", "modele": "Toyota Celica", "pays": "PT", "url": "https://www.carandclassic.com/car/C2055863", "prix_eur": 3500, "cout": 5353, "revente": 9000, "travaux": 4000.0, "marge": 3647}, {"id": "C2228091", "titre": "1987 Mercedes 190 E 2.0", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2228091", "prix_eur": 5000, "cout": 5513, "revente": 8000, "travaux": 2000, "marge": 2487}, {"id": "C2246256", "titre": "1990 Mazda MX-5 NA Mk1", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2246256", "prix_eur": 3510, "cout": 5702, "revente": 6075, "travaux": 1500, "marge": 373}, {"id": "C2240865", "titre": "1992 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2240865", "prix_eur": 4680, "cout": 6936, "revente": 7125, "travaux": 2000, "marge": 189}, {"id": "E30FR1", "titre": "1984 BMW E30 318iA coupé", "modele": "BMW E30", "pays": "FR", "url": "https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn", "prix_eur": 8500, "cout": 9013, "revente": 8748, "travaux": 2500, "marge": -265}, {"id": "C2073396", "titre": "1984 Mercedes 190 D (W201)", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2073396", "prix_eur": 7000, "cout": 7513, "revente": 7000, "travaux": 2000, "marge": -513}, {"id": "C2120238", "titre": "1985 Mercedes 190 D 2.5 (W201)", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2120238", "prix_eur": 8500, "cout": 9013, "revente": 8500, "travaux": 2000, "marge": -513}, {"id": "C2243141", "titre": "1992 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2243141", "prix_eur": 4329, "cout": 6566, "revente": 6000, "travaux": 2000, "marge": -566}, {"id": "C2249213", "titre": "1990 Mazda MX-5 Mk1 NA", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2249213", "prix_eur": 4200, "cout": 6430, "revente": 5625, "travaux": 1500, "marge": -805}, {"id": "C2189959", "titre": "HONDA Prélude - 1993", "modele": "Honda Prelude", "pays": "FR", "url": "https://www.carandclassic.com/la/C2189959", "prix_eur": 9000, "cout": 9513, "revente": 8500, "travaux": 2000, "marge": -1013}, {"id": "C2244409", "titre": "1991 Mercedes 190 E 1.8 W201", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/car/C2244409", "prix_eur": 7500, "cout": 8013, "revente": 6800, "travaux": 2000, "marge": -1213}, {"id": "C2055415", "titre": "1988 Mercedes 190 D Pack Confort", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2055415", "prix_eur": 7800, "cout": 8313, "revente": 7000, "travaux": 2000, "marge": -1313}, {"id": "C2206111", "titre": "2006 Nissan 350Z Roadster", "modele": "Nissan 350Z", "pays": "GB", "url": "https://www.carandclassic.com/car/C2206111", "prix_eur": 8775, "cout": 14060, "revente": 12555, "travaux": 2500, "marge": -1505}, {"id": "C2210372", "titre": "1990 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2210372", "prix_eur": 5265, "cout": 7554, "revente": 6000, "travaux": 2000, "marge": -1554}, {"id": "C2085374", "titre": "1992 Mercedes 190 E 1.8 W201", "modele": "Mercedes 190", "pays": "autre", "url": "https://www.carandclassic.com/la/C2085374", "prix_eur": 7900, "cout": 9753, "revente": 8000, "travaux": 2000, "marge": -1753}, {"id": "C2250229", "titre": "1998 Mazda MX-5 NB Evolution Orange + hard-top", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250229", "prix_eur": 2334, "cout": 5558, "revente": 3750, "travaux": 2000, "marge": -1808}, {"id": "C2245145", "titre": "1986 Honda Prelude", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2245145", "prix_eur": 5265, "cout": 7554, "revente": 5738, "travaux": 2000, "marge": -1816}, {"id": "C2112765", "titre": "1982 Toyota Corolla DX KE70 1.3", "modele": "Toyota Corolla", "pays": "HU", "url": "https://www.carandclassic.com/l/C2112765", "prix_eur": 6500, "cout": 8353, "revente": 6000, "travaux": 2000, "marge": -2353}, {"id": "C2225114", "titre": "1994 Honda Prelude 2.3 4WS Automatic", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2225114", "prix_eur": 7014, "cout": 9399, "revente": 6506, "travaux": 2000, "marge": -2893}, {"id": "C2245675", "titre": "1991 Mercedes 190 E W201 1.8", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2245675", "prix_eur": 8769, "cout": 10950, "revente": 8000, "travaux": 2000, "marge": -2950}, {"id": "C2196028", "titre": "1982 Honda Civic Hondamatic", "modele": "Honda Civic", "pays": "GB", "url": "https://www.carandclassic.com/l/C2196028", "prix_eur": 5558, "cout": 7863, "revente": 4860, "travaux": 3500, "marge": -3003}, {"id": "C2236670", "titre": "1992 Mercedes 190 D 2.5 (W201)", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2236670", "prix_eur": 6429, "cout": 8782, "revente": 5419, "travaux": 2000, "marge": -3363}, {"id": "C2232021", "titre": "1991 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2232021", "prix_eur": 8190, "cout": 10639, "revente": 7125, "travaux": 2000, "marge": -3514}, {"id": "C2252881", "titre": "Mazda MX-5 Mk1 Eunos NA 1.6", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2252881", "prix_eur": 6780, "cout": 9152, "revente": 5625, "travaux": 1500, "marge": -3527}, {"id": "C2110953", "titre": "1993 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2110953", "prix_eur": 6429, "cout": 8782, "revente": 5100, "travaux": 2000, "marge": -3682}, {"id": "C2239339", "titre": "1994 Mazda MX-5 Eunos 1.8 V-Special", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2239339", "prix_eur": 6260, "cout": 8603, "revente": 4781, "travaux": 1500, "marge": -3822}, {"id": "C2227988", "titre": "1995 Honda Prelude S", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2227988", "prix_eur": 8014, "cout": 10454, "revente": 6375, "travaux": 2000, "marge": -4079}, {"id": "C2250856", "titre": "1996 Mazda MX-5 Mk1 NA 1.6 UK", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250856", "prix_eur": 7950, "cout": 10386, "revente": 6075, "travaux": 1500, "marge": -4311}, {"id": "C2252137", "titre": "1996 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2252137", "prix_eur": 8716, "cout": 11194, "revente": 6412, "travaux": 2000, "marge": -4782}, {"id": "C2250766", "titre": "1996 Mazda MX-5 NA 1.8", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250766", "prix_eur": 8716, "cout": 11194, "revente": 5625, "travaux": 1500, "marge": -5569}];
+const OFFRES = [{"id": "C2055868", "titre": "1988 Toyota Supra MK3 3.0i", "modele": "Toyota Supra", "pays": "PT", "url": "https://www.carandclassic.com/car/C2055868", "prix_eur": 3000, "cout": 5153, "revente": 9000, "travaux": 5000.0, "marge": 3847, "annee": 1988}, {"id": "C2055863", "titre": "1987 Toyota Celica GT Twin Cam AT160", "modele": "Toyota Celica", "pays": "PT", "url": "https://www.carandclassic.com/car/C2055863", "prix_eur": 3500, "cout": 5353, "revente": 9000, "travaux": 4000.0, "marge": 3647, "annee": 1987}, {"id": "C2228091", "titre": "1987 Mercedes 190 E 2.0", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2228091", "prix_eur": 5000, "cout": 5513, "revente": 8000, "travaux": 2000, "marge": 2487, "annee": 1987}, {"id": "C2246256", "titre": "1990 Mazda MX-5 NA Mk1", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2246256", "prix_eur": 3510, "cout": 5702, "revente": 6075, "travaux": 1500, "marge": 373, "annee": 1990}, {"id": "C2240865", "titre": "1992 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2240865", "prix_eur": 4680, "cout": 6936, "revente": 7125, "travaux": 2000, "marge": 189, "annee": 1992}, {"id": "E30FR1", "titre": "1984 BMW E30 318iA coupé", "modele": "BMW E30", "pays": "FR", "url": "https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn", "prix_eur": 8500, "cout": 9013, "revente": 8748, "travaux": 2500, "marge": -265, "annee": 1984}, {"id": "C2073396", "titre": "1984 Mercedes 190 D (W201)", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2073396", "prix_eur": 7000, "cout": 7513, "revente": 7000, "travaux": 2000, "marge": -513, "annee": 1984}, {"id": "C2120238", "titre": "1985 Mercedes 190 D 2.5 (W201)", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2120238", "prix_eur": 8500, "cout": 9013, "revente": 8500, "travaux": 2000, "marge": -513, "annee": 1985}, {"id": "C2243141", "titre": "1992 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2243141", "prix_eur": 4329, "cout": 6566, "revente": 6000, "travaux": 2000, "marge": -566, "annee": 1992}, {"id": "C2249213", "titre": "1990 Mazda MX-5 Mk1 NA", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2249213", "prix_eur": 4200, "cout": 6430, "revente": 5625, "travaux": 1500, "marge": -805, "annee": 1990}, {"id": "C2189959", "titre": "HONDA Prélude - 1993", "modele": "Honda Prelude", "pays": "FR", "url": "https://www.carandclassic.com/la/C2189959", "prix_eur": 9000, "cout": 9513, "revente": 8500, "travaux": 2000, "marge": -1013, "annee": 1993}, {"id": "C2244409", "titre": "1991 Mercedes 190 E 1.8 W201", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/car/C2244409", "prix_eur": 7500, "cout": 8013, "revente": 6800, "travaux": 2000, "marge": -1213, "annee": 1991}, {"id": "C2055415", "titre": "1988 Mercedes 190 D Pack Confort", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2055415", "prix_eur": 7800, "cout": 8313, "revente": 7000, "travaux": 2000, "marge": -1313, "annee": 1988}, {"id": "C2206111", "titre": "2006 Nissan 350Z Roadster", "modele": "Nissan 350Z", "pays": "GB", "url": "https://www.carandclassic.com/car/C2206111", "prix_eur": 8775, "cout": 14060, "revente": 12555, "travaux": 2500, "marge": -1505, "annee": 2006}, {"id": "C2210372", "titre": "1990 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2210372", "prix_eur": 5265, "cout": 7554, "revente": 6000, "travaux": 2000, "marge": -1554, "annee": 1990}, {"id": "C2085374", "titre": "1992 Mercedes 190 E 1.8 W201", "modele": "Mercedes 190", "pays": "autre", "url": "https://www.carandclassic.com/la/C2085374", "prix_eur": 7900, "cout": 9753, "revente": 8000, "travaux": 2000, "marge": -1753, "annee": 1992}, {"id": "C2250229", "titre": "1998 Mazda MX-5 NB Evolution Orange + hard-top", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250229", "prix_eur": 2334, "cout": 5558, "revente": 3750, "travaux": 2000, "marge": -1808, "annee": 1998}, {"id": "C2245145", "titre": "1986 Honda Prelude", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2245145", "prix_eur": 5265, "cout": 7554, "revente": 5738, "travaux": 2000, "marge": -1816, "annee": 1986}, {"id": "C2112765", "titre": "1982 Toyota Corolla DX KE70 1.3", "modele": "Toyota Corolla", "pays": "HU", "url": "https://www.carandclassic.com/l/C2112765", "prix_eur": 6500, "cout": 8353, "revente": 6000, "travaux": 2000, "marge": -2353, "annee": 1982}, {"id": "C2225114", "titre": "1994 Honda Prelude 2.3 4WS Automatic", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2225114", "prix_eur": 7014, "cout": 9399, "revente": 6506, "travaux": 2000, "marge": -2893, "annee": 1994}, {"id": "C2245675", "titre": "1991 Mercedes 190 E W201 1.8", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2245675", "prix_eur": 8769, "cout": 10950, "revente": 8000, "travaux": 2000, "marge": -2950, "annee": 1991}, {"id": "C2196028", "titre": "1982 Honda Civic Hondamatic", "modele": "Honda Civic", "pays": "GB", "url": "https://www.carandclassic.com/l/C2196028", "prix_eur": 5558, "cout": 7863, "revente": 4860, "travaux": 3500, "marge": -3003, "annee": 1982}, {"id": "C2236670", "titre": "1992 Mercedes 190 D 2.5 (W201)", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2236670", "prix_eur": 6429, "cout": 8782, "revente": 5419, "travaux": 2000, "marge": -3363, "annee": 1992}, {"id": "C2232021", "titre": "1991 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2232021", "prix_eur": 8190, "cout": 10639, "revente": 7125, "travaux": 2000, "marge": -3514, "annee": 1991}, {"id": "C2252881", "titre": "Mazda MX-5 Mk1 Eunos NA 1.6", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2252881", "prix_eur": 6780, "cout": 9152, "revente": 5625, "travaux": 1500, "marge": -3527, "annee": 1990}, {"id": "C2110953", "titre": "1993 Mercedes 190 E W201 2.0", "modele": "Mercedes 190", "pays": "GB", "url": "https://www.carandclassic.com/l/C2110953", "prix_eur": 6429, "cout": 8782, "revente": 5100, "travaux": 2000, "marge": -3682, "annee": 1993}, {"id": "C2239339", "titre": "1994 Mazda MX-5 Eunos 1.8 V-Special", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2239339", "prix_eur": 6260, "cout": 8603, "revente": 4781, "travaux": 1500, "marge": -3822, "annee": 1994}, {"id": "C2227988", "titre": "1995 Honda Prelude S", "modele": "Honda Prelude", "pays": "GB", "url": "https://www.carandclassic.com/l/C2227988", "prix_eur": 8014, "cout": 10454, "revente": 6375, "travaux": 2000, "marge": -4079, "annee": 1995}, {"id": "C2250856", "titre": "1996 Mazda MX-5 Mk1 NA 1.6 UK", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250856", "prix_eur": 7950, "cout": 10386, "revente": 6075, "travaux": 1500, "marge": -4311, "annee": 1996}, {"id": "C2252137", "titre": "1996 Toyota MR2 W20", "modele": "Toyota MR2", "pays": "GB", "url": "https://www.carandclassic.com/l/C2252137", "prix_eur": 8716, "cout": 11194, "revente": 6412, "travaux": 2000, "marge": -4782, "annee": 1996}, {"id": "C2250766", "titre": "1996 Mazda MX-5 NA 1.8", "modele": "Mazda MX-5", "pays": "GB", "url": "https://www.carandclassic.com/l/C2250766", "prix_eur": 8716, "cout": 11194, "revente": 5625, "travaux": 1500, "marge": -5569, "annee": 1996}];
 const ACCUEIL = {"profil": {"marge_min_eur": 2000, "reserve_travaux_max_eur": 2000, "risque_max": 30}, "meilleure": {"offre": {"id": "C2228091", "titre": "1987 Mercedes 190 E 2.0", "modele": "Mercedes 190", "pays": "FR", "url": "https://www.carandclassic.com/la/C2228091", "prix_eur": 5000, "cout": 5513, "revente": 8000, "travaux": 2000, "marge": 2487, "annee": 1987, "km": 136000, "net": 487, "risque": 15, "phrase": "Achetée en France pour 5 513 € tout compris, revendable vers 8 000 € : bénéfice même en gardant 2 000 € de côté par précaution.", "photo": "data:image/jpeg;base64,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", "source": "Capcar : 190 E 2.0 entre 8 000 et 12 000 € en bon état"}, "passe": true, "ecarts": [], "n_passent": 1}, "acheteur": {"demande": {"titre": "Anyone selling a project Mazda MX-5 please", "cherche": "MX-5 NB ou NC à retaper", "source": "Forum MX-5 Owners Club (UK)", "url": "https://forum.mx5oc.co.uk/t/anyone-selling-a-project-mazda-mx-5-please/154905", "pays": "GB", "date": "2026-09-13", "detail": "NB ou NC à remettre en état, projet simple."}, "budget": "Budget non dit", "nb_demandes": 5, "voiture": {"id": "C2250229", "titre": "1998 Mazda MX-5 NB Evolution Orange + hard-top", "pays": "GB", "cout": 2334, "annee": 1998, "url": "https://www.carandclassic.com/l/C2250229", "ecart": null, "dans_budget": false, "tient_avec_travaux": false, "sur_place": true, "travaux": 2000}}, "modeles": [{"modele": "Toyota Supra", "n": 1, "achat": 3000, "cout": 5153, "revente": 9000, "ecart": 3847}, {"modele": "Toyota Celica", "n": 1, "achat": 3500, "cout": 5353, "revente": 9000, "ecart": 3647}, {"modele": "BMW E30", "n": 1, "achat": 8500, "cout": 9013, "revente": 8748, "ecart": -265}, {"modele": "Mercedes 190", "n": 11, "achat": 7000, "cout": 8313, "revente": 7000, "ecart": -1313}, {"modele": "Nissan 350Z", "n": 1, "achat": 8775, "cout": 14060, "revente": 12555, "ecart": -1505}, {"modele": "Toyota Corolla", "n": 1, "achat": 6500, "cout": 8353, "revente": 6000, "ecart": -2353}, {"modele": "Mazda MX-5", "n": 7, "achat": 6260, "cout": 8603, "revente": 5625, "ecart": -2978}, {"modele": "Honda Civic", "n": 1, "achat": 5558, "cout": 7863, "revente": 4860, "ecart": -3003}, {"modele": "Honda Prelude", "n": 4, "achat": 7514, "cout": 9456, "revente": 6440, "ecart": -3016}, {"modele": "Toyota MR2", "n": 3, "achat": 8190, "cout": 10639, "revente": 7125, "ecart": -3514}]};
+const PAPIERS = {"maj": "2026-12-11", "avertissement": "Rappel des règles lues sur les sites officiels, pas un conseil juridique. Ce qui porte « voir un pro » se règle avec un expert-comptable, un transitaire en douane ou un avocat avant d'agir. « Non vérifié » veut dire qu'aucune source officielle n'a pu être lue : ne pas s'en servir pour décider.", "pays_ue": ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"], "sources": {"sp-occasion": {"titre": "Immatriculer un véhicule d'occasion (F1050)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1050", "date": "2026-02-06"}, "sp-etranger": {"titre": "Immatriculer un véhicule acheté à l'étranger (F20992)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F20992", "date": "2026-09-30"}, "sp-vendre": {"titre": "Vendre ou donner son véhicule (F1707)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1707", "date": "2026-10-13"}, "sp-ct-vente": {"titre": "Vendre un véhicule d'occasion sans contrôle technique ? (F16540)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16540", "date": "2026-10-30"}, "sp-collection": {"titre": "Certificat d'immatriculation véhicule de collection (F1925)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1925", "date": "2026-06-19"}, "sp-vices": {"titre": "Garantie légale des vices cachés (F11007)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11007", "date": "2025-11-25"}, "sp-conformite": {"titre": "Garantie légale de conformité (F11094)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F11094", "date": "2026-08-17"}, "sp-retractation": {"titre": "Achat à distance : droit de rétractation (F10485)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10485", "date": "2026-01-01"}, "sp-wgarage": {"titre": "Certificat W garage (F22637)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F22637", "date": "2026-01-01"}, "sp-critair": {"titre": "Vignette Crit'Air (F33371)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33371", "date": "2026-12-04"}, "ent-occasion": {"titre": "Vente de biens d'occasion par des professionnels (F39552)", "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F39552", "date": "2026-04-24"}, "ent-siv": {"titre": "Habilitation des professionnels de l'automobile au SIV (F22675)", "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F22675", "date": "2026-10-07"}, "cerfa-13751": {"titre": "Déclaration d'achat d'un véhicule d'occasion, cerfa 13751 (code de la route R322-4)", "url": "https://www.formulaires.service-public.gouv.fr/gf/showFormulaireSignaletiqueConsulter.do?numCerfa=13751", "date": "2026-12-11"}, "douane-vehicule": {"titre": "Douane : achat d'un véhicule à l'étranger (page non datée, lue le 11/12/2026)", "url": "https://www.douane.gouv.fr/fiche/achat-dun-vehicule-letranger-ou-dans-un-dom-com", "date": "2026-12-11"}, "douane-origine": {"titre": "Douane : accord UE-Royaume-Uni, produit originaire (lue le 11/12/2026)", "url": "https://www.douane.gouv.fr/fiche/beneficier-de-laccord-ue-royaume-uni-la-notion-de-produit-originaire", "date": "2026-12-11"}, "bofip-collection": {"titre": "BOFiP BOI-TVA-SECT-90-40 : objets de collection, TVA 5,5 %", "url": "https://bofip.impots.gouv.fr/bofip/1285-PGP.html/identifiant=BOI-TVA-SECT-90-40-20250514", "date": "2025-05-14"}, "bofip-marge": {"titre": "BOFiP BOI-TVA-SECT-90-20-20 : TVA sur la marge des biens d'occasion", "url": "https://bofip.impots.gouv.fr/doctrine/BOI-TVA-SECT-90-20-20", "date": "2025-05-14"}, "bofip-especes": {"titre": "BOFiP BOI-CF-CPF-30-30 : paiement en espèces (lu le 10/12/2026)", "url": "https://bofip.impots.gouv.fr/doctrine/BOI-CF-CPF-30-30", "date": "2026-12-10"}, "impots-ventes": {"titre": "impots.gouv : déclarer les revenus de la vente de ses biens (fiche des revenus 2025, lue le 11/12/2026)", "url": "https://www.impots.gouv.fr/sites/default/files/media/1_metier/1_particulier/EV/1_declarer/141_autres_revenus/eco-collabo-fiscal-vente-biens.pdf", "date": "2026-12-11"}, "eco-micro": {"titre": "economie.gouv : seuils de la micro-entreprise", "url": "https://www.economie.gouv.fr/entreprises/gerer-sa-micro-entreprise/micro-entreprise-que-se-passe-t-il-quand-le-seuil-de-chiffre-daffaires-est-depasse", "date": "2026-02-25"}, "eco-zfe": {"titre": "Ministère de l'Écologie : zones à faibles émissions (mise à jour du 08/12/2026)", "url": "https://www.ecologie.gouv.fr/politiques-publiques/zones-faibles-emissions-zfe", "date": "2026-12-08"}, "ffve": {"titre": "FFVE : ce qui change au 1er octobre (attestation 90 € pour un véhicule importé)", "url": "https://www.ffve.org/actualite/ce-qui-change-au-1er-octobre/", "date": "2026-09-08", "officielle": false}, "sp-malus": {"titre": "Malus au poids et malus CO2 (F35950)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35950", "date": "2026-03-01"}, "sp-tarif-cg": {"titre": "Coût du certificat d'immatriculation (F19211)", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F19211", "date": "2026-09-08"}}, "etapes": {"vue": "Avant d'acheter", "achetee": "Le jour de l'achat", "transport": "Rapatriement", "papiers": "Carte grise française", "travaux": "Remise en état", "en-vente": "Mise en vente", "vendue": "Après la vente"}, "themes": {"statut": "Particulier ou marchand", "import-gb": "Royaume-Uni après le Brexit", "import-ue": "Espagne, Allemagne, Belgique et reste de l'UE", "immatriculation": "Carte grise et contrôle technique", "vente": "Vendre et garantir", "tva": "Impôts et TVA", "circulation": "Circuler"}, "demarches": [{"id": "csa-avant", "etape": "vue", "theme": "vente", "origines": ["FR"], "statut": null, "collection": null, "titre": "Demander le certificat de situation administrative (non-gage)", "detail": "Le vendeur doit le remettre ; il a moins de 15 jours et dit si la voiture est gagée ou frappée d'opposition. Il se télécharge sur HistoVec.", "delai": "moins de 15 jours au jour de la vente", "cout": "gratuit", "source": "sp-vendre", "verifie": true, "pro": null, "conseil": true}, {"id": "ct-avant", "etape": "vue", "theme": "immatriculation", "origines": ["FR"], "statut": null, "collection": null, "titre": "Exiger un contrôle technique de moins de 6 mois", "detail": "Un particulier qui vend une voiture de plus de 4 ans doit remettre un contrôle de moins de 6 mois au dépôt de la carte grise. Contre-visite : 2 mois au plus. Une voiture non roulante ne peut être vendue qu'à un professionnel.", "delai": "moins de 6 mois au dépôt de la carte grise", "cout": "à la charge du vendeur", "source": "sp-ct-vente", "verifie": true, "pro": null, "conseil": true}, {"id": "titre-etranger", "etape": "vue", "theme": "immatriculation", "origines": ["UE", "GB"], "statut": null, "collection": null, "titre": "Vérifier la carte grise étrangère d'origine", "detail": "Il faut le certificat d'immatriculation d'origine, sans mention particulière, ou une pièce officielle de propriété ; s'il a été gardé par l'administration du pays, un document officiel qui le dit. Sans lui, pas de carte grise française.", "delai": "", "cout": "", "source": "sp-occasion", "verifie": true, "pro": null, "conseil": false}, {"id": "conformite-avant", "etape": "vue", "theme": "immatriculation", "origines": ["UE", "GB"], "statut": null, "collection": false, "titre": "Savoir comment prouver la conformité (moins de 30 ans)", "detail": "Sans certificat de conformité européen (COC, seulement pour une 1re immatriculation après 1996) ni attestation d'identification du constructeur, il faut une réception à titre isolé à la Dreal. Le délai et le coût de la Dreal ne sont pas vérifiés : à demander avant d'acheter.", "delai": "", "cout": "COC : prix du constructeur, non vérifié", "source": "sp-etranger", "verifie": true, "pro": null, "conseil": true}, {"id": "origine-gb", "etape": "vue", "theme": "import-gb", "origines": ["GB"], "statut": null, "collection": false, "titre": "Demander une facture et de quoi prouver l'origine", "detail": "Les droits de douane tombent à 0 % seulement pour une voiture « originaire » (règles de l'accord UE-Royaume-Uni), sur demande dans la déclaration en douane. Sinon 10 % de droits, puis 20 % de TVA. Une voiture d'occasion construite ailleurs ou sans preuve paie les 10 %.", "delai": "", "cout": "10 % + 20 % de TVA, ou 20 % seule si origine prouvée", "source": "douane-origine", "verifie": true, "pro": "transitaire en douane", "conseil": true}, {"id": "collection-avant", "etape": "vue", "theme": "import-gb", "origines": ["GB"], "statut": null, "collection": true, "titre": "Vérifier qu'elle passe en collection (30 ans, d'origine)", "detail": "Une voiture de plus de 30 ans, dans son état d'origine, d'un modèle qui n'est plus fabriqué, entre en collection : 5,5 % de TVA à l'import et pas de droits. Modifiée, elle repasse au régime normal.", "delai": "", "cout": "5,5 % de TVA", "source": "bofip-collection", "verifie": true, "pro": null, "conseil": true}, {"id": "especes", "etape": "achetee", "theme": "statut", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Payer par virement au-delà de 1 000 € si un pro est dans la vente", "detail": "Plafond de 1 000 € en espèces quand l'une des parties est un professionnel. Entre deux particuliers hors activité professionnelle, pas de plafond, mais un virement garde la preuve du prix (utile pour la douane et la TVA).", "delai": "", "cout": "", "source": "bofip-especes", "verifie": true, "pro": null, "conseil": false}, {"id": "cession-achat", "etape": "achetee", "theme": "vente", "origines": ["FR"], "statut": null, "collection": null, "titre": "Signer le certificat de cession et récupérer la carte grise barrée", "detail": "Cerfa 15776 en 2 exemplaires ; carte grise barrée « Vendu le » ou « Cédé le » (date) et signée par l'ancien propriétaire ; le code de cession que le vendeur obtient en déclarant la vente sur l'ANTS.", "delai": "", "cout": "gratuit", "source": "sp-occasion", "verifie": true, "pro": null, "conseil": false}, {"id": "facture-etranger", "etape": "achetee", "theme": "import-gb", "origines": ["UE", "GB"], "statut": null, "collection": null, "titre": "Garder la facture ou un certificat de vente signé", "detail": "La douane taxe le prix payé, d'après la facture ; d'un particulier, un certificat de vente signé du titulaire de la carte grise la remplace. Le service des impôts en a aussi besoin pour le quitus.", "delai": "", "cout": "", "source": "douane-vehicule", "verifie": true, "pro": null, "conseil": false}, {"id": "registre-achat", "etape": "achetee", "theme": "statut", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "Inscrire l'achat au registre de police", "detail": "Tout revendeur de biens d'occasion tient ce registre (papier coté par le commissariat ou la mairie, ou dématérialisé) : description et provenance de la voiture, identité du vendeur, prix et mode de paiement. Avant de commencer : déclaration en préfecture (cerfa 11733). Sans registre : 6 mois de prison et 30 000 € d'amende.", "delai": "le jour de l'achat", "cout": "", "source": "ent-occasion", "verifie": true, "pro": null, "conseil": false}, {"id": "declaration-achat", "etape": "achetee", "theme": "statut", "origines": ["FR"], "statut": "societe", "collection": null, "titre": "Déclarer l'achat (cerfa 13751)", "detail": "Formulaire de déclaration d'achat d'un véhicule d'occasion, prévu pour les professionnels (code de la route R322-4). Ce qu'il change pour la carte grise : à confirmer avec un professionnel avant de s'en servir.", "delai": "", "cout": "", "source": "cerfa-13751", "verifie": true, "pro": "expert-comptable ou professionnel habilité SIV", "conseil": false}, {"id": "assurance", "etape": "transport", "theme": "circulation", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Assurer la voiture avant de rouler", "detail": "La responsabilité civile est obligatoire pour tout véhicule qui roule. En venant d'un pays hors de l'Espace économique européen (Royaume-Uni), une « assurance frontière » de 30 ou 90 jours se prend dans un bureau de douane.", "delai": "avant le premier trajet", "cout": "", "source": "douane-vehicule", "verifie": true, "pro": null, "conseil": false}, {"id": "plaques-retour", "etape": "transport", "theme": "circulation", "origines": ["UE", "GB"], "statut": null, "collection": null, "titre": "Choisir comment la ramener : plateau, ou plaques du pays de départ", "detail": "Pour dédouaner, les plaques étrangères doivent être valides ; des plaques françaises recopiées ne comptent pas. Les plaques d'export ou de transit d'Espagne, d'Allemagne ou de Belgique suivent les règles de ces pays : non vérifié ici, à demander au vendeur ou au transporteur.", "delai": "", "cout": "voir docs/logistique", "source": "douane-vehicule", "verifie": false, "pro": "transporteur", "conseil": true}, {"id": "w-garage", "etape": "transport", "theme": "circulation", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "W garage : seulement pour un professionnel, et seulement en France", "detail": "Réservé aux vendeurs, réparateurs, importateurs, carrossiers, transporteurs et constructeurs. Plaques roses amovibles pour essais, trajets vers l'atelier, le contrôle technique ou la revente. Interdit à l'étranger : il ne sert pas à rapatrier depuis le pays d'achat. Demande sur l'ANTS (cerfa 13752), renouvelé chaque année.", "delai": "valable l'année civile", "cout": "13,76 €", "source": "sp-wgarage", "verifie": true, "pro": null, "conseil": true}, {"id": "douane-gb", "etape": "transport", "theme": "import-gb", "origines": ["GB"], "statut": null, "collection": null, "titre": "Dédouaner et récupérer le certificat 846 A", "detail": "Au bureau de douane (ou par un transitaire) : carte grise, facture ou certificat de vente, preuve d'origine s'il y en a une. La base est le prix hors taxes plus le transport. Paiement en euros ; chèque de banque au-delà de 1 524,49 €. La douane remet le 846 A, exigé pour la carte grise.", "delai": "avant l'immatriculation", "cout": "droits et TVA (voir docs/baremes-import.md)", "source": "douane-vehicule", "verifie": true, "pro": "transitaire en douane si besoin", "conseil": false}, {"id": "quitus", "etape": "transport", "theme": "import-ue", "origines": ["UE"], "statut": null, "collection": null, "titre": "Demander le quitus fiscal", "detail": "Pour une voiture achetée dans un pays de l'UE, au service des impôts de son domicile. Un professionnel installé dans les départements 06, 44, 57, 59, 62, 67, 69 ou 75 le demande en ligne sur l'ANTS. Pas de douane depuis l'UE.", "delai": "avant l'immatriculation", "cout": "gratuit", "source": "sp-etranger", "verifie": true, "pro": null, "conseil": false}, {"id": "conformite", "etape": "papiers", "theme": "immatriculation", "origines": ["UE", "GB"], "statut": null, "collection": false, "titre": "Fournir le COC, l'attestation d'identification ou la réception à titre isolé", "detail": "Le certificat de conformité vient du constructeur ; à défaut, attestation d'identification du constructeur ou de la Dreal ; sinon procès-verbal de réception à titre isolé (RTI) à la Dreal (Drieat en Île-de-France). Depuis l'UE avec une carte grise harmonisée : attestation de vérification des données techniques de la Dreal.", "delai": "", "cout": "non vérifié", "source": "sp-etranger", "verifie": true, "pro": null, "conseil": false}, {"id": "ffve", "etape": "papiers", "theme": "immatriculation", "origines": ["FR", "UE", "GB"], "statut": null, "collection": true, "titre": "Demander l'attestation FFVE (carte grise collection)", "detail": "Pour une carte grise de collection : 30 ans au moins, pas de modification. Attestation du constructeur ou de la FFVE ; contrôle technique ensuite tous les 5 ans. Le passage en collection n'est pas obligatoire.", "delai": "", "cout": "90 € pour un véhicule importé", "source": "sp-collection", "verifie": true, "pro": null, "voir": "ffve", "conseil": true}, {"id": "ct-import", "etape": "papiers", "theme": "immatriculation", "origines": ["UE", "GB"], "statut": null, "collection": null, "titre": "Passer un contrôle technique fait en France ou dans l'UE", "detail": "Moins de 6 mois au dépôt de la demande (voiture de plus de 4 ans). Pour une voiture du Royaume-Uni, le contrôle britannique (MOT) ne compte pas : contrôle à refaire en France.", "delai": "moins de 6 mois au dépôt", "cout": "prix du centre, non vérifié", "source": "sp-occasion", "verifie": true, "pro": null, "conseil": false}, {"id": "carte-grise", "etape": "papiers", "theme": "immatriculation", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Demander la carte grise sur l'ANTS (ou chez un pro habilité)", "detail": "Pièces : carte grise d'origine ou preuve de propriété, cession, contrôle technique, assurance, permis, identité, domicile ; plus le 846 A (Royaume-Uni) ou le quitus (UE), et la conformité ou l'attestation FFVE. Le certificat provisoire (CPI) permet de rouler 1 mois, en France seulement.", "delai": "1 mois après l'achat", "cout": "chevaux fiscaux × tarif régional, moitié prix à 10 ans, + 13,76 €", "source": "sp-occasion", "verifie": true, "pro": null, "conseil": false, "voir": "sp-tarif-cg"}, {"id": "critair", "etape": "papiers", "theme": "circulation", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Regarder la vignette Crit'Air et les ZFE", "detail": "Une voiture d'avant 1997 n'a pas de vignette (« non classée ») et peut être interdite dans certaines zones à faibles émissions. Les ZFE restent en vigueur : leur suppression votée au printemps 2026 a été annulée par le Conseil constitutionnel le 21/05/2026. Pour une voiture de collection, la règle dépend de chaque ville.", "delai": "", "cout": "", "source": "eco-zfe", "verifie": true, "pro": null, "voir": "sp-critair", "conseil": true}, {"id": "justificatifs", "etape": "travaux", "theme": "tva", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "Garder la preuve d'achat et les factures de travaux", "detail": "Sous le régime de la marge, sans justificatif d'achat la TVA porte sur tout le prix de vente. Les factures prouvent aussi l'état de la voiture en cas de litige.", "delai": "", "cout": "", "source": "bofip-marge", "verifie": true, "pro": null, "conseil": true}, {"id": "ct-vente", "etape": "en-vente", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Faire un contrôle technique de moins de 6 mois pour l'acheteur", "detail": "À remettre à un acheteur particulier (voiture de plus de 4 ans). Avec contre-visite : vendre dans les 2 mois ou réparer. Défaillance critique : réparer avant de vendre à un particulier.", "delai": "moins de 6 mois au dépôt de sa carte grise", "cout": "", "source": "sp-ct-vente", "verifie": true, "pro": null, "conseil": false}, {"id": "csa-vente", "etape": "en-vente", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Préparer le certificat de situation administrative", "detail": "À remettre à l'acheteur, moins de 15 jours. Il se télécharge sur HistoVec ou sur l'ANTS au moment de la déclaration de cession.", "delai": "moins de 15 jours", "cout": "gratuit", "source": "sp-vendre", "verifie": true, "pro": null, "conseil": false}, {"id": "infos-pro", "etape": "en-vente", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "Écrire les informations obligatoires et « bien d'occasion »", "detail": "Un professionnel remet par écrit marque, type, version, mois et année de 1re mise en circulation, kilométrage (ou celui du compteur s'il est inconnu), et indique les garanties légales.", "delai": "", "cout": "", "source": "ent-occasion", "verifie": true, "pro": null, "conseil": false}, {"id": "defauts-ecrits", "etape": "en-vente", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Écrire les défauts connus dans l'annonce et le contrat", "detail": "Même un particulier répond des vices cachés : l'acheteur a 2 ans après la découverte du défaut, dans la limite de 20 ans après la vente. Un défaut annoncé n'est plus caché.", "delai": "", "cout": "", "source": "sp-vices", "verifie": true, "pro": null, "conseil": true}, {"id": "retractation", "etape": "en-vente", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "Vente à distance : 14 jours de rétractation", "detail": "Un professionnel qui vend à distance (internet, téléphone) à un particulier lui doit 14 jours pour changer d'avis. La fiche ne cite pas d'exception pour les voitures.", "delai": "14 jours", "cout": "", "source": "sp-retractation", "verifie": true, "pro": "avocat pour le contrat", "conseil": false}, {"id": "cession-vente", "etape": "vendue", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": null, "collection": null, "titre": "Déclarer la cession sur l'ANTS dans les 15 jours", "detail": "Cerfa 15776 en 2 exemplaires, carte grise barrée « Vendu le » et signée, déclaration de cession sur l'ANTS, puis donner le code de cession à l'acheteur (valable 15 jours).", "delai": "15 jours après la signature", "cout": "gratuit", "source": "sp-vendre", "verifie": true, "pro": null, "conseil": false}, {"id": "garantie-particulier", "etape": "vendue", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": "particulier", "collection": null, "titre": "Garder le dossier : vices cachés jusqu'à 2 ans après leur découverte", "detail": "La garantie de conformité ne s'applique pas à un vendeur particulier ; les vices cachés, si. Garder annonce, contrat, contrôle technique et factures.", "delai": "2 ans après la découverte, 20 ans au plus", "cout": "", "source": "sp-vices", "verifie": true, "pro": null, "conseil": true}, {"id": "garantie-pro", "etape": "vendue", "theme": "vente", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "Garantie de conformité 2 ans, défaut présumé 1 an", "detail": "Vendeur professionnel : garantie légale de conformité de 2 ans ; pour un bien d'occasion, un défaut qui apparaît dans l'année est présumé exister à la vente. S'y ajoutent les vices cachés.", "delai": "2 ans", "cout": "", "source": "sp-conformite", "verifie": true, "pro": null, "conseil": false}, {"id": "registre-vente", "etape": "vendue", "theme": "statut", "origines": ["FR", "UE", "GB"], "statut": "societe", "collection": null, "titre": "Noter la revente au registre de police et le garder 5 ans", "detail": "Le registre papier se garde 5 ans après sa clôture. Il est présenté à tout contrôle (police, gendarmerie, douane, impôts).", "delai": "5 ans", "cout": "", "source": "ent-occasion", "verifie": true, "pro": null, "conseil": false}, {"id": "tva-marge", "etape": "vendue", "theme": "tva", "origines": ["FR", "UE"], "statut": "societe", "collection": null, "titre": "TVA sur la marge, voiture par voiture", "detail": "TVA sur (prix de vente − prix d'achat) pour une voiture achetée à un particulier ; une perte ne se déduit pas du gain d'une autre voiture.", "delai": "", "cout": "20 % de la marge TTC", "source": "bofip-marge", "verifie": true, "pro": "expert-comptable", "conseil": false}, {"id": "tva-gb", "etape": "vendue", "theme": "tva", "origines": ["GB"], "statut": "societe", "collection": null, "titre": "Voiture du Royaume-Uni : TVA sur tout le prix de vente", "detail": "Une voiture importée de hors UE est exclue du régime de la marge : TVA sur tout le prix (5,5 % en collection), la TVA payée à l'import se déduit.", "delai": "", "cout": "", "source": "bofip-marge", "verifie": true, "pro": "expert-comptable", "conseil": false}, {"id": "impot-particulier", "etape": "vendue", "theme": "tva", "origines": ["FR", "UE", "GB"], "statut": "particulier", "collection": null, "titre": "Acheter pour revendre se déclare", "detail": "Revendre sa propre voiture n'est pas imposable (les automobiles sont exonérées). Acheter des voitures pour les revendre est une activité imposable : recettes à déclarer, cotisations sociales, inscription comme entreprise.", "delai": "à la déclaration de revenus", "cout": "", "source": "impots-ventes", "verifie": true, "pro": "expert-comptable", "conseil": false}], "regles": [{"id": "habituel", "theme": "statut", "titre": "À partir de combien de voitures devient-on marchand ?", "texte": "Aucun nombre officiel n'a été trouvé. Le fisc regarde l'intention : une voiture achetée pour être revendue est une activité commerciale dès la première, même à côté d'un emploi. Plusieurs achats-reventes par an exposent à une requalification (impôt, cotisations, TVA).", "source": "impots-ventes", "verifie": false, "pro": "expert-comptable"}, {"id": "micro", "theme": "statut", "titre": "Micro-entreprise", "texte": "Vente de marchandises : 203 100 € de chiffre d'affaires par an au plus. Franchise de TVA jusqu'à 85 000 € (93 500 € majoré).", "source": "eco-micro", "verifie": true, "pro": null}, {"id": "declaration-prefecture", "theme": "statut", "titre": "Déclaration avant de commencer", "texte": "Revendre des biens d'occasion oblige à s'inscrire au registre des revendeurs d'objets mobiliers (cerfa 11733, préfecture ou commissariat ; en ligne à Paris) et à tenir le registre de police.", "source": "ent-occasion", "verifie": true, "pro": null}, {"id": "habilitation-siv", "theme": "statut", "titre": "Faire les cartes grises soi-même (habilitation SIV)", "texte": "Réservée aux professionnels de l'automobile : 3 ans d'existence pour une convention d'entreprise, ou 1 an et 200 immatriculations avec un local dédié pour une convention d'établissement, casier judiciaire vierge (bulletin n° 2). Pas pour nous au début.", "source": "ent-siv", "verifie": true, "pro": null}, {"id": "gb-origine", "theme": "import-gb", "titre": "0 % de droits : pas automatique", "texte": "L'accord UE-Royaume-Uni exonère de droits les produits originaires, sur demande dans la déclaration. Pour une voiture d'occasion, prouver son origine est rarement simple : compter 10 % tant qu'un transitaire n'a pas confirmé le contraire.", "source": "douane-origine", "verifie": true, "pro": "transitaire en douane"}, {"id": "gb-collection", "theme": "import-gb", "titre": "Collection : 5,5 % sans droits", "texte": "Plus de 30 ans, état d'origine, modèle plus fabriqué : TVA à 5,5 % et pas de droits. Sinon 10 % de droits puis 20 % de TVA sur prix + transport + droits.", "source": "bofip-collection", "verifie": true, "pro": null}, {"id": "ue-sans-douane", "theme": "import-ue", "titre": "Pas de douane, un quitus fiscal", "texte": "Depuis un pays de l'UE (Espagne, Allemagne, Belgique…), pas de droits ni de 846 A : le quitus fiscal du service des impôts suffit côté fisc, plus la conformité et le contrôle technique.", "source": "sp-etranger", "verifie": true, "pro": null}, {"id": "ue-pro-tva", "theme": "import-ue", "titre": "Acheter à un professionnel de l'UE", "texte": "Si le vendeur espagnol, allemand ou belge est un professionnel, la TVA dépend de son régime (marge ou facture hors taxes à une société). Non vérifié ici.", "source": null, "verifie": false, "pro": "expert-comptable"}, {"id": "malus", "theme": "immatriculation", "titre": "Pas de malus pour nos voitures", "texte": "Malus CO2 et malus au poids nuls pour une première immatriculation avant le 01/01/2015.", "source": "sp-malus", "verifie": true, "pro": null}, {"id": "conformite-gratuite", "theme": "vente", "titre": "Particulier ou pro : pas les mêmes garanties", "texte": "Vendeur particulier : vices cachés seulement. Vendeur professionnel : garantie de conformité 2 ans (défaut présumé 1 an en occasion) et vices cachés. Passer en société change donc ce qu'on doit à l'acheteur.", "source": "sp-conformite", "verifie": true, "pro": null}, {"id": "blanchiment", "theme": "statut", "titre": "Lutte contre le blanchiment, données des vendeurs", "texte": "Obligations d'un négociant contre le blanchiment et règles sur un fichier de vendeurs (RGPD) : non vérifiées.", "source": null, "verifie": false, "pro": "expert-comptable ou avocat"}], "statut_defaut": "particulier"};
 /* Tableau de bord de gestion : calculs purs (sans page), testés par tests/gestion_test.js.
    Une voiture suivie : {id, titre, modele, pays, source, url, etape, responsable, action, echeance,
    estime:{achat, cout, revente, travaux}, depenses:[{id, date, categorie, montant, payeur, note}],
-   vente:{date, prix, encaisse_par}|null, journal:[{date, auteur, texte}], cree, depuis, maj}.
+   vente:{date, prix, encaisse_par}|null, journal:[{date, auteur, texte}], cree, depuis, maj,
+   annee (0 si inconnue), papiers:{id de démarche: date où elle a été faite}}.
    Montants en euros. Dates au format AAAA-MM-JJ. */
 const Gestion = (() => {
   const ETAPES = [
@@ -367,6 +759,9 @@ const Gestion = (() => {
       journal: (Array.isArray(v.journal) ? v.journal : []).filter(j => j && typeof j === "object").slice(0, 500).map(j => ({ date: date(j.date), auteur: txt(j.auteur, 30), texte: txt(j.texte, 1000) })),
       retires: (Array.isArray(v.retires) ? v.retires : []).slice(0, 500).map(x => txt(x, 60)).filter(Boolean),
       cree: date(v.cree), depuis: date(v.depuis), maj: horodatage(v.maj),
+      annee: num(v.annee) >= 1900 && num(v.annee) <= 2100 ? Math.round(num(v.annee)) : 0,
+      papiers: Object.fromEntries(Object.entries(v.papiers && typeof v.papiers === "object" ? v.papiers : {}).slice(0, 200)
+        .map(([k, d]) => [txt(k, 40), date(d) || "2000-01-01"]).filter(([k]) => /^[a-z0-9-]+$/.test(k))),
     };
   }
   /* Réunit deux versions de la même voiture : les champs simples viennent de la plus récente, les dépenses et
@@ -378,7 +773,10 @@ const Gestion = (() => {
     for (const d of [...vieille.depenses, ...neuve.depenses]) if (!retires.includes(d.id)) D.set(d.id || JSON.stringify(d), d);
     const J = new Map();
     for (const j of [...vieille.journal, ...neuve.journal]) J.set(j.date + "|" + j.auteur + "|" + j.texte, j);
-    return Object.assign({}, neuve, { depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
+    // Cases des papiers : réunies (une démarche cochée par l'un reste cochée), date la plus ancienne gardée.
+    const papiers = Object.assign({}, vieille.papiers || {});
+    for (const [k, d] of Object.entries(neuve.papiers || {})) if (!papiers[k] || d < papiers[k]) papiers[k] = d;
+    return Object.assign({}, neuve, { papiers, depenses: [...D.values()], retires, journal: [...J.values()].sort((x, y) => x.date.localeCompare(y.date)) });
   }
   /* Fusionne un fichier reçu dans nos données, sans rien perdre de ce que chacun a saisi.
      `local` et `recu` : {voitures, supprimees:{id: horodatage}, reglements:[{id, date, de, a, montant}]}.
@@ -415,8 +813,136 @@ const Gestion = (() => {
     return ETAPES.map(([k, nom]) => ({ etape: k, nom, n: n[k] }));
   }
 
-  return { ETAPES, CATEGORIES, parEtape, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
-    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
+
+  /* Accueil, courbe de trésorerie : argent sorti (dépenses) et encaissé (ventes) mois par mois sur les `n` derniers
+     mois jusqu'au mois de `fin` (AAAA-MM-JJ), et le solde cumulé depuis le début (tout l'historique compte).
+     Renvoie [{mois:"AAAA-MM", sorti, encaisse, solde}] du plus ancien au plus récent. */
+  function fluxMensuels(L, fin, n) {
+    const f = /^\d{4}-\d{2}/.test(fin || "") ? fin.slice(0, 7) : "";
+    if (!f || !(n > 0)) return [];
+    const [a, m] = f.split("-").map(Number), mois = [];
+    for (let i = n - 1; i >= 0; i--) { const t = a * 12 + (m - 1) - i; mois.push(`${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`); }
+    const S = Object.fromEntries(mois.map(k => [k, { sorti: 0, encaisse: 0 }]));
+    let avant = 0;
+    const compter = (date, champ, x) => {
+      const k = (/^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : "").slice(0, 7);
+      if (!k || k > f) return;
+      if (S[k]) S[k][champ] += x; else avant += champ === "encaisse" ? x : -x;
+    };
+    for (const v of L || []) {
+      for (const d of v.depenses || []) compter(d.date, "sorti", num(d.montant));
+      if (vendue(v)) compter(v.vente.date, "encaisse", recette(v));
+    }
+    let solde = avant;
+    return mois.map(k => { solde += S[k].encaisse - S[k].sorti; return { mois: k, sorti: S[k].sorti, encaisse: S[k].encaisse, solde }; });
+  }
+
+  /* Accueil, activité récente : dernières dépenses et ventes, de la plus récente à la plus ancienne. */
+  function activite(L, n) {
+    const out = [];
+    for (const v of L || []) {
+      for (const d of v.depenses || []) if (jour(d.date) === jour(d.date)) out.push({ id: v.id, titre: v.titre, date: d.date, type: "depense", categorie: d.categorie, montant: -num(d.montant), qui: d.payeur || "" });
+      if (vendue(v) && jour(v.vente.date) === jour(v.vente.date)) out.push({ id: v.id, titre: v.titre, date: v.vente.date, type: "vente", categorie: "vente", montant: recette(v), qui: v.vente.encaisse_par || "" });
+    }
+    return out.sort((x, y) => y.date.localeCompare(x.date) || y.montant - x.montant).slice(0, n);
+  }
+
+  /* Nos voitures, barre de recherche : garde les voitures qui répondent à tous les critères de `f`.
+     f.q : mots cherchés dans le titre, le modèle, l'action, le responsable et le journal (sans accents ni casse) ;
+     f.qui : "" (tous), "fye", "Jerem" ou "personne" ; f.retard : seulement les actions en retard ;
+     f.actives : cache les vendues et les abandonnées. */
+  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const terminee = v => v.etape === "vendue" || v.etape === "abandonnee";
+  function enRetard(v, aujourdhui) { const r = v.echeance ? jours(v.echeance, aujourdhui) : null; return !!v.action && r !== null && r > 0 && !terminee(v); }
+  function filtrer(L, f, aujourdhui) {
+    f = f || {};
+    const mots = plat(f.q).split(/\s+/).filter(Boolean);
+    return (L || []).filter(v => {
+      if (f.actives && terminee(v)) return false;
+      if (f.qui === "personne" ? v.responsable : f.qui && v.responsable !== f.qui) return false;
+      if (f.retard && !enRetard(v, aujourdhui)) return false;
+      if (!mots.length) return true;
+      const texte = plat([v.titre, v.modele, v.action, v.responsable, v.pays, ...(v.journal || []).map(j => j.texte)].join(" "));
+      return mots.every(m => texte.includes(m));
+    });
+  }
+  /* Ordre des voitures dans chaque étape. mode : "urgence" (retards, puis échéance la plus proche, sans échéance en dernier),
+     "benefice" (réalisé, sinon estimé, du plus grand au plus petit), "stock" (le plus longtemps en stock d'abord), "recent" (dernière modification). */
+  function trier(L, mode, aujourdhui) {
+    const cle = {
+      urgence: v => [enRetard(v, aujourdhui) ? 0 : 1, v.action && v.echeance ? jour(v.echeance) : Infinity],
+      benefice: v => { const b = bilanVoiture(v, aujourdhui); const m = b.marge !== null ? b.marge : b.marge_estimee; return [m === null ? Infinity : -m]; },
+      stock: v => { const j = joursEnStock(v, aujourdhui); return [j === null ? Infinity : -j]; },
+      recent: v => [-(Date.parse(v.maj || "") || 0)],
+    }[mode] || (() => [0]);
+    return (L || []).map((v, i) => [cle(v), i, v]).sort((a, b) => { for (let k = 0; k < a[0].length; k++) if (a[0][k] !== b[0][k]) return a[0][k] < b[0][k] ? -1 : 1; return a[1] - b[1]; }).map(x => x[2]);
+  }
+  /* Étape suivante pour le bouton « Passer à … » de la fiche ; null en vente (il faut saisir la vente) et après. */
+  function etapeSuivante(e) { const i = RANG[e]; return i === undefined || i >= RANG["en-vente"] ? null : ETAPES[i + 1][0]; }
+
+  /* Mouvement des n derniers jours (30 par défaut), pour la ligne sous chaque chiffre clé :
+     voitures ajoutées au suivi, argent dépensé (toutes voitures), bénéfice des voitures vendues dans la période. */
+  function mouvement(L, aujourdhui, n) {
+    n = n || 30;
+    const dans = d => { const j = jours(d, aujourdhui); return j !== null && j >= 0 && j < n; };
+    const vendues = (L || []).filter(v => vendue(v) && dans(v.vente.date));
+    return {
+      jours: n,
+      suivies: (L || []).filter(v => dans(v.cree)).length,
+      depense: somme((L || []).flatMap(v => v.depenses.filter(d => dans(d.date)).map(d => num(d.montant)))),
+      ventes: vendues.length,
+      benefice: somme(vendues.map(v => recette(v) - coutReel(v))),
+    };
+  }
+
+  /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
+     Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
+  function echelle(min, max, nMax) {
+    nMax = nMax || 6;
+    if (!(isFinite(min) && isFinite(max))) return { de: 0, a: 1000, pas: 1000, graduations: [0, 1000] };
+    if (max < min) [min, max] = [max, min];
+    const etendue = Math.max(max - min, 1);
+    const pas = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000].find(p => Math.ceil(max / p) - Math.floor(min / p) <= nMax - 1) || Math.pow(10, Math.ceil(Math.log10(etendue)));
+    let de = Math.floor(min / pas) * pas, a = Math.ceil(max / pas) * pas;
+    if (a === de) a = de + pas;
+    if (de < 0 && min >= 0) de = 0;
+    const graduations = [];
+    for (let x = de; x <= a + 1e-9; x += pas) graduations.push(x);
+    return { de, a, pas, graduations };
+  }
+
+
+  /* Papiers et démarches d'une voiture (issue #59). P = data/papiers.json (injecté dans la page).
+     Origine des règles : FR, UE ou GB d'après v.pays ; un pays inconnu montre tout. Collection (30 ans et plus)
+     d'après v.annee ; année inconnue : les deux cas restent affichés et marqués. statut : "particulier" ou "societe".
+     Une démarche « conseil » (pas une obligation) n'est jamais marquée oubliée.
+     Renvoie {origine, collection, groupes:[{etape, nom, items:[démarche + {fait, en_retard, courante}]}], maintenant, faites, total}. */
+  function origine(pays, P) {
+    const p = String(pays || "").toUpperCase();
+    return p === "FR" ? "FR" : p === "GB" || p === "UK" ? "GB" : ((P && P.pays_ue) || []).includes(p) ? "UE" : null;
+  }
+  function papiers(v, P, statut, aujourdhui) {
+    const vide = { origine: null, collection: null, groupes: [], maintenant: [], faites: 0, total: 0 };
+    if (!v || !P || !Array.isArray(P.demarches)) return vide;
+    const o = origine(v.pays, P), an = num(v.annee), annee = parseInt(String(aujourdhui || "").slice(0, 4), 10);
+    const collection = an > 1900 && annee ? annee - an >= 30 : null;
+    const faits = v.papiers && typeof v.papiers === "object" ? v.papiers : {};
+    const cur = v.etape === "abandonnee" ? null : Math.max(RANG[v.etape] === undefined ? RANG["vue"] : RANG[v.etape], RANG["vue"]);
+    const items = P.demarches.filter(d => (!o || d.origines.includes(o)) && (!d.statut || d.statut === statut)
+      && (d.collection === null || collection === null || d.collection === collection))
+      .map(d => { const r = RANG[d.etape], fait = !!faits[d.id];
+        return Object.assign({}, d, { fait, fait_le: fait ? faits[d.id] : "", courante: cur !== null && r === cur, en_retard: cur !== null && !fait && !d.conseil && r < cur, selon_age: d.collection !== null && collection === null }); });
+    const groupes = Object.keys(P.etapes || {}).map(e => ({ etape: e, nom: P.etapes[e], items: items.filter(d => d.etape === e) })).filter(g => g.items.length);
+    return { origine: o, collection, groupes, maintenant: items.filter(d => !d.fait && (d.courante || d.en_retard)), faites: items.filter(d => d.fait).length, total: items.length };
+  }
+
+  // Textes (règles Apple, issue #128) : accord au vrai nombre au lieu de « voiture(s) », chiffres au même format partout.
+  function pluriel(n, un, plusieurs) { return `${nombre(n)} ${Math.abs(n) >= 2 ? (plusieurs || un + "s") : un}`; }
+  // Espace insécable ordinaire : l'espace fine de toLocaleString n'existe pas dans Archivo, d'où « 22720 € » collé.
+  const nombre = x => Math.round(num(x)).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, "\u00a0").replace("-", "\u2212");
+
+  return { ETAPES, echelle, pluriel, nombre, mouvement, CATEGORIES, parEtape, filtrer, trier, enRetard, etapeSuivante, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+    tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee, origine, papiers };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;
 
@@ -426,16 +952,20 @@ if (typeof module !== "undefined") module.exports = Gestion;
   const CLE = "vroum-gestion-v1";
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const eur = x => Math.round(Math.abs(x)).toLocaleString("fr-FR") + " €";
+  const eur = x => Gestion.nombre(Math.abs(x)) + "\u00a0€";
   const sig = x => (x < 0 ? "−" : "+") + eur(x);
   const cls = x => (x < 0 ? "neg" : "pos");
   const aujourdhui = () => new Date().toISOString().slice(0, 10);
   const dateFr = d => (d ? d.split("-").reverse().join("/") : "");
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const NOM = Object.fromEntries(Gestion.ETAPES);
-  const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", PT: "Portugal" };
+  const PAYS = { FR: "France", GB: "Royaume-Uni", ES: "Espagne", DE: "Allemagne", BE: "Belgique", IT: "Italie", NL: "Pays-Bas", PT: "Portugal" };
+  // Papiers (#59) : règles dans PAPIERS (data/papiers.json), tri par voiture dans Gestion.papiers.
+  const STAT = { particulier: "Particulier", societe: "Société (marchand)" };
+  const ORIG = { GB: "Royaume-Uni", UE: "Espagne, Allemagne, Belgique (UE)", FR: "France" };
+  const vuePapiers = { origine: "GB" };
 
-  let etat = { moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [], supprimees: {}, reglements: [], exporte: "", modifie: "" };
+  let etat = { statut: "", moi: "", parts: { fye: 0.5, Jerem: 0.5 }, voitures: [], supprimees: {}, reglements: [], exporte: "", modifie: "" };
   var ouverte = null, message = "", erreur = false, stockage = true;
   try {
     const texte = localStorage.getItem(CLE);
@@ -444,7 +974,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
       if (brut && Array.isArray(brut.voitures)) {
         Object.assign(etat, Gestion.fusionner({ voitures: [] }, brut));
         ["ajoutees", "mises_a_jour", "inchangees", "rejetees"].forEach(k => delete etat[k]);
-        etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : "";
+        etat.moi = Gestion.ASSOCIES.includes(brut.moi) ? brut.moi : ""; etat.statut = STAT[brut.statut] ? brut.statut : "";
         etat.exporte = typeof brut.exporte === "string" ? brut.exporte : ""; etat.modifie = typeof brut.modifie === "string" ? brut.modifie : "";
       }
     } catch (e) {   // données illisibles : on les met de côté au lieu de les écraser à la première saisie
@@ -481,7 +1011,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
         <span class="gros ${cls(o.marge)}">${sig(o.marge)}</span>
         <span class="titre">${o.url ? `<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.titre)}</a>` : esc(o.titre)}</span>
         <p class="chiffres"><span>Prix <b>${eur(o.prix_eur)}</b></span><span>Rendue en France <b>${eur(o.cout)}</b></span><span>Revente <b>${eur(o.revente)}</b></span><span>Travaux à prévoir <b>${eur(o.travaux || 0)}</b></span><span>Risque <b>${o.risque ?? "?"}/100</b></span></p>
-        <p class="note">Bénéfice avant travaux. ${m.passe ? `${m.n_passent} annonce(s) passent le profil (${esc(profil)}).` : `Aucune annonce ne passe le profil (${esc(profil)}).`}</p>
+        <p class="note">Bénéfice avant travaux. ${m.passe ? `${m.n_passent >= 2 ? m.n_passent + " annonces passent" : m.n_passent + " annonce passe"} le profil (${esc(profil)}).` : `Aucune annonce ne passe le profil (${esc(profil)}).`}</p>
         ${m.ecarts.length ? `<p class="manque">Manque : ${esc(m.ecarts.join(" ; "))}</p>` : ""}
         <p><button class="btn sec" data-act="suivre-vedette" data-id="${esc(o.id)}">Suivre cette voiture</button></p>`;
     }
@@ -494,19 +1024,201 @@ if (typeof module !== "undefined") module.exports = Gestion;
         <span class="titre">pour ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.titre)}</a>` : esc(v.titre)}</span>
         <p class="chiffres"><span>${/^budget/i.test(a.budget) ? esc(a.budget) : `Budget <b>${esc(a.budget)}</b>`}</span><span>Voiture ${v.sur_place ? "sur place" : "rendue en France"} <b>${eur(v.cout)}</b></span><span>Demande du <b>${dateFr(d.date)}</b></span><span>${esc(PAYS[d.pays] || d.pays || "")}</span></p>
         <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
-        ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${a.nb_demandes} demande(s) de l'année au total</p>` : ""}`;
+        ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${Gestion.pluriel(a.nb_demandes, "demande")} de l'année au total</p>` : ""}`;
     }
-    const M = A.modeles || [];
-    if (!M.length) { $("#modeles").innerHTML = `<p class="vide">Pas encore d'annonce chiffrée.</p>`; return; }
-    const max = Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))), pc = x => (100 * x / max).toFixed(1) + "%";
-    $("#modeles").innerHTML = `<p class="legende"><span><i class="pa" style="background:var(--mut)"></i>prix d'achat</span><span><i style="background:var(--warn)"></i>rendue en France</span><span><i style="background:var(--ok)"></i>revente estimée</span><span>médianes, de 0 à ${eur(max)}</span></p>
-      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre(s) modèle(s)</summary>` : "") + `<ul class="modeles">${G.map(r => `<li><span><b>${esc(r.modele)}</b> <span class="l">· ${r.n} annonce(s) · <span class="${cls(r.ecart)}">${sig(r.ecart)}</span></span></span>
-        <div class="piste" role="img" aria-label="${esc(`${r.modele} : achat ${eur(r.achat)}, rendue ${eur(r.cout)}, revente ${eur(r.revente)}`)}"><span style="left:${pc(Math.min(r.achat, r.revente))};width:calc(${pc(Math.max(r.cout, r.revente))} - ${pc(Math.min(r.achat, r.revente))})"></span><em class="pa" style="left:${pc(r.achat)}"></em><em class="pc" style="left:${pc(r.cout)}"></em><em class="pr" style="left:${pc(r.revente)}"></em></div></li>`).join("")}</ul>` + (i ? "</details>" : "")).join("")}`;
+    rendreModeles(A.modeles || []);
   }
+  /* Prix par modèle : une ligne par modèle sur un axe commun (bornes rondes, pas forcément 0 : on lit des positions).
+     ○ achat, ◆ rendue en France, ● revente ; trait fin achat → rendue (frais), trait épais rendue → revente
+     (vert si on gagne, rouge si on perd). Points trop proches : décalés en hauteur. Survol, doigt ou Tab : bulle. */
+  function rendreModeles(M) {
+    if (!M.length) { $("#modeles").innerHTML = `<p class="vide">Pas encore d'annonce chiffrée.</p>`; return; }
+    const E = Gestion.echelle(Math.min(...M.map(r => Math.min(r.achat, r.cout, r.revente))), Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))));
+    const x = v => 100 * (v - E.de) / (E.a - E.de), pc = v => x(v).toFixed(2) + "%";
+    const k = v => E.a >= 10000 ? (v / 1000).toLocaleString("fr-FR") + " k€" : v.toLocaleString("fr-FR") + " €";   // un seul style par axe
+    const grille = E.graduations.map(g => `<i class="g" style="left:${pc(g)}"></i>`).join("");
+    const ligne = r => {
+      const P = [["a", r.achat], ["c", r.cout], ["r", r.revente]].sort((p, q) => p[1] - q[1]);
+      const pres = i => x(P[i + 1][1]) - x(P[i][1]) < 3, dy = {};   // points à moins de 3 % : décalés en hauteur, les trois s'il le faut
+      if (pres(0) && pres(1)) [dy[P[0][0]], dy[P[1][0]], dy[P[2][0]]] = [-7, 0, 7];
+      else for (const i of [0, 1]) if (pres(i)) { dy[P[i][0]] = -5; dy[P[i + 1][0]] = 5; }
+      const seg = (u, v, c) => `<s class="${c}" style="left:${pc(Math.min(u, v))};width:${(Math.abs(x(v) - x(u))).toFixed(2)}%"></s>`;
+      const pt = (c, v) => `<em class="m-${c}" style="left:${pc(v)};--dy:${dy[c] || 0}px"></em>`;
+      const texte = `${r.modele}, ${r.n} annonce${r.n > 1 ? "s" : ""} : achat ${eur(r.achat)}, rendue en France ${eur(r.cout)}, revente ${eur(r.revente)}, ${r.ecart < 0 ? "perte" : "gain"} ${sig(r.ecart)}`;
+      return `<li><div class="lm" tabindex="0" role="img" aria-label="${esc(texte)}" data-modele="${esc(r.modele)}" data-n="${r.n}" data-achat="${r.achat}" data-cout="${r.cout}" data-revente="${r.revente}" data-ecart="${r.ecart}">
+        <span class="nom"><b>${esc(r.modele)}</b> <small>${r.n} annonce${r.n > 1 ? "s" : ""}</small></span><b class="ecart ${cls(r.ecart)}">${sig(r.ecart)}</b>
+        <div class="piste2" aria-hidden="true">${grille}${seg(r.achat, r.cout, "frais")}${seg(r.cout, r.revente, r.ecart < 0 ? "perte" : "gain")}${pt("a", r.achat)}${pt("c", r.cout)}${pt("r", r.revente)}</div></div></li>`;
+    };
+    const tableau = `<details class="chiffres-modeles"><summary class="note">Voir les chiffres</summary><div class="defile"><table><thead><tr><th>Modèle</th><th>Annonces</th><th>Achat</th><th>Rendue</th><th>Revente</th><th>Rendue → revente</th></tr></thead><tbody>${M.map(r => `<tr><th scope="row">${esc(r.modele)}</th><td>${r.n}</td><td>${eur(r.achat)}</td><td>${eur(r.cout)}</td><td>${eur(r.revente)}</td><td class="${cls(r.ecart)}">${sig(r.ecart)}</td></tr>`).join("")}</tbody></table></div></details>`;
+    $("#modeles").innerHTML = `<p class="legende-m"><span><em class="m-a"></em>achat</span><span><em class="m-c"></em>rendue en France</span><span><em class="m-r"></em>revente</span><span><s class="gain"></s><s class="perte"></s>rendue → revente</span></p>
+      <div class="pm">
+      <div class="axe-m" aria-hidden="true">${E.graduations.map((g, i, T) => `<span style="left:${pc(g)}"${(T.length - 1 - i) % 2 ? ' class="impair"' : ""}>${k(g)}</span>`).join("")}</div>
+      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre${G.length > 1 ? "s" : ""} modèle${G.length > 1 ? "s" : ""}</summary>` : "") + `<ul class="modeles2">${G.map(ligne).join("")}</ul>` + (i ? "</details>" : "")).join("")}
+      <p class="bulle" aria-hidden="true" hidden></p></div>
+      <p class="note">Médianes des annonces du relevé, en euros. Écart = revente estimée − prix rendu en France, avant travaux.</p>${tableau}`;
+    const boite = $("#modeles .pm"), bulle = boite.querySelector(".bulle");
+    const montrer = li => {
+      const d = li.dataset, piste = li.querySelector(".piste2"), rb = boite.getBoundingClientRect(), pb = piste.getBoundingClientRect();
+      bulle.innerHTML = `<b>${sig(+d.ecart)}</b> ${esc(d.modele)}<br><span>achat ${eur(+d.achat)} · rendue ${eur(+d.cout)} · revente ${eur(+d.revente)} · ${d.n} annonce${d.n > 1 ? "s" : ""}</span>`;
+      const px = pb.left - rb.left + pb.width * x(Math.max(+d.cout, +d.revente)) / 100;
+      bulle.hidden = false; bulle.style.setProperty("--dx", "0%");
+      const w = bulle.offsetWidth;                         // la bulle reste dans la carte, même sur téléphone
+      bulle.style.left = Math.max(0, Math.min(px - w / 2, rb.width - w)) + "px"; bulle.style.top = (pb.top - rb.top) + "px";
+      boite.querySelectorAll(".lm.actif").forEach(l => l.classList.remove("actif")); li.classList.add("actif");
+    };
+    const cacher = () => { bulle.hidden = true; boite.querySelectorAll(".lm.actif").forEach(l => l.classList.remove("actif")); };
+    boite.querySelectorAll(".modeles2 .lm").forEach(li => {
+      li.addEventListener("pointerenter", () => montrer(li)); li.addEventListener("focus", () => montrer(li));
+      li.addEventListener("pointerleave", cacher); li.addEventListener("blur", cacher);
+    });
+  }
+  // Pictos au trait (24×24), couleur du texte : même famille partout.
+  const PICTO = {
+    voiture: '<path d="M3 16v-3l2-5h11l3 5h2v3"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M5 13h16"/>',
+    euro: '<path d="M18 6.5A7 7 0 1 0 18 17.5"/><path d="M4 10h9M4 14h9"/>',
+    courbe: '<path d="M3 19h18"/><path d="M4 15l5-5 4 3 7-7"/><path d="M15 6h5v5"/>',
+    alerte: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    liste: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6h.5M3.5 12h.5M3.5 18h.5"/>',
+    balance: '<path d="M12 3v18M5 21h14M4 7h16"/><path d="M4 7l-3 7a3 3 0 0 0 6 0zM20 7l-3 7a3 3 0 0 0 6 0z"/>',
+    fichier: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+    tel: '<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  };
+  const picto = n => `<svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PICTO[n]}</svg>`;
+  const calme = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  // Couleur de chaque étape : bleus pour la recherche, rouges pour l'achat et le rapatriement, jaune pour l'atelier, vert pour la vente.
+  /* Une couleur par phase, pas par étape : l'œil lit d'abord où en est l'argent (repérer, acheter et remettre en état,
+     vendre, clos). Les étapes d'une même phase se distinguent par leur nom dans la légende et le blanc entre les arcs. */
+  const PHASES = [["Prospection", "var(--bleu-trait)", ["reperee", "contactee", "vue"]],
+    ["Achat et remise", "var(--rouge-mag)", ["achetee", "transport", "papiers", "travaux"]],
+    ["Vente", "var(--encre)", ["en-vente"]], ["Vendue", "var(--vert)", ["vendue"]], ["Abandonnée", "var(--gris)", ["abandonnee"]]];
+  const TEINTE = Object.fromEntries(PHASES.flatMap(([, c, L]) => L.map(k => [k, c])));
+  let periode = 6, anime = !calme();
+
+  function rendreSalut() {
+    const L = etat.voitures, jour = aujourdhui(), T = Gestion.aFaire(L, jour);
+    const retards = T.filter(t => t.type === "retard").length, auj = T.filter(t => t.echeance === jour).length;
+    const d = new Date(), date = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const h = d.getHours(), bonjour = h >= 18 ? "Bonsoir" : "Bonjour";
+    const resume = !L.length ? "Aucune voiture suivie pour l'instant : commence par la meilleure offre ci-dessous."
+      : [`${Gestion.pluriel(T.filter(t => t.type !== "sans-action").length, "chose")} à faire`, auj ? `${auj} pour aujourd'hui` : "", retards ? `<b class="neg">${retards} en retard</b>` : "<b class=\"pos\">rien en retard</b>", `${eur(Gestion.tresorerieImmobilisee(L))} immobilisés`].filter(Boolean).join(" · ");
+    $("#salut").innerHTML = `<div><p class="date">${esc(date)}</p><p class="bonjour">${bonjour}${etat.moi ? " " + esc(etat.moi) : ""}</p><p class="resume">${resume}</p></div>
+      <div class="rapides">
+        <button class="rapide" data-act="nouvelle">${picto("plus")}<span>Suivre une voiture</span></button>
+        <a class="rapide" href="#titre-afaire">${picto("liste")}<span>À faire${retards ? `<em>${retards}</em>` : ""}</span></a>
+        <a class="rapide" href="#r3">${picto("balance")}<span>Comptes</span></a>
+        <a class="rapide" href="tableau.html">${picto("tel")}<span>À appeler</span></a>
+        <button class="rapide" data-act="exporter">${picto("fichier")}<span>Exporter</span></button>
+      </div>`;
+    const b = $("#badge-retard"); b.hidden = !retards; b.textContent = retards; b.title = `${Gestion.pluriel(retards, "action")} en retard`;
+  }
+
+  // Anneau : une part par étape non vide, total au centre ; la légende mène à la colonne de l'étape.
   function rendreEtapes() {
-    const E = Gestion.parEtape(etat.voitures), max = Math.max(1, ...E.map(e => e.n));
-    $("#etapes").innerHTML = `<ul class="barres">${E.map(e => `<li class="${e.n ? "" : "zero"}"><span>${esc(e.nom)}</span><i style="width:${(100 * e.n / max).toFixed(1)}%"></i><b>${e.n}</b></li>`).join("")}</ul>`
-      + (etat.voitures.length ? "" : `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`);
+    const E = Gestion.parEtape(etat.voitures), total = E.reduce((s, e) => s + e.n, 0);
+    const pleines = E.filter(e => e.n), vides = E.filter(e => !e.n);
+    const R = 15.915, C = 100;   // circonférence de 100 : un pourcentage = une longueur
+    let deja = 0;
+    const parts = pleines.map(e => { const p = C * e.n / total, arc = `<circle class="part" r="${R}" cx="21" cy="21" stroke="${TEINTE[e.etape]}" stroke-dasharray="${(p - (pleines.length > 1 ? .8 : 0)).toFixed(2)} ${(C - p + (pleines.length > 1 ? .8 : 0)).toFixed(2)}" stroke-dashoffset="${(25 - deja).toFixed(2)}"><title>${esc(e.nom)} : ${e.n}</title></circle>`; deja += p; return arc; }).join("");
+    const enCours = E.filter(e => e.etape !== "vendue" && e.etape !== "abandonnee").reduce((s, e) => s + e.n, 0);
+    $("#etapes").innerHTML = !total ? `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`
+      : `<div class="anneau"><svg viewBox="0 0 42 42" role="img" aria-label="${esc(pleines.map(e => `${e.nom} ${e.n}`).join(", "))}"><circle r="${R}" cx="21" cy="21" stroke="var(--trait)"/>${parts}</svg>
+        <p class="centre"><b>${enCours}</b><span>en cours</span><small>${Gestion.pluriel(total, "suivie")}</small></p></div>
+        <div class="phases">${PHASES.map(([nom, c, K]) => { const P = pleines.filter(e => K.includes(e.etape)); if (!P.length) return ""; const n = P.reduce((s, e) => s + e.n, 0);
+          const tete = `<i style="background:${c}"></i>${esc(nom)}<b>${n}</b><small>${Math.round(100 * n / total)} %</small>`;
+          return K.length > 1 ? `<div class="phase"><p class="phase-nom">${tete}</p><ul class="legende-etapes">${P.map(e => `<li><button data-act="voir-etape" data-etape="${esc(e.etape)}">${esc(e.nom)}<b>${e.n}</b></button></li>`).join("")}</ul></div>`
+            : `<div class="phase"><button class="phase-nom" data-act="voir-etape" data-etape="${esc(P[0].etape)}">${tete}</button></div>`; }).join("")}</div>
+        ${vides.length ? `<p class="note">Aucune voiture : ${esc(vides.map(e => e.nom.toLowerCase()).join(", "))}.</p>` : ""}`;
+  }
+
+  // Courbe du solde cumulé (encaissé − sorti), barres du mois : sorti en rouge, encaissé en vert. Survol ou doigt : bulle du mois.
+  function rendreTresorerie() {
+    const F = Gestion.fluxMensuels(etat.voitures, aujourdhui(), periode);
+    if (!F.some(f => f.sorti || f.encaisse || f.solde)) { $("#tresorerie").innerHTML = `<p class="vide">La courbe se dessine dès la première dépense saisie sur une voiture.</p>`; return; }
+    const W = 320, H = 160, g = 6, d = 30, bas = H - 18;   // deux bandes : courbe du solde en haut, barres du mois en bas (échelles séparées)
+    const hautM = Math.max(1, ...F.map(f => Math.max(f.sorti, f.encaisse)));
+    const lo = Math.min(0, ...F.map(f => f.solde)), hi = Math.max(0, ...F.map(f => f.solde)), et = hi - lo || 1;
+    const x = i => g + (i + .5) * (W - 2 * g) / F.length, y = v => 8 + (hi - v) / et * (bas - d - 18);
+    const pts = F.map((f, i) => [x(i), y(f.solde)]);
+    const ligne = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const zone = `${ligne} L${pts[pts.length - 1][0].toFixed(1)} ${y(0).toFixed(1)} L${pts[0][0].toFixed(1)} ${y(0).toFixed(1)} Z`;
+    const bw = Math.min(10, (W - 2 * g) / F.length / 3);
+    const barres = F.map((f, i) => `<rect x="${(x(i) - bw - 1).toFixed(1)}" y="${(bas - d * f.sorti / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.sorti / hautM).toFixed(1)}" fill="var(--rouge-mag)" opacity=".85"/><rect x="${(x(i) + 1).toFixed(1)}" y="${(bas - d * f.encaisse / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.encaisse / hautM).toFixed(1)}" fill="var(--vert)"/>`).join("");
+    const nomMois = k => MOIS[+k.slice(5) - 1];
+    const etiq = F.map((f, i) => (F.length <= 6 || i % 2 === F.length % 2) ? `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle">${nomMois(f.mois)}</text>` : "").join("");
+    const der = F[F.length - 1], tot = k => F.reduce((s, f) => s + f[k], 0);
+    $("#tresorerie").innerHTML = `<div class="courbe" data-n="${F.length}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Solde cumulé fin ${nomMois(der.mois)} : ${sig(der.solde)}`)}">
+      <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bleu-trait)" stop-opacity=".16"/><stop offset="1" stop-color="var(--bleu-trait)" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${g}" x2="${W - g}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" class="zero"/><text class="axe0" x="${g}" y="${(y(0) + (y(0) < 20 ? 11 : -4)).toFixed(1)}">0 €</text>
+      <line class="base" x1="${g}" x2="${W - g}" y1="${bas}" y2="${bas}"/>
+      ${barres}<path d="${zone}" fill="url(#degrade)"/><path d="${ligne}" class="trace" pathLength="1"/>
+      <line class="guide" x1="0" x2="0" y1="0" y2="${bas}"/><circle class="point" r="4.5" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}"/>${etiq}
+      <text class="fin" x="${(pts[pts.length - 1][0] + 2).toFixed(1)}" y="${(pts[pts.length - 1][1] + (pts[pts.length - 1][1] > bas - 50 ? -10 : 16)).toFixed(1)}" text-anchor="end">${sig(der.solde)}</text></svg>
+      <p class="bulle" aria-hidden="true"></p><p class="vh" aria-live="polite"></p></div>
+      <p class="legende"><span><i style="background:var(--bleu-trait)"></i>solde cumulé (encaissé − sorti)</span><span><i style="background:var(--rouge-mag)"></i>sorti</span><span><i style="background:var(--vert)"></i>encaissé</span></p>
+      <dl class="mini"><div><dt>Sorti</dt><dd>${eur(tot("sorti"))}</dd></div><div><dt>Encaissé</dt><dd>${eur(tot("encaisse"))}</dd></div><div><dt>Solde à ce jour</dt><dd class="${cls(der.solde)}">${sig(der.solde)}</dd></div></dl>`;
+    const boite = $("#tresorerie .courbe"), svg = boite.querySelector("svg"), bulle = boite.querySelector(".bulle"), guide = svg.querySelector(".guide"), point = svg.querySelector(".point");
+    const montrer = i => {
+      const f = F[i], [px, py] = pts[i];
+      point.setAttribute("cx", px.toFixed(1)); point.setAttribute("cy", py.toFixed(1)); guide.setAttribute("x1", px); guide.setAttribute("x2", px);
+      bulle.innerHTML = `<b>${sig(f.solde)}</b> ${nomMois(f.mois)} ${f.mois.slice(0, 4)}<br><span>sorti ${eur(f.sorti)} · encaissé ${eur(f.encaisse)}</span>`;
+      bulle.style.left = (100 * px / W) + "%";   // bulle dans la bande réservée au-dessus du graphique : elle ne cache ni courbe ni barres
+      bulle.style.setProperty("--dx", px > W * .66 ? "-100%" : px < W * .33 ? "0%" : "-50%");
+    };
+    montrer(F.length - 1);
+    const annonce = boite.querySelector(".vh");
+    const suivre = ev => { const r = svg.getBoundingClientRect(); i0 = Math.max(0, Math.min(F.length - 1, Math.floor((ev.clientX - r.left) / r.width * F.length))); montrer(i0); boite.classList.add("actif"); };
+    svg.addEventListener("pointermove", suivre); svg.addEventListener("pointerdown", suivre);
+    svg.tabIndex = 0; let i0 = F.length - 1;              // clavier : flèches gauche et droite d'un mois à l'autre
+    svg.addEventListener("keydown", ev => { if (!/Arrow(Left|Right)/.test(ev.key)) return; ev.preventDefault(); i0 = Math.max(0, Math.min(F.length - 1, i0 + (ev.key === "ArrowLeft" ? -1 : 1))); montrer(i0); boite.classList.add("actif");
+      annonce.textContent = `${nomMois(F[i0].mois)} ${F[i0].mois.slice(0, 4)} : solde ${sig(F[i0].solde)}, sorti ${eur(F[i0].sorti)}, encaissé ${eur(F[i0].encaisse)}`; });
+    svg.addEventListener("blur", () => { i0 = F.length - 1; montrer(i0); boite.classList.remove("actif"); });
+    svg.addEventListener("pointerleave", () => { i0 = F.length - 1; montrer(i0); boite.classList.remove("actif"); });
+  }
+
+  function rendreActivite() {
+    const A = Gestion.activite(etat.voitures, 6);
+    $("#activite").innerHTML = !A.length ? `<p class="vide">Les dépenses et les ventes saisies apparaîtront ici.</p>`
+      : `<ul class="operations">${A.map(a => `<li><button data-act="ouvrir" data-id="${esc(a.id)}"><span class="cat ${a.type === "vente" ? "vente" : ""}">${esc(a.categorie)}</span>
+        <span class="quoi"><b>${esc(a.titre)}</b><small>${dateFr(a.date)}${a.qui ? " · " + esc(a.qui) : ""}</small></span><b class="${cls(a.montant)}">${sig(a.montant)}</b></button></li>`).join("")}</ul>`;
+  }
+
+  // Chiffres qui montent jusqu'à leur valeur au premier affichage (désactivé si l'appareil demande moins d'animation).
+  function compter(racine) {
+    if (!anime) return;
+    for (const el of racine.querySelectorAll("[data-compte]")) {
+      const fin = el.textContent, m = fin.match(/^(\D*)(\d[\d\s\u202f\u00a0]*\d|\d)(\D*)$/);
+      const cible = m ? parseInt(m[2].replace(/\D/g, ""), 10) : 0;
+      if (!(cible > 0)) continue;
+      const t0 = performance.now(), duree = 700;
+      const pas = t => { const k = Math.min(1, (t - t0) / duree), v = Math.round(cible * (1 - Math.pow(1 - k, 3)));
+        el.textContent = k < 1 ? m[1] + Gestion.nombre(v) + m[3] : fin;
+        if (k < 1) requestAnimationFrame(pas); };
+      requestAnimationFrame(pas);
+    }
+  }
+
+  // --- Praticité (#114) : vue filtrée (gardée dans ce navigateur, jamais exportée), message bref avec « Annuler ».
+  const CLE_VUE = "vroum-gestion-vue";
+  let vue = { q: "", qui: "", retard: false, actives: false, tri: "urgence" }, tachesToutes = false;
+  try { Object.assign(vue, JSON.parse(localStorage.getItem(CLE_VUE) || "{}")); vue.q = ""; } catch (e) { /* vue par défaut */ }
+  const garderVue = () => { try { localStorage.setItem(CLE_VUE, JSON.stringify(vue)); } catch (e) { /* sans effet */ } };
+  const filtreActif = () => !!(vue.q.trim() || vue.qui || vue.retard || vue.actives);
+  let minuterie = null;
+  const TOAST = $("#toast");
+  function toast(texte, defaire) {
+    const t = TOAST; clearTimeout(minuterie);
+    (document.querySelector("dialog[open]") || document.body).appendChild(t);   // au-dessus de la fiche ouverte
+    t.innerHTML = `<span>${esc(texte)}</span>${defaire ? `<button type="button" data-act="defaire">Annuler</button>` : ""}`;
+    t.hidden = false; t.defaire = defaire || null;
+    minuterie = setTimeout(() => { t.hidden = true; t.defaire = null; }, defaire ? 7000 : 3500);
+  }
+  // Fait un changement annulable : la copie d'avant est remise si on appuie sur « Annuler ».
+  function annulable(texte, changer) {
+    const avant = JSON.stringify(etat);
+    changer(); sauver(); rendreFond(); if (ouverte) rendreFiche();
+    toast(texte, () => { etat = JSON.parse(avant); sauver(); rendreFond(); if (ouverte) rendreFiche(); toast("Annulé."); });
   }
 
   function rendreFond() {
@@ -515,25 +1227,54 @@ if (typeof module !== "undefined") module.exports = Gestion;
     const cours = L.filter(v => v.etape !== "vendue" && v.etape !== "abandonnee");
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
-    // Chaque tuile mène à la partie qui la détaille ; les retards ressortent en rouge.
-    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "h-suivi"],
-      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "h-comptes"],
-      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, "h-comptes"],
-      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, "h-afaire", retards > 0]]
-      .map(([n, t, d, h, chaud]) => `<a class="tuile${chaud ? " chaud" : ""}" href="#${h}"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></a>`).join("");
-    $("#n-afaire").textContent = T.length ? String(T.length) : "";
-    $("#n-suivi").textContent = cours.length ? `${cours.length} en cours` : "";
+    const marge = Gestion.margeRealisee(L);
+    const Mv = Gestion.mouvement(L, jour, 30), pl = (n, mot) => Gestion.pluriel(n, mot);
+    // Ligne « 30 derniers jours » : ce qui a bougé, flèche et sens écrits (jamais la couleur seule).
+    const mvt = (n, texte, signe) => n ? `<em class="mvt ${signe || ""}">${signe ? `<span aria-hidden="true">${signe === "neg" ? "▼" : "▲"}</span> ` : ""}${esc(texte)} <i>en 30 j</i></em>` : `<em class="mvt calme">rien de neuf en 30 j</em>`;
+    // Issue #104 : chaque tuile mène à la partie qui la détaille.
+    const CIBLES_TUILES = ["titre-etapes", "r3", "r3", "titre-afaire"];
+    $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "", mvt(Mv.suivies, `+${Mv.suivies} au suivi`, "pos")],
+      ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "", mvt(Mv.depense, `${eur(Mv.depense)} dépensés`)],
+      ["courbe", sig(marge), "bénéfice réalisé", `${Gestion.pluriel(L.filter(Gestion.vendue).length, "voiture vendue", "voitures vendues")}, tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
+      ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : "", `<em class="mvt ${retards ? "neg" : "calme"}">${retards ? `<span aria-hidden="true">▼</span> à rattraper d'abord` : "tout est à l'heure"}</em>`]]
+      .map(([p, n, t, d, c, m], i) => `<a class="tuile${c === "neg" && i === 3 ? " chaud" : ""}" href="#${CIBLES_TUILES[i]}"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</a>`).join("");
+    compter($("#tuiles")); anime = false;
+    rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
-    $("#rappel").className = aSauver ? "rappel alerte" : "rappel";
-    $("#rappel").textContent = !etat.voitures.length ? "" : aSauver ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
+    // Règles Apple (#128) : un avertissement propose l'action qui le règle, au lieu d'une phrase seule.
+    const rappel = $("#rappel"), aFaire = etat.voitures.length && (aSauver || !etat.exporte);
+    rappel.classList.toggle("a-sauver", !!aFaire);
+    rappel.innerHTML = !etat.voitures.length ? "" : aFaire ? `<span>${etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre."}</span><button type="button" class="btn sec" data-act="exporter">Exporter maintenant</button>` : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
-    const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
-    $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton ci-dessus.</p>`
-      : !T.length ? `<p class="vide">Rien en attente.</p>`
-      : `<ul class="taches">${T.map(t => { const v = trouver(t.id); return `<li><button data-act="ouvrir" data-id="${esc(t.id)}"><span class="pastille ${t.type}">${LIB[t.type]}</span><span><b>${esc(v.titre)}</b> : ${esc(t.texte)}${t.echeance ? ` · pour le ${dateFr(t.echeance)}` : ""}${t.retard > 0 ? ` · ${t.retard} j de retard` : ""}${t.responsable ? ` · ${esc(t.responsable)}` : ""}</span></button></li>`; }).join("")}</ul>`;
-    $("#suivi").innerHTML = Gestion.ETAPES.map(([k, n]) => { const G = L.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
+    rendreListe();
     rendreComptes();
+  }
+
+  // À faire et Par étape, selon la recherche et les filtres ; les chiffres clés restent sur toutes les voitures.
+  let plusVu = false;  // « Plus de filtres » ouvert une fois au chargement si des filtres y sont actifs
+  function rendreListe() {
+    const L = etat.voitures, jour = aujourdhui(), actif = filtreActif();
+    const F = Gestion.trier(Gestion.filtrer(L, vue, jour), vue.tri, jour), garde = new Set(F.map(v => v.id));
+    const T = Gestion.aFaire(L, jour).filter(t => garde.has(t.id));
+    if (document.activeElement !== $("#q")) $("#q").value = vue.q;
+    $("#qui").value = vue.qui; $("#tri").value = vue.tri;
+    document.querySelectorAll("[data-filtre]").forEach(b => b.setAttribute("aria-pressed", !!vue[b.dataset.filtre]));
+    // Filtres repliés sous « Plus de filtres » : leur nombre reste visible sur le bouton.
+    const replies = (vue.qui ? 1 : 0) + (vue.retard ? 1 : 0) + (vue.actives ? 1 : 0);
+    $("#f-actifs").textContent = replies ? String(replies) : "";
+    if (replies && !plusVu) { $("#f-plus").open = true; plusVu = true; }
+    $("#compte").innerHTML = !L.length ? "" : actif ? `${F.length} sur ${Gestion.pluriel(L.length, "voiture")} · ${Gestion.pluriel(T.length, "chose")} à faire<button type="button" class="lien" data-act="effacer-filtres">Tout afficher</button>` : `${Gestion.pluriel(L.length, "voiture suivie", "voitures suivies")} · ${Gestion.pluriel(T.length, "chose")} à faire`;
+    const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
+    const MAX = 6, vues = tachesToutes ? T : T.slice(0, MAX);
+    const videFiltre = `<div class="vide-filtre"><b>Aucune voiture ne correspond</b><span class="note">${vue.q.trim() ? `Rien pour « ${esc(vue.q.trim())} »` : "Aucune voiture avec ces filtres"}.</span><button type="button" class="btn sec" data-act="effacer-filtres">Tout afficher</button></div>`;
+    $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton « Suivre une voiture ».</p>`
+      : actif && !F.length ? videFiltre
+      : !T.length ? `<p class="vide">${actif ? "Rien à faire pour ces voitures." : "Rien en attente."}</p>`
+      : `<ul class="taches">${vues.map(t => { const v = trouver(t.id), finissable = t.type === "action" || t.type === "retard"; return `<li><button data-act="ouvrir" data-id="${esc(t.id)}"><span class="pastille ${t.type}">${LIB[t.type]}</span><span><b>${esc(v.titre)}</b> : ${esc(t.texte)}${t.echeance ? ` · pour le ${dateFr(t.echeance)}` : ""}${t.retard > 0 ? ` · ${t.retard} j de retard` : ""}${t.responsable ? ` · ${esc(t.responsable)}` : ""}</span></button>${finissable ? `<button class="fait" data-act="fait" data-id="${esc(t.id)}" aria-label="${esc(`Fait : ${t.texte}, ${v.titre}`)}">Fait</button>` : ""}</li>`; }).join("")}</ul>`
+        + (T.length > MAX ? `<p class="plus-taches"><button type="button" class="btn sec" data-act="toutes-taches" aria-expanded="${tachesToutes}">${tachesToutes ? "N'afficher que les plus urgentes" : `Voir les ${T.length - MAX} autres`}</button></p>` : "");
+    $("#suivi").classList.toggle("filtre", actif); $("#titre-etapes").hidden = !!(L.length && actif && !F.length);
+    $("#suivi").innerHTML = L.length && actif && !F.length ? "" : Gestion.ETAPES.map(([k, n]) => { const G = F.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}" id="etape-${k}" style="--teinte:${TEINTE[k]}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
   }
 
   function rendreComptes() {
@@ -565,20 +1306,62 @@ if (typeof module !== "undefined") module.exports = Gestion;
       + l("En stock", b.jours_stock === null ? "pas encore achetée" : b.jours_stock + " jours");
   }
 
+  // --- Papiers et démarches (#59) : rubrique 05 et liste à cocher de la fiche
+  const statut = () => (STAT[etat.statut] ? etat.statut : STAT[PAPIERS.statut_defaut] ? PAPIERS.statut_defaut : "particulier");
+  function sourceTxt(id) { const s = PAPIERS.sources[id]; return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>, ${dateFr(s.date)}${s.officielle === false ? " (source non officielle)" : ""}` : ""; }
+  function demarcheHtml(d, coche) {
+    const meta = [d.delai && `Délai : ${esc(d.delai)}`, d.cout && `Coût : ${esc(d.cout)}`].filter(Boolean).join(" · ");
+    const marques = (d.en_retard ? `<span class="pp-r">Oubliée</span>` : "") + (d.verifie ? "" : `<span class="pp-nv">Non vérifié</span>`) + (d.conseil ? `<span class="pp-age">Conseil</span>` : "")
+      + (d.pro ? `<span class="pp-pro">Voir un pro : ${esc(d.pro)}</span>` : "")
+      + (d.collection === true ? `<span class="pp-age">30 ans et plus</span>` : d.collection === false ? `<span class="pp-age">Moins de 30 ans</span>` : "");
+    const tete = coche ? `<label class="pp-coche"><input type="checkbox" data-papier="${esc(d.id)}"${d.fait ? " checked" : ""}><b>${esc(d.titre)}</b></label>` : `<b>${esc(d.titre)}</b>`;
+    return `<li class="pp${d.fait ? " pp-fait" : ""}">${tete}<div class="pp-marques">${marques}</div><p>${esc(d.detail || d.texte)}</p>${meta ? `<p class="note">${meta}</p>` : ""}${d.source ? `<p class="pp-src">Source : ${sourceTxt(d.source)}${d.voir ? ` ; voir aussi ${sourceTxt(d.voir)}` : ""}</p>` : ""}</li>`;
+  }
+  function papiersFiche(v) {
+    const r = Gestion.papiers(v, PAPIERS, statut(), aujourdhui());
+    if (!r.total) return "";
+    const avis = (r.origine ? "" : `<p class="note">Pays d'achat « ${esc(v.pays || "non renseigné")} » non reconnu : toutes les démarches s'affichent. Choisis le pays plus haut.</p>`)
+      + (r.collection === null ? `<p class="note">Année inconnue : les démarches « 30 ans et plus » et « moins de 30 ans » s'affichent toutes. Renseigne l'année plus haut.</p>` : "");
+    const groupes = r.groupes.map(g => `<details class="pp-groupe"${g.items.some(d => d.courante || d.en_retard) ? " open" : ""}><summary>${esc(g.nom)}<small>${g.items.filter(d => d.fait).length} sur ${g.items.length}</small></summary><ul class="pp-liste">${g.items.map(d => demarcheHtml(d, true)).join("")}</ul></details>`).join("");
+    return `<h3 id="papiers-fiche">Papiers et démarches<small>${r.faites} sur ${r.total} faites · ${esc(STAT[statut()])}</small></h3>${avis}
+      ${r.maintenant.length ? `<p class="pp-maintenant">${Gestion.pluriel(r.maintenant.length, "démarche")} à faire maintenant${r.maintenant.some(d => d.en_retard) ? `, dont ${Gestion.pluriel(r.maintenant.filter(d => d.en_retard).length, "oubliée")} d'une étape passée` : ""}.</p>` : ""}
+      ${groupes}<p class="note">Pas un conseil juridique : ce qui porte « Voir un pro » se règle avec lui avant d'agir. <a href="#r5" data-act="voir-papiers">Toutes les règles et leurs sources</a>.</p>`;
+  }
+  function rendrePapiers() {
+    const st = statut(), o = vuePapiers.origine;
+    const choix = (grp, k, nom, actif) => `<button type="button" class="pp-choix" data-act="pp-${grp}" data-val="${k}" aria-pressed="${actif}">${esc(nom)}</button>`;
+    const L = PAPIERS.demarches.filter(d => d.origines.includes(o) && (!d.statut || d.statut === st));
+    const etapes = Object.entries(PAPIERS.etapes).map(([e, nom]) => { const I = L.filter(d => d.etape === e);
+      return I.length ? `<div class="pp-etape"><h3>${esc(nom)}</h3><ul class="pp-liste">${I.map(d => demarcheHtml(d, false)).join("")}</ul></div>` : ""; }).join("");
+    const regles = Object.entries(PAPIERS.themes).map(([t, nom]) => { const R = PAPIERS.regles.filter(r => r.theme === t);
+      return R.length ? `<div class="pp-theme"><h4>${esc(nom)}</h4><ul class="pp-liste">${R.map(r => demarcheHtml(r, false)).join("")}</ul></div>` : ""; }).join("");
+    $("#papiers").innerHTML = `<p class="pp-avert">${esc(PAPIERS.avertissement)}</p>
+      <div class="pp-barre" role="group" aria-label="Nous achetons en tant que"><span class="eti">Nous sommes</span>${Object.entries(STAT).map(([k, n]) => choix("statut", k, n, k === st)).join("")}</div>
+      <div class="pp-barre" role="group" aria-label="Pays d'achat"><span class="eti">Achat</span>${Object.entries(ORIG).map(([k, n]) => choix("origine", k, n, k === o)).join("")}</div>
+      <div class="pp-cols">${etapes}</div>
+      <h3 class="pp-titre-regles">Les règles à connaître</h3><div class="pp-regles">${regles}</div>
+      <p class="note">Règles lues le ${dateFr(PAPIERS.maj)}. Le statut choisi vaut aussi pour la liste de chaque fiche. Une règle manque ou a changé : elle se corrige dans data/papiers.json, avec sa source.</p>`;
+  }
+
   function rendreFiche() {
     const v = trouver(ouverte), d = $("#fiche");
     if (!v) { if (d.open) d.close(); return; }
+    const haut = d.open ? d.scrollTop : 0, suite = Gestion.etapeSuivante(v.etape);
+    if (d.contains(TOAST)) document.body.appendChild(TOAST);   // le message survit au redessin de la fiche
     const champ = (lib, nom, val, type, extra) => `<label>${lib}<input type="${type || "text"}" data-champ="${nom}" value="${esc(val || (type === "number" ? "" : ""))}" ${extra || ""}></label>`;
     const nb = (lib, nom, val) => champ(lib, nom, val || "", "number", 'min="0" step="1" inputmode="decimal"');
     d.innerHTML = `<form method="dialog" class="tetefiche"><h2>${esc(v.titre)}</h2><button class="fermer" aria-label="Fermer la fiche">Fermer</button></form>
-     ${v.url ? `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a></p>` : ""}
+     <p class="passer"><span class="etiq">${esc(NOM[v.etape])}</span>${suite ? `<button class="btn" data-act="passer" data-etape="${suite}">Passer à « ${esc(NOM[suite])} »</button>` : v.etape === "en-vente" ? `<a class="btn sec" href="#vente-fiche" style="display:inline-flex;align-items:center;text-decoration:none">Saisir la vente</a>` : ""}${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ""}</p>
      <div class="grille">
       <label>Étape${v.vente ? " (vendue : annule la vente pour la changer)" : ""}<select data-champ="etape"${v.vente ? " disabled" : ""}>${options(Gestion.ETAPES, v.etape)}</select></label>
       <label>Responsable<select data-champ="responsable">${options(Gestion.ASSOCIES, v.responsable, "Personne")}</select></label>
       ${champ("Prochaine action", "action", v.action, "text", 'maxlength="200" placeholder="Appeler le vendeur"')}
       ${champ("Pour le", "echeance", v.echeance, "date")}
+      <label>Pays d'achat<select data-champ="pays">${options(Object.entries(PAYS), v.pays, "Autre ou inconnu")}</select></label>
+      ${champ("Année", "annee", v.annee || "", "number", 'min="1900" max="2100" step="1" inputmode="numeric" placeholder="1991"')}
      </div>
      <h3>Bilan</h3><dl class="bilan" id="bilan">${bilanFiche(v)}</dl>
+     ${papiersFiche(v)}
      <h3>Estimation de départ</h3>
      <div class="grille">${nb("Prix d'achat prévu (€)", "estime.achat", v.estime.achat)}${nb("Coût rendu en France, hors travaux (€)", "estime.cout", v.estime.cout)}${nb("Revente estimée (€)", "estime.revente", v.estime.revente)}${nb("Réserve de travaux (€)", "estime.travaux", v.estime.travaux)}</div>
      <h3>Dépenses réelles</h3>
@@ -590,7 +1373,7 @@ if (typeof module !== "undefined") module.exports = Gestion;
       <label>Payé par<select name="payeur" required>${options(Gestion.ASSOCIES, etat.moi, "Choisir")}</select></label>
       <label class="large">Note<input type="text" name="note" maxlength="200" placeholder="Facture, devis, détail"></label>
       <button class="plein">Ajouter la dépense</button></form>
-     <h3>Vente</h3>
+     <h3 id="vente-fiche">Vente</h3>
      <form class="grille ajout" data-form="vente">
       <label>Date de vente<input type="date" name="date" value="${esc(v.vente ? v.vente.date : "")}" required></label>
       <label>Prix de vente (€)<input type="number" name="prix" min="1" step="1" inputmode="decimal" value="${v.vente ? v.vente.prix : ""}" required></label>
@@ -601,31 +1384,47 @@ if (typeof module !== "undefined") module.exports = Gestion;
      ${v.journal.length ? `<ul class="journal">${v.journal.slice().reverse().map(j => `<li><small>${dateFr(j.date)} · ${esc(j.auteur || "?")}</small>${esc(j.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de noté. Écris ici ce qui a été dit au vendeur, le prix proposé, pourquoi on continue ou on arrête.</p>`}
      <form class="ajout" data-form="journal"><label>Nouvelle note<textarea name="texte" rows="2" maxlength="1000" required></textarea></label><button class="plein">Noter</button></form>
      <p class="danger"><button data-act="supprimer" class="lien">Supprimer cette voiture du suivi</button></p>`;
-    if (!d.open) d.showModal();
+    if (!d.open) d.showModal(); else d.scrollTop = haut;
+    if (!TOAST.hidden) d.appendChild(TOAST);
   }
 
-  function ajouter(o, titre) {
-    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : "",
-      etape: "reperee", responsable: etat.moi, estime: o ? { achat: o.prix_eur, cout: o.cout, revente: o.revente, travaux: o.travaux } : {}, cree: aujourdhui(), depuis: aujourdhui() });
+  function ajouter(o, titre, main) {
+    main = main || {};
+    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : main.url || "", annee: o ? o.annee : 0,
+      etape: "reperee", responsable: etat.moi, estime: o ? { achat: o.prix_eur, cout: o.cout, revente: o.revente, travaux: o.travaux } : { achat: Math.max(parseFloat(main.prix) || 0, 0) }, cree: aujourdhui(), depuis: aujourdhui() });
     etat.voitures.push(v); sauver(v); ouverte = v.id; message = ""; rendreFond(); rendreFiche();
+    toast(`« ${v.titre} » ajoutée au suivi, étape Repérée.`);
   }
+  const offresListe = filtre => { const mots = filtre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(Boolean);
+    const L = OFFRES.filter(o => { const t = `${o.titre} ${o.modele} ${o.pays}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return mots.every(m => t.includes(m)); });
+    return options(L.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), mots.length && L.length ? L[0].id : "", L.length ? `Choisir une annonce (${L.length})` : "Aucune annonce ne correspond"); };
+  function ouvrirNouvelle() { $("#filtre-offres").value = ""; $("#choix").innerHTML = offresListe(""); $("#nouvelle").showModal(); if (!TOAST.hidden) $("#nouvelle").appendChild(TOAST); $("#filtre-offres").focus(); }
 
   document.addEventListener("click", ev => {
     const b = ev.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act, v = trouver(ouverte);
     if (act === "ouvrir") { ouverte = b.dataset.id; rendreFiche(); }
+    else if (act === "periode") { periode = +b.dataset.mois; document.querySelectorAll('[data-act="periode"]').forEach(x => x.setAttribute("aria-pressed", x === b)); rendreTresorerie(); }
+    else if (act === "voir-etape") { const c = document.getElementById("etape-" + b.dataset.etape); if (c) { c.scrollIntoView({ behavior: calme() ? "auto" : "smooth", block: "center" }); c.classList.remove("eclair"); void c.offsetWidth; c.classList.add("eclair"); } }
     else if (act === "suivre-vedette") { const o = OFFRES.find(x => x.id === b.dataset.id); if (o) ajouter(o, ""); }
-    else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
+    else if (act === "nouvelle") ouvrirNouvelle();
+    else if (act === "pp-statut") { etat.statut = b.dataset.val; sauver(); rendrePapiers(); if (v) rendreFiche(); }
+    else if (act === "pp-origine") { vuePapiers.origine = b.dataset.val; rendrePapiers(); }
+    else if (act === "voir-papiers") { const f = $("#fiche"); if (f.open) f.close(); }
+    else if (act === "defaire") { if (TOAST.defaire) TOAST.defaire(); }
+    else if (act === "effacer-filtres") { vue = Object.assign(vue, { q: "", qui: "", retard: false, actives: false }); garderVue(); rendreListe(); }
+    else if (act === "toutes-taches") { tachesToutes = !tachesToutes; rendreListe(); }
+    else if (act === "fait") { const w = trouver(b.dataset.id); if (w) annulable(`Fait : « ${w.action} ». Noté dans le journal.`, () => { w.journal.push({ date: aujourdhui(), auteur: etat.moi, texte: "Fait : " + w.action }); w.action = ""; w.echeance = ""; w.maj = new Date().toISOString(); }); }
+    else if (act === "passer" && v) annulable(`« ${v.titre} » passe à l'étape ${NOM[b.dataset.etape]}.`, () => { v.etape = b.dataset.etape; v.depuis = aujourdhui(); v.maj = new Date().toISOString(); });
     else if (act === "oter-depense" && v) {
-      if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer"; return; }
-      v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); v.retires = [...(v.retires || []), b.dataset.dep]; sauver(v); rendreFond(); rendreFiche();
+      const x = v.depenses.find(x => x.id === b.dataset.dep);
+      annulable(`Dépense de ${eur(x ? x.montant : 0)} retirée.`, () => { v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); v.retires = [...(v.retires || []), b.dataset.dep]; v.maj = new Date().toISOString(); });
     }
     else if (act === "annuler-vente" && v) { v.vente = null; v.etape = "en-vente"; v.depuis = aujourdhui(); sauver(v); rendreFond(); rendreFiche(); }
     else if (act === "regler") { etat.reglements.push({ id: uid(), date: aujourdhui(), de: b.dataset.de, a: b.dataset.a, montant: parseFloat(b.dataset.montant) || 0 }); sauver(); rendreFond(); }
-    else if (act === "oter-reglement") { etat.reglements = etat.reglements.filter(r => r.id !== b.dataset.reg); sauver(); rendreFond(); }
+    else if (act === "oter-reglement") annulable("Versement annulé.", () => { etat.reglements = etat.reglements.filter(r => r.id !== b.dataset.reg); });
     else if (act === "supprimer" && v) {
-      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); etat.supprimees[v.id] = new Date().toISOString(); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
-      else { b.dataset.sur = "1"; b.textContent = "Appuie encore pour supprimer définitivement (dépenses et journal compris)"; }
+      annulable(`« ${v.titre} » retirée du suivi, dépenses et journal compris.`, () => { etat.voitures = etat.voitures.filter(x => x.id !== v.id); etat.supprimees[v.id] = new Date().toISOString(); ouverte = null; $("#fiche").close(); });
     }
     else if (act === "exporter") {
       const a = document.createElement("a");
@@ -638,18 +1437,23 @@ if (typeof module !== "undefined") module.exports = Gestion;
   });
   document.addEventListener("change", ev => {
     const t = ev.target;
-    if (t.id === "moi") { etat.moi = t.value; sauver(); return; }
+    if (t.id === "qui" || t.id === "tri") { vue[t.id] = t.value; garderVue(); rendreListe(); return; }
+    if (t.id === "moi") { etat.moi = t.value; sauver(); rendreSalut(); return; }
     if (t.id === "fichier" && t.files[0]) {
       t.files[0].text().then(txt => {
         const recu = JSON.parse(txt);
         if (!recu || recu.vroum_gestion !== 1 || !Array.isArray(recu.voitures)) throw new Error("pas un export");
         const r = Gestion.fusionner(etat, recu);
         etat.voitures = r.voitures; etat.supprimees = r.supprimees; etat.reglements = r.reglements; sauver();
-        message = `Import terminé : ${r.ajoutees} voiture(s) ajoutée(s), ${r.mises_a_jour} complétée(s), ${r.inchangees} déjà à jour${r.rejetees ? `, ${r.rejetees} illisible(s)` : ""}. Rien de ce que tu avais saisi n'a été retiré.`;
+        message = `Import terminé : ${Gestion.pluriel(r.ajoutees, "voiture ajoutée", "voitures ajoutées")}, ${Gestion.pluriel(r.mises_a_jour, "complétée")}, ${r.inchangees} déjà à jour${r.rejetees ? `, ${Gestion.pluriel(r.rejetees, "illisible")}` : ""}. Rien de ce que tu avais saisi n'a été retiré.`;
       erreur = false; }).catch(() => { erreur = true; message = "Ce fichier n'est pas un export Vroum lisible. Rien n'a été changé."; }).finally(() => { t.value = ""; rendreFond(); });
       return;
     }
+    if (t.dataset.papier) { const w = trouver(ouverte); if (!w) return;
+      w.papiers = Object.assign({}, w.papiers); if (t.checked) w.papiers[t.dataset.papier] = aujourdhui(); else delete w.papiers[t.dataset.papier];
+      sauver(w); rendreFiche(); return; }
     const v = trouver(ouverte), nom = t.dataset.champ; if (!v || !nom) return;
+    if (nom === "annee" || nom === "pays") { v[nom] = nom === "annee" ? Math.max(Math.round(parseFloat(t.value) || 0), 0) : t.value; sauver(v); rendreFiche(); return; }
     if (nom.startsWith("estime.")) v.estime[nom.slice(7)] = Math.max(parseFloat(t.value) || 0, 0);
     else { if (nom === "etape" && v.etape !== t.value) v.depuis = aujourdhui(); v[nom] = t.value; }
     sauver(v); rendreFond(); $("#bilan").innerHTML = bilanFiche(v);
@@ -659,9 +1463,9 @@ if (typeof module !== "undefined") module.exports = Gestion;
     ev.preventDefault();
     const D = Object.fromEntries(new FormData(f));
     if (type === "nouvelle") {
-      const o = OFFRES.find(x => x.id === D.offre);
-      if (!o && !D.titre.trim()) return;
-      $("#nouvelle").close(); f.reset(); ajouter(o, D.titre.trim()); return;
+      const o = D.titre.trim() ? null : OFFRES.find(x => x.id === D.offre);
+      if (!o && !D.titre.trim()) { toast("Choisis une annonce ou écris un titre."); ($("#choix").options.length > 1 ? $("#choix") : f.titre).focus(); return; }
+      $("#nouvelle").close(); f.reset(); ajouter(o, D.titre.trim(), { prix: D.prix, url: /^https?:\/\//.test(D.url || "") ? D.url : "" }); return;
     }
     const v = trouver(ouverte); if (!v) return;
     if (type === "depense") {
@@ -673,10 +1477,88 @@ if (typeof module !== "undefined") module.exports = Gestion;
       v.action = ""; v.echeance = "";
     } else if (type === "journal") v.journal.push({ date: aujourdhui(), auteur: etat.moi, texte: D.texte.slice(0, 1000) });
     sauver(v); rendreFond(); rendreFiche();
+    toast(type === "depense" ? `Dépense ajoutée : ${eur(parseFloat(D.montant) || 0)} (${D.categorie}).${v.etape === "achetee" && D.categorie === "achat" ? " Voiture passée à Achetée." : ""}` : type === "vente" ? `Vente enregistrée : ${eur(parseFloat(D.prix) || 0)}.` : "Note ajoutée au journal.");
+    if (type === "depense") { const m = $('#fiche [data-form="depense"] [name="montant"]'); if (m) m.focus({ preventScroll: true }); }
   });
-  $("#fiche").addEventListener("close", () => { ouverte = null; });
+  // Recherche, filtres, saisie rapide d'une annonce, raccourcis clavier.
+  document.addEventListener("input", ev => {
+    if (ev.target.id === "q") { vue.q = ev.target.value; rendreListe(); }
+    else if (ev.target.id === "filtre-offres") $("#choix").innerHTML = offresListe(ev.target.value);
+  });
+  document.addEventListener("click", ev => { const b = ev.target.closest("[data-filtre]"); if (!b) return; vue[b.dataset.filtre] = !vue[b.dataset.filtre]; garderVue(); rendreListe(); });
+  document.addEventListener("keydown", ev => {
+    const t = ev.target, saisie = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
+    if (t.id === "q" && ev.key === "Escape" && t.value) { ev.preventDefault(); t.value = ""; vue.q = ""; rendreListe(); return; }
+    if (t.id === "filtre-offres" && ev.key === "Enter") { ev.preventDefault(); t.form.requestSubmit(); return; }
+    if (saisie || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector("dialog[open]")) return;
+    if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); ouvrirNouvelle(); }
+    else if (ev.key === "/") { ev.preventDefault(); $("#q").focus(); $("#q").scrollIntoView({ block: "center", behavior: calme() ? "auto" : "smooth" }); }
+    else if (ev.key === "?") toast("Raccourcis : N suivre une voiture · / chercher · Échap fermer ou effacer la recherche.");
+  });
+  $("#fiche").addEventListener("close", () => { ouverte = null; document.body.appendChild(TOAST); });
+  $("#nouvelle").addEventListener("close", () => document.body.appendChild(TOAST));
   rendreVedettes();
   rendreFond();
+  rendrePapiers();
+  // Lien « Suivre » de la page À appeler : gestion.html#suivre=<id de l'annonce> ouvre sa fiche (ajoutée si elle n'est pas suivie).
+  function suivreDepuisLien() {
+  const lienSuivre = decodeURIComponent((location.hash.match(/^#suivre=(.+)$/) || [])[1] || "");
+  if (lienSuivre) {
+    history.replaceState(null, "", location.pathname + location.search);
+    const o = OFFRES.find(x => x.id === lienSuivre), deja = o && etat.voitures.find(v => v.url && v.url === o.url);
+    if (deja) { ouverte = deja.id; rendreFiche(); toast(`« ${deja.titre} » est déjà suivie : voici sa fiche.`); }
+    else if (o) ajouter(o, "");
+    else toast("Cette annonce n'est plus dans le relevé.");
+  }
+  }
+  suivreDepuisLien(); window.addEventListener("hashchange", suivreDepuisLien);
+  // Sommaire collant : la rubrique à l'écran est soulignée.
+  if ("IntersectionObserver" in window) {
+    const liens = [...document.querySelectorAll(".sommaire a")];
+    const io = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) liens.forEach(a => a.classList.toggle("ici", a.getAttribute("href") === "#" + e.target.querySelector("[id^=r]").id)); }, { rootMargin: "-30% 0px -60% 0px" });
+    document.querySelectorAll("main > section").forEach(x => io.observe(x));
+    // Règles Apple (#128) : le bouton flottant « + » ne cache pas le salut, qui a déjà « Suivre une voiture ».
+    const salut = $("#salut");
+    if (salut) new IntersectionObserver(E => document.body.classList.toggle("salut-visible", E[0].isIntersecting)).observe(salut);
+  }
+})();
+
+/* Relief (#120) : interactions 3D dans la D.A. magazine, communes à Gestion et À appeler.
+   - Inclinaison : une carte suit le pointeur (5° au plus), son ombre noire glisse à l'opposé, un reflet passe dessus,
+     comme une page de magazine qu'on soulève.
+   - Photo en parallaxe dans sa carte, chiffre vedette et note qui ressortent, fiches qui s'ouvrent comme une page (CSS).
+   Seulement avec une souris (pas au doigt) et si l'appareil n'a pas demandé moins d'animation ; sinon rien ne bouge. */
+(() => {
+  const mm = q => window.matchMedia && matchMedia(q).matches;
+  if (mm("(prefers-reduced-motion: reduce)")) return;
+  document.documentElement.classList.add("relief");
+  const SEL = ".carte, .tuile, .voiture, .etape, .rapide";
+  const MAX = 5;
+  if (mm("(hover: hover) and (pointer: fine)")) {
+    let cible = null, image = 0;
+    const poser = (el, x, y) => {
+      const r = el.getBoundingClientRect(), px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
+      const k = Math.min(1, 360 / Math.max(r.width, r.height)) * MAX;   // les grandes cartes s'inclinent moins
+      el.style.setProperty("--ry", (px * 2 * k).toFixed(2) + "deg");
+      el.style.setProperty("--rx", (-py * 2 * k).toFixed(2) + "deg");
+      el.style.setProperty("--gx", ((px + .5) * 100).toFixed(1) + "%");
+      el.style.setProperty("--gy", ((py + .5) * 100).toFixed(1) + "%");
+      el.style.setProperty("--px", (-px * 10).toFixed(1) + "px");
+      el.style.setProperty("--py", (-py * 10).toFixed(1) + "px");
+      el.style.setProperty("--sx", (6 - px * 8).toFixed(1) + "px");   // l'ombre glisse du côté opposé au pointeur
+      el.style.setProperty("--sy", (6 - py * 8).toFixed(1) + "px");
+    };
+    const lacher = el => { if (!el) return; el.classList.remove("souleve"); ["--rx", "--ry", "--px", "--py", "--sx", "--sy"].forEach(p => el.style.removeProperty(p)); };
+    document.addEventListener("pointermove", ev => {
+      if (ev.pointerType !== "mouse") return;
+      const c = ev.target.closest ? ev.target.closest(SEL) : null;   // la plus proche : une voiture plutôt que son étape
+      if (c !== cible) { lacher(cible); cible = c; if (c) c.classList.add("souleve"); }
+      if (!c) return;
+      cancelAnimationFrame(image); image = requestAnimationFrame(() => poser(c, ev.clientX, ev.clientY));
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { lacher(cible); cible = null; });
+    window.addEventListener("blur", () => { lacher(cible); cible = null; });
+  }
 })();
 
 </script>

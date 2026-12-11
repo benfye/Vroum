@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import glob
 from datetime import date
 
-from vroum_lib import db, espagne, extract, mot, offres, quotidien, score, signaux, ventes  # noqa: E402
+from vroum_lib import db, espagne, extract, mot, offres, preferences, quotidien, score, signaux, ventes  # noqa: E402
 from vroum_lib.config import DEFAUT, charger_config, charger_fiches  # noqa: E402
 from vroum_lib.importers import depuis_capture, garder, normaliser_annonce  # noqa: E402
 
@@ -438,7 +438,7 @@ class Site(unittest.TestCase):
         build = _charger_build()
         out, ecartees = build.construire(build.charger_annonces(), FICHES, CONF)
         self.assertEqual(ecartees, [])
-        self.assertTrue(out and all(o["prix_eur"] <= offres.PLAFOND_EUR for o in out))
+        self.assertTrue(out and all(o["prix_eur"] <= preferences.charger()["budget_max_eur"] for o in out))
 
 
 def _charger_build():
@@ -451,6 +451,7 @@ class Quotidien(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.conf = json.loads(json.dumps(DEFAUT))
+        self.conf["classicdriver"]["actif"] = False  # pas de réseau dans les tests
         self.conf["releves"] = os.path.join(self.tmp.name, "releves")
         os.makedirs(self.conf["releves"])
         self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))

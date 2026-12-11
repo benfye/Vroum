@@ -316,6 +316,7 @@ def fusion(page, dems, offres):
     """Insère l'onglet à l'emplacement prévu par page.html."""
     if REPERE not in page:
         raise ValueError(f"repère absent de la page : {REPERE}")
+    page = page.replace("__AGE_COLLECTION__", str(DEFAUT["age_collection"]))  # bulle « Âge collection » (une seule source)
     return page.replace(REPERE, section(dems, offres), 1)
 
 

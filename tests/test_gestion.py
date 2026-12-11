@@ -59,19 +59,18 @@ class Page(unittest.TestCase):
         self.assertIn("restent dans ce navigateur", self.page)
 
     def test_lisible_d_un_coup_d_oeil(self):
-        """Issue #104 : lien d'évitement, en-tête court (le détail sur la confidentialité se déplie),
-        chaque tuile chiffrée mène à une partie qui existe."""
+        """Issue #104 : lien d'évitement, chaque tuile chiffrée mène à une partie qui existe."""
         self.assertIn('<a class="saut" href="#essentiel">', self.page)
         self.assertIn('<main id="essentiel"', self.page)
-        self.assertRegex(self.page, r'<details class="prive"><summary>Comment sauvegarder')
         with open(os.path.join(RACINE, "site", "gestion_ui.js"), encoding="utf-8") as f:
             ui = f.read()
-        bloc = ui[ui.index('$("#tuiles").innerHTML'):ui.index(".map(([n, t, d, h, chaud])")]
-        cibles = set(re.findall(r'"(h-[a-z]+)"', bloc))
-        self.assertEqual(cibles, {"h-suivi", "h-comptes", "h-afaire"})
+        cibles = set(re.findall(r'"([a-z0-9-]+)"', re.search(r"CIBLES_TUILES = \[(.*?)\]", ui).group(1)))
+        self.assertEqual(cibles, {"titre-etapes", "r3", "titre-afaire"})
+        self.assertIn('<a class="tuile', ui)
         for c in cibles:
             self.assertIn('id="%s"' % c, self.page)
-
+        # La pastille des retards reste cachée quand il n'y en a pas (le CSS ne doit pas écraser hidden).
+        self.assertIn("#badge-retard[hidden]{display:none}", self.page)
 
 class Accueil(unittest.TestCase):
     def test_l_accueil_mene_au_tableau_de_bord(self):

@@ -5,6 +5,13 @@ const dep = (categorie, montant, payeur, date) => ({ id: categorie + montant, da
 const voiture = (o) => Object.assign({ id: "v1", titre: "190 E", modele: "Mercedes 190", pays: "FR", source: "annonce", etape: "achetee",
   estime: { achat: 5000, cout: 5500, revente: 8000, travaux: 2000 }, depenses: [], vente: null, journal: [], maj: "2026-01-01T00:00:00Z" }, o);
 const tests = {
+  pluriel_au_vrai_nombre() {   // règles Apple (#128) : « 1 voiture », « 3 voitures », jamais « voiture(s) »
+    assert.strictEqual(G.pluriel(0, "voiture"), "0 voiture"); assert.strictEqual(G.pluriel(1, "chose"), "1 chose");
+    assert.strictEqual(G.pluriel(3, "voiture vendue", "voitures vendues"), "3 voitures vendues");
+  },
+  nombre_espace_insecable_et_vrai_moins() {
+    assert.strictEqual(G.nombre(22720), "22\u00a0720"); assert.strictEqual(G.nombre(-1300.4), "\u22121\u00a0300"); assert.strictEqual(G.nombre(5), "5");
+  },
   jours() { assert.strictEqual(G.jours("2026-01-01", "2026-01-31"), 30); assert.strictEqual(G.jours("", "2026-01-31"), null); assert.strictEqual(G.jours("hier", "2026-01-31"), null); },
   cout_reel_et_travaux_a_part() {
     const v = voiture({ depenses: [dep("achat", 5000, "fye"), dep("papiers", 300, "fye"), dep("travaux", 900, "Jerem")] });
@@ -133,6 +140,130 @@ const tests = {
     assert.strictEqual(E.find(e => e.etape === "achetee").n, 2); assert.strictEqual(E.find(e => e.etape === "vendue").n, 1);
     assert.strictEqual(E.reduce((s, e) => s + e.n, 0), 3);   // une étape inconnue n'est comptée nulle part
     assert.strictEqual(G.parEtape(null).every(e => e.n === 0), true);
+  },
+  flux_mensuels_sorti_encaisse_et_solde_cumule() {
+    const v1 = voiture({ etape: "vendue", depenses: [dep("achat", 5000, "fye"), dep("travaux", 500, "Jerem")], vente: { date: "2026-03-10", prix: 8000, encaisse_par: "fye" } });
+    v1.depenses[0].date = "2025-12-20"; v1.depenses[1].date = "2026-02-05";
+    const v2 = voiture({ id: "v2", etape: "achetee", depenses: [dep("achat", 3000, "fye")] }); v2.depenses[0].date = "2026-03-01";
+    const F = G.fluxMensuels([v1, v2], "2026-03-15", 3);
+    assert.deepStrictEqual(F.map(x => x.mois), ["2026-01", "2026-02", "2026-03"]);
+    assert.strictEqual(F[0].solde, -5000);              // l'achat de décembre compte dans le solde de départ
+    assert.strictEqual(F[1].sorti, 500); assert.strictEqual(F[1].solde, -5500);
+    assert.strictEqual(F[2].sorti, 3000); assert.strictEqual(F[2].encaisse, 8000); assert.strictEqual(F[2].solde, -500);
+    assert.deepStrictEqual(G.fluxMensuels([v1], "2026-01-31", 13)[0].mois, "2025-01");   // passage d'année
+    assert.deepStrictEqual(G.fluxMensuels([v1], "", 3), []);
+    assert.strictEqual(G.fluxMensuels([v1], "2026-02-28", 2)[1].encaisse, 0);   // vente future ignorée
+  },
+  activite_recente_triee() {
+    const v1 = voiture({ etape: "vendue", depenses: [dep("achat", 5000, "fye")], vente: { date: "2026-03-10", prix: 8000, encaisse_par: "Jerem" } });
+    v1.depenses[0].date = "2026-01-02";
+    const v2 = voiture({ id: "v2", depenses: [Object.assign(dep("transport", 700, "Jerem"), { date: "2026-02-01" }), Object.assign(dep("autre", 9, "fye"), { date: "pas une date" })] });
+    const A = G.activite([v1, v2], 5);
+    assert.deepStrictEqual(A.map(a => a.type + ":" + a.montant), ["vente:8000", "depense:-700", "depense:-5000"]);
+    assert.strictEqual(G.activite([v1, v2], 1).length, 1);
+  },
+  recherche_et_filtres() {
+    const L = [voiture({ id: "a", titre: "Peugeot 205 GTI", responsable: "fye", action: "Appeler", echeance: "2026-01-05", etape: "contactee" }),
+      voiture({ id: "b", titre: "Clio Williams", modele: "Renault Clio", responsable: "Jerem", journal: [{ date: "2026-01-01", auteur: "fye", texte: "Bas de caisse rouillé" }] }),
+      voiture({ id: "c", titre: "Citroën AX", etape: "vendue", vente: { date: "2026-01-02", prix: 4000, encaisse_par: "fye" } }),
+      voiture({ id: "d", titre: "Golf", etape: "abandonnee", action: "Rappeler", echeance: "2026-01-01" })];
+    const ids = f => G.filtrer(L, f, "2026-01-10").map(v => v.id).join("");
+    assert.strictEqual(ids({}), "abcd");
+    assert.strictEqual(ids({ q: "citroen" }), "c");              // sans accent ni majuscule
+    assert.strictEqual(ids({ q: "rouille" }), "b");              // cherche aussi dans le journal
+    assert.strictEqual(ids({ q: "renault williams" }), "b");     // tous les mots, n'importe où
+    assert.strictEqual(ids({ qui: "Jerem" }), "b");
+    assert.strictEqual(ids({ qui: "personne" }), "cd");
+    assert.strictEqual(ids({ retard: true }), "a");              // une abandonnée n'est jamais en retard
+    assert.strictEqual(ids({ actives: true }), "ab");
+  },
+  tri_des_voitures() {
+    const j = "2026-03-01";
+    const L = [voiture({ id: "a", action: "x", echeance: "2026-03-20", depenses: [dep("achat", 5000, "fye", "2026-02-20")], maj: "2026-02-01T00:00:00Z" }),
+      voiture({ id: "b", action: "y", echeance: "2026-02-25", depenses: [dep("achat", 5000, "fye", "2026-01-01")], maj: "2026-02-03T00:00:00Z" }),
+      voiture({ id: "c", etape: "reperee", estime: { achat: 1000, cout: 1000, revente: 9000, travaux: 0 }, maj: "2026-02-02T00:00:00Z" }),
+      voiture({ id: "d", action: "z", echeance: "2026-03-05", depenses: [dep("achat", 5000, "fye", "2026-02-27")] })];
+    const ordre = m => G.trier(L, m, j).map(v => v.id).join("");
+    assert.strictEqual(ordre("urgence"), "bdac");   // b en retard, puis échéances proches, sans échéance en dernier
+    assert.strictEqual(ordre("benefice"), "cabd");  // c : 8 000 estimés ; les autres 2 500, ordre d'origine gardé
+    assert.strictEqual(ordre("stock"), "badc");     // c pas achetée : en dernier
+    assert.strictEqual(ordre("recent"), "bcad");
+  },
+  etape_suivante() {
+    assert.strictEqual(G.etapeSuivante("reperee"), "contactee");
+    assert.strictEqual(G.etapeSuivante("travaux"), "en-vente");
+    assert.strictEqual(G.etapeSuivante("en-vente"), null);
+    assert.strictEqual(G.etapeSuivante("inconnue"), null);
+  },
+  echelle_ronde_qui_encadre() {
+    const E = G.echelle(3200, 14060);
+    assert.strictEqual(E.de, 2500); assert.strictEqual(E.a, 15000); assert.strictEqual(E.pas, 2500);
+    assert.deepStrictEqual(E.graduations, [2500, 5000, 7500, 10000, 12500, 15000]);
+    assert.ok(E.graduations.length <= 6);
+    const F = G.echelle(5000, 5000);                    // un seul prix : l'axe garde une largeur
+    assert.ok(F.a > F.de && F.de <= 5000 && F.a >= 5000);
+    assert.deepStrictEqual(G.echelle(NaN, 3).graduations, [0, 1000]);
+    const H = G.echelle(9000, 1200);                    // bornes inversées
+    assert.ok(H.de <= 1200 && H.a >= 9000);
+  },
+  mouvement_des_30_jours() {
+    const v1 = voiture({ cree: "2026-03-05", depenses: [Object.assign(dep("achat", 5000, "fye"), { date: "2026-03-02" }), Object.assign(dep("travaux", 400, "fye"), { date: "2026-01-02" })],
+      vente: { date: "2026-03-20", prix: 6000, encaisse_par: "fye" }, etape: "vendue" });
+    const v2 = voiture({ id: "v2", cree: "2026-01-05", depenses: [Object.assign(dep("transport", 300, "Jerem"), { date: "2026-03-25" })] });
+    const M = G.mouvement([v1, v2], "2026-03-31");
+    assert.strictEqual(M.suivies, 1);                   // v2 suivie il y a plus de 30 jours
+    assert.strictEqual(M.depense, 5300);                // les 400 € de janvier sont hors période
+    assert.strictEqual(M.ventes, 1); assert.strictEqual(M.benefice, 600);   // 6 000 − (5 000 + 400) : tous frais de la voiture
+    assert.strictEqual(G.mouvement([v1, v2], "2026-03-31", 7).depense, 300);
+    assert.deepStrictEqual(G.mouvement([], "2026-03-31"), { jours: 30, suivies: 0, depense: 0, ventes: 0, benefice: 0 });
+  },
+  origine_des_regles() {   // assistant papiers (#59)
+    const P = require("../data/papiers.json");
+    assert.strictEqual(G.origine("FR", P), "FR"); assert.strictEqual(G.origine("gb", P), "GB");
+    assert.strictEqual(G.origine("ES", P), "UE"); assert.strictEqual(G.origine("DE", P), "UE"); assert.strictEqual(G.origine("BE", P), "UE");
+    assert.strictEqual(G.origine("autre", P), null); assert.strictEqual(G.origine("", P), null);
+  },
+  papiers_d_une_voiture_anglaise_en_transport() {
+    const P = require("../data/papiers.json");
+    const v = voiture({ pays: "GB", etape: "transport", annee: 1999, papiers: { "titre-etranger": "2026-12-01" } });
+    const r = G.papiers(v, P, "particulier", "2026-12-11");
+    const ids = r.groupes.flatMap(g => g.items.map(d => d.id));
+    assert.strictEqual(r.origine, "GB"); assert.strictEqual(r.collection, false);   // 27 ans : pas collection
+    assert.ok(ids.includes("douane-gb") && ids.includes("ct-import") && ids.includes("conformite"));
+    assert.ok(!ids.includes("quitus") && !ids.includes("csa-avant"));                   // pas d'UE ni d'achat en France
+    assert.ok(!ids.includes("ffve") && !ids.includes("registre-achat"));                // ni collection, ni règles de société
+    assert.strictEqual(r.faites, 1);
+    const m = r.maintenant.map(d => d.id);
+    assert.ok(m.includes("douane-gb") && m.includes("especes") && !m.includes("origine-gb"));   // étape en cours, et obligation oubliée
+    assert.ok(!m.includes("titre-etranger") && !m.includes("carte-grise"));             // déjà faite, et pas encore le moment
+    assert.ok(r.groupes.find(g => g.etape === "vue").items.find(d => d.id === "titre-etranger").fait);
+    assert.ok(!r.groupes.find(g => g.etape === "vue").items.find(d => d.id === "origine-gb").en_retard);   // un conseil n'est pas « oublié »
+    assert.ok(r.groupes.find(g => g.etape === "achetee").items.find(d => d.id === "especes").en_retard);  // une obligation, si
+  },
+  papiers_collection_societe_et_annee_inconnue() {
+    const P = require("../data/papiers.json");
+    const ids = r => r.groupes.flatMap(g => g.items.map(d => d.id));
+    const c = G.papiers(voiture({ pays: "ES", etape: "reperee", annee: 1990 }), P, "societe", "2026-12-11");
+    assert.strictEqual(c.collection, true);
+    assert.ok(ids(c).includes("ffve") && ids(c).includes("quitus") && ids(c).includes("registre-achat") && !ids(c).includes("conformite"));
+    assert.ok(c.maintenant.every(d => d.etape === "vue"));                               // repérée compte comme « avant d'acheter »
+    const inc = G.papiers(voiture({ pays: "GB", etape: "papiers" }), P, "particulier", "2026-12-11");
+    assert.strictEqual(inc.collection, null);
+    const f = inc.groupes.flatMap(g => g.items).find(d => d.id === "ffve");
+    assert.ok(f && f.selon_age && ids(inc).includes("conformite"));                     // âge inconnu : les deux cas, marqués
+    assert.strictEqual(G.papiers(voiture({ pays: "HU", etape: "abandonnee" }), P, "particulier", "2026-12-11").maintenant.length, 0);
+    assert.strictEqual(G.papiers(null, P, "particulier", "2026-12-11").total, 0);
+  },
+  papiers_reunis_a_la_fusion() {   // une case cochée sur l'autre appareil ne se perd pas (relecture du 11/12/2026)
+    const a = G.nettoyer(voiture({ maj: "2026-12-10T00:00:00Z", papiers: { quitus: "2026-12-05", ffve: "2026-12-09" } }));
+    const b = G.nettoyer(voiture({ maj: "2026-12-11T00:00:00Z", papiers: { quitus: "2026-12-07", "ct-import": "2026-12-11" } }));
+    assert.deepStrictEqual(G.reunir(a, b).papiers, { quitus: "2026-12-05", ffve: "2026-12-09", "ct-import": "2026-12-11" });
+  },
+  papiers_garde_a_l_import() {
+    const v = G.nettoyer(voiture({ annee: "1991", papiers: { "csa-avant": "2026-12-01", "<script>": "x", "quitus": "pas une date" } }));
+    assert.strictEqual(v.annee, 0);                                                      // texte : rejeté
+    assert.deepStrictEqual(v.papiers, { "csa-avant": "2026-12-01", "quitus": "2000-01-01" });
+    assert.strictEqual(G.nettoyer(voiture({ annee: 1991 })).annee, 1991);
   },
 };
 let rates = 0;

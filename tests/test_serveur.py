@@ -15,6 +15,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from vroum_lib import preferences, server  # noqa: E402
 from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
 from vroum_lib.server import creer_handler  # noqa: E402
 
@@ -163,8 +164,10 @@ class Referentiel(ServeurTest):
         noms = {f["id"]: f["nom"] for f in FICHES}
         for b in blocs:
             self.assertEqual(b["nom"], noms[b["modele"]])
-            self.assertEqual(len(b["liens"]), 7, b["modele"])
-            self.assertEqual({x["pays"] for x in b["liens"]}, {"FR", "GB", "ES"})
+            # seulement les pays des préférences (data/preferences.json)
+            pays = set(preferences.de_conf(self.conf)["pays"])
+            self.assertEqual(len(b["liens"]), sum(p in pays for p, _, _ in server.LIENS), b["modele"])
+            self.assertEqual({x["pays"] for x in b["liens"]}, pays)
             for lien in b["liens"]:
                 self.assertTrue(lien["url"].startswith("https://"), lien)
                 self.assertNotIn(" ", lien["url"])

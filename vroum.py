@@ -4,6 +4,7 @@
 Commandes :
   python vroum.py ebay [--modele ID ...]   collecte via l'API officielle eBay (FR, UK, ES)
   python vroum.py quotidien [--rapport DOSSIER]  passe du jour : relevés CSV + eBay, notation, rapport des nouveautés
+  python vroum.py classicdriver [--csv F]  recherche Classic Driver écrite en relevé CSV (poste non bloqué)
   python vroum.py import FICHIER.csv       importe des annonces saisies ou exportées
   python vroum.py score                    recalcule valeurs, marges, risques et verdicts
   python vroum.py top [N]                  affiche les N meilleures opportunités
@@ -42,6 +43,7 @@ def main(argv=None):
     e = sp.add_parser("ebay"); e.add_argument("--modele", nargs="*")
     q = sp.add_parser("quotidien"); q.add_argument("--rapport", default="rapports", help="dossier des rapports datés")
     i = sp.add_parser("import"); i.add_argument("fichier")
+    c = sp.add_parser("classicdriver"); c.add_argument("--csv", help="relevé à écrire (défaut : data/releves/classicdriver_AAAA-MM-JJ.csv)")
     sp.add_parser("score")
     t = sp.add_parser("top"); t.add_argument("n", nargs="?", type=int, default=20)
     m = sp.add_parser("mot"); m.add_argument("immat"); m.add_argument("--annonce", type=int)
@@ -73,6 +75,16 @@ def main(argv=None):
         print(texte)
         print(f"Rapport écrit : {chemin}")
         sys.exit({"ok": 0, "partiel": 1, "echec": 2}[bilan["etat"]])
+    elif args.cmd == "classicdriver":
+        from datetime import date
+        from vroum_lib import classicdriver
+        chemin = args.csv or os.path.join(conf["releves"], f"classicdriver_{date.today().isoformat()}.csv")
+        st = classicdriver.exporter_csv(chemin, fiches, conf)
+        print(f"Classic Driver : {st['vues']} résultats vus, {st['gardees']} gardés, {st['hors_modeles']} hors de nos modèles, "
+              f"{st['hors_preferences']} hors préférences, {st['sans_prix']} sans prix fixe")
+        if st["blocage"] or st["erreurs"]:
+            sys.exit(f"Erreur : {st['blocage'] or str(st['erreurs']) + ' recherche(s) en échec'}")
+        print(f"Relevé écrit : {chemin}" if st["gardees"] else "Aucune annonce retenue : pas de fichier écrit.")
     elif args.cmd == "import":
         n, ignores = importer_csv(con, args.fichier, fiches, conf)
         print(f"{n} annonces importées, {len(ignores)} ignorées")

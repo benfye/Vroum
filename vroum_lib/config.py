@@ -81,10 +81,14 @@ DEFAUT = {
     # marge_min_eur : bénéfice avant travaux ; reserve_travaux_max_eur : provision de remise en état de la fiche
     # (la médiane des 37 fiches est 2 000 €) ; risque_max : même seuil que le verdict « à creuser » de score.py.
     "profil_cible": {"marge_min_eur": 2000, "reserve_travaux_max_eur": 2000, "risque_max": 30},
-    "ebay": {"client_id": "", "client_secret": "", "marches": ["EBAY_FR", "EBAY_GB", "EBAY_ES"],
+    # Marchés eBay interrogés : ceux des pays retenus dans data/preferences.json (vroum_lib/preferences.py).
+    "ebay": {"client_id": "", "client_secret": "",
              "category_ids": {"EBAY_FR": "", "EBAY_GB": "", "EBAY_ES": ""},
              "max_par_recherche": 100, "details_max_par_lancement": 60,
              "jours_avant_inactive": 3, "purger_disparues": True, "jours_avant_purge": 7},
+    # API publique de Classic Driver (vroum_lib/classicdriver.py) : une recherche par pays des préférences.
+    # Leur page pour les développeurs demande moins d'une requête par seconde et pas d'extraction en masse.
+    "classicdriver": {"actif": True, "pages_max": 4, "pause_s": 1.1},
     "releves": "data/releves",
     "dvsa": {"token_url": "", "client_id": "", "client_secret": "", "api_key": ""},
     "garder_captures": False,  # True : chaque clic sur « + Vroum » est aussi enregistré dans captures/ (pages de test)
@@ -112,6 +116,8 @@ def charger_config(chemin=None):
     conf["base"] = env.get("VROUM_BASE") or conf["base"]
     conf["ebay"]["client_id"] = env.get("EBAY_CLIENT_ID") or conf["ebay"]["client_id"]
     conf["ebay"]["client_secret"] = env.get("EBAY_CLIENT_SECRET") or conf["ebay"]["client_secret"]
+    from . import preferences  # import tardif : preferences lit RACINE dans ce module
+    conf["preferences"] = preferences.charger(conf.get("fichier_preferences"))
     for cle in ("base", "releves"):
         if not os.path.isabs(conf[cle]):
             conf[cle] = os.path.join(RACINE, conf[cle])

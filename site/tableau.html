@@ -94,10 +94,11 @@ details.bloc[open] summary::after{content:"Masquer"}
  .phrase{font-size:16px}
 }
 .methode{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
 .methode p{margin:0 0 8px}
 /* Thème « magazine auto 90 » de l'accueil (site/page.html), repris par Gestion et À appeler.
    Inséré à la fin du <style> de gestion_page.html et tableau_page.html (repère THEME du gabarit) : il remplace
-   les couleurs et la typographie de ces pages sans toucher à leur mise en page. */
+   les couleurs et la typographie de ces pages sans toucher à leur mise en page. La fin du fichier ajoute les composants du tableau de bord (issue #113). */
 :root{
 --papier:light-dark(#f1ede4,#121210);--carte:light-dark(#faf8f3,#1a1a17);--encre:light-dark(#141414,#ece8df);--gris:light-dark(#6d685e,#9b968b);--trait:light-dark(#d8d1c3,#2d2c28);
 --jaune:#ffd60a;--rouge-mag:#e2231a;--bleu:#1b3fa8;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
@@ -119,19 +120,323 @@ body{font-family:var(--cond);font-stretch:100%;-webkit-font-smoothing:antialiase
 nav.onglets{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--trait);margin:6px 0 0}
 nav.onglets a{font:italic 800 clamp(20px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;text-decoration:none;background:none;border:0;border-radius:0;color:var(--gris);padding:16px 0 12px;min-height:44px;border-bottom:4px solid transparent;margin-bottom:-1px}
 nav.onglets a[aria-current=page]{color:var(--encre);background:none;border-color:var(--rouge-mag)}
-@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 18px}}
+@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.onglets a{font-size:19px;white-space:nowrap;flex:none}}
 /* Titres, chiffres et étiquettes : mêmes polices que l'accueil */
 h2{font:italic 900 clamp(22px,3vw,30px)/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
 h3{font-family:var(--cond);font-stretch:85%}
 .tuile b,.carte .gros,.bilan dd{font-family:var(--cond);font-stretch:75%;font-weight:900}
-.tuile small,.l,.note,.eti,.pastille,thead th,.bilan dt{font-family:var(--mono);letter-spacing:.02em}
+.eti,.pastille,thead th,.bilan dt,.legende{font-family:var(--mono);letter-spacing:.02em}
 .carte .eti{color:var(--rouge-mag)}
 /* Cartes et boutons : angles francs, ombre portée noire comme les photos de l'accueil */
 .tuile,.carte,.etape,.defile,.regle,dialog,.prive,.alerte,.ok,.chiffres div,.maxi,.suite,.bloc,.glossaire div{border-radius:0}
 .carte{border:2px solid var(--encre);box-shadow:6px 6px 0 var(--encre)}
 .btn,.plein{border-radius:0;font:italic 800 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
 .btn.sec,.fermer,.barre select,input,select,textarea,.voiture,.depenses button{border-radius:0}
+/* Rubriques numérotées, comme « 01 À acheter » sur l'accueil */
+.rubrique{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:44px 0 16px;border-top:3px solid var(--encre);padding-top:14px}
+.rubrique .num{font:800 15px var(--mono);background:var(--bleu);color:#fff;width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.rubrique h2{margin:0;font:italic 900 clamp(26px,4vw,40px)/1 var(--cond);font-stretch:70%;text-transform:uppercase;justify-self:start;background:var(--rouge-mag);color:#fff;padding:6px 16px 4px 12px;transform:skewX(-8deg)}
+.rubrique p{grid-column:2;margin:2px 0 0;color:var(--gris);font-size:15px}
+.carte h3{margin:0;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;margin:28px 0 10px}
+/* ---- Veille dashboards (issue #113) : pictos, chiffres clés, anneau, courbe, actions rapides, survols.
+   Même D.A. : angles francs, trait encre 2 px, ombre portée décalée, rouge-jaune-bleu, capitales italiques. */
+:root{--bleu-trait:light-dark(#1b3fa8,#8aa6f5)}
+.picto{width:22px;height:22px;flex:none}
+/* Sommaire collant des rubriques */
+.sommaire{position:sticky;top:0;flex-wrap:nowrap;z-index:5;display:flex;gap:0 22px;overflow-x:auto;scrollbar-width:none;background:var(--papier);border-bottom:2px solid var(--encre);margin:14px 0 0;padding:0 2px}
+.sommaire a{flex:none;border:0;border-radius:0;background:none;padding:0;display:inline-flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap;text-decoration:none;font:italic 800 15px/1 var(--cond);font-stretch:80%;text-transform:uppercase;color:var(--gris);border-bottom:4px solid transparent;margin-bottom:-2px;transition:color .15s}
+.sommaire a span{font:500 11px var(--mono);font-style:normal;background:var(--encre);color:var(--papier);padding:2px 5px}
+.sommaire a:hover,.sommaire a.ici{color:var(--encre);border-color:var(--rouge-mag)}
+.sommaire a.ici span{background:var(--rouge-mag);color:#fff}
+.sommaire em{font:700 12px var(--mono);font-style:normal;background:#b8160f;color:#fff;min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;padding:0 4px}
+/* Salut du matin et actions rapides */
+.salut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;margin:0 0 18px;padding:14px 16px;background:#141414;color:#f1ede4;box-shadow:6px 6px 0 var(--rouge-mag)}
+.salut p{margin:0}.salut .date{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--jaune)}
+.salut .bonjour{font:italic 900 clamp(30px,5vw,46px)/1 var(--cond);font-stretch:68%;text-transform:uppercase;margin:4px 0 6px}
+.salut .resume{font-size:15px}.salut .neg{color:#ff8a7f}.salut .pos{color:#7fe0a8}
+.rapides{display:flex;flex-wrap:wrap;gap:8px}
+.rapide{display:grid;justify-items:center;gap:4px;width:86px;min-height:70px;padding:9px 4px 7px;background:#f1ede4;color:#141414;border:0;text-decoration:none;cursor:pointer;font:italic 800 12px/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;text-align:center;transition:transform .15s,box-shadow .15s}
+.rapide em{font:700 11px var(--mono);font-style:normal;background:#b8160f;color:#fff;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.rapide:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--jaune)}
+.rapide:nth-child(1) .picto{color:var(--rouge-mag)}.rapide:nth-child(3) .picto{color:var(--bleu)}
+@media(max-width:640px){.salut{grid-template-columns:1fr}.rapides{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rapide{width:auto;font-size:10.5px;padding:8px 2px 6px}}
+/* Chiffres clés : picto dans un carré de couleur, bande de couleur en tête */
+.tuile{border:2px solid var(--encre);border-top-width:7px;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;transition:transform .15s,box-shadow .15s}
+.tuile:nth-child(4n+1){border-top-color:var(--rouge-mag)}.tuile:nth-child(4n+2){border-top-color:var(--jaune)}.tuile:nth-child(4n+3){border-top-color:var(--bleu)}.tuile:nth-child(4n+4){border-top-color:var(--encre)}
+.tuile .ico{grid-row:1/4;width:44px;height:44px;display:grid;place-items:center;background:var(--encre);color:var(--papier);align-self:start}
+.tuile:nth-child(4n+1) .ico{background:var(--rouge-mag);color:#fff}.tuile:nth-child(4n+2) .ico{background:var(--jaune);color:#141414}.tuile:nth-child(4n+3) .ico{background:var(--bleu);color:#fff}
+.tuile b,.tuile span,.tuile small{grid-column:2}.tuile span.ico{grid-column:1}
+.tuile b{font-size:32px}
+.tuile:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--encre)}
+@media(max-width:640px){.tuile{grid-template-columns:1fr}.tuile .ico{grid-row:auto;width:32px;height:32px;margin-bottom:4px}.tuile .ico .picto{width:18px;height:18px}.tuile b,.tuile span,.tuile small,.tuile span.ico{grid-column:1}.tuile b{font-size:24px}}
+/* Cartes : légère levée au survol */
+.carte{transition:transform .15s,box-shadow .15s}
+@media(hover:hover){.carte:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--encre)}}
+/* Anneau des étapes */
+.anneau{position:relative;width:min(220px,70%);margin:6px auto 4px}
+.anneau svg{display:block;width:100%;transform:none}
+.anneau circle{fill:none;stroke-width:6}
+.anneau .part{transition:stroke-width .15s;animation:tracer .9s ease-out both}
+.anneau .part:hover{stroke-width:7.5}
+@keyframes tracer{from{stroke-dasharray:0 100}}
+.anneau .centre{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;line-height:1}
+.anneau .centre b{font:italic 900 52px/.9 var(--cond);font-stretch:70%}
+.anneau .centre span{font:italic 800 14px var(--cond);text-transform:uppercase}
+.anneau .centre small{font:12px var(--mono);color:var(--gris);margin-top:3px}
+.legende-etapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin:8px 0 4px}
+.legende-etapes button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;min-height:40px;padding:4px 6px;border:0;border-bottom:1px solid var(--trait);background:none;cursor:pointer;text-align:left;font-size:14px}
+.legende-etapes button:hover{background:var(--papier)}
+.legende-etapes i{width:12px;height:12px}
+.legende-etapes b{font:italic 900 18px var(--cond)}.legende-etapes small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.etape{border-top:5px solid var(--teinte,var(--trait))}.etape.vide-etape{border-top-style:solid;opacity:.8}
+.etape.eclair{animation:eclair 1.2s ease-out}
+@keyframes eclair{0%,40%{box-shadow:0 0 0 4px var(--jaune)}100%{box-shadow:0 0 0 0 transparent}}
+/* Courbe de trésorerie */
+.titre-outil{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.segments{display:inline-flex;border:2px solid var(--encre)}
+.segments button{min-height:34px;padding:0 10px;border:0;background:none;cursor:pointer;font:500 12px var(--mono);text-transform:uppercase}
+.segments button[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.courbe{position:relative;touch-action:pan-y}
+.courbe svg{display:block;width:100%;height:auto;overflow:visible;cursor:crosshair}
+.courbe text{font:10px var(--mono);fill:var(--gris)}
+.courbe .zero{stroke:var(--gris);stroke-dasharray:3 3;stroke-width:1}
+.courbe .trace{fill:none;stroke:var(--bleu-trait);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:1;animation:dessiner 1s ease-out both}
+@keyframes dessiner{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.courbe .guide{stroke:var(--encre);stroke-width:1;opacity:0;transition:opacity .15s}
+.courbe.actif .guide{opacity:.4}
+.courbe .point{fill:var(--jaune);stroke:var(--encre);stroke-width:2}
+.bulle{position:absolute;transform:translate(var(--dx,-50%),calc(-100% - 12px));margin:0;padding:5px 8px;background:var(--encre);color:var(--papier);font:12px/1.3 var(--mono);white-space:nowrap;pointer-events:none;box-shadow:3px 3px 0 var(--rouge-mag);transition:left .12s,top .12s;background:#141414;color:#f1ede4}
+.bulle b{font:italic 900 16px var(--cond);color:var(--jaune)}.bulle span{color:#bdb7ab;font-size:11px}
+.courbe[data-n] .bulle{max-width:none}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 0}
+.mini div{border-top:2px solid var(--encre);padding-top:4px}
+.mini dt{font:11px var(--mono);text-transform:uppercase;color:var(--gris)}
+.mini dd{margin:0;font:italic 900 20px var(--cond);font-stretch:75%;white-space:nowrap}
+/* Dernières opérations */
+.operations li+li{border-top:1px solid var(--trait)}
+.operations button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:6px 4px;border:0;background:none;cursor:pointer;text-align:left}
+.operations button:hover{background:var(--papier)}
+.operations .cat{font:500 11px var(--mono);text-transform:uppercase;background:var(--encre);color:var(--papier);padding:3px 6px;width:7.5em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations .cat.vente{background:var(--vert);color:#fff}
+.operations .quoi{display:grid}.operations .quoi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations small{color:var(--gris);font-size:12px}
+.operations button>b{font:italic 900 18px var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Pastilles pleines, lisibles d'un coup d'œil */
+.pastille{border-radius:0;background:var(--carte)}
+.pastille.retard{background:#b8160f;color:#fff;border-color:#b8160f}
+.pastille.travaux{background:var(--jaune);color:#141414;border-color:var(--jaune)}
+.pastille.stock{background:var(--warnbg)}
+.taches button,.voiture,.legende-etapes button{transition:transform .12s,box-shadow .12s,background .12s}
+@media(hover:hover){.taches button:hover,.voiture:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--encre)}}
+/* Points du graphique par modèle plus gros */
+/* À appeler : priorité en anneau, points de la note en barre */
+.anneau-note{--p:0;width:68px;height:68px;line-height:1;text-align:center!important;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--carte) 74%,transparent 75%),conic-gradient(var(--rouge-mag) calc(var(--p)*1%),var(--trait) 0)}
+.anneau-note b{font:italic 900 24px/1 var(--cond);font-stretch:75%}
+.anneau-note span{display:block;font:10px var(--mono);letter-spacing:0;text-transform:uppercase;color:var(--gris)}
+.pts{position:relative;padding-bottom:6px}
+.pts::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--w,0)*1%);background:var(--bleu)}
+.pts::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--trait)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){.operations button{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.operations .cat{grid-column:1;justify-self:start;width:auto;font-size:10px;padding:2px 5px}.operations .quoi{grid-column:1}.operations button>b{grid-column:2;grid-row:1/3}}
+/* ---- Passe de détail UI (issue #117) : un seul langage d'angle, de trait et de titre partout ---- */
+/* Angles francs partout (il restait des arrondis hérités) */
+.taches button,.voiture,.defile,.regle,.bloc,.glossaire div,.prefs-boite,.prefs input[type=number],.prefs select,.prefs textarea,.chiffres div,.maxi,.suite,.tag,.depenses button,.bilan div{border-radius:0}
+/* Titres de second niveau : même voix (capitales italiques condensées) dans toutes les rubriques */
+#comptes h3,.bloc h3,details.bloc summary h3,.prefs-boite summary h2{font:italic 900 19px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0;margin:26px 0 8px}
+.bloc h3,details.bloc summary h3,.prefs-boite summary h2{margin:0}
+#comptes h3:first-child{margin-top:4px}
+.bloc h3 span,.prefs-boite summary h2 span{font:500 13px var(--mono);font-style:normal;color:var(--gris);margin-left:4px}
+details.bloc summary::after,.prefs-boite summary h2::after{font:500 12px var(--mono);text-transform:uppercase;text-decoration:none;border:1.5px solid currentColor;padding:3px 7px;color:var(--encre)}
+.prefs-boite summary h2::after{content:"Régler";margin-left:10px;vertical-align:3px}.prefs-boite[open] summary h2::after{content:"Fermer"}
+/* Encadrés : trait plein de 2 px pour les blocs qui comptent, filet fin pour le reste */
+.bloc,.prefs-boite,.defile{border:2px solid var(--encre)}
+.glossaire dt{font:italic 800 16px var(--cond);font-stretch:80%;text-transform:uppercase}
+.tag{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.03em;background:var(--encre);color:var(--papier);border-color:var(--encre);padding:2px 6px;vertical-align:1px}
+.rang{background:var(--bleu);color:#fff;font:800 14px var(--mono)}
+.carte.si-saine{border:2px dashed var(--encre);box-shadow:6px 6px 0 var(--trait)}
+.chiffres div{border-color:var(--trait)}.chiffres .fort{border:2px solid var(--encre)}
+.chiffres dt{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.chiffres dd{font:italic 900 22px var(--cond);font-stretch:80%}.chiffres .fort dd{font-size:28px}
+.suite{background:var(--warnbg);border-left:5px solid var(--jaune)}
+.maxi{border-left:5px solid var(--encre)}
+.qui h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+h4{font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+/* Rubriques : sur téléphone, le chapeau prend toute la largeur au lieu d'un retrait perdu */
+@media(max-width:640px){.rubrique p{grid-column:1/-1}.rubrique{margin-top:36px}}
+/* Tableaux de comptes : en-têtes sur une ligne, première colonne fixe au défilement, ombre qui dit « ça défile » */
+thead th{text-transform:uppercase;font-size:11px;line-height:1.25;background:var(--carte)}
+tbody tr{transition:background .12s}
+@media(hover:hover){tbody tr:hover{background:var(--papier)}}
+.defile{background:linear-gradient(to right,var(--carte) 30%,transparent),linear-gradient(to left,var(--carte) 30%,transparent) 100% 0,radial-gradient(farthest-side at 0 50%,rgb(0 0 0/.18),transparent),radial-gradient(farthest-side at 100% 50%,rgb(0 0 0/.18),transparent) 100% 0;background-repeat:no-repeat;background-size:40px 100%,40px 100%,14px 100%,14px 100%;background-attachment:local,local,scroll,scroll;background-color:var(--carte)}
+@media(max-width:640px){.defile th:first-child,.defile td:first-child{position:sticky;left:0;background:var(--carte);z-index:1;box-shadow:2px 0 0 var(--trait);min-width:132px}}
+/* À faire : la pastille au-dessus du texte sur téléphone, pour que la phrase garde toute la largeur */
+.taches button{border:1.5px solid var(--encre);background:var(--carte)}
+@media(max-width:640px){.taches button{grid-template-columns:1fr;gap:4px}.taches .pastille{justify-self:start}}
+/* Par étape : sur téléphone, les étapes vides deviennent de petites tuiles deux par ligne */
+@media(max-width:640px){.suivi{grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:8px}.etape:not(.vide-etape){grid-column:1/-1}.etape.vide-etape{padding:6px 8px}.etape.vide-etape h3{margin:0;font-size:13px}}
+.voiture{background:var(--carte);border:1.5px solid var(--trait)}
+.etape{background:var(--papier)}
+/* Barre d'action de la rubrique 02 : « Qui es-tu ? » visible et aligné */
+.qui-suis{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris)}
+.qui-suis select{width:auto;min-width:9em;border:2px solid var(--encre);font:600 15px var(--cond);text-transform:none;color:var(--encre)}
+/* Sommaire : un fondu au bord droit dit qu'il défile sur téléphone */
+@media(max-width:640px){.sommaire{mask-image:linear-gradient(to right,#000 85%,transparent);-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);padding-right:30px}}
+/* Cibles tactiles d'au moins 44 px */
+.legende-etapes button{min-height:44px}
+.segments button{min-height:40px}
+/* Champs : un seul style, focus jaune comme le reste */
+input,select,textarea{border:1.5px solid var(--encre)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--encre);box-shadow:0 0 0 5px var(--jaune)}
+/* Fiche d'une voiture : en-tête magazine */
+dialog{border:2px solid var(--encre);box-shadow:8px 8px 0 var(--rouge-mag)}
+.tetefiche h2{font:italic 900 clamp(22px,4vw,30px)/1.05 var(--cond);font-stretch:72%;text-transform:uppercase}
+.fermer{border:2px solid var(--encre);font:500 12px var(--mono);text-transform:uppercase}
+.bilan div{border:0;border-top:2px solid var(--encre);padding:6px 0 0}
+.bilan dt{text-transform:uppercase;font-size:11px}
+/* Cinq chiffres clés sur une ligne (À appeler) : picto au-dessus du chiffre pour garder la largeur au texte */
+.tuiles:has(.tuile:nth-child(5)) .tuile{grid-template-columns:1fr}
+.tuiles:has(.tuile:nth-child(5)) .tuile span.ico{grid-row:auto;grid-column:1;width:36px;height:36px;margin-bottom:6px}
+.tuiles:has(.tuile:nth-child(5)) .tuile b,.tuiles:has(.tuile:nth-child(5)) .tuile span,.tuiles:has(.tuile:nth-child(5)) .tuile small{grid-column:1}
+/* Prix par modèle (rendreModeles) : axe commun gradué, une ligne par modèle, trait de marge vert ou rouge. */
+.legende-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 4px;font:12px var(--mono);color:var(--gris)}
+.legende-m span{display:inline-flex;align-items:center;gap:6px}
+.legende-m em,.piste2 em{display:inline-block;width:10px;height:10px;box-sizing:border-box}
+.legende-m s{display:inline-block;width:12px;height:4px;text-decoration:none}
+.legende-m s+s{margin-left:-6px}
+.m-a{border:2px solid var(--gris);border-radius:50%;background:var(--carte)}
+.m-c{background:var(--encre);transform:rotate(45deg) scale(.85)}
+.m-r{background:var(--bleu-trait);border-radius:50%}
+s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background:var(--gris);height:1px!important;opacity:.7}
+.pm{position:relative;margin-top:6px}
+.axe-m{position:relative;height:18px;margin:0 7px;border-bottom:1px solid var(--trait)}
+.axe-m span{position:absolute;bottom:3px;transform:translateX(-50%);font:11px var(--mono);color:var(--gris);white-space:nowrap}
+.axe-m span:first-child{transform:none}.axe-m span:last-child{transform:translateX(-100%)}
+.modeles2{display:grid}
+.modeles2 li{border-bottom:1px solid var(--trait)}
+.modeles2 .lm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0 2px;cursor:default;outline-offset:0}
+.modeles2 .lm.actif{background:linear-gradient(to right,transparent,var(--papier) 8%,var(--papier) 92%,transparent)}
+.modeles2 .nom{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modeles2 .nom small{font:11px var(--mono);color:var(--gris);margin-left:4px}
+.modeles2 .ecart{font:italic 900 18px var(--cond);font-stretch:75%;white-space:nowrap}
+.piste2{grid-column:1/-1;position:relative;height:24px;margin:0 7px}
+.piste2 .g{position:absolute;top:0;bottom:0;width:1px;background:var(--trait)}
+.piste2 s{position:absolute;top:50%;height:4px;margin-top:-2px;text-decoration:none}
+.piste2 s.frais{margin-top:0}
+.piste2 em{position:absolute;top:50%;margin:-5px 0 0 -5px;translate:0 var(--dy,0px);box-shadow:0 0 0 2px var(--carte);transition:scale .12s}
+.piste2 em.m-c{box-shadow:0 0 0 2px var(--carte)}
+.modeles2 .lm.actif em{scale:1.3}
+.pm .bulle{z-index:2}
+.chiffres-modeles table{font-size:13px}
+@media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
+@media(max-width:640px){.axe-m span.impair{visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.pm .bulle{max-width:100%;white-space:normal}
+/* Trésorerie : bulle dans une bande réservée en haut, montrée au survol seulement ; zéro et solde final écrits. */
+.courbe{padding-top:46px}
+.courbe .bulle{top:0;transform:translateX(var(--dx,-50%));opacity:0;transition:opacity .12s,left .12s}
+.courbe.actif .bulle{opacity:1}
+.courbe.actif .fin{opacity:0}
+.courbe .fin{font:italic 900 13px var(--cond);font-stretch:75%;fill:var(--encre);transition:opacity .12s}
+.courbe .axe0{font-size:9px}
+.courbe .base{stroke:var(--trait);stroke-width:1}
+.courbe svg:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+.courbe::before{content:"Survole ou touche un mois pour le détail";position:absolute;top:14px;left:0;font:11px var(--mono);color:var(--gris);transition:opacity .12s}
+.courbe.actif::before{opacity:0}
+/* Chiffres clés : ligne des 30 derniers jours */
+.tuile .mvt{grid-column:2;font:500 12px/1.3 var(--mono);font-style:normal;color:var(--encre);margin-top:6px;padding-top:6px;border-top:1px dashed var(--trait)}
+.tuile .mvt i{font-style:normal;color:var(--gris)}
+.tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
+@media(max-width:640px){.tuile .mvt{grid-column:1}}
+/* Étapes groupées par phase : une couleur par phase, les étapes en dessous */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px;margin:10px 0 4px}
+.phase-nom{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:0;padding:0 0 4px;border-bottom:2px solid var(--encre);font:italic 800 15px var(--cond);font-stretch:80%;text-transform:uppercase}
+.phase-nom i{width:12px;height:12px}
+.phase-nom b{font:italic 900 20px var(--cond)}.phase-nom small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.phase .legende-etapes{display:block;margin:0}
+.phase .legende-etapes button{grid-template-columns:minmax(0,1fr) auto;min-height:40px;padding:4px 2px 4px 20px}
+button.phase-nom{width:100%;min-height:44px;background:none;border:0;border-bottom:2px solid var(--encre);color:var(--encre);cursor:pointer;text-align:left;padding:4px 0}
+@media(hover:hover){button.phase-nom:hover{background:var(--papier)}}
+.phases{align-items:start}
 
+/* Relief (#120) : 3D au pointeur, posée par site/relief.js (classe html.relief : souris et animations permises). */
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide){position:relative;transform-style:preserve-3d}
+html.relief :is(.carte,.tuile,.voiture,.etape,.rapide).souleve{transform:perspective(900px) translate3d(-3px,-3px,0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--sx,6px) var(--sy,6px) 0 var(--encre);transition:transform .08s linear,box-shadow .08s linear;z-index:2}
+html.relief .rapide.souleve{box-shadow:var(--sx,4px) var(--sy,4px) 0 var(--jaune)}
+html.relief .souleve::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgb(255 255 255/.45),transparent 60%);mix-blend-mode:soft-light}
+html.relief .souleve>img,html.relief .souleve .vignette img{object-position:calc(50% + var(--px,0px)) calc(50% + var(--py,0px));transition:object-position .08s linear}
+html.relief .souleve :is(.gros,.anneau-note,.anneau .centre,.rang){transform:translateZ(28px);transition:transform .2s}
+html.relief .souleve :is(.tete,.anneau){transform-style:preserve-3d}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button){transition:transform .08s,box-shadow .08s}
+html.relief :is(.btn,.plein,.suivre):hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--jaune)}
+html.relief :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button):active{transform:translate(2px,2px);box-shadow:none}
+html.relief dialog[open]{animation:page .3s cubic-bezier(.2,.8,.2,1)}
+html.relief dialog[open]::backdrop{animation:voile .3s ease-out}
+@keyframes page{from{opacity:0;transform:perspective(1200px) rotateX(-12deg) translateY(28px)}}
+@keyframes voile{from{opacity:0}}
+
+/* ---- Règles Apple design (issue #128, skill .claude/skills/apple-design) : hiérarchie, retour, accessibilité.
+   Même D.A. : on ne touche ni aux couleurs de marque, ni aux polices, ni aux angles ; on règle tailles, ordre et contrastes. */
+/* Accessibilité : étiquette rouge des cartes à 4,5:1 (le rouge vif #e2231a donnait 4,41 sur clair, 3,73 sur sombre) */
+.carte .eti{color:light-dark(#c01810,#ff6b5f)}
+/* Accessibilité : aucun texte sous 11 px */
+.anneau-note span,.operations .cat{font-size:11px}
+/* Accessibilité : cibles de 44 px au doigt, 28 px à la souris */
+details>summary{min-height:28px;display:list-item;padding-block:3px}
+.segments button{min-height:44px}
+@media(pointer:coarse),(max-width:640px){details>summary{min-height:44px;padding-block:11px}.lien{min-height:44px}label.case{min-height:44px;display:inline-flex;align-items:center;gap:8px}}
+/* Hiérarchie : sur téléphone le contenu arrive dans le premier écran ; l'en-tête passe de 3 lignes de bandeau à 1, le logo et le titre sur une ligne */
+@media(max-width:640px){
+ .mag-barre{flex-wrap:nowrap;padding:7px 0;font-size:11px}
+ .mag-barre span:first-child,.mag-barre .tel-cache{display:none}
+ .rapide{position:relative}.rapide em{position:absolute;top:4px;right:4px;margin:0}
+ .mag-tete{grid-template-columns:auto minmax(0,1fr);align-items:end;gap:4px 12px;padding:10px 0 10px}
+ .mag-logo{font-size:52px}
+ .mag-tete h1{justify-self:end;text-align:right;font-size:26px}
+ .mag-tete .sub.redite{display:none}
+ .mag-tete .sub{grid-column:1/-1;justify-self:start;text-align:left;font-size:14px;margin:4px 0 0}
+ .mag-bandes{height:12px}
+ /* Onglets : les quatre tiennent sur la largeur au lieu d'« À APPELE » coupé */
+ nav.onglets{gap:0 12px;justify-content:space-between}
+ nav.onglets a{font-size:clamp(15px,4.6vw,19px)}
+ .rubrique{margin-top:28px}
+ .rapide{font-size:11px}
+}
+/* Retour : l'avertissement d'export devient un bandeau avec l'action qui le règle */
+.rappel.a-sauver{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 12px;background:var(--warnbg);border-left:5px solid var(--jaune);font-weight:600}
+.rappel.a-sauver span{flex:1 1 24ch}
+.rappel.a-sauver .btn{min-height:44px;border:2px solid var(--encre);background:var(--carte);color:var(--encre);font-size:14px}
+/* Hiérarchie : le bouton flottant ne recouvre pas le salut, qui porte déjà « Suivre une voiture » */
+body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)}
+.fab{transition:opacity .2s,transform .2s}
+/* Chiffres : alignés en colonnes (chasse fixe) dans les listes et tableaux */
+.mini dd,.modeles2 .ecart,.phase-nom b,td,.bilan dd{font-variant-numeric:tabular-nums}
+.lien{min-height:28px}.phase .legende-etapes button{min-height:44px}
+@media(max-width:640px){.mag-logo{display:inline-block;min-height:44px}.lien{min-height:44px}}
+
+/* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
+.filtres .cherche{flex:1 1 180px;display:block}
+.filtres input{width:100%;min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:8px 10px;font:inherit;font-size:16px}
+.puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);border-radius:0;background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;color:var(--encre)}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}.puce[aria-pressed=true]::before{content:"✓ "}
+.compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
+.cache-q,.cache-suivie{display:none!important}
+.filtres select{min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:0 8px;font:inherit;font-size:15px;flex:0 0 auto}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:10px}
+.plus-corps label span{display:block;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris);margin-bottom:4px}
+.plus-corps .case{display:flex;align-items:center;gap:8px;min-height:44px}
+.plus-corps .case input{width:20px;height:20px;min-height:0}
+@media (max-width:600px){.filtres select{flex:1 1 30%;min-width:0;font-size:14px;padding:0 4px}.filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}}
+.gestes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
+.gestes .suivre{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--encre);color:var(--papier);text-decoration:none;font:italic 800 16px/1 var(--cond);text-transform:uppercase}
+.gestes .deja{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
+.vide-filtre{padding:16px;border:2px dashed var(--trait);text-align:center}
 </style>
 </head>
 <body>
@@ -144,14 +449,29 @@ h3{font-family:var(--cond);font-stretch:85%}
  <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html">Gestion</a><a href="tableau.html" aria-current="page">À appeler</a></nav>
 </header>
 <main>
-<div class="tuiles"><div class="tuile"><b>1</b><span>à appeler</span><small>le bénéfice couvre la réserve de travaux</small></div><div class="tuile"><b>4</b><span>si elles sont saines</span><small>bénéfice avant travaux seulement</small></div><div class="tuile"><b>20</b><span>nouvelles</span><small>depuis le relevé précédent</small></div><div class="tuile"><b>0</b><span>baisses de prix</span><small>depuis le relevé précédent</small></div><div class="tuile"><b>7</b><span>pas revues</span><small>à revérifier avant d&#x27;appeler</small></div></div>
+<div class="tuiles"><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg></span><b>1</b><span>à appeler</span><small>le bénéfice couvre la réserve de travaux</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><b>4</b><span>si elles sont saines</span><small>bénéfice avant travaux seulement</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span><b>20</b><span>nouvelles</span><small>depuis le relevé précédent</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l7 7 4-4 7 7"/><path d="M21 10v5h-5"/></svg></span><b>0</b><span>baisses de prix</span><small>depuis le relevé précédent</small></div><div class="tuile"><span class="ico"><svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><b>7</b><span>pas revues</span><small>à revérifier avant d&#x27;appeler</small></div></div>
 <p class="pays">Annonces suivies : Royaume-Uni 20 · France 7 · Portugal 2 · Hongrie 1 · autre pays 1</p>
+<div class="filtres" role="search" aria-label="Chercher et trier les annonces">
+ <label class="cherche"><span class="vh">Chercher une annonce</span><input type="search" id="q" placeholder="Chercher : 190, MX-5…" autocomplete="off"></label>
+ <label class="vh" for="f-budget">Budget d'achat</label><select id="f-budget"><option value="9000">Max 9 000 €</option><option value="7000">Max 7 000 €</option><option value="5000">Max 5 000 €</option><option value="3000">Max 3 000 €</option></select>
+ <label class="vh" for="f-pays">Pays</label><select id="f-pays"><option value="">Tous pays</option><option value="GB">Royaume-Uni</option><option value="FR">France</option><option value="PT">Portugal</option><option value="HU">Hongrie</option><option value="autre">autre pays</option></select>
+ <label class="vh" for="f-tri">Ordre</label><select id="f-tri"><option value="">Tri : priorité</option><option value="marge">Tri : bénéfice</option><option value="prix">Tri : prix bas</option></select>
+ <details class="plus" id="f-plus"><summary class="puce">Plus de filtres<span id="f-actifs"></span></summary>
+  <div class="plus-corps">
+   <label><span>Année mini</span><input id="f-annee-min" type="number" inputmode="numeric" placeholder="1975"></label><label><span>Année maxi</span><input id="f-annee-max" type="number" inputmode="numeric" placeholder="2006"></label>
+   <label><span>Kilométrage maxi</span><input id="f-km" type="number" inputmode="numeric" placeholder="sans limite"></label><label><span>Bénéfice mini (€)</span><input id="f-marge" type="number" inputmode="numeric" placeholder="sans limite"></label>
+   <label class="case"><input type="checkbox" id="f-suivies"> Cacher celles déjà suivies</label>
+   <button type="button" class="puce" id="f-raz">Tout effacer</button>
+  </div></details>
+ <p class="compte" id="compte" role="status"></p>
+</div>
+<p class="vide-filtre" id="vide-filtre" hidden>Aucune annonce ne correspond. <button type="button" class="puce" id="tout-afficher">Tout afficher</button></p>
 <h2>À appeler d'abord</h2>
 <p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
-<article class="carte appeler">
+<div class="liste"><article class="carte appeler" data-prefs="{&quot;prix_eur&quot;: 5000, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 136000, &quot;marge&quot;: 2487}" data-texte="1987 Mercedes 190 E 2.0 Mercedes 190 France 1987" data-url="https://www.carandclassic.com/la/C2228091">
  <div class="tete"><span class="rang">1</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/la/C2228091" target="_blank" rel="noopener">1987 Mercedes 190 E 2.0</a></h3><p class="meta"><span class="tag">France</span>1987 · 136 000 km</p></div>
-  <div class="note"><b>58</b><small>/100</small><span>priorité</span></div></div>
+  <div class="note anneau-note" style="--p:58" role="img" aria-label="priorité 58 sur 100"><b>58</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+2 487 €</dd></div>
   <div class="fort"><dt>Après réserve de 2 000 €</dt><dd class="pos">+487 €</dd></div>
@@ -159,21 +479,22 @@ h3{font-family:var(--cond);font-stretch:85%}
   <div><dt>Rendue en France</dt><dd>5 513 €</dd></div>
   <div><dt>Revente estimée</dt><dd>8 000 €</dd></div>
  </dl>
+ <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2228091">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Achetée en France pour 5 513 € tout compris, revendable vers 8 000 € : bénéfice même en gardant 2 000 € de côté par précaution.</p>
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo de la carte grise au nom du vendeur et le certificat de situation administrative (non-gage) de moins de 15 jours, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille des cric et du plancher, chaîne de distribution.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum : 5 480 €. Le prix affiché (5 000 €) passe déjà. Au-dessus, le bénéfice ne couvre plus la réserve de travaux.</p>
  <div class="deux">
   <section><h4>Risques</h4><ul class="risques"><li>Rien de signalé dans l'annonce. Ce n'est pas une voiture sans risque : seule la visite le dira.</li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">18<small>/50</small></span><span><b>Bénéfice après réserve</b> : +487 € après la réserve de travaux, soit 9 % du coût rendu</span></li><li><span class="pts">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts">25<small>/25</small></span><span><b>Risque</b> : aucune alerte dans l&#x27;annonce</span></li><li><span class="pts">0<small>/10</small></span><span><b>Fraîcheur</b> : déjà vue au relevé précédent</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:36">18<small>/50</small></span><span><b>Bénéfice après réserve</b> : +487 € après la réserve de travaux, soit 9 % du coût rendu</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:100">25<small>/25</small></span><span><b>Risque</b> : aucune alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:0">0<small>/10</small></span><span><b>Fraîcheur</b> : déjà vue au relevé précédent</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 250 € · papiers 263 €. Repère du marché français : 8 000 €. Source : Capcar : 190 E 2.0 entre 8 000 et 12 000 € en bon état.</p>
-</article>
+</article></div>
 <h2>Rentables seulement si elles sont saines</h2>
 <p class="h2aide">Bénéfice avant travaux, mais il ne couvre pas la réserve. À n'appeler que si l'annonce prouve un bon état.</p>
-<article class="carte si-saine">
+<div class="liste"><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3510, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 93342, &quot;marge&quot;: 373}" data-texte="1990 Mazda MX-5 NA Mk1 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2246256">
  <div class="tete"><span class="rang">2</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1990 · 93 342 km · volant à droite</p></div>
-  <div class="note"><b>46</b><small>/100</small><span>priorité</span></div></div>
+  <div class="note anneau-note" style="--p:46" role="img" aria-label="priorité 46 sur 100"><b>46</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+373 €</dd></div>
   <div class="fort"><dt>Après réserve de 1 500 €</dt><dd class="neg">−1 127 €</dd></div>
@@ -181,18 +502,19 @@ h3{font-family:var(--cond);font-stretch:85%}
   <div><dt>Rendue en France</dt><dd>5 702 €</dd></div>
   <div><dt>Revente estimée</dt><dd>6 075 €</dd></div>
  </dl>
+ <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2246256">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille des bas de caisse et capote.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 2 080 £, soit 920 £ de rabais (31 %) sur les 3 000 £ affichés : peu réaliste, à garder comme plafond de négociation.</p>
  <div class="deux">
   <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 127 € après la réserve de travaux, soit -20 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 127 € après la réserve de travaux, soit -20 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:84">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 200 € · taxes d&#x27;import 259 € · papiers 733 €. Repère du marché français : 7 500 €. Source : Capcar : MX-5 NA correcte entre 6 000 et 9 000 €. Ramené à 6 075 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
-</article><article class="carte si-saine">
+</article><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 4680, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 141622, &quot;marge&quot;: 189}" data-texte="1992 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2240865">
  <div class="tete"><span class="rang">3</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1992 · 141 622 km · volant à droite</p></div>
-  <div class="note"><b>46</b><small>/100</small><span>priorité</span></div></div>
+  <div class="note anneau-note" style="--p:46" role="img" aria-label="priorité 46 sur 100"><b>46</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+189 €</dd></div>
   <div class="fort"><dt>Après réserve de 2 000 €</dt><dd class="neg">−1 811 €</dd></div>
@@ -200,18 +522,19 @@ h3{font-family:var(--cond);font-stretch:85%}
   <div><dt>Rendue en France</dt><dd>6 936 €</dd></div>
   <div><dt>Revente estimée</dt><dd>7 125 €</dd></div>
  </dl>
+ <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2240865">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille du bas de caisse et état de la boîte.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 2 530 £, soit 1 470 £ de rabais (37 %) sur les 4 000 £ affichés : peu réaliste, à garder comme plafond de négociation.</p>
  <div class="deux">
   <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 811 € après la réserve de travaux, soit -26 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 811 € après la réserve de travaux, soit -26 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:84">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 200 € · taxes d&#x27;import 323 € · papiers 733 €. Repère du marché français : 9 500 €. Source : Classic Trader, médiane 10 500 € des SW20 en Europe. Ramené à 7 125 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
-</article><article class="carte si-saine">
+</article><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3500, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-celica-t160&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3647}" data-texte="1987 Toyota Celica GT Twin Cam AT160 Toyota Celica Portugal 1987" data-url="https://www.carandclassic.com/car/C2055863">
  <div class="tete"><span class="rang">4</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></h3><p class="meta"><span class="tag">Import Portugal</span>1987</p></div>
-  <div class="note"><b>19</b><small>/100</small><span>priorité</span></div></div>
+  <div class="note anneau-note" style="--p:19" role="img" aria-label="priorité 19 sur 100"><b>19</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+3 647 €</dd></div>
   <div class="fort"><dt>Après réserve de 4 000 €</dt><dd class="neg">−353 €</dd></div>
@@ -219,18 +542,19 @@ h3{font-family:var(--cond);font-stretch:85%}
   <div><dt>Rendue en France</dt><dd>5 353 €</dd></div>
   <div><dt>Revente estimée</dt><dd>9 000 €</dd></div>
  </dl>
+ <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2055863">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du certificat d&#x27;immatriculation au nom du vendeur, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : rouille et état du moteur 4A-GE après arrêt.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 3 140 €, soit 360 € de rabais (10 %) sur les 3 500 € affichés.</p>
  <div class="deux">
   <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange, pas de contrôle technique depuis 2019</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −353 € après la réserve de travaux, soit -7 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts">9<small>/25</small></span><span><b>Risque</b> : 3 alertes dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −353 € après la réserve de travaux, soit -7 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:36">9<small>/25</small></span><span><b>Risque</b> : 3 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 500 € · papiers 353 €. Repère du marché français : 9 000 € (estimation sans vente comparable, non vérifiée). Source : estimation prudente : Celica ST162 de 1987 en vente 12 500 € à Pau (Car &amp; Classic), une AT160 1.6 vaut moins.</p>
-</article><article class="carte si-saine">
+</article><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3000, &quot;annee&quot;: 1988, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-supra-mk3&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3847}" data-texte="1988 Toyota Supra MK3 3.0i Toyota Supra Portugal 1988" data-url="https://www.carandclassic.com/car/C2055868">
  <div class="tete"><span class="rang">5</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></h3><p class="meta"><span class="tag">Import Portugal</span>1988 · volant à droite</p></div>
-  <div class="note"><b>11</b><small>/100</small><span>priorité</span></div></div>
+  <div class="note anneau-note" style="--p:11" role="img" aria-label="priorité 11 sur 100"><b>11</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+3 847 €</dd></div>
   <div class="fort"><dt>Après réserve de 5 000 €</dt><dd class="neg">−1 153 €</dd></div>
@@ -238,18 +562,19 @@ h3{font-family:var(--cond);font-stretch:85%}
   <div><dt>Rendue en France</dt><dd>5 153 €</dd></div>
   <div><dt>Revente estimée</dt><dd>9 000 €</dd></div>
  </dl>
+ <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2055868">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du certificat d&#x27;immatriculation au nom du vendeur, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : joint de culasse (fumée blanche, niveau de liquide), rouille.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 1 840 €, soit 1 160 € de rabais (39 %) sur les 3 000 € affichés : peu réaliste, à garder comme plafond de négociation.</p>
  <div class="deux">
   <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange : peinture à refaire entièrement</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Plaque anglaise : vérifier les papiers (V5C) avant tout</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 153 € après la réserve de travaux, soit -22 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts">1<small>/25</small></span><span><b>Risque</b> : 5 alertes dans l&#x27;annonce</span></li><li><span class="pts">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 153 € après la réserve de travaux, soit -22 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:4">1<small>/25</small></span><span><b>Risque</b> : 5 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 500 € · papiers 653 €. Repère du marché français : 12 000 € (estimation sans vente comparable, non vérifiée). Source : estimation : Supra MK3 turbo à gauche vendues 25 000 à 28 000 € (Car &amp; Classic, Italie), une 3.0i auto vaut bien moins. Ramené à 9 000 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
-</article>
+</article></div>
 <h2>Ce qui a bougé</h2>
 <p class="h2aide">Écarts entre le dernier relevé et le précédent.</p>
-<section class="bloc"><h3>Baisses de prix <span>0</span></h3><p class="vide">Aucune baisse entre les deux relevés.</p></section><details class="bloc"><summary><h3>Nouvelles annonces <span>20</span></h3></summary><p class="aide">Absentes du relevé précédent. À droite, le bénéfice avant travaux.</p><ul class="lignes"><li><span class="l1"><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></span><span class="l2">Portugal · 3 000 €</span><span class="l3 pos">+3 847 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></span><span class="l2">Portugal · 3 500 €</span><span class="l3 pos">+3 647 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></span><span class="l2">Royaume-Uni · 3 000 £</span><span class="l3 pos">+373 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 4 000 £</span><span class="l3 pos">+189 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn" target="_blank" rel="noopener">1984 BMW E30 318iA coupé</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−265 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2073396" target="_blank" rel="noopener">1984 Mercedes 190 D (W201)</a></span><span class="l2">France · 7 000 €</span><span class="l3 neg">−513 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2120238" target="_blank" rel="noopener">1985 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−513 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2249213" target="_blank" rel="noopener">1990 Mazda MX-5 Mk1 NA</a></span><span class="l2">Royaume-Uni · 3 590 £</span><span class="l3 neg">−805 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2055415" target="_blank" rel="noopener">1988 Mercedes 190 D Pack Confort</a></span><span class="l2">France · 7 800 €</span><span class="l3 neg">−1 313 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/car/C2206111" target="_blank" rel="noopener">2006 Nissan 350Z Roadster</a></span><span class="l2">Royaume-Uni · 7 500 £</span><span class="l3 neg">−1 505 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2250229" target="_blank" rel="noopener">1998 Mazda MX-5 NB Evolution Orange + hard-top</a></span><span class="l2">Royaume-Uni · 1 995 £</span><span class="l3 neg">−1 808 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2112765" target="_blank" rel="noopener">1982 Toyota Corolla DX KE70 1.3</a></span><span class="l2">Hongrie · 6 500 €</span><span class="l3 neg">−2 353 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2196028" target="_blank" rel="noopener">1982 Honda Civic Hondamatic</a></span><span class="l2">Royaume-Uni · 4 750 £</span><span class="l3 neg">−3 003 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2236670" target="_blank" rel="noopener">1992 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 363 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2232021" target="_blank" rel="noopener">1991 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 000 £</span><span class="l3 neg">−3 514 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2252881" target="_blank" rel="noopener">Mazda MX-5 Mk1 Eunos NA 1.6</a></span><span class="l2">Royaume-Uni · 5 795 £</span><span class="l3 neg">−3 527 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2239339" target="_blank" rel="noopener">1994 Mazda MX-5 Eunos 1.8 V-Special</a></span><span class="l2">Royaume-Uni · 5 350 £</span><span class="l3 neg">−3 822 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2250856" target="_blank" rel="noopener">1996 Mazda MX-5 Mk1 NA 1.6 UK</a></span><span class="l2">Royaume-Uni · 6 795 £</span><span class="l3 neg">−4 311 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2252137" target="_blank" rel="noopener">1996 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−4 782 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2250766" target="_blank" rel="noopener">1996 Mazda MX-5 NA 1.8</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−5 569 €</span></li></ul></details><details class="bloc"><summary><h3>Pas revues au dernier relevé <span>7</span></h3></summary><p class="aide">Peut-être vendues ou retirées. Elles restent affichées tant qu&#x27;on ne l&#x27;a pas vérifié.</p><ul class="lignes"><li><span class="l1"><a href="https://www.carandclassic.com/l/C2243141" target="_blank" rel="noopener">1992 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 3 700 £</span><span class="l3 neg">−566 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2189959" target="_blank" rel="noopener">HONDA Prélude - 1993</a></span><span class="l2">France · 9 000 €</span><span class="l3 neg">−1 013 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/car/C2244409" target="_blank" rel="noopener">1991 Mercedes 190 E 1.8 W201</a></span><span class="l2">France · 7 500 €</span><span class="l3 neg">−1 213 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2210372" target="_blank" rel="noopener">1990 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 4 500 £</span><span class="l3 neg">−1 554 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/la/C2085374" target="_blank" rel="noopener">1992 Mercedes 190 E 1.8 W201</a></span><span class="l2">autre pays · 7 900 €</span><span class="l3 neg">−1 753 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2245675" target="_blank" rel="noopener">1991 Mercedes 190 E W201 1.8</a></span><span class="l2">Royaume-Uni · 7 495 £</span><span class="l3 neg">−2 950 €</span></li><li><span class="l1"><a href="https://www.carandclassic.com/l/C2110953" target="_blank" rel="noopener">1993 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 682 €</span></li></ul></details>
+<section class="bloc"><h3>Baisses de prix <span>0</span></h3><p class="vide">Aucune baisse entre les deux relevés.</p></section><details class="bloc"><summary><h3>Nouvelles annonces <span>20</span></h3></summary><p class="aide">Absentes du relevé précédent. À droite, le bénéfice avant travaux.</p><ul class="lignes"><li data-prefs="{&quot;prix_eur&quot;: 3000, &quot;annee&quot;: 1988, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-supra-mk3&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3847}" data-texte="1988 Toyota Supra MK3 3.0i Toyota Supra Portugal 1988" data-url="https://www.carandclassic.com/car/C2055868"><span class="l1"><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></span><span class="l2">Portugal · 3 000 €</span><span class="l3 pos">+3 847 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 3500, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-celica-t160&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3647}" data-texte="1987 Toyota Celica GT Twin Cam AT160 Toyota Celica Portugal 1987" data-url="https://www.carandclassic.com/car/C2055863"><span class="l1"><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></span><span class="l2">Portugal · 3 500 €</span><span class="l3 pos">+3 647 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 3510, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 93342, &quot;marge&quot;: 373}" data-texte="1990 Mazda MX-5 NA Mk1 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2246256"><span class="l1"><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></span><span class="l2">Royaume-Uni · 3 000 £</span><span class="l3 pos">+373 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 4680, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 141622, &quot;marge&quot;: 189}" data-texte="1992 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2240865"><span class="l1"><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 4 000 £</span><span class="l3 pos">+189 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8500, &quot;annee&quot;: 1984, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;bmw-e30&quot;, &quot;km&quot;: 75061, &quot;marge&quot;: -265}" data-texte="1984 BMW E30 318iA coupé BMW E30 France 1984" data-url="https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn"><span class="l1"><a href="https://www.carandclassic.com/make-an-offer/1984-bmw-e30-318ia-coupe-de-gDQdJn" target="_blank" rel="noopener">1984 BMW E30 318iA coupé</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−265 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7000, &quot;annee&quot;: 1984, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 168000, &quot;marge&quot;: -513}" data-texte="1984 Mercedes 190 D (W201) Mercedes 190 France 1984" data-url="https://www.carandclassic.com/la/C2073396"><span class="l1"><a href="https://www.carandclassic.com/la/C2073396" target="_blank" rel="noopener">1984 Mercedes 190 D (W201)</a></span><span class="l2">France · 7 000 €</span><span class="l3 neg">−513 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8500, &quot;annee&quot;: 1985, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 184769, &quot;marge&quot;: -513}" data-texte="1985 Mercedes 190 D 2.5 (W201) Mercedes 190 France 1985" data-url="https://www.carandclassic.com/la/C2120238"><span class="l1"><a href="https://www.carandclassic.com/la/C2120238" target="_blank" rel="noopener">1985 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">France · 8 500 €</span><span class="l3 neg">−513 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 4200, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: null, &quot;marge&quot;: -805}" data-texte="1990 Mazda MX-5 Mk1 NA Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2249213"><span class="l1"><a href="https://www.carandclassic.com/l/C2249213" target="_blank" rel="noopener">1990 Mazda MX-5 Mk1 NA</a></span><span class="l2">Royaume-Uni · 3 590 £</span><span class="l3 neg">−805 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7800, &quot;annee&quot;: 1988, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 179000, &quot;marge&quot;: -1313}" data-texte="1988 Mercedes 190 D Pack Confort Mercedes 190 France 1988" data-url="https://www.carandclassic.com/la/C2055415"><span class="l1"><a href="https://www.carandclassic.com/la/C2055415" target="_blank" rel="noopener">1988 Mercedes 190 D Pack Confort</a></span><span class="l2">France · 7 800 €</span><span class="l3 neg">−1 313 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8775, &quot;annee&quot;: 2006, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;nissan-350z&quot;, &quot;km&quot;: 99779, &quot;marge&quot;: -1505}" data-texte="2006 Nissan 350Z Roadster Nissan 350Z Royaume-Uni 2006" data-url="https://www.carandclassic.com/car/C2206111"><span class="l1"><a href="https://www.carandclassic.com/car/C2206111" target="_blank" rel="noopener">2006 Nissan 350Z Roadster</a></span><span class="l2">Royaume-Uni · 7 500 £</span><span class="l3 neg">−1 505 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 2334, &quot;annee&quot;: 1998, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-nb&quot;, &quot;km&quot;: 110610, &quot;marge&quot;: -1808}" data-texte="1998 Mazda MX-5 NB Evolution Orange + hard-top Mazda MX-5 Royaume-Uni 1998" data-url="https://www.carandclassic.com/l/C2250229"><span class="l1"><a href="https://www.carandclassic.com/l/C2250229" target="_blank" rel="noopener">1998 Mazda MX-5 NB Evolution Orange + hard-top</a></span><span class="l2">Royaume-Uni · 1 995 £</span><span class="l3 neg">−1 808 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6500, &quot;annee&quot;: 1982, &quot;pays&quot;: &quot;HU&quot;, &quot;modele_id&quot;: &quot;toyota-corolla-ke70&quot;, &quot;km&quot;: 138000, &quot;marge&quot;: -2353}" data-texte="1982 Toyota Corolla DX KE70 1.3 Toyota Corolla Hongrie 1982" data-url="https://www.carandclassic.com/l/C2112765"><span class="l1"><a href="https://www.carandclassic.com/l/C2112765" target="_blank" rel="noopener">1982 Toyota Corolla DX KE70 1.3</a></span><span class="l2">Hongrie · 6 500 €</span><span class="l3 neg">−2 353 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 5558, &quot;annee&quot;: 1982, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;honda-civic-1g&quot;, &quot;km&quot;: 61765, &quot;marge&quot;: -3003}" data-texte="1982 Honda Civic Hondamatic Honda Civic Royaume-Uni 1982" data-url="https://www.carandclassic.com/l/C2196028"><span class="l1"><a href="https://www.carandclassic.com/l/C2196028" target="_blank" rel="noopener">1982 Honda Civic Hondamatic</a></span><span class="l2">Royaume-Uni · 4 750 £</span><span class="l3 neg">−3 003 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6429, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 267151, &quot;marge&quot;: -3363}" data-texte="1992 Mercedes 190 D 2.5 (W201) Mercedes 190 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2236670"><span class="l1"><a href="https://www.carandclassic.com/l/C2236670" target="_blank" rel="noopener">1992 Mercedes 190 D 2.5 (W201)</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 363 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8190, &quot;annee&quot;: 1991, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 190546, &quot;marge&quot;: -3514}" data-texte="1991 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1991" data-url="https://www.carandclassic.com/l/C2232021"><span class="l1"><a href="https://www.carandclassic.com/l/C2232021" target="_blank" rel="noopener">1991 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 000 £</span><span class="l3 neg">−3 514 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6780, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 130357, &quot;marge&quot;: -3527}" data-texte="Mazda MX-5 Mk1 Eunos NA 1.6 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2252881"><span class="l1"><a href="https://www.carandclassic.com/l/C2252881" target="_blank" rel="noopener">Mazda MX-5 Mk1 Eunos NA 1.6</a></span><span class="l2">Royaume-Uni · 5 795 £</span><span class="l3 neg">−3 527 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6260, &quot;annee&quot;: 1994, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 305775, &quot;marge&quot;: -3822}" data-texte="1994 Mazda MX-5 Eunos 1.8 V-Special Mazda MX-5 Royaume-Uni 1994" data-url="https://www.carandclassic.com/l/C2239339"><span class="l1"><a href="https://www.carandclassic.com/l/C2239339" target="_blank" rel="noopener">1994 Mazda MX-5 Eunos 1.8 V-Special</a></span><span class="l2">Royaume-Uni · 5 350 £</span><span class="l3 neg">−3 822 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7950, &quot;annee&quot;: 1996, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 88450, &quot;marge&quot;: -4311}" data-texte="1996 Mazda MX-5 Mk1 NA 1.6 UK Mazda MX-5 Royaume-Uni 1996" data-url="https://www.carandclassic.com/l/C2250856"><span class="l1"><a href="https://www.carandclassic.com/l/C2250856" target="_blank" rel="noopener">1996 Mazda MX-5 Mk1 NA 1.6 UK</a></span><span class="l2">Royaume-Uni · 6 795 £</span><span class="l3 neg">−4 311 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8716, &quot;annee&quot;: 1996, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 170850, &quot;marge&quot;: -4782}" data-texte="1996 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1996" data-url="https://www.carandclassic.com/l/C2252137"><span class="l1"><a href="https://www.carandclassic.com/l/C2252137" target="_blank" rel="noopener">1996 Toyota MR2 W20</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−4 782 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8716, &quot;annee&quot;: 1996, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 102998, &quot;marge&quot;: -5569}" data-texte="1996 Mazda MX-5 NA 1.8 Mazda MX-5 Royaume-Uni 1996" data-url="https://www.carandclassic.com/l/C2250766"><span class="l1"><a href="https://www.carandclassic.com/l/C2250766" target="_blank" rel="noopener">1996 Mazda MX-5 NA 1.8</a></span><span class="l2">Royaume-Uni · 7 450 £</span><span class="l3 neg">−5 569 €</span></li></ul></details><details class="bloc"><summary><h3>Pas revues au dernier relevé <span>7</span></h3></summary><p class="aide">Peut-être vendues ou retirées. Elles restent affichées tant qu&#x27;on ne l&#x27;a pas vérifié.</p><ul class="lignes"><li data-prefs="{&quot;prix_eur&quot;: 4329, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 186917, &quot;marge&quot;: -566}" data-texte="1992 Mercedes 190 E W201 2.0 Mercedes 190 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2243141"><span class="l1"><a href="https://www.carandclassic.com/l/C2243141" target="_blank" rel="noopener">1992 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 3 700 £</span><span class="l3 neg">−566 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 9000, &quot;annee&quot;: 1993, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;honda-prelude&quot;, &quot;km&quot;: 173000, &quot;marge&quot;: -1013}" data-texte="HONDA Prélude - 1993 Honda Prelude France 1993" data-url="https://www.carandclassic.com/la/C2189959"><span class="l1"><a href="https://www.carandclassic.com/la/C2189959" target="_blank" rel="noopener">HONDA Prélude - 1993</a></span><span class="l2">France · 9 000 €</span><span class="l3 neg">−1 013 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7500, &quot;annee&quot;: 1991, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 330000, &quot;marge&quot;: -1213}" data-texte="1991 Mercedes 190 E 1.8 W201 Mercedes 190 France 1991" data-url="https://www.carandclassic.com/car/C2244409"><span class="l1"><a href="https://www.carandclassic.com/car/C2244409" target="_blank" rel="noopener">1991 Mercedes 190 E 1.8 W201</a></span><span class="l2">France · 7 500 €</span><span class="l3 neg">−1 213 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 5265, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 231746, &quot;marge&quot;: -1554}" data-texte="1990 Mercedes 190 E W201 2.0 Mercedes 190 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2210372"><span class="l1"><a href="https://www.carandclassic.com/l/C2210372" target="_blank" rel="noopener">1990 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 4 500 £</span><span class="l3 neg">−1 554 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 7900, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;autre&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 133000, &quot;marge&quot;: -1753}" data-texte="1992 Mercedes 190 E 1.8 W201 Mercedes 190 autre pays 1992" data-url="https://www.carandclassic.com/la/C2085374"><span class="l1"><a href="https://www.carandclassic.com/la/C2085374" target="_blank" rel="noopener">1992 Mercedes 190 E 1.8 W201</a></span><span class="l2">autre pays · 7 900 €</span><span class="l3 neg">−1 753 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 8769, &quot;annee&quot;: 1991, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 147000, &quot;marge&quot;: -2950}" data-texte="1991 Mercedes 190 E W201 1.8 Mercedes 190 Royaume-Uni 1991" data-url="https://www.carandclassic.com/l/C2245675"><span class="l1"><a href="https://www.carandclassic.com/l/C2245675" target="_blank" rel="noopener">1991 Mercedes 190 E W201 1.8</a></span><span class="l2">Royaume-Uni · 7 495 £</span><span class="l3 neg">−2 950 €</span></li><li data-prefs="{&quot;prix_eur&quot;: 6429, &quot;annee&quot;: 1993, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 318650, &quot;marge&quot;: -3682}" data-texte="1993 Mercedes 190 E W201 2.0 Mercedes 190 Royaume-Uni 1993" data-url="https://www.carandclassic.com/l/C2110953"><span class="l1"><a href="https://www.carandclassic.com/l/C2110953" target="_blank" rel="noopener">1993 Mercedes 190 E W201 2.0</a></span><span class="l2">Royaume-Uni · 5 495 £</span><span class="l3 neg">−3 682 €</span></li></ul></details>
 <h2>Comment lire ce classement</h2>
 <div class="methode">
  <p>Priorité sur 100 : bénéfice après réserve de travaux (50 points, tous acquis à 25 % du coût rendu), confiance dans le prix de revente (15), risque (25, moins 4 par point négatif et 6 par information manquante), fraîcheur (10). Les annonces dont le bénéfice couvre la réserve passent toujours devant ; une annonce sans bénéfice avant travaux n&#x27;est jamais mise en avant. Ce barème est une hypothèse de travail : il sera recalé sur nos achats réels.</p>
@@ -261,5 +586,163 @@ h3{font-family:var(--cond);font-stretch:85%}
 <dl class="glossaire"><div><dt>Relevé</dt><dd>la liste des annonces notée à une date donnée. Entre deux relevés, des annonces arrivent, baissent ou disparaissent.</dd></div><div><dt>Rendue en France</dt><dd>tout ce que la voiture coûte une fois immatriculée en France : achat, transport, taxes d&#x27;import, papiers.</dd></div><div><dt>Revente estimée</dt><dd>le prix auquel elle devrait se vendre en France, d&#x27;après un repère du marché ajusté à cette voiture.</dd></div><div><dt>Bénéfice avant travaux</dt><dd>revente estimée moins coût rendu en France. Aucun travaux compté.</dd></div><div><dt>Réserve de travaux</dt><dd>une somme gardée de côté par précaution, fixée par modèle. Ce n&#x27;est pas un devis.</dd></div><div><dt>Prix d&#x27;achat maximum</dt><dd>le prix au-dessus duquel le bénéfice ne couvre plus la réserve de travaux.</dd></div><div><dt>Priorité</dt><dd>une note sur 100 qui range les annonces. Elle sert à choisir qui appeler en premier, pas à décider d&#x27;acheter.</dd></div><div><dt>Pas revue</dt><dd>annonce du relevé précédent, absente du dernier. Peut-être vendue.</dd></div></dl>
 </main>
 </div>
+<script>
+/* Barre « Chercher et trier » de la page À appeler (issues #111 et suivantes).
+ * Tout reste dans ce navigateur (localStorage) : rien n'est envoyé ni enregistré ailleurs.
+ * `ecarts` applique la même règle que vroum_lib/preferences.py, testée contre elle par tests/test_preferences.py. */
+(function (racine) {
+  "use strict";
+  const CLE = "vroum.appeler.filtres";
+  const SUIVI = "vroum-gestion-v1";
+  const NOM = { reperee: "Repérée", contactee: "Contactée", vue: "Vue", achetee: "Achetée", transport: "En transport", papiers: "En papiers",
+    travaux: "En travaux", "en-vente": "En vente", vendue: "Vendue", abandonnee: "Abandonnée" };
+
+  function ecarts(a, p, possibles) {
+    const r = [];
+    if (a.prix_eur != null && a.prix_eur > p.budget_max_eur) r.push("prix");
+    if (a.annee && !(p.annee_min <= a.annee && a.annee <= p.annee_max)) r.push("annee");
+    if (a.pays in possibles && p.pays.indexOf(a.pays) < 0) r.push("pays");
+    if (p.modeles.length && a.modele_id && p.modeles.indexOf(a.modele_id) < 0) r.push("modele");
+    if (a.km && p.km_max != null && a.km > p.km_max) r.push("km");
+    if (a.marge != null && p.marge_min_eur != null && a.marge < p.marge_min_eur) r.push("marge");
+    return r;
+  }
+
+  function nombre(v) {
+    if (v === "" || v == null) return null;
+    const n = Math.round(Number(String(v).replace(/[\s  ]/g, "").replace(",", ".")));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  const plat = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const pl = (k, un, plusieurs) => `${k} ${k >= 2 ? plusieurs : un}`;
+
+  function installer(doc, base, possibles) {
+    const $ = id => doc.getElementById(id);
+    const q = $("q");
+    if (!q) return;
+    const items = Array.from(doc.querySelectorAll("[data-prefs]"));
+    items.forEach((el, i) => { el.dataset.rang = i; });
+
+    // Repère « déjà suivie » : lit le suivi de Gestion gardé dans ce navigateur.
+    const suivies = new Map();
+    try { for (const v of (JSON.parse(racine.localStorage.getItem(SUIVI) || "{}").voitures || [])) if (v.url) suivies.set(v.url, v.etape); } catch (e) { /* pas de suivi */ }
+    for (const el of items) {
+      const etape = suivies.get(el.dataset.url);
+      if (!el.dataset.url || etape === undefined) continue;
+      el.dataset.suivie = "1";
+      const d = el.querySelector(".deja"), s = el.querySelector(".suivre");
+      if (d) { d.hidden = false; d.textContent = "Déjà suivie · " + (NOM[etape] || etape); }
+      if (s) s.textContent = "Ouvrir sa fiche";
+    }
+
+    const champs = { budget: $("f-budget"), pays: $("f-pays"), tri: $("f-tri"), anMin: $("f-annee-min"), anMax: $("f-annee-max"),
+      km: $("f-km"), marge: $("f-marge"), suivies: $("f-suivies") };
+    function lire() {
+      return { q: q.value, budget: champs.budget.value, pays: champs.pays.value, tri: champs.tri.value, anMin: champs.anMin.value,
+        anMax: champs.anMax.value, km: champs.km.value, marge: champs.marge.value, suivies: champs.suivies.checked };
+    }
+    function remplir(v) {
+      q.value = v.q || "";
+      for (const k of ["budget", "pays", "tri", "anMin", "anMax", "km", "marge"]) {
+        if (v[k] == null) continue;
+        champs[k].value = v[k];
+        if (champs[k].tagName === "SELECT" && champs[k].selectedIndex < 0) champs[k].selectedIndex = 0;  // option disparue
+      }
+      champs.suivies.checked = !!v.suivies;
+    }
+    try { remplir(JSON.parse(racine.localStorage.getItem(CLE)) || {}); } catch (e) { /* réglage illisible : valeurs de départ */ }
+
+    function appliquer() {
+      const v = lire();
+      try { racine.localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* navigation privée */ }
+      const p = { budget_max_eur: nombre(v.budget) || base.budget_max_eur, annee_min: nombre(v.anMin) || base.annee_min,
+        annee_max: nombre(v.anMax) || base.annee_max, km_max: nombre(v.km), marge_min_eur: nombre(v.marge),
+        pays: Object.keys(possibles), modeles: [] };
+      const mots = plat(v.q).split(/\s+/).filter(Boolean);
+      let vus = 0, total = 0;
+      for (const el of items) {
+        const a = JSON.parse(el.dataset.prefs);
+        const cache = ecarts(a, p, possibles).length > 0 || (v.pays && a.pays !== v.pays) ||
+          !mots.every(m => plat(el.dataset.texte).includes(m)) || (v.suivies && el.dataset.suivie === "1");
+        el.hidden = !!cache;
+        if (el.tagName === "ARTICLE") { total++; if (!cache) vus++; }
+      }
+      // Tri dans chaque liste de cartes ; « priorité » rend l'ordre de la page.
+      const cle = { marge: el => -JSON.parse(el.dataset.prefs).marge, prix: el => JSON.parse(el.dataset.prefs).prix_eur }[v.tri];
+      doc.querySelectorAll(".liste").forEach(liste => {
+        const cartes = Array.from(liste.children).filter(el => el.dataset.prefs);
+        cartes.sort((x, y) => (cle ? cle(x) - cle(y) : 0) || x.dataset.rang - y.dataset.rang).forEach(el => liste.appendChild(el));
+      });
+      const plus = [v.anMin, v.anMax, v.km, v.marge].filter(x => x !== "").length + (v.suivies ? 1 : 0);
+      $("f-actifs").textContent = plus ? String(plus) : "";
+      const actif = mots.length || v.pays || plus || champs.budget.selectedIndex > 0;
+      $("compte").textContent = (actif ? `${vus} sur ${pl(total, "fiche", "fiches")}` : pl(total, "fiche détaillée", "fiches détaillées")) +
+        (suivies.size ? " · " + pl(items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length, "déjà suivie", "déjà suivies") : "");
+      $("vide-filtre").hidden = !actif || vus > 0;
+    }
+    function effacer() {
+      q.value = ""; champs.budget.selectedIndex = 0; champs.pays.value = ""; champs.tri.value = "";
+      for (const k of ["anMin", "anMax", "km", "marge"]) champs[k].value = "";
+      champs.suivies.checked = false;
+      appliquer();
+    }
+    doc.querySelector(".filtres").addEventListener("input", appliquer);
+    doc.querySelector(".filtres").addEventListener("change", appliquer);
+    $("f-raz").addEventListener("click", effacer);
+    $("tout-afficher").addEventListener("click", effacer);
+    q.addEventListener("keydown", ev => { if (ev.key === "Escape" && q.value) { q.value = ""; appliquer(); } });
+    doc.addEventListener("keydown", ev => { if (ev.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); q.focus(); } });
+    appliquer();
+    if ($("f-actifs").textContent) $("f-plus").open = true;  // filtres repliés en cours : on les montre
+  }
+
+  const Prefs = { ecarts: ecarts, installer: installer, nombre: nombre };
+  if (typeof module !== "undefined" && module.exports) module.exports = Prefs; else racine.Prefs = Prefs;
+})(typeof window !== "undefined" ? window : this);
+
+var P = {"enregistre": {"budget_max_eur": 9000, "annee_min": 1975, "annee_max": 2006, "pays": ["FR", "GB", "ES", "DE", "BE"], "modeles": [], "km_max": null, "marge_min_eur": null}, "possibles": {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "DE": "Allemagne", "BE": "Belgique", "NL": "Pays-Bas", "IT": "Italie"}};
+Prefs.installer(document, P.enregistre, P.possibles);
+</script>
+<script>
+/* Relief (#120) : interactions 3D dans la D.A. magazine, communes à Gestion et À appeler.
+   - Inclinaison : une carte suit le pointeur (5° au plus), son ombre noire glisse à l'opposé, un reflet passe dessus,
+     comme une page de magazine qu'on soulève.
+   - Photo en parallaxe dans sa carte, chiffre vedette et note qui ressortent, fiches qui s'ouvrent comme une page (CSS).
+   Seulement avec une souris (pas au doigt) et si l'appareil n'a pas demandé moins d'animation ; sinon rien ne bouge. */
+(() => {
+  const mm = q => window.matchMedia && matchMedia(q).matches;
+  if (mm("(prefers-reduced-motion: reduce)")) return;
+  document.documentElement.classList.add("relief");
+  const SEL = ".carte, .tuile, .voiture, .etape, .rapide";
+  const MAX = 5;
+  if (mm("(hover: hover) and (pointer: fine)")) {
+    let cible = null, image = 0;
+    const poser = (el, x, y) => {
+      const r = el.getBoundingClientRect(), px = (x - r.left) / r.width - .5, py = (y - r.top) / r.height - .5;
+      const k = Math.min(1, 360 / Math.max(r.width, r.height)) * MAX;   // les grandes cartes s'inclinent moins
+      el.style.setProperty("--ry", (px * 2 * k).toFixed(2) + "deg");
+      el.style.setProperty("--rx", (-py * 2 * k).toFixed(2) + "deg");
+      el.style.setProperty("--gx", ((px + .5) * 100).toFixed(1) + "%");
+      el.style.setProperty("--gy", ((py + .5) * 100).toFixed(1) + "%");
+      el.style.setProperty("--px", (-px * 10).toFixed(1) + "px");
+      el.style.setProperty("--py", (-py * 10).toFixed(1) + "px");
+      el.style.setProperty("--sx", (6 - px * 8).toFixed(1) + "px");   // l'ombre glisse du côté opposé au pointeur
+      el.style.setProperty("--sy", (6 - py * 8).toFixed(1) + "px");
+    };
+    const lacher = el => { if (!el) return; el.classList.remove("souleve"); ["--rx", "--ry", "--px", "--py", "--sx", "--sy"].forEach(p => el.style.removeProperty(p)); };
+    document.addEventListener("pointermove", ev => {
+      if (ev.pointerType !== "mouse") return;
+      const c = ev.target.closest ? ev.target.closest(SEL) : null;   // la plus proche : une voiture plutôt que son étape
+      if (c !== cible) { lacher(cible); cible = c; if (c) c.classList.add("souleve"); }
+      if (!c) return;
+      cancelAnimationFrame(image); image = requestAnimationFrame(() => poser(c, ev.clientX, ev.clientY));
+    }, { passive: true });
+    document.addEventListener("pointerleave", () => { lacher(cible); cible = null; });
+    window.addEventListener("blur", () => { lacher(cible); cible = null; });
+  }
+})();
+
+</script>
 </body>
 </html>

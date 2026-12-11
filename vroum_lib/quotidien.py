@@ -1,6 +1,6 @@
 """Collecte quotidienne : relevés CSV déposés + API officielle eBay, puis notation et rapport des nouveautés.
 
-Sources autorisées seulement : l'API eBay et les fichiers CSV déposés dans data/releves/.
+Sources autorisées seulement : l'API eBay, l'API publique de Classic Driver et les fichiers CSV déposés dans data/releves/.
 Aucune lecture automatique de leboncoin, Car & Classic ou d'un autre site qui l'interdit.
 """
 import glob
@@ -9,7 +9,7 @@ import json
 import os
 from datetime import datetime, timedelta
 
-from . import ebay, score
+from . import classicdriver, ebay, score
 from .db import lignes, maintenant
 from .importers import importer_csv
 
@@ -148,7 +148,7 @@ def _evaluer_jusqu_a_stabilite(con, fiches, conf, tours=4):
     return n
 
 
-def lancer(con, fiches, conf, log=print, collecteur=None):
+def lancer(con, fiches, conf, log=print, collecteur=None, collecteur_cd=None):
     """Une passe complète. Renvoie un bilan (dict) ; bilan['nouvelles'] et bilan['baisses'] sont déjà notées.
 
     bilan['etat'] : 'ok', 'partiel' (un relevé ou une recherche eBay en échec) ou 'echec' (eBay injoignable).
@@ -186,6 +186,20 @@ def lancer(con, fiches, conf, log=print, collecteur=None):
             bilan["ebay_etat"], bilan["etat"] = f"erreur : {type(e).__name__} : {e}"[:300], "echec"
     else:
         bilan["ebay_etat"] = "non branché (clés absentes : EBAY_CLIENT_ID et EBAY_CLIENT_SECRET, ou config.json)"
+    bilan["classicdriver"], bilan["classicdriver_etat"] = None, "désactivé (classicdriver.actif)"
+    if (conf.get("classicdriver") or {}).get("actif"):
+        try:
+            bilan["classicdriver"] = (collecteur_cd or classicdriver.collecter)(con, fiches, conf, log)
+            err = bilan["classicdriver"]["erreurs"]
+            bilan["classicdriver_etat"] = ("ok" if not err else f"{err} recherche(s) en échec") if not bilan["classicdriver"].get("blocage") else \
+                "bloqué par Cloudflare (défi anti-robot sur l'adresse du serveur), autres pays non interrogés"
+            if err and bilan["etat"] == "ok":
+                bilan["etat"] = "partiel"
+        except Exception as e:  # réponse inattendue : le reste de la passe continue
+            con.rollback()
+            bilan["classicdriver_etat"] = f"erreur : {type(e).__name__} : {e}"[:300]
+            if bilan["etat"] == "ok":
+                bilan["etat"] = "partiel"
     bilan["perimees"] = desactiver_perimees(con, conf)
     bilan["evaluees"] = _evaluer_jusqu_a_stabilite(con, fiches, conf)
     bilan["nouvelles"] = sorted(lignes(con, "id > ?", (dernier_id,)),
@@ -274,6 +288,11 @@ def rapport_md(bilan, conf):
          f"**{par_verdict['a-creuser']} à creuser** sur {len(nouv)} nouvelles annonces, {len(bilan['baisses'])} baisses de prix ({etat}).", "",
          f"- eBay : {bilan['ebay_etat']}" + (f" ({bilan['ebay']['vues']} résultats vus, {bilan['ebay']['gardees']} gardés, "
                                             f"{bilan['ebay'].get('doublons', 0)} doublons entre marchés)" if bilan["ebay"] else "")]
+    cd = bilan.get("classicdriver")
+    if bilan.get("classicdriver_etat"):
+        L.append(("- " if not cd or not cd["erreurs"] else "- ! ") + f"Classic Driver : {bilan['classicdriver_etat']}"
+                 + (f" ({cd['vues']} résultats vus, {cd['gardees']} gardés, {cd['hors_modeles']} hors de nos modèles, "
+                    f"{cd['sans_prix']} sans prix fixe)" if cd else ""))
     if bilan.get("interrompues"):
         L.append(f"- ! {bilan['interrompues']} passe(s) précédente(s) interrompue(s) : leurs nouveautés sont reprises ici")
     for r in bilan["releves"]:

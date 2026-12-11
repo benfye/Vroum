@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from vroum_lib import db, ebay, quotidien  # noqa: E402
+from vroum_lib import db, ebay, preferences, quotidien  # noqa: E402
 from vroum_lib.config import DEFAUT, charger_fiches  # noqa: E402
 
 FICHES = charger_fiches()
@@ -24,6 +24,7 @@ class CasLimites(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.conf = json.loads(json.dumps(DEFAUT))
         self.conf["releves"] = os.path.join(self.tmp.name, "releves")
+        self.conf["classicdriver"]["actif"] = False  # pas de réseau dans les tests (voir test_classicdriver)
         os.makedirs(self.conf["releves"])
         self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
 
@@ -221,7 +222,8 @@ class CasLimites(unittest.TestCase):
         self.assertIn("« Trop cher »", texte)
 
     def test_ebay_meme_annonce_sur_deux_marches_et_tri_recent(self):
-        self.conf["ebay"].update(client_id="x", client_secret="y", marches=["EBAY_FR", "EBAY_GB"], details_max_par_lancement=0)
+        self.conf["ebay"].update(client_id="x", client_secret="y", details_max_par_lancement=0)
+        self.conf["preferences"] = preferences.valider({"pays": ["FR", "GB"]})
         appels = []
 
         def faux_requete(url, headers, data=None):

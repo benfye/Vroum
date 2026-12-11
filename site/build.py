@@ -17,7 +17,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
 
-from vroum_lib import offres  # noqa: E402
+from vroum_lib import offres, preferences  # noqa: E402
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noqa: E402
 
 
@@ -87,6 +87,7 @@ def photo(ident, dossier=ICI):
 
 
 def construire(annonces, fiches, conf):
+    budget = preferences.de_conf(conf)["budget_max_eur"]  # plafond du site : budget des préférences de fye
     """Renvoie (offres triées par bénéfice, annonces écartées avec leur raison).
 
     Aucune annonce ne peut faire échouer la génération : une erreur imprévue écarte l'annonce
@@ -107,7 +108,7 @@ def construire(annonces, fiches, conf):
             ecartees.append((titre, f"doublon de l'annonce {o['id']}"))
             continue
         vus.add(o["id"])
-        if o["prix_eur"] <= offres.PLAFOND_EUR:
+        if o["prix_eur"] <= budget:
             o["photo"] = photo(o["id"])
             out.append(o)
     out.sort(key=lambda o: -o["marge"])
@@ -128,7 +129,7 @@ def main(argv=None):
         json.dump(out, f, ensure_ascii=False)
     for o in out:
         print(f"{o['marge']:>7} {o['prix_eur']:>6} {o['revente']:>6} {o['modele']:15} {o['titre'][:38]:38} {o['pays']} {'P' if o['photo'] else '-'}")
-    plafond = f"{offres.PLAFOND_EUR:,}".replace(",", " ")
+    plafond = f"{preferences.de_conf(conf)['budget_max_eur']:,}".replace(",", " ")
     taux = f"{conf['taux_change']['GBP']:g}".replace(".", ",")
     print(f"{len(out)} annonces sous {plafond} € · 1 £ = {taux} €")
     trop_cheres = len(annonces) - len(out) - len(ecartees)

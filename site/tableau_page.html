@@ -94,8 +94,33 @@ details.bloc[open] summary::after{content:"Masquer"}
  .phrase{font-size:16px}
 }
 .methode{color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
 .methode p{margin:0 0 8px}
 __THEME__
+/* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
+.filtres .cherche{flex:1 1 180px;display:block}
+.filtres input{width:100%;min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:8px 10px;font:inherit;font-size:16px}
+.puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);border-radius:0;background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;color:var(--encre)}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}.puce[aria-pressed=true]::before{content:"✓ "}
+.compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
+.cache-q,.cache-suivie{display:none!important}
+.filtres select{min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:0 8px;font:inherit;font-size:15px;flex:0 0 auto}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:10px}
+.plus-corps label span{display:block;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris);margin-bottom:4px}
+.plus-corps .case{display:flex;align-items:center;gap:8px;min-height:44px}
+.plus-corps .case input{width:20px;height:20px;min-height:0}
+@media (max-width:600px){.filtres select{flex:1 1 30%;min-width:0;font-size:14px;padding:0 4px}.filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}}
+.gestes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
+.gestes .suivre{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--encre);color:var(--papier);text-decoration:none;font:italic 800 16px/1 var(--cond);text-transform:uppercase}
+.gestes .deja{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
+.vide-filtre{padding:16px;border:2px dashed var(--trait);text-align:center}
 </style>
 </head>
 <body>
@@ -110,12 +135,14 @@ __THEME__
 <main>
 <div class="tuiles">__TUILES__</div>
 <p class="pays">Annonces suivies : __PAYS__</p>
+__BARRE__
+<p class="vide-filtre" id="vide-filtre" hidden>Aucune annonce ne correspond. <button type="button" class="puce" id="tout-afficher">Tout afficher</button></p>
 <h2>À appeler d'abord</h2>
 <p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
-__APPELER__
+<div class="liste">__APPELER__</div>
 <h2>Rentables seulement si elles sont saines</h2>
 <p class="h2aide">Bénéfice avant travaux, mais il ne couvre pas la réserve. À n'appeler que si l'annonce prouve un bon état.</p>
-__SAINES__
+<div class="liste">__SAINES__</div>
 <h2>Ce qui a bougé</h2>
 <p class="h2aide">Écarts entre le dernier relevé et le précédent.</p>
 __BOUGE__
@@ -130,5 +157,11 @@ __BOUGE__
 <dl class="glossaire">__GLOSSAIRE__</dl>
 </main>
 </div>
+<script>
+__PREFSJS__
+</script>
+<script>
+__RELIEF__
+</script>
 </body>
 </html>

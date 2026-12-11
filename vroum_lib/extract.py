@@ -23,6 +23,9 @@ def pays_depuis_url(url):
         return "ES"
     if host.endswith(".fr"):
         return "FR"
+    for fin, pays in ((".de", "DE"), (".be", "BE"), (".nl", "NL"), (".it", "IT")):
+        if host.endswith(fin):
+            return pays
     return None
 
 
@@ -85,7 +88,7 @@ def parse_km(texte, pays=None):
         if 100 <= km <= _KM_MAX:
             meilleurs.append((int(round(km)), u))
     if not meilleurs:
-        m = re.search(r"(?:mileage|kilometrage|kilometraje)\D{0,12}" + _NOMBRE + r"\s*(k\b)?", t)
+        m = re.search(r"(?:mileage|kilometrage|kilometraje|kilometerstand|chilometraggio)\D{0,12}" + _NOMBRE + r"\s*(k\b)?", t)
         if m:
             n = _to_number(m.group(1)) * (1000 if m.group(2) else 1)
             km, u = (n * MILES_KM, "miles") if pays == "GB" else (n, "km")

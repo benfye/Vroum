@@ -8,6 +8,7 @@ La page est publique mais ne contient aucune donnée de gestion : le suivi et le
 navigateur de chacun et y restent (localStorage, export et import par fichier). Seules les annonces déjà
 publiées par la page « Meilleures offres » y sont jointes, pour suivre une voiture en un geste avec son estimation.
 Calculs de gestion : site/gestion.js (testés par tests/gestion_test.js). Chiffrage des annonces : vroum_lib.
+Papiers et démarches par voiture : data/papiers.json (contrôlé par vroum_lib.papiers), trié dans la page.
 """
 import argparse
 import json
@@ -21,18 +22,18 @@ sys.path.insert(0, ICI)
 
 import acheteurs  # noqa: E402
 import build  # noqa: E402
-from vroum_lib import accueil, offres  # noqa: E402
+from vroum_lib import accueil, papiers, preferences  # noqa: E402
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noqa: E402
 
-CHAMPS = ("id", "titre", "modele", "pays", "url", "prix_eur", "cout", "revente", "travaux", "marge")
+CHAMPS = ("id", "titre", "modele", "pays", "url", "prix_eur", "cout", "revente", "travaux", "marge", "annee")
 
 
-CHAMPS_VEDETTE = CHAMPS + ("annee", "km", "net", "risque", "phrase", "photo", "source")
+CHAMPS_VEDETTE = CHAMPS + ("km", "net", "risque", "phrase", "photo", "source")
 
 
 def offres_jointes(annonces, fiches, conf):
     """Annonces chiffrées, réduites aux champs utiles au suivi, triées par bénéfice avant travaux."""
-    return [{k: o[k] for k in CHAMPS} for o in build.construire(annonces, fiches, conf)[0]]
+    return [{k: o.get(k) for k in CHAMPS} for o in build.construire(annonces, fiches, conf)[0]]
 
 
 def donnees_accueil(chiffrees, demandes, conf):
@@ -61,8 +62,17 @@ def _json(x):
     return json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
 
 
-def rendre(jointes, maj, haut=None):
-    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js"),
+def donnees_papiers(conf=None):
+    """Assistant papiers (issue #59) : data/papiers.json contrôlé, plus le statut par défaut (réglage statut_acheteur)."""
+    d = papiers.charger()
+    defauts = papiers.controler(d)
+    if defauts:
+        raise ValueError("data/papiers.json : " + " ; ".join(defauts))
+    return dict(d, statut_defaut=(conf or {}).get("statut_acheteur") or "particulier")
+
+
+def rendre(jointes, maj, haut=None, guide=None):
+    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "PAPIERS": _json(guide or donnees_papiers()), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js"), "RELIEF": lire("relief.js"),
                "N": str(len(jointes)), "MAJ": maj or "date non renseignée"}
     return re.sub(r"__([A-Z]+)__", lambda m: valeurs.get(m.group(1), m.group(0)), lire("gestion_page.html"))
 
@@ -77,11 +87,11 @@ def main(argv=None):
         conf = maj_taux_bce(conf)
     annonces = build.charger_annonces()
     chiffrees = build.construire(annonces, charger_fiches(), conf)[0]
-    jointes = [{k: o[k] for k in CHAMPS} for o in chiffrees]
+    jointes = [{k: o.get(k) for k in CHAMPS} for o in chiffrees]
     demandes = acheteurs.recentes(acheteurs.preparer(acheteurs.charger(os.path.join(ICI, "acheteurs.jsonl")), conf["taux_change"])[0])
     with open(os.path.join(ICI, "gestion.html"), "w", encoding="utf-8") as f:
-        f.write(rendre(jointes, build.date_releve(annonces), donnees_accueil(chiffrees, demandes, conf)))
-    print(f"gestion.html : {len(jointes)} annonces jointes, plafond {offres.PLAFOND_EUR} €")
+        f.write(rendre(jointes, build.date_releve(annonces), donnees_accueil(chiffrees, demandes, conf), donnees_papiers(conf)))
+    print(f"gestion.html : {len(jointes)} annonces jointes, plafond {preferences.de_conf(conf)['budget_max_eur']} €")
     return jointes
 
 

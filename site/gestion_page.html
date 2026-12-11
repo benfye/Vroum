@@ -23,7 +23,6 @@ nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
 nav a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);text-decoration:none}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 h2{font-size:20px;margin:36px 0 10px;letter-spacing:-.01em;scroll-margin-top:16px}
-h2 .n{font-size:15px;font-weight:600;color:var(--mut);margin-left:2px;font-variant-numeric:tabular-nums}
 main:focus{outline:0}
 h3{font-size:15px;margin:20px 0 8px}
 button,select,input,textarea{font:inherit;color:inherit}
@@ -31,12 +30,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .barre select{width:auto;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
-.prive{margin:12px 0 0;font-size:14px;max-width:80ch;color:var(--mut)}
-.prive summary{cursor:pointer;min-height:24px;width:fit-content}
-.prive p{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--ink)}
 .rappel{font-size:14px;margin:8px 0 0;color:var(--mut)}
 .rappel:empty{display:none}
-.rappel.alerte{color:var(--warn);font-weight:600}
 .regle .btn{margin-left:8px}
 .alerte{padding:10px 12px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-weight:500}
 .ok{padding:10px 12px;border-radius:10px;background:var(--okbg)}
@@ -64,12 +59,6 @@ a.tuile:hover span{text-decoration:underline}
 .barres i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
 .barres li.zero i{background:var(--line)}
 .barres li b{text-align:right;font-variant-numeric:tabular-nums}
-.modeles li{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
-.modeles li:first-child{border-top:0}
-.piste{position:relative;height:16px;margin:2px 0}
-.piste span{position:absolute;top:7px;height:2px;background:var(--line)}
-.piste em{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--card)}
-.piste .pa{background:var(--mut)}.piste .pc{background:var(--warn)}.piste .pr{background:var(--ok)}
 .legende{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:0}
 .legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .vide{color:var(--mut);margin:0}
@@ -124,55 +113,176 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .danger .lien{color:var(--bad);font-weight:400;min-height:44px}
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
 __THEME__
+/* Papiers et démarches (#59) : rubrique 05 et liste à cocher dans la fiche. */
+.pp-avert{border-left:4px solid var(--jaune);padding:8px 12px;background:var(--carte);margin:0 0 6px;max-width:75ch}
+.pp-barre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.pp-barre .eti{align-self:center;margin-right:4px;color:var(--gris);font-size:12px;text-transform:uppercase}
+.pp-choix{font:inherit;font-weight:700;border:1px solid var(--trait);background:var(--carte);color:var(--encre);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:44px}
+.pp-choix[aria-pressed=true]{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.pp-cols,.pp-regles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 32px;margin-top:14px}
+.pp-etape h3,.pp-theme h4{border-top:3px solid var(--rouge-mag);padding-top:8px;margin:14px 0 2px;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.pp-theme h4{border-top-color:var(--encre)}
+.pp-liste{list-style:none;margin:0;padding:0}
+.pp{border-bottom:1px solid var(--trait);padding:10px 0}
+.pp p{margin:4px 0;line-height:1.45}
+.pp-marques:empty{display:none}
+.pp-marques span{display:inline-block;font:600 11px/1.7 var(--mono);text-transform:uppercase;padding:0 6px;margin:4px 6px 0 0;border:1px solid currentColor}
+.pp-nv{color:var(--warn)}.pp-pro{color:light-dark(#1b3fa8,#9db1ff)}.pp-age{color:var(--gris)}.pp-r{color:var(--bad)}
+.pp-src{font-size:13px;color:var(--gris)}.pp-src a{color:inherit}
+.pp-fait>.pp-coche b{text-decoration:line-through;color:var(--gris)}
+.pp-coche,#fiche .pp-coche{display:flex;flex-direction:row;gap:10px;align-items:flex-start;cursor:pointer;min-height:32px;margin:0;color:var(--encre);font-size:16px}
+.pp-coche input,#fiche .pp-coche input{width:22px;height:22px;min-height:0;padding:0;flex:none;margin:1px 0 0;accent-color:var(--rouge-mag)}
+.pp>p:not(.pp-src):not(.note){font-size:15px}
+.pp-coche~*{margin-left:32px}
+.pp-groupe{border-top:1px solid var(--trait)}
+.pp-groupe summary{cursor:pointer;padding:10px 0;font-weight:800;min-height:44px;box-sizing:border-box}
+.pp-groupe summary small,h3 small{font:500 12px var(--mono);color:var(--gris);margin-left:6px}
+.pp-maintenant{font-weight:800;color:var(--rouge-mag)}
+.pp-titre-regles{margin-top:36px}
+/* Praticité (#114) : recherche et filtres, tâches faites en un geste, retour visuel, raccourcis, téléphone. */
+kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;margin-left:6px;opacity:.7;font-style:normal}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
+.filtres .cherche{flex:1 1 200px;position:relative;display:block}
+.filtres .cherche input{padding-right:40px;border:1px solid var(--encre);font-size:16px}
+.filtres .cherche kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
+.filtres select{width:auto;flex:0 0 auto;max-width:220px}
+.filtres .plus{flex:0 0 auto}
+.filtres .plus summary{display:inline-flex;align-items:center;gap:6px;list-style:none}
+.filtres .plus summary::-webkit-details-marker{display:none}
+.filtres .plus summary::after{content:"▾"}.filtres .plus[open] summary::after{content:"▴"}
+#f-actifs:not(:empty){background:var(--encre);color:var(--papier);padding:0 6px;border-radius:9px}
+.filtres .plus[open]{flex-basis:100%}
+.plus-corps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.02em;color:var(--encre)}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.puce[aria-pressed=true]::before{content:"✓ "}
+.compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
+.compte button{margin-left:8px}
+.taches li{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+.taches li>button:only-child{grid-column:1/-1}
+.taches li>button[data-act=ouvrir]{border-radius:0}
+.toast[hidden],#badge-retard[hidden]{display:none}
+.taches .fait{border-radius:0;min-height:48px;text-align:center;display:block;padding:0 12px;border:2px solid var(--vert);background:none;color:var(--vert);cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
+.taches .fait:hover{background:var(--vert);color:var(--papier)}
+.plus-taches{margin-top:8px}
+.passer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.passer .etiq{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
+.vide-filtre{padding:20px;border:2px dashed var(--trait);text-align:center;display:grid;gap:10px;justify-items:center}
+.vide-filtre b{font:italic 900 22px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:12px 16px;background:var(--encre);color:var(--papier);box-shadow:5px 5px 0 var(--jaune);font-size:15px}
+.toast button{flex:none;white-space:nowrap;min-height:40px;padding:0 12px;background:var(--jaune);color:#141414;border:0;cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
+@media(prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:monte .18s ease-out}@keyframes monte{from{opacity:0;transform:translate(-50%,12px)}}}
+.fab{display:none}
+.raccourcis kbd{margin:0 2px}
+@media(hover:none){.raccourcis,kbd{display:none}}
+@media(max-width:640px){
+ section[aria-labelledby=r2]{display:flex;flex-direction:column}
+ section[aria-labelledby=r2]>#tuiles{order:5;margin-top:24px}
+ .filtres{margin-top:16px;box-shadow:3px 3px 0 var(--encre)}
+ .filtres select{flex:1 1 45%}
+ .filtres .plus{flex:1 1 100%}.filtres .plus summary{width:100%;justify-content:center}
+ .suivi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:8px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px)}
+ .suivi .etape{flex:0 0 84%;scroll-snap-align:start}
+ .suivi .vide-etape{display:none}
+ .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:16px;z-index:15;width:58px;height:58px;border:2px solid var(--encre);background:var(--jaune);color:#141414;font:900 34px/1 var(--cond);box-shadow:4px 4px 0 var(--encre);cursor:pointer}
+ .toast{bottom:88px;left:12px;right:12px;transform:none;max-width:none}
+ @media(prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:monte-tel .18s ease-out}@keyframes monte-tel{from{opacity:0;transform:translateY(12px)}}}
+ .taches li{grid-template-columns:minmax(0,1fr) 64px}
+ .taches li>button[data-act=ouvrir]{grid-template-columns:1fr;gap:4px;justify-items:start}
+ .filtres .puce{flex:1 1 40%;padding:0 8px}
+}
+.suivi.filtre .vide-etape{display:none}
 </style>
 </head>
 <body>
 <a class="saut" href="#essentiel">Aller à l'essentiel</a>
 <div class="wrap">
 <header>
- <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du __MAJ__</span><span>Tes données restent dans ce navigateur</span></div>
+ <div class="mag-barre"><span><b>Vroum</b> Tableau de bord</span><span>Relevé du __MAJ__</span><span class="tel-cache">Tes données restent dans ce navigateur</span></div>
  <div class="mag-tete"><a class="mag-logo" href="index.html">Vroum<span aria-hidden="true"></span></a><h1>Gestion</h1>
-  <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a rapporté et qui doit quoi à qui.</p></div>
+  <p class="sub redite">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p></div>
  <div class="mag-bandes" aria-hidden="true"></div>
  <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
- <div class="barre">
-  <button class="btn" data-act="nouvelle">Suivre une voiture</button>
-  <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
-  <button class="btn sec" data-act="exporter">Exporter</button>
-  <button class="btn sec" data-act="importer">Importer</button>
-  <input type="file" id="fichier" accept="application/json,.json" hidden>
- </div>
- <details class="prive"><summary>Comment sauvegarder ou partager tes données</summary><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p></details>
- <p class="rappel" id="rappel" role="status" aria-live="polite"></p>
+ <nav class="sommaire" aria-label="Rubriques de la page"><a href="#r1"><span>01</span>L'essentiel</a><a href="#r2"><span>02</span>Nos voitures<em id="badge-retard" hidden></em></a><a href="#r3"><span>03</span>Comptes</a><a href="#r4"><span>04</span>Sauvegarde</a><a href="#r5"><span>05</span>Papiers</a></nav>
+ <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
 <main id="essentiel" tabindex="-1">
-<section class="accueil" aria-label="L'essentiel">
+<section aria-labelledby="r1">
+<div class="rubrique"><span class="num">01</span><h2><span id="r1">L'essentiel</span></h2><p>La meilleure affaire du relevé, qui pourrait l'acheter, où en sont nos voitures, ce que rapporte chaque modèle.</p></div>
+<div class="salut" id="salut"></div>
+<div class="accueil">
  <div class="vedettes">
   <article class="carte" id="meilleure"></article>
   <article class="carte" id="acheteur"></article>
  </div>
  <div class="graphes">
-  <article class="carte"><h2>Voitures par étape</h2><div id="etapes"></div></article>
-  <article class="carte"><h2>Achat, coût rendu et revente par modèle</h2><div id="modeles"></div></article>
+  <article class="carte"><h3>Nos voitures par étape</h3><div id="etapes"></div></article>
+  <article class="carte"><h3>Ce que rapporte chaque modèle</h3><div id="modeles"></div></article>
  </div>
+ <div class="graphes">
+  <article class="carte"><div class="titre-outil"><h3>Trésorerie</h3><div class="segments" role="group" aria-label="Période"><button data-act="periode" data-mois="6" aria-pressed="true">6 mois</button><button data-act="periode" data-mois="12" aria-pressed="false">12 mois</button></div></div><div id="tresorerie"></div></article>
+  <article class="carte"><h3>Dernières opérations</h3><div id="activite"></div></article>
+ </div>
+</div>
 </section>
+<section aria-labelledby="r2">
+<div class="rubrique"><span class="num">02</span><h2><span id="r2">Nos voitures</span></h2><p>Ce qu'il faut faire, puis chaque voiture à son étape. Touche une voiture pour ouvrir sa fiche.</p></div>
+<div class="barre">
+ <button class="btn" data-act="nouvelle" aria-keyshortcuts="n">Suivre une voiture <kbd>N</kbd></button>
+ <label class="qui-suis">Je suis <select id="moi"></select></label>
+</div>
 <div class="tuiles" id="tuiles"></div>
-<h2 id="h-afaire">À faire <span class="n" id="n-afaire"></span></h2>
+<div class="filtres" role="search" aria-label="Chercher et filtrer nos voitures">
+ <label class="cherche"><span class="vh">Chercher une voiture</span><input type="search" id="q" placeholder="Chercher : modèle, action, note…" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
+ <label class="vh" for="tri">Ordre dans chaque étape</label><select id="tri"><option value="urgence">Tri : urgence</option><option value="benefice">Tri : bénéfice</option><option value="stock">Tri : stock le plus vieux</option><option value="recent">Tri : modifiées récemment</option></select>
+ <details class="plus" id="f-plus"><summary class="puce">Plus de filtres<span id="f-actifs"></span></summary>
+  <div class="plus-corps">
+   <label class="vh" for="qui">Responsable</label><select id="qui"><option value="">Tout le monde</option><option value="fye">fye</option><option value="Jerem">Jerem</option><option value="personne">Sans responsable</option></select>
+   <button type="button" class="puce" data-filtre="retard" aria-pressed="false">En retard</button>
+   <button type="button" class="puce" data-filtre="actives" aria-pressed="false" title="Cache les vendues et les abandonnées">En cours seulement</button>
+  </div></details>
+ <p class="compte" id="compte" role="status"></p>
+</div>
+<h3 id="titre-afaire">À faire</h3>
 <div id="afaire"></div>
-<h2 id="h-suivi">Suivi des voitures <span class="n" id="n-suivi"></span></h2>
+<h3 id="titre-etapes">Par étape</h3>
 <div class="suivi" id="suivi"></div>
-<h2 id="h-comptes">Comptes</h2>
+<p class="note raccourcis" id="raccourcis">Raccourcis : <kbd>N</kbd> suivre une voiture · <kbd>/</kbd> chercher · <kbd>Échap</kbd> fermer · <kbd>?</kbd> rappel.</p>
+</section>
+<section aria-labelledby="r3">
+<div class="rubrique"><span class="num">03</span><h2><span id="r3">Comptes</span></h2><p>Ce que chaque voiture a coûté et rapporté, et qui doit quoi à qui.</p></div>
 <div id="comptes"></div>
+</section>
+<section aria-labelledby="r4">
+<div class="rubrique"><span class="num">04</span><h2><span id="r4">Sauvegarde</span></h2><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public.</p></div>
+<div class="barre">
+ <button class="btn sec" data-act="exporter">Exporter</button>
+ <button class="btn sec" data-act="importer">Importer</button>
+ <input type="file" id="fichier" accept="application/json,.json" hidden>
+</div>
+<p class="note">Exporte le fichier pour le sauvegarder ou le passer à ton associé ; il l'importe de son côté. Les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
+</section>
+<section aria-labelledby="r5">
+<div class="rubrique"><span class="num">05</span><h2><span id="r5">Papiers</span></h2><p>Ce que la loi demande à chaque étape, de l'annonce à la cession, selon le pays d'achat et notre statut. Chaque règle renvoie à sa source officielle et à sa date.</p></div>
+<div id="papiers"></div>
+</section>
 </main>
 </div>
+<button class="fab" data-act="nouvelle" aria-label="Suivre une voiture">+</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="fiche" aria-label="Fiche de la voiture"></dialog>
 <dialog id="nouvelle" aria-labelledby="tn">
  <form method="dialog" class="tetefiche"><h2 id="tn">Suivre une voiture</h2><button class="fermer">Fermer</button></form>
  <form data-form="nouvelle">
-  <label>Depuis une annonce chiffrée par Vroum (__N__ au relevé du __MAJ__)<select name="offre" id="choix"></select></label>
+  <label>Depuis une annonce chiffrée par Vroum (__N__ au relevé du __MAJ__)<input type="search" id="filtre-offres" placeholder="Filtrer : 205, Clio, UK…" autocomplete="off"></label>
+  <label><span class="vh">Annonce</span><select name="offre" id="choix"></select></label>
   <p class="ou">ou une voiture trouvée ailleurs :</p>
-  <label>Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+  <div class="grille">
+   <label class="large">Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+   <label>Prix demandé (€)<input type="number" name="prix" min="0" step="1" inputmode="decimal"></label>
+   <label>Lien de l'annonce<input type="url" name="url" maxlength="500" placeholder="https://…"></label>
+  </div>
   <p><button class="plein">Ajouter au suivi</button></p>
  </form>
 </dialog>
@@ -180,8 +290,10 @@ __THEME__
 <script>
 const OFFRES = __OFFRES__;
 const ACCUEIL = __ACCUEIL__;
+const PAPIERS = __PAPIERS__;
 __LOGIQUE__
 __UI__
+__RELIEF__
 </script>
 </body>
 </html>

@@ -97,9 +97,9 @@ class DocEtCode(unittest.TestCase):
             ventes = sum(1 for _ in csv.DictReader(f))
         self.assertTrue("%d ventes conclues" % ventes in readme, "le README ne donne plus le bon nombre de ventes (%d)" % ventes)
         sys.path.insert(0, RACINE)
-        from vroum_lib import offres
+        from vroum_lib import preferences
         from vroum_lib.config import DEFAUT
-        plafond = "{:,} €".format(offres.PLAFOND_EUR).replace(",", " ")
+        plafond = "{:,} €".format(preferences.charger()["budget_max_eur"]).replace(",", " ")
         self.assertTrue("à moins de " + plafond in readme, "le README ne donne plus le plafond du site (%s)" % plafond)
         self.assertTrue("127.0.0.1:%d" % DEFAUT["port"] in readme, "le README ne donne plus le bon port")
 
