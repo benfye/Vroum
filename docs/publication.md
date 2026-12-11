@@ -31,3 +31,6 @@ Non chiffré, non testé : hébergeur statique avec accès par e-mail (par exemp
 
 ## Limites de GitHub Pages (docs.github.com, relu le 10/12/2026)
 Site de 1 Go au plus, 100 Go de trafic par mois (souple), déploiement de 10 minutes au plus. Pas d'usage commercial en ligne (boutique, paiement). La page fait environ 70 Ko sans photos, 450 Ko avec.
+
+## Relevé automatique du matin (issue #171)
+Le workflow « Publier le site » tourne aussi chaque jour à 5 h UTC. Il reprend la base des relevés gardée dans le cache d'Actions, lit les relevés CSV de `data/releves/` et, si les secrets `EBAY_CLIENT_ID` et `EBAY_CLIENT_SECRET` existent, interroge l'API officielle eBay. Les annonces actives partent dans `site/releves/auto.jsonl` (jamais versionné), le site est republié et les nouvelles voitures intéressantes sont annoncées sur l'issue « Nouvelles voitures ». Sans clés eBay, seuls les relevés CSV sont lus. Pour les créer, fye ouvre un compte développeur eBay (developer.ebay.com) et ajoute les deux secrets. Les ventes aux enchères britanniques (Anglia Car Auctions, SWVA) n'ont pas d'API : leurs lots s'ajoutent au marque-page ou par CSV, et leur prime acheteur est comptée dans le coût (`primes_encheres`, `vroum_lib/config.py`).
