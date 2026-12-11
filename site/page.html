@@ -100,6 +100,10 @@ button.tuile:focus-visible{outline:3px solid var(--encre);outline-offset:-3px}
 .pastille.c{background:#8c877c;color:#fff}
 .fiche h3{margin:16px 0 2px;font:800 23px/1.1 var(--cond);font-stretch:85%;text-wrap:balance}
 .spec{font:13px/1.5 var(--mono);color:var(--gris);margin:0}
+.bulles{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:8px 0 8px}
+.bulles li{font:italic 800 12px/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;padding:6px 10px 5px;border-radius:99px;background:var(--bleu);color:#fff;position:relative}
+.bulles li:nth-child(3n+2){background:var(--rouge-mag)}.bulles li:nth-child(3n){background:var(--jaune);color:#141414}
+.bulles li:first-child::before{content:"";position:absolute;left:10px;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:var(--bleu)}
 .chiffres{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--trait)}
 .chiffres span{display:block;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
 .gain{font:italic 900 clamp(30px,3.4vw,38px)/1 var(--cond);font-stretch:80%;font-variant-numeric:tabular-nums}
@@ -246,6 +250,44 @@ footer p{margin:0;max-width:75ch}
 <script>
 {
 const D=__DATA__;
+const POINTS=/*POINTS-FORTS:DEBUT*/[
+ {"m":"Honda Prelude","t":"4WS","txt":"4WS : 4 roues directrices"},
+ {"m":"Honda Prelude","t":"VTEC","txt":"VTEC"},
+ {"m":"Honda Prelude","t":"2\\.3","txt":"2.3 16 soupapes"},
+ {"m":"Honda Prelude","a":[1983,1991],"txt":"Phares escamotables"},
+ {"m":"Honda Prelude","a":[1992,1996],"txt":"4e génération"},
+ {"m":"Mazda MX-5","txt":"Propulsion"},
+ {"m":"Mazda MX-5","txt":"Roadster"},
+ {"m":"Mazda MX-5","a":[1989,1997],"txt":"Phares escamotables"},
+ {"m":"Mazda MX-5","t":"1\\.8","txt":"1.8 16 soupapes"},
+ {"m":"Mazda MX-5","t":"V-Special","txt":"Série V-Special"},
+ {"m":"Mazda MX-5","t":"Eunos","txt":"Eunos (modèle japonais)"},
+ {"m":"Mazda MX-5","t":"Evolution Orange","txt":"Série limitée Evolution Orange"},
+ {"m":"Mazda MX-5","t":"hard-top","txt":"Hard-top fourni"},
+ {"m":"Toyota MR2","txt":"Moteur central arrière"},
+ {"m":"Toyota MR2","txt":"Propulsion"},
+ {"m":"Toyota Supra","txt":"6 cylindres en ligne 3.0"},
+ {"m":"Toyota Supra","txt":"Propulsion"},
+ {"m":"Toyota Supra","txt":"Phares escamotables"},
+ {"m":"Toyota Celica","t":"Twin Cam","txt":"Twin Cam 16 soupapes"},
+ {"m":"Toyota Celica","t":"AT160","txt":"Phares escamotables"},
+ {"m":"Mercedes 190","txt":"Propulsion"},
+ {"m":"Mercedes 190","txt":"Essieu arrière multibras"},
+ {"m":"Mercedes 190","t":"190 D 2\\.5","txt":"5 cylindres diesel"},
+ {"m":"Mercedes 190","t":"190 E","txt":"Essence à injection"},
+ {"m":"BMW E30","txt":"Propulsion"},
+ {"m":"BMW E30","t":"coupé","txt":"Coupé 2 portes"},
+ {"m":"Nissan 350Z","txt":"V6 3.5 de 280 ch"},
+ {"m":"Nissan 350Z","txt":"Propulsion"},
+ {"m":"Nissan 350Z","t":"Roadster","txt":"Roadster"},
+ {"m":"Toyota Corolla","t":"KE70","txt":"Propulsion"},
+ {"m":"Honda Civic","t":"Hondamatic","txt":"Boîte Hondamatic"},
+ {"km":100000,"txt":"Moins de 100 000 km"},
+ {"age":30,"txt":"Plus de 30 ans : collection"}
+]/*POINTS-FORTS:FIN*/;
+/* Points forts recherchés : règles par modèle (texte du titre, années), plus kilométrage et âge. */
+function pointsForts(a){const an=new Date().getFullYear(),vus=new Set();return POINTS.filter(r=>(!r.m||r.m===a.modele)&&(!r.t||new RegExp(r.t,'i').test(a.titre||''))&&(!r.a||(a.annee>=r.a[0]&&a.annee<=r.a[1]))&&(!r.km||(a.km&&a.km<r.km))&&(!r.age||(a.annee&&an-a.annee>=r.age))).map(r=>r.txt).filter(t=>!vus.has(t)&&vus.add(t));}
+const bulles=a=>{const p=pointsForts(a);return p.length?`<ul class="bulles" aria-label="Points forts">${p.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ')+' €';
 const sig=v=>v==null?'—':(v>0?'+':v<0?'−':'')+eur(Math.abs(v));
@@ -336,7 +378,7 @@ function fiche(a,i){
     <button class="ouvrir" data-id="${esc(a.id)}" aria-expanded="${o}">
       <div class="photo${a.photo?'':' sans'}">${a.photo?`<img src="${a.photo}" alt="${esc(a.titre)}" loading="lazy">`:`<span class="an" aria-hidden="true">${esc(a.annee??'')}</span>`}<span class="lot">N°${LOT[a.id]}</span><span class="pastille ${k}">${ETIQ[k]}</span></div>
     </button>
-    <div><h3>${esc(a.titre)}</h3><p class="spec">${esc(spec)}</p>
+    <div><h3>${esc(a.titre)}</h3>${bulles(a)}<p class="spec">${esc(spec)}</p>
       <div class="chiffres"><div><span>Bénéfice possible</span><div class="gain ${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</div></div><div><span>Prix demandé</span><div class="prix">${esc(prix)}</div></div></div>
       ${jauge}
     </div>
