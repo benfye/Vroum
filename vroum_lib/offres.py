@@ -14,7 +14,6 @@ KM_TRES_ELEVE = 250000
 DECOTE_KM_TRES_ELEVE = 0.15
 KM_FAIBLE = 100000
 PRIME_KM_FAIBLE = 0.08
-PLAFOND_EUR = 9000  # le site ne montre que les annonces sous ce prix d'achat
 SOUS_LE_MARCHE_PCT = 20  # écart au repère à partir duquel le prix d'achat compte comme un atout
 ANNEE_MIN = 1950  # bornes de l'année lue dans un titre
 ANNEE_MAX = 2030

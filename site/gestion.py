@@ -21,7 +21,7 @@ sys.path.insert(0, ICI)
 
 import acheteurs  # noqa: E402
 import build  # noqa: E402
-from vroum_lib import accueil, offres  # noqa: E402
+from vroum_lib import accueil, preferences  # noqa: E402
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noqa: E402
 
 CHAMPS = ("id", "titre", "modele", "pays", "url", "prix_eur", "cout", "revente", "travaux", "marge")
@@ -81,7 +81,7 @@ def main(argv=None):
     demandes = acheteurs.recentes(acheteurs.preparer(acheteurs.charger(os.path.join(ICI, "acheteurs.jsonl")), conf["taux_change"])[0])
     with open(os.path.join(ICI, "gestion.html"), "w", encoding="utf-8") as f:
         f.write(rendre(jointes, build.date_releve(annonces), donnees_accueil(chiffrees, demandes, conf)))
-    print(f"gestion.html : {len(jointes)} annonces jointes, plafond {offres.PLAFOND_EUR} €")
+    print(f"gestion.html : {len(jointes)} annonces jointes, plafond {preferences.de_conf(conf)['budget_max_eur']} €")
     return jointes
 
 

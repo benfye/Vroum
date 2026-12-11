@@ -10,12 +10,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import preferences
 from .db import enregistrer
 from .importers import garder, normaliser_annonce
 
 API = "https://api.ebay.com"
-DEVISE = {"EBAY_FR": "EUR", "EBAY_ES": "EUR", "EBAY_GB": "GBP"}
-PAYS = {"EBAY_FR": "FR", "EBAY_ES": "ES", "EBAY_GB": "GB"}
+PAYS = {m: p for p, m in preferences.MARCHE_EBAY.items()}
+DEVISE = {m: ("GBP" if p == "GB" else "EUR") for m, p in PAYS.items()}
 
 
 class ErreurEbay(Exception):
@@ -52,11 +53,19 @@ def requete_modele(fiche):
     return re.sub(r"\(.*?\)", "", fiche["nom"]).split("/")[0].strip()
 
 
+def filtre_prix(marche, conf):
+    """Fourchette de prix eBay dans la devise du marché : du seuil « voiture entière » au budget des préférences."""
+    taux = conf["taux_change"].get(DEVISE[marche], 1)
+    bas = round(conf["prix_min_eur"] / taux)
+    haut = round(preferences.de_conf(conf)["budget_max_eur"] / taux)
+    return f"price:[{bas}..{haut}],priceCurrency:{DEVISE[marche]}"
+
+
 def rechercher(tok, marche, q, conf, limite=100):
     # sort=newlyListed : les annonces récentes d'abord ; sans tri, eBay classe par « Best Match » et une
     # nouvelle annonce peut rester hors des `limite` premiers résultats (doc Browse API lue le 10/12/2026).
     params = {"q": q, "limit": str(min(200, limite)), "sort": "newlyListed",
-              "filter": f"price:[{round(conf['prix_min_eur'] / conf['taux_change'].get(DEVISE[marche], 1))}..],priceCurrency:{DEVISE[marche]},itemLocationCountry:{PAYS[marche]},buyingOptions:{{FIXED_PRICE|AUCTION|BEST_OFFER|CLASSIFIED_AD}}"}
+              "filter": f"{filtre_prix(marche, conf)},itemLocationCountry:{PAYS[marche]},buyingOptions:{{FIXED_PRICE|AUCTION|BEST_OFFER|CLASSIFIED_AD}}"}
     cat = conf["ebay"].get("category_ids", {}).get(marche)
     if cat:
         params["category_ids"] = cat
@@ -79,7 +88,8 @@ def _aspects(det):
 
 def collecter(con, fiches, conf, modeles=None, log=print):
     tok = jeton(conf)
-    stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0}
+    prefs = preferences.de_conf(conf)
+    stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0, "hors_preferences": 0}
     details_restants = conf["ebay"]["details_max_par_lancement"]
     connues = {r[0] for r in con.execute("SELECT url FROM annonces WHERE source='ebay'")}
     deja_vues = set()  # une même annonce ressort sur plusieurs marchés eBay (même numéro, adresse différente)
@@ -90,8 +100,10 @@ def collecter(con, fiches, conf, modeles=None, log=print):
             continue
         if modeles and fiche["id"] not in modeles:
             continue
+        if prefs["modeles"] and fiche["id"] not in prefs["modeles"]:
+            continue
         q = requete_modele(fiche)
-        for marche in conf["ebay"]["marches"]:
+        for marche in preferences.marches_ebay(prefs):
             try:
                 items = rechercher(tok, marche, q, conf, conf["ebay"]["max_par_recherche"])
             except ErreurEbay as e:
@@ -121,6 +133,9 @@ def collecter(con, fiches, conf, modeles=None, log=print):
                 ok, _ = garder(a, conf)
                 if not ok or a["modele_id"] != fiche["id"]:
                     continue
+                if preferences.ecarts(a, prefs):
+                    stats["hors_preferences"] += 1
+                    continue
                 if url not in connues and details_restants > 0:
                     try:
                         det = detail(tok, marche, it["itemId"])
@@ -133,6 +148,9 @@ def collecter(con, fiches, conf, modeles=None, log=print):
                         a = normaliser_annonce(brut, fiches, conf)
                     except ErreurEbay as e:
                         log(f"  ! détail {it.get('itemId')} : {e}")
+                    if preferences.ecarts(a, prefs):  # kilométrage ou année lus dans le détail
+                        stats["hors_preferences"] += 1
+                        continue
                 _, etat = enregistrer(con, a)
                 stats["gardees"] += 1
                 stats["nouvelles"] += etat == "nouvelle"
