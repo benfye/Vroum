@@ -49,6 +49,8 @@ def main(argv=None):
     m = sp.add_parser("mot"); m.add_argument("immat"); m.add_argument("--annonce", type=int)
     sp.add_parser("serve")
     sp.add_parser("modeles")
+    dv = sp.add_parser("dossier", help="vérifier une fiche de dossier papiers (JSON), sans rien enregistrer")
+    dv.add_argument("fiche")
     args = p.parse_args(argv)
 
     conf = maj_taux_bce(charger_config(args.config))
@@ -113,6 +115,13 @@ def main(argv=None):
         score.evaluer_tout(con, fiches, conf)
         con.close()
         lancer(conf, fiches)
+    elif args.cmd == "dossier":
+        from vroum_lib import dossier
+        with open(args.fiche, encoding="utf-8") as f:
+            a = dossier.verifier(json.load(f))
+        print(f"{a['score']} % · {a['verdict']}")
+        for c in a["controles"]:
+            print(f"  [{c['etat']:9}] {c['titre']} : {c['detail']}")
     elif args.cmd == "modeles":
         for f in fiches:
             print(f"{f['id']:24} {f['nom']:50} {f['annees'][0]}-{f['annees'][1]}  demande {f['demande']}/5")

@@ -8,7 +8,7 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import db, mot, preferences, score
+from . import db, dossier, mot, preferences, score
 from .config import RACINE
 from .importers import depuis_capture, garder, normaliser_annonce
 
@@ -142,7 +142,61 @@ def creer_handler(conf, fiches):
         def do_POST(self):
             self._traiter(self._post)
 
+        def _prive(self):
+            """Papiers du véhicule : seulement le navigateur de ce PC, sur cette adresse (ni autre site, ni rebinding DNS)."""
+            port = self.server.server_address[1] if hasattr(self, "server") else conf["port"]
+            hotes = {f"127.0.0.1:{port}", f"localhost:{port}"}
+            origine = self.headers.get("Origin")
+            if self.headers.get("Host") not in hotes or (origine and origine.split("//", 1)[-1] not in hotes) \
+                    or self.headers.get("Sec-Fetch-Site") in ("cross-site", "same-site"):
+                raise Refus(403, "dossiers privés : ouvre http://127.0.0.1:%d/dossier sur ce PC" % port)
+
+        def _dossier_get(self, u):
+            self._prive()
+            if u.path == "/dossier":
+                return self._fichier("dossier.html")
+            if u.path == "/api/dossiers":
+                return self._envoyer(200, dossier.lister(conf))
+            m = re.fullmatch(r"/api/dossier/([\w-]+)(?:/piece/([^/]+))?", u.path)
+            if not m:
+                raise Refus(404, "introuvable")
+            try:
+                if m.group(2):
+                    with open(dossier.chemin_piece(conf, m.group(1), urllib.parse.unquote(m.group(2))), "rb") as f:
+                        octets = f.read()
+                    ext = os.path.splitext(m.group(2))[1].lower()
+                    type_ = {".pdf": "application/pdf", ".png": "image/png", ".webp": "image/webp"}.get(ext, "image/jpeg")
+                    return self._envoyer(200, octets, type_, {"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
+                                                             "Content-Security-Policy": "sandbox"})
+                fiche = dossier.lire(conf, m.group(1))
+            except (KeyError, FileNotFoundError, ValueError):
+                raise Refus(404, "dossier introuvable") from None
+            return self._envoyer(200, {"id": m.group(1), "fiche": fiche, "pieces": dossier.pieces(conf, m.group(1)),
+                                       "analyse": dossier.verifier(fiche)}, extra={"Cache-Control": "no-store"})
+
+        def _dossier_post(self, u):
+            self._prive()
+            corps = self._corps()
+            m = re.fullmatch(r"/api/dossier(?:/([\w-]+)(/piece)?)?", u.path)
+            if not m:
+                raise Refus(404, "introuvable")
+            try:
+                if m.group(2):
+                    n = dossier.ajouter_piece(conf, m.group(1), corps.get("nom"), corps.get("contenu"))
+                    return self._envoyer(200, {"ok": True, "nom": n})
+                fiche = corps.get("fiche")
+                if not isinstance(fiche, dict):
+                    raise Refus(400, "fiche attendue")
+                did = dossier.enregistrer(conf, fiche, m.group(1))
+            except KeyError:
+                raise Refus(404, "dossier introuvable") from None
+            except ValueError as e:
+                raise Refus(400, str(e)) from None
+            return self._envoyer(200, {"id": did, "analyse": dossier.verifier(fiche)})
+
         def _get(self, con, u):
+            if u.path == "/dossier" or u.path.startswith("/api/dossier"):
+                return self._dossier_get(u)
             if u.path in ("/", "/index.html"):
                 return self._fichier("index.html")
             if u.path == "/ajouter":
@@ -190,6 +244,8 @@ def creer_handler(conf, fiches):
             return self._envoyer(404, {"erreur": "introuvable"})
 
         def _post(self, con, u):
+            if u.path.startswith("/api/dossier"):
+                return self._dossier_post(u)
             corps = self._corps()
             if u.path == "/api/capture" and conf.get("garder_captures"):
                 # garde ce que le marque-page a relevé, pour en faire une page de test (dossier captures/, hors dépôt)

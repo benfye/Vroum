@@ -1,0 +1,996 @@
+{
+ "avertissement": "Dossiers 100 % FICTIFS pour l'auto-test (#143) : noms, VIN et plaques inventés. Aucune image de document.",
+ "cas": [
+  {
+   "nom": "FR en règle",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "coherent",
+    "controle": null
+   }
+  },
+  {
+   "nom": "FR : VIN du contrôle technique différent",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345679",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "vin",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : compteur qui recule",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 162000
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "km",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : vendeur qui n'est pas le titulaire",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Kevin LEBLANC",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "reserves",
+    "controle": [
+     "titulaire",
+     "attention"
+    ]
+   }
+  },
+  {
+   "nom": "FR : gage inscrit",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05",
+      "gage": true
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "non-gage",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : CT de 9 mois et non-gage de 40 jours",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-03-01",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-11-01"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "reserves",
+    "controle": [
+     "ct",
+     "attention"
+    ]
+   }
+  },
+  {
+   "nom": "FR : contre-visite dépassée",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-08-01",
+      "resultat": "contre-visite",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "ct",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : collection demandée à 27 ans",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1999-05-01",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ],
+    "collection": true
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "collection",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : pièce datée dans le futur",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-123-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2027-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "dates",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : plaque différente entre carte grise et non-gage",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "ct",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "date": "2026-10-20",
+      "resultat": "favorable",
+      "km": 148200
+     },
+     {
+      "type": "non_gage",
+      "immat": "AB-128-CD",
+      "date": "2026-12-05"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "immat",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "FR : sans non-gage ni CT",
+   "fiche": {
+    "titre": "FICTIF Peugeot 205 GTI 1990",
+    "pays": "FR",
+    "vendeur": "Martin DUPONT",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "carte_grise",
+      "vin": "VF3741A5E12345678",
+      "immat": "AB-123-CD",
+      "titulaire": "DUPONT Martin",
+      "premiere_immat": "1990-04-02",
+      "date": "2015-06-10"
+     },
+     {
+      "type": "facture",
+      "date": "2021-03-15",
+      "km": 131000
+     },
+     {
+      "type": "facture",
+      "date": "2024-09-02",
+      "km": 142500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incomplet",
+    "controle": [
+     "non-gage",
+     "manque"
+    ]
+   }
+  },
+  {
+   "nom": "GB en règle",
+   "fiche": {
+    "titre": "FICTIF Honda Prelude 2.2 VTEC 1994",
+    "pays": "GB",
+    "vendeur": "John SMITH",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "v5c",
+      "vin": "JHMBB2150RC012345",
+      "immat": "L123 ABC",
+      "titulaire": "Mr John Smith",
+      "premiere_immat": "1994-03-10",
+      "date": "2019-02-01",
+      "numero_serie": "BK1234567"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2026-05-02",
+      "resultat": "pass",
+      "expiration": "2027-05-01",
+      "km": 102300,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2025-05-03",
+      "resultat": "pass",
+      "expiration": "2026-05-02",
+      "km": 99800,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "coherent",
+    "controle": null
+   }
+  },
+  {
+   "nom": "GB : V5C dans une série volée",
+   "fiche": {
+    "titre": "FICTIF Honda Prelude 2.2 VTEC 1994",
+    "pays": "GB",
+    "vendeur": "John SMITH",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "v5c",
+      "vin": "JHMBB2150RC012345",
+      "immat": "L123 ABC",
+      "titulaire": "Mr John Smith",
+      "premiere_immat": "1994-03-10",
+      "date": "2019-02-01",
+      "numero_serie": "BG8500000"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2026-05-02",
+      "resultat": "pass",
+      "expiration": "2027-05-01",
+      "km": 102300,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2025-05-03",
+      "resultat": "pass",
+      "expiration": "2026-05-02",
+      "km": 99800,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "v5c-serie",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "GB : plaque qui rajeunit la voiture (R = 1997 sur une 1994)",
+   "fiche": {
+    "titre": "FICTIF Honda Prelude 2.2 VTEC 1994",
+    "pays": "GB",
+    "vendeur": "John SMITH",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "v5c",
+      "vin": "JHMBB2150RC012345",
+      "immat": "R123ABC",
+      "titulaire": "Mr John Smith",
+      "premiere_immat": "1994-03-10",
+      "date": "2019-02-01",
+      "numero_serie": "BK1234567"
+     },
+     {
+      "type": "mot",
+      "immat": "R123ABC",
+      "date": "2026-05-02",
+      "resultat": "pass",
+      "expiration": "2027-05-01",
+      "km": 102300,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     },
+     {
+      "type": "mot",
+      "immat": "R123ABC",
+      "date": "2025-05-03",
+      "resultat": "pass",
+      "expiration": "2026-05-02",
+      "km": 99800,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "plaque-age",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "GB : miles et km mélangés, compteur qui recule",
+   "fiche": {
+    "titre": "FICTIF Honda Prelude 2.2 VTEC 1994",
+    "pays": "GB",
+    "vendeur": "John SMITH",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "v5c",
+      "vin": "JHMBB2150RC012345",
+      "immat": "L123 ABC",
+      "titulaire": "Mr John Smith",
+      "premiere_immat": "1994-03-10",
+      "date": "2019-02-01",
+      "numero_serie": "BK1234567"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2026-05-02",
+      "resultat": "pass",
+      "expiration": "2027-05-01",
+      "km": 102300,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2025-05-03",
+      "resultat": "pass",
+      "expiration": "2026-05-02",
+      "km": 99800,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     },
+     {
+      "type": "facture",
+      "date": "2026-09-01",
+      "km": 120000,
+      "unite": "km"
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "km",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "GB : MOT expiré",
+   "fiche": {
+    "titre": "FICTIF Honda Prelude 2.2 VTEC 1994",
+    "pays": "GB",
+    "vendeur": "John SMITH",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "v5c",
+      "vin": "JHMBB2150RC012345",
+      "immat": "L123 ABC",
+      "titulaire": "Mr John Smith",
+      "premiere_immat": "1994-03-10",
+      "date": "2019-02-01",
+      "numero_serie": "BK1234567"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2026-05-02",
+      "resultat": "pass",
+      "expiration": "2026-11-30",
+      "km": 102300,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     },
+     {
+      "type": "mot",
+      "immat": "L123ABC",
+      "date": "2025-05-03",
+      "resultat": "pass",
+      "expiration": "2026-05-02",
+      "km": 99800,
+      "unite": "mi",
+      "vin": "JHMBB2150RC012345"
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "reserves",
+    "controle": [
+     "mot",
+     "attention"
+    ]
+   }
+  },
+  {
+   "nom": "ES en règle",
+   "fiche": {
+    "titre": "FICTIF SEAT Ibiza GTI 1995",
+    "pays": "ES",
+    "vendeur": "Juan García López",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "permiso_circulacion",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M-1234-NZ",
+      "titulaire": "GARCIA LOPEZ, JUAN",
+      "premiere_immat": "1995-07-01",
+      "date": "2010-01-12"
+     },
+     {
+      "type": "ficha_itv",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M1234NZ",
+      "date": "1995-07-01"
+     },
+     {
+      "type": "itv",
+      "immat": "M1234NZ",
+      "date": "2026-07-01",
+      "resultat": "favorable",
+      "expiration": "2027-07-01",
+      "km": 187000
+     },
+     {
+      "type": "informe_dgt",
+      "immat": "M1234NZ",
+      "date": "2026-12-09"
+     },
+     {
+      "type": "ivtm",
+      "annee": 2026,
+      "date": "2026-04-01"
+     },
+     {
+      "type": "facture",
+      "date": "2023-02-10",
+      "km": 176500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "coherent",
+    "controle": null
+   }
+  },
+  {
+   "nom": "ES : réserve de propriété (crédit) au registre",
+   "fiche": {
+    "titre": "FICTIF SEAT Ibiza GTI 1995",
+    "pays": "ES",
+    "vendeur": "Juan García López",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "permiso_circulacion",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M-1234-NZ",
+      "titulaire": "GARCIA LOPEZ, JUAN",
+      "premiere_immat": "1995-07-01",
+      "date": "2010-01-12"
+     },
+     {
+      "type": "ficha_itv",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M1234NZ",
+      "date": "1995-07-01"
+     },
+     {
+      "type": "itv",
+      "immat": "M1234NZ",
+      "date": "2026-07-01",
+      "resultat": "favorable",
+      "expiration": "2027-07-01",
+      "km": 187000
+     },
+     {
+      "type": "informe_dgt",
+      "immat": "M1234NZ",
+      "date": "2026-12-09",
+      "reserva_dominio": true
+     },
+     {
+      "type": "ivtm",
+      "annee": 2026,
+      "date": "2026-04-01"
+     },
+     {
+      "type": "facture",
+      "date": "2023-02-10",
+      "km": 176500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incoherent",
+    "controle": [
+     "informe",
+     "bloquant"
+    ]
+   }
+  },
+  {
+   "nom": "ES : sans informe DGT",
+   "fiche": {
+    "titre": "FICTIF SEAT Ibiza GTI 1995",
+    "pays": "ES",
+    "vendeur": "Juan García López",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "permiso_circulacion",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M-1234-NZ",
+      "titulaire": "GARCIA LOPEZ, JUAN",
+      "premiere_immat": "1995-07-01",
+      "date": "2010-01-12"
+     },
+     {
+      "type": "ficha_itv",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M1234NZ",
+      "date": "1995-07-01"
+     },
+     {
+      "type": "itv",
+      "immat": "M1234NZ",
+      "date": "2026-07-01",
+      "resultat": "favorable",
+      "expiration": "2027-07-01",
+      "km": 187000
+     },
+     {
+      "type": "ivtm",
+      "annee": 2026,
+      "date": "2026-04-01"
+     },
+     {
+      "type": "facture",
+      "date": "2023-02-10",
+      "km": 176500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "incomplet",
+    "controle": [
+     "informe",
+     "manque"
+    ]
+   }
+  },
+  {
+   "nom": "ES : IVTM de 2024 seulement",
+   "fiche": {
+    "titre": "FICTIF SEAT Ibiza GTI 1995",
+    "pays": "ES",
+    "vendeur": "Juan García López",
+    "date_vente": "2026-12-11",
+    "documents": [
+     {
+      "type": "permiso_circulacion",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M-1234-NZ",
+      "titulaire": "GARCIA LOPEZ, JUAN",
+      "premiere_immat": "1995-07-01",
+      "date": "2010-01-12"
+     },
+     {
+      "type": "ficha_itv",
+      "vin": "VSSZZZ6KZSR123456",
+      "immat": "M1234NZ",
+      "date": "1995-07-01"
+     },
+     {
+      "type": "itv",
+      "immat": "M1234NZ",
+      "date": "2026-07-01",
+      "resultat": "favorable",
+      "expiration": "2027-07-01",
+      "km": 187000
+     },
+     {
+      "type": "informe_dgt",
+      "immat": "M1234NZ",
+      "date": "2026-12-09"
+     },
+     {
+      "type": "ivtm",
+      "annee": 2024,
+      "date": "2026-04-01"
+     },
+     {
+      "type": "facture",
+      "date": "2023-02-10",
+      "km": 176500
+     }
+    ]
+   },
+   "attendu": {
+    "verdict": "reserves",
+    "controle": [
+     "ivtm",
+     "attention"
+    ]
+   }
+  },
+  {
+   "nom": "Dossier vide",
+   "fiche": {
+    "titre": "FICTIF vide",
+    "pays": "FR",
+    "documents": []
+   },
+   "attendu": {
+    "verdict": "incomplet",
+    "controle": [
+     "titre",
+     "manque"
+    ]
+   }
+  }
+ ]
+}
