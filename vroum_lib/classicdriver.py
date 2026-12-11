@@ -31,12 +31,19 @@ class ErreurClassicDriver(Exception):
     pass
 
 
+class BlocageCloudflare(ErreurClassicDriver):
+    """Défi anti-robot de Cloudflare (en-tête cf-mitigated) : l'adresse du serveur est refusée, pas la requête.
+    Insister sur les autres pays ne sert à rien et peut valoir un blocage plus long (llms.txt, « Rate-limit »)."""
+
+
 def _requete(url):
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "vroum (usage personnel)"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
+        if (e.headers or {}).get("cf-mitigated"):
+            raise BlocageCloudflare(f"HTTP {e.code}, défi anti-robot Cloudflare sur {url.split('?')[0]}")
         raise ErreurClassicDriver(f"HTTP {e.code} sur {url.split('?')[0]}")
     except (OSError, ValueError) as e:
         raise ErreurClassicDriver(f"{type(e).__name__} sur {url.split('?')[0]} : {e}")
@@ -76,9 +83,11 @@ def collecter(con, fiches, conf, log=print):
     prefs = preferences.de_conf(conf)
     pause = cd.get("pause_s", 1.1)
     stats = {"vues": 0, "gardees": 0, "nouvelles": 0, "baisses": 0, "erreurs": 0, "sans_prix": 0,
-             "devise_inconnue": 0, "hors_modeles": 0, "hors_preferences": 0}
+             "devise_inconnue": 0, "hors_modeles": 0, "hors_preferences": 0, "blocage": None}
     premier = True
     for pays in prefs["pays"]:
+        if stats["blocage"]:
+            break
         for page in range(cd.get("pages_max", 4)):
             if not premier:
                 time.sleep(pause)
@@ -89,6 +98,8 @@ def collecter(con, fiches, conf, log=print):
             except ErreurClassicDriver as e:
                 log(f"  ! Classic Driver {pays} : {e}")
                 stats["erreurs"] += 1
+                if isinstance(e, BlocageCloudflare):
+                    stats["blocage"] = str(e)
                 break
             items = rep.get("items") or []
             for it in items:
