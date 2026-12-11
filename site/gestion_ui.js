@@ -74,12 +74,51 @@
         <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
         ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${a.nb_demandes} demande(s) de l'année au total</p>` : ""}`;
     }
-    const M = A.modeles || [];
+    rendreModeles(A.modeles || []);
+  }
+  /* Prix par modèle : une ligne par modèle sur un axe commun (bornes rondes, pas forcément 0 : on lit des positions).
+     ○ achat, ◆ rendue en France, ● revente ; trait fin achat → rendue (frais), trait épais rendue → revente
+     (vert si on gagne, rouge si on perd). Points trop proches : décalés en hauteur. Survol, doigt ou Tab : bulle. */
+  function rendreModeles(M) {
     if (!M.length) { $("#modeles").innerHTML = `<p class="vide">Pas encore d'annonce chiffrée.</p>`; return; }
-    const max = Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))), pc = x => (100 * x / max).toFixed(1) + "%";
-    $("#modeles").innerHTML = `<p class="legende"><span><i class="pa" style="background:var(--mut)"></i>prix d'achat</span><span><i style="background:var(--warn)"></i>rendue en France</span><span><i style="background:var(--ok)"></i>revente estimée</span><span>médianes, de 0 à ${eur(max)}</span></p>
-      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre(s) modèle(s)</summary>` : "") + `<ul class="modeles">${G.map(r => `<li><span><b>${esc(r.modele)}</b> <span class="l">· ${r.n} annonce(s) · <span class="${cls(r.ecart)}">${sig(r.ecart)}</span></span></span>
-        <div class="piste" role="img" aria-label="${esc(`${r.modele} : achat ${eur(r.achat)}, rendue ${eur(r.cout)}, revente ${eur(r.revente)}`)}"><span style="left:${pc(Math.min(r.achat, r.revente))};width:calc(${pc(Math.max(r.cout, r.revente))} - ${pc(Math.min(r.achat, r.revente))})"></span><em class="pa" style="left:${pc(r.achat)}"></em><em class="pc" style="left:${pc(r.cout)}"></em><em class="pr" style="left:${pc(r.revente)}"></em></div></li>`).join("")}</ul>` + (i ? "</details>" : "")).join("")}`;
+    const E = Gestion.echelle(Math.min(...M.map(r => Math.min(r.achat, r.cout, r.revente))), Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))));
+    const x = v => 100 * (v - E.de) / (E.a - E.de), pc = v => x(v).toFixed(2) + "%";
+    const k = v => E.a >= 10000 ? (v / 1000).toLocaleString("fr-FR") + " k€" : v.toLocaleString("fr-FR") + " €";   // un seul style par axe
+    const grille = E.graduations.map(g => `<i class="g" style="left:${pc(g)}"></i>`).join("");
+    const ligne = r => {
+      const P = [["a", r.achat], ["c", r.cout], ["r", r.revente]].sort((p, q) => p[1] - q[1]);
+      const pres = i => x(P[i + 1][1]) - x(P[i][1]) < 3, dy = {};   // points à moins de 3 % : décalés en hauteur, les trois s'il le faut
+      if (pres(0) && pres(1)) [dy[P[0][0]], dy[P[1][0]], dy[P[2][0]]] = [-7, 0, 7];
+      else for (const i of [0, 1]) if (pres(i)) { dy[P[i][0]] = -5; dy[P[i + 1][0]] = 5; }
+      const seg = (u, v, c) => `<s class="${c}" style="left:${pc(Math.min(u, v))};width:${(Math.abs(x(v) - x(u))).toFixed(2)}%"></s>`;
+      const pt = (c, v) => `<em class="m-${c}" style="left:${pc(v)};--dy:${dy[c] || 0}px"></em>`;
+      const texte = `${r.modele}, ${r.n} annonce${r.n > 1 ? "s" : ""} : achat ${eur(r.achat)}, rendue en France ${eur(r.cout)}, revente ${eur(r.revente)}, ${r.ecart < 0 ? "perte" : "gain"} ${sig(r.ecart)}`;
+      return `<li><div class="lm" tabindex="0" role="img" aria-label="${esc(texte)}" data-modele="${esc(r.modele)}" data-n="${r.n}" data-achat="${r.achat}" data-cout="${r.cout}" data-revente="${r.revente}" data-ecart="${r.ecart}">
+        <span class="nom"><b>${esc(r.modele)}</b> <small>${r.n} annonce${r.n > 1 ? "s" : ""}</small></span><b class="ecart ${cls(r.ecart)}">${sig(r.ecart)}</b>
+        <div class="piste2" aria-hidden="true">${grille}${seg(r.achat, r.cout, "frais")}${seg(r.cout, r.revente, r.ecart < 0 ? "perte" : "gain")}${pt("a", r.achat)}${pt("c", r.cout)}${pt("r", r.revente)}</div></div></li>`;
+    };
+    const tableau = `<details class="chiffres-modeles"><summary class="note">Voir les chiffres</summary><div class="defile"><table><thead><tr><th>Modèle</th><th>Annonces</th><th>Achat</th><th>Rendue</th><th>Revente</th><th>Rendue → revente</th></tr></thead><tbody>${M.map(r => `<tr><th scope="row">${esc(r.modele)}</th><td>${r.n}</td><td>${eur(r.achat)}</td><td>${eur(r.cout)}</td><td>${eur(r.revente)}</td><td class="${cls(r.ecart)}">${sig(r.ecart)}</td></tr>`).join("")}</tbody></table></div></details>`;
+    $("#modeles").innerHTML = `<p class="legende-m"><span><em class="m-a"></em>achat</span><span><em class="m-c"></em>rendue en France</span><span><em class="m-r"></em>revente</span><span><s class="gain"></s><s class="perte"></s>rendue → revente</span></p>
+      <div class="pm">
+      <div class="axe-m" aria-hidden="true">${E.graduations.map((g, i, T) => `<span style="left:${pc(g)}"${(T.length - 1 - i) % 2 ? ' class="impair"' : ""}>${k(g)}</span>`).join("")}</div>
+      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre${G.length > 1 ? "s" : ""} modèle${G.length > 1 ? "s" : ""}</summary>` : "") + `<ul class="modeles2">${G.map(ligne).join("")}</ul>` + (i ? "</details>" : "")).join("")}
+      <p class="bulle" aria-hidden="true" hidden></p></div>
+      <p class="note">Médianes des annonces du relevé, en euros. Écart = revente estimée − prix rendu en France, avant travaux.</p>${tableau}`;
+    const boite = $("#modeles .pm"), bulle = boite.querySelector(".bulle");
+    const montrer = li => {
+      const d = li.dataset, piste = li.querySelector(".piste2"), rb = boite.getBoundingClientRect(), pb = piste.getBoundingClientRect();
+      bulle.innerHTML = `<b>${sig(+d.ecart)}</b> ${esc(d.modele)}<br><span>achat ${eur(+d.achat)} · rendue ${eur(+d.cout)} · revente ${eur(+d.revente)} · ${d.n} annonce${d.n > 1 ? "s" : ""}</span>`;
+      const px = pb.left - rb.left + pb.width * x(Math.max(+d.cout, +d.revente)) / 100;
+      bulle.hidden = false; bulle.style.setProperty("--dx", "0%");
+      const w = bulle.offsetWidth;                         // la bulle reste dans la carte, même sur téléphone
+      bulle.style.left = Math.max(0, Math.min(px - w / 2, rb.width - w)) + "px"; bulle.style.top = (pb.top - rb.top) + "px";
+      boite.querySelectorAll(".lm.actif").forEach(l => l.classList.remove("actif")); li.classList.add("actif");
+    };
+    const cacher = () => { bulle.hidden = true; boite.querySelectorAll(".lm.actif").forEach(l => l.classList.remove("actif")); };
+    boite.querySelectorAll(".modeles2 .lm").forEach(li => {
+      li.addEventListener("pointerenter", () => montrer(li)); li.addEventListener("focus", () => montrer(li));
+      li.addEventListener("pointerleave", cacher); li.addEventListener("blur", cacher);
+    });
   }
   // Pictos au trait (24×24), couleur du texte : même famille partout.
   const PICTO = {
@@ -138,24 +177,26 @@
   function rendreTresorerie() {
     const F = Gestion.fluxMensuels(etat.voitures, aujourdhui(), periode);
     if (!F.some(f => f.sorti || f.encaisse || f.solde)) { $("#tresorerie").innerHTML = `<p class="vide">La courbe se dessine dès la première dépense saisie sur une voiture.</p>`; return; }
-    const W = 320, H = 150, g = 6, d = 22, bas = H - 18;
+    const W = 320, H = 160, g = 6, d = 30, bas = H - 18;   // deux bandes : courbe du solde en haut, barres du mois en bas (échelles séparées)
     const hautM = Math.max(1, ...F.map(f => Math.max(f.sorti, f.encaisse)));
     const lo = Math.min(0, ...F.map(f => f.solde)), hi = Math.max(0, ...F.map(f => f.solde)), et = hi - lo || 1;
-    const x = i => g + (i + .5) * (W - 2 * g) / F.length, y = v => 8 + (hi - v) / et * (bas - 30);
+    const x = i => g + (i + .5) * (W - 2 * g) / F.length, y = v => 8 + (hi - v) / et * (bas - d - 18);
     const pts = F.map((f, i) => [x(i), y(f.solde)]);
     const ligne = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
     const zone = `${ligne} L${pts[pts.length - 1][0].toFixed(1)} ${y(0).toFixed(1)} L${pts[0][0].toFixed(1)} ${y(0).toFixed(1)} Z`;
     const bw = Math.min(10, (W - 2 * g) / F.length / 3);
-    const barres = F.map((f, i) => `<rect x="${(x(i) - bw - 1).toFixed(1)}" y="${(bas - d * f.sorti / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.sorti / hautM).toFixed(1)}" fill="var(--rouge-mag)" opacity=".75"/><rect x="${(x(i) + 1).toFixed(1)}" y="${(bas - d * f.encaisse / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.encaisse / hautM).toFixed(1)}" fill="var(--vert)"/>`).join("");
+    const barres = F.map((f, i) => `<rect x="${(x(i) - bw - 1).toFixed(1)}" y="${(bas - d * f.sorti / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.sorti / hautM).toFixed(1)}" fill="var(--rouge-mag)" opacity=".85"/><rect x="${(x(i) + 1).toFixed(1)}" y="${(bas - d * f.encaisse / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.encaisse / hautM).toFixed(1)}" fill="var(--vert)"/>`).join("");
     const nomMois = k => MOIS[+k.slice(5) - 1];
     const etiq = F.map((f, i) => (F.length <= 6 || i % 2 === F.length % 2) ? `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle">${nomMois(f.mois)}</text>` : "").join("");
     const der = F[F.length - 1], tot = k => F.reduce((s, f) => s + f[k], 0);
     $("#tresorerie").innerHTML = `<div class="courbe" data-n="${F.length}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Solde cumulé fin ${nomMois(der.mois)} : ${sig(der.solde)}`)}">
-      <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bleu-trait)" stop-opacity=".35"/><stop offset="1" stop-color="var(--bleu-trait)" stop-opacity="0"/></linearGradient></defs>
-      <line x1="${g}" x2="${W - g}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" class="zero"/>
+      <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bleu-trait)" stop-opacity=".16"/><stop offset="1" stop-color="var(--bleu-trait)" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${g}" x2="${W - g}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" class="zero"/><text class="axe0" x="${g}" y="${(y(0) + (y(0) < 20 ? 11 : -4)).toFixed(1)}">0 €</text>
+      <line class="base" x1="${g}" x2="${W - g}" y1="${bas}" y2="${bas}"/>
       ${barres}<path d="${zone}" fill="url(#degrade)"/><path d="${ligne}" class="trace" pathLength="1"/>
-      <line class="guide" x1="0" x2="0" y1="4" y2="${bas}"/><circle class="point" r="4.5" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}"/>${etiq}</svg>
-      <p class="bulle" aria-hidden="true"></p></div>
+      <line class="guide" x1="0" x2="0" y1="0" y2="${bas}"/><circle class="point" r="4.5" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}"/>${etiq}
+      <text class="fin" x="${(pts[pts.length - 1][0] + 2).toFixed(1)}" y="${(pts[pts.length - 1][1] + (pts[pts.length - 1][1] > bas - 50 ? -10 : 16)).toFixed(1)}" text-anchor="end">${sig(der.solde)}</text></svg>
+      <p class="bulle" aria-hidden="true"></p><p class="vh" aria-live="polite"></p></div>
       <p class="legende"><span><i style="background:var(--bleu-trait)"></i>solde cumulé (encaissé − sorti)</span><span><i style="background:var(--rouge-mag)"></i>sorti</span><span><i style="background:var(--vert)"></i>encaissé</span></p>
       <dl class="mini"><div><dt>Sorti</dt><dd>${eur(tot("sorti"))}</dd></div><div><dt>Encaissé</dt><dd>${eur(tot("encaisse"))}</dd></div><div><dt>Solde à ce jour</dt><dd class="${cls(der.solde)}">${sig(der.solde)}</dd></div></dl>`;
     const boite = $("#tresorerie .courbe"), svg = boite.querySelector("svg"), bulle = boite.querySelector(".bulle"), guide = svg.querySelector(".guide"), point = svg.querySelector(".point");
@@ -163,13 +204,18 @@
       const f = F[i], [px, py] = pts[i];
       point.setAttribute("cx", px.toFixed(1)); point.setAttribute("cy", py.toFixed(1)); guide.setAttribute("x1", px); guide.setAttribute("x2", px);
       bulle.innerHTML = `<b>${sig(f.solde)}</b> ${nomMois(f.mois)} ${f.mois.slice(0, 4)}<br><span>sorti ${eur(f.sorti)} · encaissé ${eur(f.encaisse)}</span>`;
-      bulle.style.left = (100 * px / W) + "%"; bulle.style.top = (100 * py / H) + "%";
+      bulle.style.left = (100 * px / W) + "%";   // bulle dans la bande réservée au-dessus du graphique : elle ne cache ni courbe ni barres
       bulle.style.setProperty("--dx", px > W * .66 ? "-100%" : px < W * .33 ? "0%" : "-50%");
     };
     montrer(F.length - 1);
-    const suivre = ev => { const r = svg.getBoundingClientRect(); montrer(Math.max(0, Math.min(F.length - 1, Math.floor((ev.clientX - r.left) / r.width * F.length)))); boite.classList.add("actif"); };
+    const annonce = boite.querySelector(".vh");
+    const suivre = ev => { const r = svg.getBoundingClientRect(); i0 = Math.max(0, Math.min(F.length - 1, Math.floor((ev.clientX - r.left) / r.width * F.length))); montrer(i0); boite.classList.add("actif"); };
     svg.addEventListener("pointermove", suivre); svg.addEventListener("pointerdown", suivre);
-    svg.addEventListener("pointerleave", () => { montrer(F.length - 1); boite.classList.remove("actif"); });
+    svg.tabIndex = 0; let i0 = F.length - 1;              // clavier : flèches gauche et droite d'un mois à l'autre
+    svg.addEventListener("keydown", ev => { if (!/Arrow(Left|Right)/.test(ev.key)) return; ev.preventDefault(); i0 = Math.max(0, Math.min(F.length - 1, i0 + (ev.key === "ArrowLeft" ? -1 : 1))); montrer(i0); boite.classList.add("actif");
+      annonce.textContent = `${nomMois(F[i0].mois)} ${F[i0].mois.slice(0, 4)} : solde ${sig(F[i0].solde)}, sorti ${eur(F[i0].sorti)}, encaissé ${eur(F[i0].encaisse)}`; });
+    svg.addEventListener("blur", () => { i0 = F.length - 1; montrer(i0); boite.classList.remove("actif"); });
+    svg.addEventListener("pointerleave", () => { i0 = F.length - 1; montrer(i0); boite.classList.remove("actif"); });
   }
 
   function rendreActivite() {
@@ -223,11 +269,14 @@
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
     const marge = Gestion.margeRealisee(L);
-    $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, ""],
-      ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", ""],
-      ["courbe", sig(marge), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, marge ? cls(marge) : ""],
-      ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : ""]]
-      .map(([p, n, t, d, c]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    const Mv = Gestion.mouvement(L, jour, 30), pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+    // Ligne « 30 derniers jours » : ce qui a bougé, flèche et sens écrits (jamais la couleur seule).
+    const mvt = (n, texte, signe) => n ? `<em class="mvt ${signe || ""}">${signe ? `<span aria-hidden="true">${signe === "neg" ? "▼" : "▲"}</span> ` : ""}${esc(texte)} <i>en 30 j</i></em>` : `<em class="mvt calme">rien de neuf en 30 j</em>`;
+    $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "", mvt(Mv.suivies, `+${Mv.suivies} au suivi`, "pos")],
+      ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "", mvt(Mv.depense, `${eur(Mv.depense)} dépensés`)],
+      ["courbe", sig(marge), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
+      ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : "", `<em class="mvt ${retards ? "neg" : "calme"}">${retards ? `<span aria-hidden="true">▼</span> à rattraper d'abord` : "tout est à l'heure"}</em>`]]
+      .map(([p, n, t, d, c, m]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</div>`).join("");
     compter($("#tuiles")); anime = false;
     rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");

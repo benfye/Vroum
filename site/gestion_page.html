@@ -54,12 +54,6 @@ button,select,input,textarea{font:inherit;color:inherit}
 .barres i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
 .barres li.zero i{background:var(--line)}
 .barres li b{text-align:right;font-variant-numeric:tabular-nums}
-.modeles li{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
-.modeles li:first-child{border-top:0}
-.piste{position:relative;height:16px;margin:2px 0}
-.piste span{position:absolute;top:7px;height:2px;background:var(--line)}
-.piste em{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--card)}
-.piste .pa{background:var(--mut)}.piste .pc{background:var(--warn)}.piste .pr{background:var(--ok)}
 .legende{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:0}
 .legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .vide{color:var(--mut);margin:0}
@@ -184,7 +178,7 @@ kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;ma
  </div>
  <div class="graphes">
   <article class="carte"><h3>Nos voitures par étape</h3><div id="etapes"></div></article>
-  <article class="carte"><h3>Achat, coût rendu et revente par modèle</h3><div id="modeles"></div></article>
+  <article class="carte"><h3>Ce que rapporte chaque modèle</h3><div id="modeles"></div></article>
  </div>
  <div class="graphes">
   <article class="carte"><div class="titre-outil"><h3>Trésorerie</h3><div class="segments" role="group" aria-label="Période"><button data-act="periode" data-mois="6" aria-pressed="true">6 mois</button><button data-act="periode" data-mois="12" aria-pressed="false">12 mois</button></div></div><div id="tresorerie"></div></article>
