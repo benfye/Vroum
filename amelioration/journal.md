@@ -56,6 +56,7 @@ Une ligne par entrée, dans sa rubrique, la plus récente en bas, avec sa source
 2026-12-10 | site livré en ne testant que le cas normal : 8 plantages sur 24 annonces hostiles, prix 0 classé « à creuser » en tête, pays « gb » chiffré sans taxes UK | valider chaque champ à l'entrée (type, bornes, valeurs permises) et écarter avec la vraie raison ; un test par cas hostile
 2026-12-10 | test qui figeait un comportement faux (pays « JP » chiffré comme un import de l'Union) | un test de tolérance ne vaut que si le résultat toléré est juste : sinon c'est un cas à écarter
 
+2026-12-11 | photos absentes en ligne malgré la PR #79 : `vars.PAGES_PHOTOS == '0'` est vraie quand la variable n'existe pas (expression GitHub convertie en nombre) | à la place : comparaison dans le shell et contrôle qu'au moins une photo est dans la page
 ## Calibrage
 <!-- date | ma note | sa note | écart | correction -->
 2026-12-10 | onglet Acheteurs, tour 2 | mes notes 7 / 7 / 6 / 6 / 7 | juge sans contexte 6 / 6,5 / 6 / 5 / 6,5 | écart moyen +0,6 : je note trop haut ici, à l'inverse de la tendance connue | pas de correction avant 3 mesures
