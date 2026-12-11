@@ -38,9 +38,13 @@ jobs:
       - uses: actions/checkout@v6
       - name: Tests
         run: python3 -m unittest discover -s tests
-      - name: Retirer les vignettes des annonces
-        if: vars.PAGES_PHOTOS == '0'
-        run: rm -rf site/photos
+      - name: Retirer les vignettes des annonces si PAGES_PHOTOS vaut 0
+        # Comparaison faite dans le shell : dans une expression GitHub, une variable absente
+        # est convertie en 0 et « vars.PAGES_PHOTOS == '0' » serait vraie à tort.
+        env:
+          PAGES_PHOTOS: ${{ vars.PAGES_PHOTOS }}
+        run: |
+          if [ "$PAGES_PHOTOS" = "0" ]; then rm -rf site/photos; echo "Photos retirées."; else echo "Photos gardées."; fi
       - name: Générer la page
         run: python3 site/build.py
       - name: Ajouter l'onglet Acheteurs
@@ -57,11 +61,17 @@ jobs:
           touch _site/.nojekyll
       - name: Dernier contrôle avant mise en ligne
         env:
-          PHOTOS: ${{ vars.PAGES_PHOTOS == '0' && ' ' || '--photos' }}
+          PAGES_PHOTOS: ${{ vars.PAGES_PHOTOS }}
         run: |
           # pipefail : sans lui, tee masquerait le refus du contrôle et la page partirait quand même.
           set -o pipefail
+          if [ "$PAGES_PHOTOS" = "0" ]; then PHOTOS=""; else PHOTOS="--photos"; fi
           python3 site/verifier_public.py _site $PHOTOS | tee -a "$GITHUB_STEP_SUMMARY"
+          # Les photos sont voulues : une page sans aucune photo signale un défaut de construction.
+          if [ "$PAGES_PHOTOS" != "0" ] && ! grep -q 'data:image/' _site/index.html; then
+            echo "Aucune photo dans la page alors qu'elles doivent être publiées." >&2
+            exit 1
+          fi
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
