@@ -1,0 +1,65 @@
+# Prévient de chaque nouvelle voiture intéressante (issue #148).
+# Après chaque fusion qui touche les annonces ou le calcul, le site est généré avant et après ;
+# les voitures nouvelles à bénéfice positif sont annoncées en commentaire sur l'issue « 🔔 Nouvelles voitures »
+# (GitHub prévient par mail et sur l'appli la personne mentionnée), et sur Discord si DISCORD_WEBHOOK_URL existe.
+# Variable de dépôt facultative ALERTES_MENTION (ex. « @Jerem6-tech @benfye ») ; vide = @Jerem6-tech.
+name: Nouvelles voitures
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/listings.jsonl"
+      - "site/data_v2.json"
+      - "vroum_lib/**"
+      - "data/modeles.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nouvelles-offres
+
+jobs:
+  annoncer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Générer le site avant et après
+        env:
+          AVANT: ${{ github.event.before }}
+        run: |
+          python3 site/build.py --hors-ligne > /dev/null
+          cp site/data.json /tmp/apres.json
+          if [ -n "$AVANT" ] && git cat-file -e "$AVANT^{commit}" 2>/dev/null; then
+            git worktree add -q /tmp/avant "$AVANT"
+            python3 /tmp/avant/site/build.py --hors-ligne > /dev/null || true
+            cp /tmp/avant/site/data.json /tmp/avant.json || echo "[]" > /tmp/avant.json
+          else
+            echo "[]" > /tmp/avant.json
+          fi
+      - name: Annoncer les nouvelles voitures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MENTION: ${{ vars.ALERTES_MENTION || '@Jerem6-tech' }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          python3 scripts/nouvelles_offres.py /tmp/avant.json /tmp/apres.json --mention "$MENTION" > /tmp/message.md
+          if [ ! -s /tmp/message.md ]; then echo "Aucune nouvelle voiture intéressante."; exit 0; fi
+          cat /tmp/message.md
+          titre="🔔 Nouvelles voitures"
+          n=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=alertes&per_page=1" --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/labels" -f name=alertes -f color=fbca04 > /dev/null 2>&1 || true
+            n=$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$titre" -f "labels[]=alertes" \
+                -f body="Fil des nouvelles voitures intéressantes, alimenté tout seul après chaque relevé. Garde-le ouvert." --jq .number)
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" -F body=@/tmp/message.md > /dev/null
+          if [ -n "$DISCORD_WEBHOOK_URL" ]; then
+            jq -Rs '{content: (.[0:1900])}' /tmp/message.md | curl -sf -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL" > /dev/null || echo "Discord : envoi refusé"
+          fi
