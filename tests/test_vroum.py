@@ -410,7 +410,11 @@ class Site(unittest.TestCase):
         cas = {"1992 Mercedes 190 D 2.5 (W201) · Diesel": ("mercedes-190", 8500), "1984 Mercedes 190 D (W201) · Diesel": ("mercedes-190", 7000),
                "1987 Mercedes 190 E 2.0": ("mercedes-190", 8000), "Mazda MX-5 Mk2 1.8": ("mazda-mx5-nb", 5000),
                "1990 Mazda MX-5 NA Mk1": ("mazda-mx5-na", 7500), "1988 Toyota Supra MK3 3.0i": ("toyota-supra-mk3", 12000),
-               "Mercedes 190 E 2.0, peinture d'origine": ("mercedes-190", 8000)}
+               "Mercedes 190 E 2.0, peinture d'origine": ("mercedes-190", 8000),
+               # JDM des années 90 (#181) : une GTS-t ne prend pas la cote d'une GT-R, une S14 pas celle d'une S13
+               "Nissan Skyline R33 GTS-T 2.5 turbo": ("nissan-skyline", 27000), "Nissan Skyline R32 GT-R": ("nissan-skyline", 50000),
+               "Nissan 200SX S13 1.8 Turbo": ("nissan-200sx", 19000), "Nissan 200 SX S14a 2.0 turbo": ("nissan-200sx", 26000),
+               "Mitsubishi FTO GR V6": ("mitsubishi-fto", 5000), "Toyota Starlet GT Turbo EP82": ("toyota-starlet-gt", 6000)}
         for titre, (mid, valeur) in cas.items():
             f, v = extract.detecter_modele(titre, FICHES)
             self.assertEqual(f["id"], mid, titre)
