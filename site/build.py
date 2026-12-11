@@ -17,7 +17,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
 
-from vroum_lib import offres, preferences  # noqa: E402
+from vroum_lib import accueil, offres, preferences  # noqa: E402
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noqa: E402
 
 
@@ -86,6 +86,12 @@ def photo(ident, dossier=ICI):
         return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
 
 
+def lire_menu():
+    """Script du menu repliable, commun aux pages (site/menu.js)."""
+    with open(os.path.join(ICI, "menu.js"), encoding="utf-8") as f:
+        return f.read()
+
+
 def construire(annonces, fiches, conf):
     budget = preferences.de_conf(conf)["budget_max_eur"]  # plafond du site : budget des préférences de fye
     """Renvoie (offres triées par bénéfice, annonces écartées avec leur raison).
@@ -112,7 +118,21 @@ def construire(annonces, fiches, conf):
             o["photo"] = photo(o["id"])
             out.append(o)
     out.sort(key=lambda o: -o["marge"])
+    marquer_vedette(out, conf["profil_cible"])
     return out, ecartees
+
+
+def marquer_vedette(out, profil):
+    """Une seule « meilleure offre » sur tout le site : celle de vroum_lib.accueil.meilleure_offre (profil_cible),
+    la même que l'accueil de Gestion. Champ vedette sur l'offre retenue ; vedette_passe dit si elle passe le profil."""
+    for o in out:
+        o.pop("vedette", None)
+        o.pop("vedette_passe", None)
+    m = accueil.meilleure_offre(out, profil)
+    if m:
+        m["offre"]["vedette"] = True
+        m["offre"]["vedette_passe"] = m["passe"]
+    return m
 
 
 def main(argv=None):
@@ -141,7 +161,8 @@ def main(argv=None):
         page = f.read()
     page = (page.replace("__DATA__", json.dumps(out, ensure_ascii=False).replace("<", "\\u003c"))
             .replace("__MAJ__", date_releve(annonces) or "date non renseignée")
-            .replace("__PLAFOND__", plafond).replace("__TAUX__", taux))
+            .replace("__PLAFOND__", plafond).replace("__TAUX__", taux)
+            .replace("__MENU__", lire_menu()))
     with open(os.path.join(ICI, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     return out, ecartees

@@ -94,3 +94,34 @@ class VraiesAnnonces(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UneSeuleMeilleureOffre(unittest.TestCase):
+    """Audit du 11/12/2026 (point 3, issue #161) : la tuile de la page Offres et l'accueil de Gestion
+    montrent la même voiture, celle de accueil.meilleure_offre."""
+
+    def test_page_offres_et_gestion_d_accord(self):
+        import build
+        conf = charger_config(None)
+        out = build.construire(build.charger_annonces(), charger_fiches(conf), conf)[0]
+        vedettes = [o for o in out if o.get("vedette")]
+        self.assertEqual(len(vedettes), 1)
+        self.assertIs(vedettes[0], accueil.meilleure_offre(out, conf["profil_cible"])["offre"])
+
+    def test_plus_gros_benefice_hors_profil_n_est_pas_la_vedette(self):
+        import build
+        profil = {"marge_min_eur": 2000, "reserve_travaux_max_eur": 2000, "risque_max": 30}
+        grosse = {"id": "g", "marge": 3800, "travaux": 4500, "risque": 20, "source": "x"}
+        saine = {"id": "s", "marge": 2500, "travaux": 1000, "risque": 15, "source": "x"}
+        build.marquer_vedette([grosse, saine], profil)
+        self.assertTrue(saine.get("vedette") and saine["vedette_passe"])
+        self.assertNotIn("vedette", grosse)
+
+
+class AcheteursFranceBelgiqueDansGestion(unittest.TestCase):
+    def test_gestion_ne_garde_que_france_et_belgique(self):
+        import acheteurs
+        dems = [{"pays": "GB", "date": "2026-10-01"}, {"pays": "FR", "date": "2026-10-01"}, {"pays": "BE", "date": "2026-10-01"}]
+        self.assertEqual([d["pays"] for d in acheteurs.cibles(dems)], ["FR", "BE"])
+        with open(os.path.join(RACINE, "site", "gestion.py"), encoding="utf-8") as f:
+            self.assertIn("acheteurs.cibles(", f.read())

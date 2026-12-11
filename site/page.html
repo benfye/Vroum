@@ -75,6 +75,7 @@ button.tuile:focus-visible{outline:3px solid var(--encre);outline-offset:-3px}
 .filtres button,.tri button{font:inherit;background:none;border:0;padding:6px 0;color:var(--gris);cursor:pointer;min-height:44px}
 .filtres button:hover,.tri button:hover{color:var(--encre)}
 .filtres button small{font:12px var(--mono)}
+.filtres button{flex:none} /* sans ça, les boutons se tassent et se chevauchent sur téléphone */
 .filtres button[aria-pressed=true],.tri button[aria-pressed=true]{color:#fff;background:var(--bleu);font-weight:700;padding:6px 10px;transform:skewX(-8deg)}
 
 /* Rubriques */
@@ -234,6 +235,18 @@ footer p{margin:0;max-width:75ch}
   @keyframes pousse{from{transform:translateX(-50%) scaleY(0)}}
   .col em{animation:ap .4s .7s backwards}
 }
+.marche .pertes{font:inherit;color:var(--encre);background:none;border:0;border-bottom:1px solid currentColor;padding:0;cursor:pointer}
+/* Téléphone : menu repliable (audit, point 10) ; seul l'onglet courant reste visible, « Menu » ouvre la liste. */
+.onglets .menu-b{display:none}
+@media(max-width:640px){
+ nav.onglets.repli{flex-wrap:wrap;align-items:center;justify-content:space-between;overflow:visible;gap:0}
+ nav.onglets .vues{display:contents}
+ nav.onglets.repli:not(.ouvert)>a:not([aria-current=page]),nav.onglets.repli:not(.ouvert) [role=tab][aria-selected=false]{display:none}
+ nav.onglets .menu-b{display:inline-flex;align-items:center;gap:6px;margin-left:auto;order:9;min-height:44px;padding:0 12px;font:600 13px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;background:none;border:1px solid var(--trait);color:var(--encre);cursor:pointer}
+ nav.onglets.ouvert{flex-direction:column;align-items:stretch}
+ nav.onglets.ouvert>a,nav.onglets.ouvert [role=tab]:not([hidden]){display:block;text-align:left;border-bottom:1px solid var(--trait);margin:0}
+ nav.onglets.ouvert .menu-b{order:-1;align-self:flex-end;margin:8px 0}
+}
 </style>
 </head>
 <body>
@@ -362,11 +375,12 @@ triEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 /* Chiffres clés */
 const calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rentables=D.filter(a=>a.marge>=0),surs=ordre.filter(a=>a.net>=0);
-const meilleure=[...D].sort((x,y)=>y.marge-x.marge)[0],mise=[...rentables].sort((x,y)=>x.cout-y.cout)[0];
+/* Meilleure offre : choisie dans vroum_lib (accueil.meilleure_offre, profil cible), la même que l'accueil de Gestion. */
+const meilleure=D.find(a=>a.vedette),mise=[...rentables].sort((x,y)=>x.cout-y.cout)[0];
 const nb=(v,suf='')=>`<span data-n="${Math.round(v)}" data-suf="${suf}">${suf==='+'?sig(v):suf==='€'?eur(v):Math.round(v)}</span>`;
 document.getElementById('tuiles').innerHTML=[
   `<div class="tuile"><span class="t-l">Rentables avant travaux</span><b class="t-v">${nb(rentables.length)}<small>/${D.length}</small></b><span class="t-c">annonces sous __PLAFOND__ €</span></div>`,
-  meilleure&&meilleure.marge>0?`<button class="tuile" data-id="${esc(meilleure.id)}"><span class="t-l">Meilleur bénéfice</span><b class="t-v pos">${nb(meilleure.marge,'+')}</b><span class="t-c">avant travaux · ${esc(meilleure.titre)}${meilleure.net<0?', à faire inspecter':''} ↓</span></button>`:`<div class="tuile"><span class="t-l">Meilleur bénéfice</span><b class="t-v">—</b><span class="t-c">aucune annonce rentable</span></div>`,
+  meilleure&&meilleure.marge>0?`<button class="tuile" data-id="${esc(meilleure.id)}"><span class="t-l">Meilleure offre</span><b class="t-v pos">${nb(meilleure.marge,'+')}</b><span class="t-c">avant travaux · ${esc(meilleure.titre)}${meilleure.vedette_passe?'':', la plus proche du profil'}${meilleure.net<0?', à faire inspecter':''} ↓</span></button>`:`<div class="tuile"><span class="t-l">Meilleure offre</span><b class="t-v">—</b><span class="t-c">aucune annonce rentable</span></div>`,
   surs.length?`<button class="tuile" data-id="${esc(surs[0].id)}"><span class="t-l">À acheter</span><b class="t-v">${nb(surs.length)}</b><span class="t-c">rentable${surs.length>1?'s':''} même en comptant les travaux ↓</span></button>`:`<div class="tuile"><span class="t-l">À acheter</span><b class="t-v">0</b><span class="t-c">aucune ne couvre la réserve de travaux</span></div>`,
   mise?`<button class="tuile" data-id="${esc(mise.id)}"><span class="t-l">Coût rendu le plus bas</span><b class="t-v">${nb(mise.cout,'€')}</b><span class="t-c">achat + transport + papiers, parmi les rentables ↓</span></button>`:`<div class="tuile"><span class="t-l">Coût rendu le plus bas</span><b class="t-v">—</b><span class="t-c">aucune annonce rentable</span></div>`].join('');
 document.getElementById('tuiles').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){ouvert=null;aller(b.dataset.id)}});
@@ -376,7 +390,9 @@ if(!calme)document.querySelectorAll('#tuiles [data-n]').forEach(el=>{const n=+el
 /* Graphique : une colonne par annonce, de la plus rentable à la moins rentable */
 const marche=document.getElementById('marche');
 function tracer(){
-  const T=[...D].sort((x,y)=>y.marge-x.marge);if(!T.length){marche.hidden=true;return}
+  const tous=[...D].sort((x,y)=>y.marge-x.marge),pos=tous.filter(a=>a.marge>=0),nPertes=tous.length-pos.length;
+  /* Pertes cachées par défaut (audit, point 9) : le même bouton que la liste les montre. */
+  const T=voirTout||!pos.length?tous:pos;if(!T.length){marche.hidden=true;return}
   const haut=Math.max(0,T[0].marge),bas=Math.min(0,T[T.length-1].marge),et=(haut-bas)||1;
   const pasAxe=[500,1000,2000,2500,5000,10000,20000].find(p=>et/p<=5)||50000;
   let axes='';for(let v=Math.ceil(bas/pasAxe)*pasAxe;v<=haut;v+=pasAxe)axes+=`<div class="axe${v===0?' zero':''}" style="top:${(haut-v)/et*100}%"><i>${v===0?'0 €':(v>0?'+':'−')+Math.abs(v)/1000+' k€'}</i></div>`;
@@ -384,21 +400,22 @@ function tracer(){
   const cols=T.map((a,i)=>{const h=Math.max(Math.abs(a.marge)/et*100,.8),neg=a.marge<0;
     const lab=i===0&&a.marge>0?`<em style="bottom:${100-z+h}%;margin-bottom:4px;left:0;transform:none">${sig(a.marge)}</em>`:i===T.length-1&&neg?`<em style="top:${z+h}%;margin-top:4px;left:auto;right:0;transform:none">${sig(a.marge)}</em>`:'';
     return `<button class="col${neg?' neg':''}" style="--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.titre)} : bénéfice possible ${sig(a.marge)}, coût rendu ${eur(a.cout)}"><b style="${neg?`top:${z}%`:`bottom:${100-z}%`};height:${h}%"></b>${lab}</button>`}).join('');
-  marche.innerHTML=`<figcaption><h2>Bénéfice possible de chaque annonce</h2><span>${rentables.length} sur ${D.length} au-dessus de zéro · touche une colonne pour ouvrir sa fiche</span></figcaption>
+  marche.innerHTML=`<figcaption><h2>Bénéfice possible de chaque annonce</h2><span>${rentables.length} sur ${D.length} au-dessus de zéro · touche une colonne pour ouvrir sa fiche${nPertes&&pos.length?` · <button class="pertes" aria-expanded="${voirTout}">${voirTout?'Masquer':'Voir'} les ${nPertes} trop chères</button>`:''}</span></figcaption>
     <div class="trace">${axes}<div class="cols">${cols}</div><div class="bulle" hidden></div></div>
-    <div class="cle"><span><i></i>Bénéfice avant travaux</span><span><i class="n"></i>Perte : trop chère face au marché français</span></div>`;
+    <div class="cle"><span><i></i>Bénéfice avant travaux</span>${T.length>pos.length?'<span><i class="n"></i>Perte : trop chère face au marché français</span>':''}</div>`;
 }
 tracer();
-const bulle=marche.querySelector('.bulle');
+let bulle=marche.querySelector('.bulle');
+function retracer(){tracer();bulle=marche.querySelector('.bulle');marquer()}
 function marquer(){marche.querySelectorAll('.col').forEach(c=>{const a=D.find(x=>x.id===c.dataset.id);c.classList.toggle('hors',filtre!=='Tous'&&a.modele!==filtre);c.classList.toggle('on',ouvert===a.id)})}
 function montrer(c){if(!c){bulle.hidden=true;return}const a=D.find(x=>x.id===c.dataset.id),tr=marche.querySelector('.trace'),r=c.getBoundingClientRect(),R=tr.getBoundingClientRect();
   bulle.innerHTML=`<b>${esc(a.titre)}</b><span>${sig(a.marge)} · rendue ${eur(a.cout)}</span>`;bulle.hidden=false;
   const x=Math.max(90,Math.min(R.width-90,r.left+r.width/2-R.left));bulle.style.left=x+'px';const neg=c.classList.contains('neg');bulle.style.top=marche.querySelector('.axe.zero').style.top;bulle.style.transform=neg?'translate(-50%,calc(-100% - 8px))':'translate(-50%,8px)'}
 if(bulle){marche.addEventListener('pointerover',e=>montrer(e.target.closest('.col')));marche.addEventListener('pointerleave',()=>montrer(null));
   marche.addEventListener('focusin',e=>montrer(e.target.closest('.col')));marche.addEventListener('focusout',()=>montrer(null));
-  marche.addEventListener('click',e=>{const c=e.target.closest('.col');if(c){montrer(null);ouvert=null;aller(c.dataset.id)}})}
+  marche.addEventListener('click',e=>{if(e.target.closest('.pertes')){voirTout=!voirTout;retracer();rendre();return}const c=e.target.closest('.col');if(c){montrer(null);ouvert=null;aller(c.dataset.id)}})}
 function aller(id){const o=D.find(x=>x.id===id);if(!o)return;if(filtre!=='Tous'&&o.modele!==filtre){filtre='Tous';filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='Tous'))}
-  if(classe(o)==='c')voirTout=true;ouvrir(id)}
+  if(classe(o)==='c'&&!voirTout){voirTout=true;retracer()}ouvrir(id)}
 
 function detail(a,prix){
   return `<div class="detail">
@@ -455,7 +472,7 @@ function ouvrir(id,defiler){
   const el=document.getElementById('o-'+id);if(el&&ouvert&&defiler!==false)el.scrollIntoView({block:'start',behavior:'smooth'});
 }
 main.addEventListener('click',e=>{
-  if(e.target.closest('.plus')){voirTout=!voirTout;rendre();return}
+  if(e.target.closest('.plus')){voirTout=!voirTout;retracer();rendre();return}
   const b=e.target.closest('[data-id]');if(b)ouvrir(b.dataset.id);
 });
 document.getElementById('n-offres').textContent=D.length;
@@ -467,14 +484,15 @@ function vue(v){document.querySelectorAll('.onglets button').forEach(b=>{b.setAt
 if(ach){tab.hidden=false;document.getElementById('n-acheteurs').textContent=ach.querySelectorAll('.demande').length;
   ach.addEventListener('click',e=>{const a=e.target.closest('[data-offre]');if(!a)return;e.preventDefault();
     const o=D.find(x=>x.id===a.dataset.offre);if(!o)return;vue('offres');filtre='Tous';filtres.querySelectorAll('button').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m==='Tous'));
-    if(classe(o)==='c')voirTout=true;ouvert=null;ouvrir(o.id);});}
-document.querySelector('.onglets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)vue(b.dataset.vue)});
+    if(classe(o)==='c'&&!voirTout){voirTout=true;retracer()}ouvert=null;ouvrir(o.id);});}
+document.querySelector('.onglets').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)vue(b.dataset.vue)});
 /* Clavier : les flèches passent d'un onglet à l'autre (motif ARIA des onglets) */
 document.querySelector('.vues').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
   const T=[...document.querySelectorAll('.vues [role=tab]:not([hidden])')],i=T.indexOf(document.activeElement);if(i<0||T.length<2)return;
   const s=T[(i+(e.key==='ArrowRight'?1:T.length-1))%T.length];e.preventDefault();vue(s.dataset.vue);s.focus();});
 rendre(true);
 if(ach&&location.hash==='#acheteurs')vue('acheteurs');
+__MENU__
 }
 </script>
 </body>

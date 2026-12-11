@@ -395,9 +395,6 @@ details>summary{min-height:28px;display:list-item;padding-block:3px}
  .mag-tete .sub.redite{display:none}
  .mag-tete .sub{grid-column:1/-1;justify-self:start;text-align:left;font-size:14px;margin:4px 0 0}
  .mag-bandes{height:12px}
- /* Onglets : les quatre tiennent sur la largeur au lieu d'« À APPELE » coupé */
- nav.onglets{gap:0 12px;justify-content:space-between}
- nav.onglets a{font-size:clamp(15px,4.6vw,19px)}
  .rubrique{margin-top:28px}
  .rapide{font-size:11px}
 }
@@ -412,6 +409,17 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 .mini dd,.modeles2 .ecart,.phase-nom b,td,.bilan dd{font-variant-numeric:tabular-nums}
 .lien{min-height:28px}.phase .legende-etapes button{min-height:44px}
 @media(max-width:640px){.mag-logo{display:inline-block;min-height:44px}.lien{min-height:44px}}
+/* Téléphone : menu repliable (audit, point 10) ; seul l'onglet courant reste visible, « Menu » ouvre la liste. */
+.onglets .menu-b{display:none}
+@media(max-width:640px){
+ nav.onglets.repli{flex-wrap:wrap;align-items:center;justify-content:space-between;overflow:visible;gap:0}
+ nav.onglets .vues{display:contents}
+ nav.onglets.repli:not(.ouvert)>a:not([aria-current=page]),nav.onglets.repli:not(.ouvert) [role=tab][aria-selected=false]{display:none}
+ nav.onglets .menu-b{display:inline-flex;align-items:center;gap:6px;margin-left:auto;order:9;min-height:44px;padding:0 12px;font:600 13px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;background:none;border:1px solid var(--trait);color:var(--encre);cursor:pointer}
+ nav.onglets.ouvert{flex-direction:column;align-items:stretch}
+ nav.onglets.ouvert>a,nav.onglets.ouvert [role=tab]:not([hidden]){display:block;text-align:left;border-bottom:1px solid var(--trait);margin:0}
+ nav.onglets.ouvert .menu-b{order:-1;align-self:flex-end;margin:8px 0}
+}
 
 /* Dossiers véhicule (#143) : vitrine, envoi coupé tant que le site n'est pas protégé. */
 .verrou{display:flex;gap:10px;align-items:center;margin:24px 0 12px;padding:12px 14px;border:2px solid var(--encre,var(--ink));background:var(--warnbg)}

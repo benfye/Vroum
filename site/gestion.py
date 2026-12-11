@@ -72,7 +72,7 @@ def donnees_papiers(conf=None):
 
 
 def rendre(jointes, maj, haut=None, guide=None):
-    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "PAPIERS": _json(guide or donnees_papiers()), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js"), "RELIEF": lire("relief.js"),
+    valeurs = {"OFFRES": _json(jointes), "ACCUEIL": _json(haut or {}), "PAPIERS": _json(guide or donnees_papiers()), "THEME": lire("theme.css"), "LOGIQUE": lire("gestion.js"), "UI": lire("gestion_ui.js") + "\n" + lire("menu.js"), "RELIEF": lire("relief.js"),
                "N": str(len(jointes)), "MAJ": maj or "date non renseignée"}
     return re.sub(r"__([A-Z]+)__", lambda m: valeurs.get(m.group(1), m.group(0)), lire("gestion_page.html"))
 
@@ -88,7 +88,7 @@ def main(argv=None):
     annonces = build.charger_annonces()
     chiffrees = build.construire(annonces, charger_fiches(), conf)[0]
     jointes = [{k: o.get(k) for k in CHAMPS} for o in chiffrees]
-    demandes = acheteurs.recentes(acheteurs.preparer(acheteurs.charger(os.path.join(ICI, "acheteurs.jsonl")), conf["taux_change"])[0])
+    demandes = acheteurs.recentes(acheteurs.cibles(acheteurs.preparer(acheteurs.charger(os.path.join(ICI, "acheteurs.jsonl")), conf["taux_change"])[0]))  # France, Belgique au plus (comme l'onglet Acheteurs)
     with open(os.path.join(ICI, "gestion.html"), "w", encoding="utf-8") as f:
         f.write(rendre(jointes, build.date_releve(annonces), donnees_accueil(chiffrees, demandes, conf), donnees_papiers(conf)))
     print(f"gestion.html : {len(jointes)} annonces jointes, plafond {preferences.de_conf(conf)['budget_max_eur']} €")
