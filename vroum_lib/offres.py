@@ -6,7 +6,7 @@ Ce module n'ajoute que les règles propres au site, nommées ci-dessous, et les 
 """
 import re
 
-from . import extract, score
+from . import extract, score, ventes
 
 # Règles propres au site (le repère de la fiche vaut pour un exemplaire sain au kilométrage courant).
 KM_TRES_ELEVE = 250000
@@ -88,6 +88,8 @@ def evaluer(a, fiches, conf):
     km = extract.parse_km(a.get("spec", ""), pays)[0]
 
     R = []
+    if ventes.FRAGILE in src:
+        R.append(("!", "Revente estimée sur un repère fragile (peu de ventes réelles, ou ventes britanniques) : à recouper avant d'acheter"))
     rev = ref
     if droite:
         d = conf["decote_conduite_droite"]
@@ -119,7 +121,10 @@ def evaluer(a, fiches, conf):
             R.append(("-", f"Moins de {conf['age_collection']} ans : environ {round(detail['taxes_import'] / (pe + detail['transport']) * 100)} % de taxes d'import"))
     E = _etapes(pays, collection, droite, detail, conf)
 
-    ben = rev - cout
+    tva, note_tva = score.tva_revente(voiture, rev, conf)
+    if note_tva:
+        R.append(("-", note_tva[0].upper() + note_tva[1:] + f" : {_eur(tva)} €"))
+    ben = rev - cout - tva
     ecart = (pe - ref) / ref * 100
     signe = "+" if ecart < -20 else "-" if ecart > 0 else "="
     R.insert(0, (signe, f"Prix d'achat {abs(round(ecart))} % {'sous le' if ecart < 0 else 'au-dessus du'} marché français ({round(ref):,}\u00a0€)".replace(",", " ")))

@@ -3,7 +3,16 @@
 Vérifié le 10/12/2026. Les valeurs vivent dans `DEFAUT` (`vroum_lib/config.py`) ; ce tableau dit d'où elles viennent.
 « Non vérifié » = aucune source officielle trouvée ou consultable ce jour-là.
 
-**Pour qui vaut ce calcul** : un particulier, ou un acheteur qui ne récupère pas la TVA. Un professionnel assujetti déduit la TVA d'import mais doit la TVA sur le prix de vente entier à la revente (un bien importé sort du régime de la marge : BOFiP BOI-TVA-SECT-90-20-20 § 90, 14/05/2025, relevé par le regard neuf, à faire confirmer par ton comptable). Vroum ne fait pas ce calcul.
+**Pour qui vaut ce calcul** : réglage `statut_acheteur` de `config.json`, `"particulier"` (défaut) ou `"societe"` (assujettie à la TVA).
+
+| | Particulier | Société |
+|---|---|---|
+| TVA d'import (Royaume-Uni) | payée et comptée dans le coût | déduite, non comptée ([BOFiP BOI-TVA-SECT-90-20-20 § 370](https://bofip.impots.gouv.fr/bofip/13268-PGP.html/identifiant=BOI-TVA-SECT-90-20-20-20250514), 14/05/2025) |
+| Droits de douane | comptés | comptés |
+| TVA à la revente, voiture importée du Royaume-Uni | aucune | sur tout le prix de vente, jamais sur la marge (même BOFiP, § 90 et § 360) : 5,5 % en collection ([BOI-TVA-SECT-90-40 § 1](https://bofip.impots.gouv.fr/bofip/1285-PGP.html/identifiant=BOI-TVA-SECT-90-40-20250514), 14/05/2025), sinon 20 % |
+| TVA à la revente, voiture achetée en France ou en Espagne | aucune | 20 % sur la marge seulement (CGI art. 297 A), hypothèse : le vendeur est un particulier |
+
+Vroum retire cette TVA de la marge et l'écrit dans le détail. Limites : seul le Royaume-Uni est traité comme pays hors UE (comme pour la douane), et la page « Meilleures offres » ne sait pas repérer une voiture modifiée. Le taux de 20 % à la revente d'une voiture importée hors collection découle du régime général, le texte ne le dit pas mot pour mot : à faire confirmer par ton comptable.
 
 | Frais | Valeur dans Vroum | Statut | Source et date |
 |---|---|---|---|
@@ -14,8 +23,8 @@ Vérifié le 10/12/2026. Les valeurs vivent dans `DEFAUT` (`vroum_lib/config.py`
 | Certificat 846 A | 0 € | Vérifié | Délivré par la douane après paiement, exigé pour la carte grise : fiche douane ci-dessus et [service-public F1925](https://www.service-public.gouv.fr/particuliers/vosdroits/F1925), 19/06/2026. |
 | Espagne : douane | 0 € | Vérifié | Quitus fiscal à demander au service des impôts : [service-public F20992](https://www.service-public.gouv.fr/particuliers/vosdroits/F20992), 30/09/2026. |
 | Attestation FFVE, véhicule importé | 90 € | Vérifié (était 75 €) | [ffve.org, « Ce qui change au 1er octobre »](https://www.ffve.org/actualite/ce-qui-change-au-1er-octobre/), 08/09/2026 : 90 € TTC pour un véhicule importé ou sans carte grise française, 75 € avec carte grise française en ligne. |
-| Carte grise, taxe régionale | CV × 60 €, moitié prix à partir de 10 ans | Formule vérifiée (était un forfait de 350 €) | CIBS art. L. 421-42 (plafond 60 €/CV) et L. 421-45 (demi-tarif) : [BOFiP BOI-AIS-MOB-10-20-30 § 120 à 160](https://bofip.impots.gouv.fr/bofip/13925-PGP.html/identifiant=BOI-AIS-MOB-10-20-30-20240710), 10/07/2024. |
-| Tarif de ta région en 2026 | 60 € par défaut | Non vérifié | Île-de-France 54,95, Auvergne-Rhône-Alpes 43, Hauts-de-France 42, Pays de la Loire 51, Nouvelle-Aquitaine 58… : relevé Que Choisir du 30/01/2026, non officiel. |
+| Carte grise, taxe régionale | CV × tarif régional, moitié prix à partir de 10 ans | Formule vérifiée (était un forfait de 350 €) | CIBS art. L. 421-42 (plafond 60 €/CV) et L. 421-45 (demi-tarif) : [BOFiP BOI-AIS-MOB-10-20-30 § 120 à 160](https://bofip.impots.gouv.fr/bofip/13925-PGP.html/identifiant=BOI-AIS-MOB-10-20-30-20240710), 10/07/2024. |
+| Tarif du cheval fiscal | 55,40 € par défaut (moyenne métropolitaine 2026), réglable | Non vérifié | Moyenne et tarifs publiés par Que Choisir le 30/01/2026, non officiels : de 42 € (Hauts-de-France) à 60 € (7 régions sur 13) ; Île-de-France 54,95, Auvergne-Rhône-Alpes 43. Plafond légal : 60 €. |
 | Carte grise, taxe fixe et acheminement | 11 € + 2,76 € | Vérifié | [service-public F19211](https://www.service-public.gouv.fr/particuliers/vosdroits/F19211), vérifiée le 08/09/2026. |
 | Chevaux fiscaux par défaut | 9 CV | Hypothèse | À remplacer par la puissance fiscale réelle (champ `cv` de l'annonce ou de la fiche). |
 | Malus CO2 | 0 € | Vérifié | Nul pour une 1re immatriculation avant le 01/01/2015, décote de 100 % à partir de 181 mois : [fiche service-public F35947, lue sur sa copie justice.fr](https://www.justice.fr/fiche/taxe-emissions-co2-vehicules-tourisme-malus-co2), 21/02/2026. Malus au poids : non vérifié. |
