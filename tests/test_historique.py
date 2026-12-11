@@ -39,3 +39,27 @@ class Historique(unittest.TestCase):
 
     def test_photo_du_jour_au_depot(self):
         self.assertTrue(os.path.exists(os.path.join(V.DOSSIER_PHOTOS, "2026-12-11.csv")))
+
+
+class MarcheModele(unittest.TestCase):
+    """Audit du 11/12/2026, points 7 et 8 (#165) : ventes de la version, fourchette, prix selon l'état."""
+    AUJ = datetime.date(2026, 12, 11)
+
+    def test_trois_etats_aux_quartiles_des_ventes(self):
+        vs = [vente("mx5", p, "2026-06-01") for p in (4000, 6000, 7000, 8000, 10000)]
+        m = V.marche_modele("mx5", vs, DEFAUT, aujourdhui=self.AUJ)
+        self.assertEqual((m["n"], m["mini"], m["maxi"]), (5, 4000, 10000))
+        self.assertEqual(m["etats"], {"a_restaurer": 6000, "moyen": 7000, "bon": 8000})
+
+    def test_pas_d_etats_sous_cinq_ventes(self):
+        vs = [vente("mx5", p, "2026-06-01") for p in (4000, 6000, 7000, 8000)]
+        self.assertIsNone(V.marche_modele("mx5", vs, DEFAUT, aujourdhui=self.AUJ)["etats"])
+
+    def test_comparables_propres_version_speciale_et_atypique_exclues(self):
+        vs = [vente("w201", 6000, "2026-06-01"), vente("w201", 300000, "2026-06-01", version="evo2"),
+              vente("w201", 1000, "2026-06-01", atypique=True)]
+        m = V.marche_modele("w201", vs, DEFAUT, aujourdhui=self.AUJ)
+        self.assertEqual((m["n"], m["maxi"]), (1, 6000))
+
+    def test_aucune_vente(self):
+        self.assertIsNone(V.marche_modele("rien", [], DEFAUT, aujourdhui=self.AUJ))
