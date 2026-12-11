@@ -5,6 +5,13 @@ const dep = (categorie, montant, payeur, date) => ({ id: categorie + montant, da
 const voiture = (o) => Object.assign({ id: "v1", titre: "190 E", modele: "Mercedes 190", pays: "FR", source: "annonce", etape: "achetee",
   estime: { achat: 5000, cout: 5500, revente: 8000, travaux: 2000 }, depenses: [], vente: null, journal: [], maj: "2026-01-01T00:00:00Z" }, o);
 const tests = {
+  pluriel_au_vrai_nombre() {   // règles Apple (#128) : « 1 voiture », « 3 voitures », jamais « voiture(s) »
+    assert.strictEqual(G.pluriel(0, "voiture"), "0 voiture"); assert.strictEqual(G.pluriel(1, "chose"), "1 chose");
+    assert.strictEqual(G.pluriel(3, "voiture vendue", "voitures vendues"), "3 voitures vendues");
+  },
+  nombre_espace_insecable_et_vrai_moins() {
+    assert.strictEqual(G.nombre(22720), "22\u00a0720"); assert.strictEqual(G.nombre(-1300.4), "\u22121\u00a0300"); assert.strictEqual(G.nombre(5), "5");
+  },
   jours() { assert.strictEqual(G.jours("2026-01-01", "2026-01-31"), 30); assert.strictEqual(G.jours("", "2026-01-31"), null); assert.strictEqual(G.jours("hier", "2026-01-31"), null); },
   cout_reel_et_travaux_a_part() {
     const v = voiture({ depenses: [dep("achat", 5000, "fye"), dep("papiers", 300, "fye"), dep("travaux", 900, "Jerem")] });
