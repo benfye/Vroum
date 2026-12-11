@@ -60,7 +60,7 @@ class Collecte(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
         self.conf = json.loads(json.dumps(DEFAUT))
-        self.conf["classicdriver"]["pause_s"] = 0
+        self.conf["classicdriver"].update(pause_s=0, actif=True)  # source coupée par défaut depuis le 11/12/2026
         self.conf["preferences"] = preferences.valider({"pays": ["DE", "FR"], "annee_max": 2000})
         self.appels = []
 
@@ -155,6 +155,12 @@ class Collecte(unittest.TestCase):
         b = quotidien.lancer(self.con, FICHES, self.conf, lambda *_: None, collecteur_cd=faux_cd)
         self.assertEqual((b["classicdriver_etat"], b["etat"]), ("ok", "ok"))
         self.assertIn("Classic Driver : ok (3 résultats vus, 1 gardés", quotidien.rapport_md(b, self.conf))
+
+
+class SourceCoupee(unittest.TestCase):
+    def test_desactivee_par_defaut(self):
+        # Cloudflare bloque tout client automatique, cloud comme PC (#130, #132) : fye a choisi d'abandonner la source.
+        self.assertFalse(DEFAUT["classicdriver"]["actif"])
 
 
 if __name__ == "__main__":

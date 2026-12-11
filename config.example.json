@@ -76,7 +76,7 @@
   },
   "port": 8765,
   "classicdriver": {
-    "actif": true,
+    "actif": false,
     "pages_max": 4,
     "pause_s": 1.1
   },
