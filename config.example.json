@@ -75,6 +75,11 @@
     "api_key": ""
   },
   "port": 8765,
+  "classicdriver": {
+    "actif": true,
+    "pages_max": 4,
+    "pause_s": 1.1
+  },
   "releves": "data/releves",
   "garder_captures": false
 }

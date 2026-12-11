@@ -8,7 +8,7 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import db, mot, score
+from . import db, mot, preferences, score
 from .config import RACINE
 from .importers import depuis_capture, garder, normaliser_annonce
 
@@ -25,6 +25,13 @@ LIENS = [
     ("ES", "eBay.es", "https://www.ebay.es/sch/i.html?_nkw={q}"),
     ("ES", "Wallapop", "https://es.wallapop.com/app/search?keywords={q}"),
     ("ES", "Milanuncios", "https://www.milanuncios.com/anuncios/?s={q}"),
+    # Pays ajoutés avec les préférences (issue #111) : liens à ouvrir soi-même, puis « + Vroum » sur l'annonce.
+    ("DE", "eBay.de", "https://www.ebay.de/sch/i.html?_nkw={q}"),
+    ("DE", "Kleinanzeigen", "https://www.kleinanzeigen.de/s-autos/{q}/k0c216"),
+    ("BE", "2ememain", "https://www.2ememain.be/q/{q}/"),
+    ("NL", "Marktplaats", "https://www.marktplaats.nl/q/{q}/"),
+    ("IT", "eBay.it", "https://www.ebay.it/sch/i.html?_nkw={q}"),
+    ("IT", "Subito", "https://www.subito.it/annunci-italia/vendita/auto/?q={q}"),
 ]
 
 
@@ -160,13 +167,14 @@ def creer_handler(conf, fiches):
                 return self._envoyer(200, fiches)
             if u.path == "/api/liens":
                 out = []
+                pays = preferences.de_conf(conf)["pays"]  # seulement les pays retenus dans les préférences
                 for f in fiches:
                     if f["id"] == "autre":
                         continue
                     nom = re.sub(r"\(.*?\)", "", f["nom"]).split("/")[0].strip()
                     q = urllib.parse.quote(nom)
                     out.append({"modele": f["id"], "nom": f["nom"],
-                                "liens": [{"pays": p, "site": s, "url": t.format(q=q)} for p, s, t in LIENS]})
+                                "liens": [{"pays": p, "site": s, "url": t.format(q=q)} for p, s, t in LIENS if p in pays]})
                 return self._envoyer(200, out)
             if u.path == "/export.csv":
                 rows = db.lignes(con)

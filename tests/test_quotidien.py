@@ -24,6 +24,7 @@ class CasLimites(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.conf = json.loads(json.dumps(DEFAUT))
         self.conf["releves"] = os.path.join(self.tmp.name, "releves")
+        self.conf["classicdriver"]["actif"] = False  # pas de réseau dans les tests (voir test_classicdriver)
         os.makedirs(self.conf["releves"])
         self.con = db.connecter(os.path.join(self.tmp.name, "t.db"))
 
