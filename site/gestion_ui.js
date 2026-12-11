@@ -74,7 +74,7 @@
       $("#acheteur").innerHTML = `<span class="eti">Acheteur le plus compatible</span>
         <span class="gros">${esc(d.cherche || d.titre)}</span>
         <span class="titre">pour ${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.titre)}</a>` : esc(v.titre)}</span>
-        <p class="chiffres"><span>${/^budget/i.test(a.budget) ? esc(a.budget) : `Budget <b>${esc(a.budget)}</b>`}</span><span>Voiture ${v.sur_place ? "sur place" : "rendue en France"} <b>${eur(v.cout)}</b></span><span>Demande du <b>${dateFr(d.date)}</b></span><span>${esc(PAYS[d.pays] || d.pays || "")}</span></p>
+        <p class="chiffres"><span>${/^budget/i.test(a.budget) ? esc(a.budget) : `Budget <b>${esc(a.budget)}</b>`}</span><span>Voiture ${v.sur_place ? "sur place" : "rendue en France"} <b>${eur(v.cout)}</b></span><span>${d.date ? `Demande du <b>${dateFr(d.date)}</b>` : "Date inconnue"}</span><span>${esc(PAYS[d.pays] || d.pays || "")}</span></p>
         <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
         ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${Gestion.pluriel(a.nb_demandes, "demande")} de l'année au total</p>` : ""}`;
     }

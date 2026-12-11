@@ -395,9 +395,6 @@ details>summary{min-height:28px;display:list-item;padding-block:3px}
  .mag-tete .sub.redite{display:none}
  .mag-tete .sub{grid-column:1/-1;justify-self:start;text-align:left;font-size:14px;margin:4px 0 0}
  .mag-bandes{height:12px}
- /* Onglets : les quatre tiennent sur la largeur au lieu d'« À APPELE » coupé */
- nav.onglets{gap:0 12px;justify-content:space-between}
- nav.onglets a{font-size:clamp(15px,4.6vw,19px)}
  .rubrique{margin-top:28px}
  .rapide{font-size:11px}
 }
@@ -412,6 +409,17 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 .mini dd,.modeles2 .ecart,.phase-nom b,td,.bilan dd{font-variant-numeric:tabular-nums}
 .lien{min-height:28px}.phase .legende-etapes button{min-height:44px}
 @media(max-width:640px){.mag-logo{display:inline-block;min-height:44px}.lien{min-height:44px}}
+/* Téléphone : menu repliable (audit, point 10) ; seul l'onglet courant reste visible, « Menu » ouvre la liste. */
+.onglets .menu-b{display:none}
+@media(max-width:640px){
+ nav.onglets.repli{flex-wrap:wrap;align-items:center;justify-content:space-between;overflow:visible;gap:0}
+ nav.onglets .vues{display:contents}
+ nav.onglets.repli:not(.ouvert)>a:not([aria-current=page]),nav.onglets.repli:not(.ouvert) [role=tab][aria-selected=false]{display:none}
+ nav.onglets .menu-b{display:inline-flex;align-items:center;gap:6px;margin-left:auto;order:9;min-height:44px;padding:0 12px;font:600 13px/1 var(--mono,monospace);text-transform:uppercase;letter-spacing:.06em;background:none;border:1px solid var(--trait);color:var(--encre);cursor:pointer}
+ nav.onglets.ouvert{flex-direction:column;align-items:stretch}
+ nav.onglets.ouvert>a,nav.onglets.ouvert [role=tab]:not([hidden]){display:block;text-align:left;border-bottom:1px solid var(--trait);margin:0}
+ nav.onglets.ouvert .menu-b{order:-1;align-self:flex-end;margin:8px 0}
+}
 
 /* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
 .filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
@@ -471,7 +479,7 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 <div class="liste"><article class="carte appeler" data-prefs="{&quot;prix_eur&quot;: 5000, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;FR&quot;, &quot;modele_id&quot;: &quot;mercedes-190&quot;, &quot;km&quot;: 136000, &quot;marge&quot;: 2487}" data-texte="1987 Mercedes 190 E 2.0 Mercedes 190 France 1987" data-url="https://www.carandclassic.com/la/C2228091">
  <div class="tete"><span class="rang">1</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/la/C2228091" target="_blank" rel="noopener">1987 Mercedes 190 E 2.0</a></h3><p class="meta"><span class="tag">France</span>1987 · 136 000 km</p></div>
-  <div class="note anneau-note" style="--p:58" role="img" aria-label="priorité 58 sur 100"><b>58</b><span>/100</span></div></div>
+  <div class="note anneau-note" style="--p:52" role="img" aria-label="priorité 52 sur 100"><b>52</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+2 487 €</dd></div>
   <div class="fort"><dt>Après réserve de 2 000 €</dt><dd class="pos">+487 €</dd></div>
@@ -481,11 +489,11 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
  </dl>
  <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2228091">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Achetée en France pour 5 513 € tout compris, revendable vers 8 000 € : bénéfice même en gardant 2 000 € de côté par précaution.</p>
- <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo de la carte grise au nom du vendeur et le certificat de situation administrative (non-gage) de moins de 15 jours, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille des cric et du plancher, chaîne de distribution.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo de la carte grise au nom du vendeur et le certificat de situation administrative (non-gage) de moins de 15 jours, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : rouille des cric et du plancher, chaîne de distribution.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum : 5 480 €. Le prix affiché (5 000 €) passe déjà. Au-dessus, le bénéfice ne couvre plus la réserve de travaux.</p>
  <div class="deux">
-  <section><h4>Risques</h4><ul class="risques"><li>Rien de signalé dans l'annonce. Ce n'est pas une voiture sans risque : seule la visite le dira.</li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:36">18<small>/50</small></span><span><b>Bénéfice après réserve</b> : +487 € après la réserve de travaux, soit 9 % du coût rendu</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:100">25<small>/25</small></span><span><b>Risque</b> : aucune alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:0">0<small>/10</small></span><span><b>Fraîcheur</b> : déjà vue au relevé précédent</span></li></ul></section>
+  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>En société : bénéfice 1 987 € au lieu de 2 487 € (TVA de 20 % due sur la marge (achat à un particulier, hypothèse), 500 €)</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:36">18<small>/50</small></span><span><b>Bénéfice après réserve</b> : +487 € après la réserve de travaux, soit 9 % du coût rendu</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:76">19<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:0">0<small>/10</small></span><span><b>Fraîcheur</b> : déjà vue au relevé précédent</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 250 € · papiers 263 €. Repère du marché français : 8 000 €. Source : Capcar : 190 E 2.0 entre 8 000 et 12 000 € en bon état.</p>
 </article></div>
@@ -494,7 +502,7 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
 <div class="liste"><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3510, &quot;annee&quot;: 1990, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;mazda-mx5-na&quot;, &quot;km&quot;: 93342, &quot;marge&quot;: 373}" data-texte="1990 Mazda MX-5 NA Mk1 Mazda MX-5 Royaume-Uni 1990" data-url="https://www.carandclassic.com/l/C2246256">
  <div class="tete"><span class="rang">2</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2246256" target="_blank" rel="noopener">1990 Mazda MX-5 NA Mk1</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1990 · 93 342 km · volant à droite</p></div>
-  <div class="note anneau-note" style="--p:46" role="img" aria-label="priorité 46 sur 100"><b>46</b><span>/100</span></div></div>
+  <div class="note anneau-note" style="--p:40" role="img" aria-label="priorité 40 sur 100"><b>40</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+373 €</dd></div>
   <div class="fort"><dt>Après réserve de 1 500 €</dt><dd class="neg">−1 127 €</dd></div>
@@ -504,17 +512,17 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
  </dl>
  <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2246256">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
- <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille des bas de caisse et capote.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : rouille des bas de caisse et capote.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 2 080 £, soit 920 £ de rabais (31 %) sur les 3 000 £ affichés : peu réaliste, à garder comme plafond de négociation.</p>
  <div class="deux">
-  <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 127 € après la réserve de travaux, soit -20 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:84">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>En société : bénéfice 315 € au lieu de 373 € (TVA de 5,5 % due sur tout le prix de revente (bien importé), 317 €)</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 127 € après la réserve de travaux, soit -20 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:60">15<small>/25</small></span><span><b>Risque</b> : 2 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 200 € · taxes d&#x27;import 259 € · papiers 733 €. Repère du marché français : 7 500 €. Source : Capcar : MX-5 NA correcte entre 6 000 et 9 000 €. Ramené à 6 075 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
 </article><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 4680, &quot;annee&quot;: 1992, &quot;pays&quot;: &quot;GB&quot;, &quot;modele_id&quot;: &quot;toyota-mr2-sw20&quot;, &quot;km&quot;: 141622, &quot;marge&quot;: 189}" data-texte="1992 Toyota MR2 W20 Toyota MR2 Royaume-Uni 1992" data-url="https://www.carandclassic.com/l/C2240865">
  <div class="tete"><span class="rang">3</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/l/C2240865" target="_blank" rel="noopener">1992 Toyota MR2 W20</a></h3><p class="meta"><span class="tag">Import Royaume-Uni</span>1992 · 141 622 km · volant à droite</p></div>
-  <div class="note anneau-note" style="--p:46" role="img" aria-label="priorité 46 sur 100"><b>46</b><span>/100</span></div></div>
+  <div class="note anneau-note" style="--p:40" role="img" aria-label="priorité 40 sur 100"><b>40</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+189 €</dd></div>
   <div class="fort"><dt>Après réserve de 2 000 €</dt><dd class="neg">−1 811 €</dd></div>
@@ -524,17 +532,17 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
  </dl>
  <p class="gestes"><a class="suivre" href="gestion.html#suivre=C2240865">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">Bénéfice possible si le contrôle technique ne révèle rien. S&#x27;il faut réparer, la marge peut disparaître.</p>
- <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Va voir la voiture et contrôle : rouille du bas de caisse et état de la boîte.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
+ <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l&#x27;historique des contrôles (MOT) sur gov.uk, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : rouille du bas de caisse et état de la boîte.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 2 530 £, soit 1 470 £ de rabais (37 %) sur les 4 000 £ affichés : peu réaliste, à garder comme plafond de négociation.</p>
  <div class="deux">
-  <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 811 € après la réserve de travaux, soit -26 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:84">21<small>/25</small></span><span><b>Risque</b> : 1 alerte dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Risques</h4><ul class="risques"><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>En société : bénéfice 141 € au lieu de 189 € (TVA de 5,5 % due sur tout le prix de revente (bien importé), 371 €)</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 811 € après la réserve de travaux, soit -26 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:100">15<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente appuyé sur un repère sourcé</span></li><li><span class="pts" style="--w:60">15<small>/25</small></span><span><b>Risque</b> : 2 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 200 € · taxes d&#x27;import 323 € · papiers 733 €. Repère du marché français : 9 500 €. Source : Classic Trader, médiane 10 500 € des SW20 en Europe. Ramené à 7 125 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
 </article><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3500, &quot;annee&quot;: 1987, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-celica-t160&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3647}" data-texte="1987 Toyota Celica GT Twin Cam AT160 Toyota Celica Portugal 1987" data-url="https://www.carandclassic.com/car/C2055863">
  <div class="tete"><span class="rang">4</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/car/C2055863" target="_blank" rel="noopener">1987 Toyota Celica GT Twin Cam AT160</a></h3><p class="meta"><span class="tag">Import Portugal</span>1987</p></div>
-  <div class="note anneau-note" style="--p:19" role="img" aria-label="priorité 19 sur 100"><b>19</b><span>/100</span></div></div>
+  <div class="note anneau-note" style="--p:13" role="img" aria-label="priorité 13 sur 100"><b>13</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+3 647 €</dd></div>
   <div class="fort"><dt>Après réserve de 4 000 €</dt><dd class="neg">−353 €</dd></div>
@@ -547,14 +555,14 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du certificat d&#x27;immatriculation au nom du vendeur, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : rouille et état du moteur 4A-GE après arrêt.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 3 140 €, soit 360 € de rabais (10 %) sur les 3 500 € affichés.</p>
  <div class="deux">
-  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange, pas de contrôle technique depuis 2019</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −353 € après la réserve de travaux, soit -7 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:36">9<small>/25</small></span><span><b>Risque</b> : 3 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange, pas de contrôle technique depuis 2019</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>En société : bénéfice 2 730 € au lieu de 3 647 € (TVA de 20 % due sur la marge (achat à un particulier, hypothèse), 917 €)</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −353 € après la réserve de travaux, soit -7 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:12">3<small>/25</small></span><span><b>Risque</b> : 4 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 500 € · papiers 353 €. Repère du marché français : 9 000 € (estimation sans vente comparable, non vérifiée). Source : estimation prudente : Celica ST162 de 1987 en vente 12 500 € à Pau (Car &amp; Classic), une AT160 1.6 vaut moins.</p>
 </article><article class="carte si-saine" data-prefs="{&quot;prix_eur&quot;: 3000, &quot;annee&quot;: 1988, &quot;pays&quot;: &quot;PT&quot;, &quot;modele_id&quot;: &quot;toyota-supra-mk3&quot;, &quot;km&quot;: null, &quot;marge&quot;: 3847}" data-texte="1988 Toyota Supra MK3 3.0i Toyota Supra Portugal 1988" data-url="https://www.carandclassic.com/car/C2055868">
  <div class="tete"><span class="rang">5</span>
   <div class="qui"><h3><a href="https://www.carandclassic.com/car/C2055868" target="_blank" rel="noopener">1988 Toyota Supra MK3 3.0i</a></h3><p class="meta"><span class="tag">Import Portugal</span>1988 · volant à droite</p></div>
-  <div class="note anneau-note" style="--p:11" role="img" aria-label="priorité 11 sur 100"><b>11</b><span>/100</span></div></div>
+  <div class="note anneau-note" style="--p:10" role="img" aria-label="priorité 10 sur 100"><b>10</b><span>/100</span></div></div>
  <dl class="chiffres">
   <div class="fort"><dt>Bénéfice avant travaux</dt><dd class="pos">+3 847 €</dd></div>
   <div class="fort"><dt>Après réserve de 5 000 €</dt><dd class="neg">−1 153 €</dd></div>
@@ -567,8 +575,8 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
  <div class="suite"><h4>À faire maintenant</h4><ol><li>Demande au vendeur le numéro de série, une photo du certificat d&#x27;immatriculation au nom du vendeur, et les factures d&#x27;entretien.</li><li>Fais lever chaque information manquante de la liste des risques avant de te déplacer.</li><li>Va voir la voiture et contrôle : joint de culasse (fumée blanche, niveau de liquide), rouille.</li><li>Ne verse rien, même un acompte, avant d&#x27;avoir vu la voiture et ces papiers.</li></ol></div>
  <p class="maxi">Prix d&#x27;achat maximum pour que le bénéfice couvre la réserve de travaux : 1 840 €, soit 1 160 € de rabais (39 %) sur les 3 000 € affichés : peu réaliste, à garder comme plafond de négociation.</p>
  <div class="deux">
-  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange : peinture à refaire entièrement</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Plaque anglaise : vérifier les papiers (V5C) avant tout</span></li></ul></section>
-  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 153 € après la réserve de travaux, soit -22 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:4">1<small>/25</small></span><span><b>Risque</b> : 5 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
+  <section><h4>Risques</h4><ul class="risques"><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Prix en France non vérifié : c&#x27;est une estimation, pas une source chiffrée</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Volant à droite : environ 25 % de moins à la revente en France</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>Kilométrage non indiqué</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Sortie de grange : peinture à refaire entièrement</span></li><li class="moins"><span class="pic" aria-hidden="true">−</span><span><span class="vh">Point négatif : </span>Plaque anglaise : vérifier les papiers (V5C) avant tout</span></li><li class="alerte"><span class="pic" aria-hidden="true">!</span><span><span class="vh">Information manquante : </span>En société : bénéfice 2 847 € au lieu de 3 847 € (TVA de 20 % due sur la marge (achat à un particulier, hypothèse), 1 000 €)</span></li></ul></section>
+  <section><h4>Pourquoi cette place</h4><ul class="parts"><li><span class="pts" style="--w:0">0<small>/50</small></span><span><b>Bénéfice après réserve</b> : −1 153 € après la réserve de travaux, soit -22 % du coût rendu : le bénéfice ne couvre pas la réserve</span></li><li><span class="pts" style="--w:0">0<small>/15</small></span><span><b>Confiance dans la revente</b> : prix de revente estimé, sans repère chiffré</span></li><li><span class="pts" style="--w:0">0<small>/25</small></span><span><b>Risque</b> : 6 alertes dans l&#x27;annonce</span></li><li><span class="pts" style="--w:100">10<small>/10</small></span><span><b>Fraîcheur</b> : nouvelle annonce</span></li></ul></section>
  </div>
  <p class="src">En plus du prix : transport 1 500 € · papiers 653 €. Repère du marché français : 12 000 € (estimation sans vente comparable, non vérifiée). Source : estimation : Supra MK3 turbo à gauche vendues 25 000 à 28 000 € (Car &amp; Classic, Italie), une 3.0i auto vaut bien moins. Ramené à 9 000 € pour cette voiture (volant, kilométrage ou boîte : voir les risques).</p>
 </article></div>
@@ -741,6 +749,19 @@ Prefs.installer(document, P.enregistre, P.possibles);
     document.addEventListener("pointerleave", () => { lacher(cible); cible = null; });
     window.addEventListener("blur", () => { lacher(cible); cible = null; });
   }
+})();
+
+/* Menu repliable sur téléphone (audit du 11/12/2026, point 10), commun aux pages du site.
+   Le script ajoute un bouton « Menu » et la classe repli : sans script, les onglets restent tous visibles. */
+(() => {
+  const n = document.querySelector("nav.onglets");
+  if (!n) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "menu-b"; b.textContent = "Menu"; b.setAttribute("aria-expanded", "false");
+  const fermer = () => { n.classList.remove("ouvert"); b.setAttribute("aria-expanded", "false"); };
+  b.addEventListener("click", e => { e.stopPropagation(); b.setAttribute("aria-expanded", n.classList.toggle("ouvert")); });
+  n.addEventListener("click", e => { if (e.target.closest("a,[role=tab]")) fermer(); });
+  n.appendChild(b); n.classList.add("repli");
 })();
 
 </script>

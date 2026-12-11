@@ -275,6 +275,8 @@ def rendre(devant, reste, ecarts, conf, maj, gabarit, fiches=None):
     donnees = json.dumps({"enregistre": prefs, "possibles": preferences.PAYS_POSSIBLES}).replace("</", "<\\/")
     with open(os.path.join(ICI, "relief.js"), encoding="utf-8") as f:
         relief = f.read()
+    with open(os.path.join(ICI, "menu.js"), encoding="utf-8") as f:
+        relief += "\n" + f.read()  # menu repliable sur téléphone, commun aux pages
     valeurs = {"RELIEF": relief, "THEME": theme, "BARRE": barre_filtres(prefs, [k for k, _ in sorted(pays.items(), key=lambda kv: (-kv[1], kv[0]))]),
                "PREFSJS": script + "\nvar P = " + donnees + ";\nPrefs.installer(document, P.enregistre, P.possibles);", "TUILES": h_tuiles, "APPELER": h_appeler, "SAINES": h_saines, "BOUGE": h_bouge, "BAREME": e(bareme), "GLOSSAIRE": glossaire,
                "MAJ": e(maj or "date non renseignée"), "PLAFOND": nombre(preferences.de_conf(conf)["budget_max_eur"]),
