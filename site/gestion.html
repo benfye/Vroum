@@ -54,12 +54,6 @@ button,select,input,textarea{font:inherit;color:inherit}
 .barres i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
 .barres li.zero i{background:var(--line)}
 .barres li b{text-align:right;font-variant-numeric:tabular-nums}
-.modeles li{display:grid;gap:2px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
-.modeles li:first-child{border-top:0}
-.piste{position:relative;height:16px;margin:2px 0}
-.piste span{position:absolute;top:7px;height:2px;background:var(--line)}
-.piste em{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--card)}
-.piste .pa{background:var(--mut)}.piste .pc{background:var(--warn)}.piste .pr{background:var(--ok)}
 .legende{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:0}
 .legende i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .vide{color:var(--mut);margin:0}
@@ -247,8 +241,6 @@ section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:
 .taches button,.voiture,.legende-etapes button{transition:transform .12s,box-shadow .12s,background .12s}
 @media(hover:hover){.taches button:hover,.voiture:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--encre)}}
 /* Points du graphique par modèle plus gros */
-.piste em{width:14px;height:14px;margin-left:-7px;top:1px;transition:transform .12s}
-.piste em:hover{transform:scale(1.35)}
 /* À appeler : priorité en anneau, points de la note en barre */
 .anneau-note{--p:0;width:68px;height:68px;line-height:1;text-align:center!important;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--carte) 74%,transparent 75%),conic-gradient(var(--rouge-mag) calc(var(--p)*1%),var(--trait) 0)}
 .anneau-note b{font:italic 900 24px/1 var(--cond);font-stretch:75%}
@@ -258,6 +250,38 @@ section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:
 .pts::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--trait)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:640px){.operations button{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.operations .cat{grid-column:1;justify-self:start;width:auto;font-size:10px;padding:2px 5px}.operations .quoi{grid-column:1}.operations button>b{grid-column:2;grid-row:1/3}}
+/* Prix par modèle (rendreModeles) : axe commun gradué, une ligne par modèle, trait de marge vert ou rouge. */
+.legende-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 4px;font:12px var(--mono);color:var(--gris)}
+.legende-m span{display:inline-flex;align-items:center;gap:6px}
+.legende-m em,.piste2 em{display:inline-block;width:10px;height:10px;box-sizing:border-box}
+.legende-m s{display:inline-block;width:12px;height:4px;text-decoration:none}
+.legende-m s+s{margin-left:-6px}
+.m-a{border:2px solid var(--gris);border-radius:50%;background:var(--carte)}
+.m-c{background:var(--encre);transform:rotate(45deg) scale(.85)}
+.m-r{background:var(--bleu-trait);border-radius:50%}
+s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background:var(--gris);height:1px!important;opacity:.7}
+.pm{position:relative;margin-top:6px}
+.axe-m{position:relative;height:18px;margin:0 7px;border-bottom:1px solid var(--trait)}
+.axe-m span{position:absolute;bottom:3px;transform:translateX(-50%);font:11px var(--mono);color:var(--gris);white-space:nowrap}
+.axe-m span:first-child{transform:none}.axe-m span:last-child{transform:translateX(-100%)}
+.modeles2{display:grid}
+.modeles2 li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;padding:7px 0 2px;border-bottom:1px solid var(--trait);cursor:default;outline-offset:0}
+.modeles2 li.actif{background:linear-gradient(to right,transparent,var(--papier) 8%,var(--papier) 92%,transparent)}
+.modeles2 .nom{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modeles2 .nom small{font:11px var(--mono);color:var(--gris);margin-left:4px}
+.modeles2 .ecart{font:italic 900 18px var(--cond);font-stretch:75%;white-space:nowrap}
+.piste2{grid-column:1/-1;position:relative;height:24px;margin:0 7px}
+.piste2 .g{position:absolute;top:0;bottom:0;width:1px;background:var(--trait)}
+.piste2 s{position:absolute;top:50%;height:4px;margin-top:-2px;text-decoration:none}
+.piste2 s.frais{margin-top:0}
+.piste2 em{position:absolute;top:50%;margin:-5px 0 0 -5px;translate:0 var(--dy,0px);box-shadow:0 0 0 2px var(--carte);transition:scale .12s}
+.piste2 em.m-c{box-shadow:0 0 0 2px var(--carte)}
+.modeles2 li.actif em{scale:1.3}
+.pm .bulle{z-index:2}
+.chiffres-modeles table{font-size:13px}
+@media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
+@media(max-width:640px){.axe-m span:nth-child(even):not(:last-child){visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.pm .bulle{max-width:100%;white-space:normal}
 
 </style>
 </head>
@@ -284,7 +308,7 @@ section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:
  </div>
  <div class="graphes">
   <article class="carte"><h3>Nos voitures par étape</h3><div id="etapes"></div></article>
-  <article class="carte"><h3>Achat, coût rendu et revente par modèle</h3><div id="modeles"></div></article>
+  <article class="carte"><h3>Ce que rapporte chaque modèle</h3><div id="modeles"></div></article>
  </div>
  <div class="graphes">
   <article class="carte"><div class="titre-outil"><h3>Trésorerie</h3><div class="segments" role="group" aria-label="Période"><button data-act="periode" data-mois="6" aria-pressed="true">6 mois</button><button data-act="periode" data-mois="12" aria-pressed="false">12 mois</button></div></div><div id="tresorerie"></div></article>
@@ -566,7 +590,23 @@ const Gestion = (() => {
     return out.sort((x, y) => y.date.localeCompare(x.date) || y.montant - x.montant).slice(0, n);
   }
 
-  return { ETAPES, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
+     Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
+  function echelle(min, max, nMax) {
+    nMax = nMax || 6;
+    if (!(isFinite(min) && isFinite(max))) return { de: 0, a: 1000, pas: 1000, graduations: [0, 1000] };
+    if (max < min) [min, max] = [max, min];
+    const etendue = Math.max(max - min, 1);
+    const pas = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000].find(p => Math.ceil(max / p) - Math.floor(min / p) <= nMax - 1) || Math.pow(10, Math.ceil(Math.log10(etendue)));
+    let de = Math.floor(min / pas) * pas, a = Math.ceil(max / pas) * pas;
+    if (a === de) a = de + pas;
+    if (de < 0 && min >= 0) de = 0;
+    const graduations = [];
+    for (let x = de; x <= a + 1e-9; x += pas) graduations.push(x);
+    return { de, a, pas, graduations };
+  }
+
+  return { ETAPES, echelle, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;
@@ -647,12 +687,50 @@ if (typeof module !== "undefined") module.exports = Gestion;
         <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
         ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${a.nb_demandes} demande(s) de l'année au total</p>` : ""}`;
     }
-    const M = A.modeles || [];
+    rendreModeles(A.modeles || []);
+  }
+  /* Prix par modèle : une ligne par modèle sur un axe commun (bornes rondes, pas forcément 0 : on lit des positions).
+     ○ achat, ◆ rendue en France, ● revente ; trait fin achat → rendue (frais), trait épais rendue → revente
+     (vert si on gagne, rouge si on perd). Points trop proches : décalés en hauteur. Survol, doigt ou Tab : bulle. */
+  function rendreModeles(M) {
     if (!M.length) { $("#modeles").innerHTML = `<p class="vide">Pas encore d'annonce chiffrée.</p>`; return; }
-    const max = Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))), pc = x => (100 * x / max).toFixed(1) + "%";
-    $("#modeles").innerHTML = `<p class="legende"><span><i class="pa" style="background:var(--mut)"></i>prix d'achat</span><span><i style="background:var(--warn)"></i>rendue en France</span><span><i style="background:var(--ok)"></i>revente estimée</span><span>médianes, de 0 à ${eur(max)}</span></p>
-      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre(s) modèle(s)</summary>` : "") + `<ul class="modeles">${G.map(r => `<li><span><b>${esc(r.modele)}</b> <span class="l">· ${r.n} annonce(s) · <span class="${cls(r.ecart)}">${sig(r.ecart)}</span></span></span>
-        <div class="piste" role="img" aria-label="${esc(`${r.modele} : achat ${eur(r.achat)}, rendue ${eur(r.cout)}, revente ${eur(r.revente)}`)}"><span style="left:${pc(Math.min(r.achat, r.revente))};width:calc(${pc(Math.max(r.cout, r.revente))} - ${pc(Math.min(r.achat, r.revente))})"></span><em class="pa" style="left:${pc(r.achat)}"></em><em class="pc" style="left:${pc(r.cout)}"></em><em class="pr" style="left:${pc(r.revente)}"></em></div></li>`).join("")}</ul>` + (i ? "</details>" : "")).join("")}`;
+    const E = Gestion.echelle(Math.min(...M.map(r => Math.min(r.achat, r.cout, r.revente))), Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))));
+    const x = v => 100 * (v - E.de) / (E.a - E.de), pc = v => x(v).toFixed(2) + "%";
+    const k = v => E.a >= 10000 ? (v / 1000).toLocaleString("fr-FR") + " k€" : v.toLocaleString("fr-FR") + " €";   // un seul style par axe
+    const grille = E.graduations.map(g => `<i class="g" style="left:${pc(g)}"></i>`).join("");
+    const ligne = r => {
+      const P = [["a", r.achat], ["c", r.cout], ["r", r.revente]].sort((p, q) => p[1] - q[1]);
+      const dy = {};                                       // points à moins de 3 % l'un de l'autre : l'un monte, l'autre descend
+      for (let i = 1; i < P.length; i++) if (x(P[i][1]) - x(P[i - 1][1]) < 3) { dy[P[i - 1][0]] = dy[P[i - 1][0]] || -5; dy[P[i][0]] = 5; }
+      const seg = (u, v, c) => `<s class="${c}" style="left:${pc(Math.min(u, v))};width:${(Math.abs(x(v) - x(u))).toFixed(2)}%"></s>`;
+      const pt = (c, v) => `<em class="m-${c}" style="left:${pc(v)};--dy:${dy[c] || 0}px"></em>`;
+      const texte = `${r.modele}, ${r.n} annonce${r.n > 1 ? "s" : ""} : achat ${eur(r.achat)}, rendue en France ${eur(r.cout)}, revente ${eur(r.revente)}, ${r.ecart < 0 ? "perte" : "gain"} ${sig(r.ecart)}`;
+      return `<li tabindex="0" aria-label="${esc(texte)}" data-modele="${esc(r.modele)}" data-n="${r.n}" data-achat="${r.achat}" data-cout="${r.cout}" data-revente="${r.revente}" data-ecart="${r.ecart}">
+        <span class="nom"><b>${esc(r.modele)}</b> <small>${r.n} annonce${r.n > 1 ? "s" : ""}</small></span><b class="ecart ${cls(r.ecart)}">${sig(r.ecart)}</b>
+        <div class="piste2" aria-hidden="true">${grille}${seg(r.achat, r.cout, "frais")}${seg(r.cout, r.revente, r.ecart < 0 ? "perte" : "gain")}${pt("a", r.achat)}${pt("c", r.cout)}${pt("r", r.revente)}</div></li>`;
+    };
+    const tableau = `<details class="chiffres-modeles"><summary class="note">Voir les chiffres</summary><div class="defile"><table><thead><tr><th>Modèle</th><th>Annonces</th><th>Achat</th><th>Rendue</th><th>Revente</th><th>Rendue → revente</th></tr></thead><tbody>${M.map(r => `<tr><th scope="row">${esc(r.modele)}</th><td>${r.n}</td><td>${eur(r.achat)}</td><td>${eur(r.cout)}</td><td>${eur(r.revente)}</td><td class="${cls(r.ecart)}">${sig(r.ecart)}</td></tr>`).join("")}</tbody></table></div></details>`;
+    $("#modeles").innerHTML = `<p class="legende-m"><span><em class="m-a"></em>achat</span><span><em class="m-c"></em>rendue en France</span><span><em class="m-r"></em>revente</span><span><s class="gain"></s><s class="perte"></s>rendue → revente</span></p>
+      <div class="pm">
+      <div class="axe-m" aria-hidden="true">${E.graduations.map(g => `<span style="left:${pc(g)}">${k(g)}</span>`).join("")}</div>
+      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre${G.length > 1 ? "s" : ""} modèle${G.length > 1 ? "s" : ""}</summary>` : "") + `<ul class="modeles2">${G.map(ligne).join("")}</ul>` + (i ? "</details>" : "")).join("")}
+      <p class="bulle" aria-hidden="true" hidden></p></div>
+      <p class="note">Médianes des annonces du relevé, en euros. Écart = revente estimée − prix rendu en France, avant travaux.</p>${tableau}`;
+    const boite = $("#modeles .pm"), bulle = boite.querySelector(".bulle");
+    const montrer = li => {
+      const d = li.dataset, piste = li.querySelector(".piste2"), rb = boite.getBoundingClientRect(), pb = piste.getBoundingClientRect();
+      bulle.innerHTML = `<b>${sig(+d.ecart)}</b> ${esc(d.modele)}<br><span>achat ${eur(+d.achat)} · rendue ${eur(+d.cout)} · revente ${eur(+d.revente)} · ${d.n} annonce${d.n > 1 ? "s" : ""}</span>`;
+      const px = pb.left - rb.left + pb.width * x(Math.max(+d.cout, +d.revente)) / 100;
+      bulle.hidden = false; bulle.style.setProperty("--dx", "0%");
+      const w = bulle.offsetWidth;                         // la bulle reste dans la carte, même sur téléphone
+      bulle.style.left = Math.max(0, Math.min(px - w / 2, rb.width - w)) + "px"; bulle.style.top = (pb.top - rb.top) + "px";
+      boite.querySelectorAll("li.actif").forEach(l => l.classList.remove("actif")); li.classList.add("actif");
+    };
+    const cacher = () => { bulle.hidden = true; boite.querySelectorAll("li.actif").forEach(l => l.classList.remove("actif")); };
+    boite.querySelectorAll(".modeles2 li").forEach(li => {
+      li.addEventListener("pointerenter", () => montrer(li)); li.addEventListener("focus", () => montrer(li));
+      li.addEventListener("pointerleave", cacher); li.addEventListener("blur", cacher);
+    });
   }
   // Pictos au trait (24×24), couleur du texte : même famille partout.
   const PICTO = {

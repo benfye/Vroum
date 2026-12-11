@@ -74,12 +74,50 @@
         <p class="${v.ecart == null ? "manque" : "note"}">${esc(verdict)}.</p>
         ${d.url ? `<p class="note"><a href="${esc(d.url)}" target="_blank" rel="noopener">Voir la demande</a> (${esc(d.source)}) · ${a.nb_demandes} demande(s) de l'année au total</p>` : ""}`;
     }
-    const M = A.modeles || [];
+    rendreModeles(A.modeles || []);
+  }
+  /* Prix par modèle : une ligne par modèle sur un axe commun (bornes rondes, pas forcément 0 : on lit des positions).
+     ○ achat, ◆ rendue en France, ● revente ; trait fin achat → rendue (frais), trait épais rendue → revente
+     (vert si on gagne, rouge si on perd). Points trop proches : décalés en hauteur. Survol, doigt ou Tab : bulle. */
+  function rendreModeles(M) {
     if (!M.length) { $("#modeles").innerHTML = `<p class="vide">Pas encore d'annonce chiffrée.</p>`; return; }
-    const max = Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))), pc = x => (100 * x / max).toFixed(1) + "%";
-    $("#modeles").innerHTML = `<p class="legende"><span><i class="pa" style="background:var(--mut)"></i>prix d'achat</span><span><i style="background:var(--warn)"></i>rendue en France</span><span><i style="background:var(--ok)"></i>revente estimée</span><span>médianes, de 0 à ${eur(max)}</span></p>
-      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre(s) modèle(s)</summary>` : "") + `<ul class="modeles">${G.map(r => `<li><span><b>${esc(r.modele)}</b> <span class="l">· ${r.n} annonce(s) · <span class="${cls(r.ecart)}">${sig(r.ecart)}</span></span></span>
-        <div class="piste" role="img" aria-label="${esc(`${r.modele} : achat ${eur(r.achat)}, rendue ${eur(r.cout)}, revente ${eur(r.revente)}`)}"><span style="left:${pc(Math.min(r.achat, r.revente))};width:calc(${pc(Math.max(r.cout, r.revente))} - ${pc(Math.min(r.achat, r.revente))})"></span><em class="pa" style="left:${pc(r.achat)}"></em><em class="pc" style="left:${pc(r.cout)}"></em><em class="pr" style="left:${pc(r.revente)}"></em></div></li>`).join("")}</ul>` + (i ? "</details>" : "")).join("")}`;
+    const E = Gestion.echelle(Math.min(...M.map(r => Math.min(r.achat, r.cout, r.revente))), Math.max(...M.map(r => Math.max(r.achat, r.cout, r.revente))));
+    const x = v => 100 * (v - E.de) / (E.a - E.de), pc = v => x(v).toFixed(2) + "%";
+    const k = v => E.a >= 10000 ? (v / 1000).toLocaleString("fr-FR") + " k€" : v.toLocaleString("fr-FR") + " €";   // un seul style par axe
+    const grille = E.graduations.map(g => `<i class="g" style="left:${pc(g)}"></i>`).join("");
+    const ligne = r => {
+      const P = [["a", r.achat], ["c", r.cout], ["r", r.revente]].sort((p, q) => p[1] - q[1]);
+      const dy = {};                                       // points à moins de 3 % l'un de l'autre : l'un monte, l'autre descend
+      for (let i = 1; i < P.length; i++) if (x(P[i][1]) - x(P[i - 1][1]) < 3) { dy[P[i - 1][0]] = dy[P[i - 1][0]] || -5; dy[P[i][0]] = 5; }
+      const seg = (u, v, c) => `<s class="${c}" style="left:${pc(Math.min(u, v))};width:${(Math.abs(x(v) - x(u))).toFixed(2)}%"></s>`;
+      const pt = (c, v) => `<em class="m-${c}" style="left:${pc(v)};--dy:${dy[c] || 0}px"></em>`;
+      const texte = `${r.modele}, ${r.n} annonce${r.n > 1 ? "s" : ""} : achat ${eur(r.achat)}, rendue en France ${eur(r.cout)}, revente ${eur(r.revente)}, ${r.ecart < 0 ? "perte" : "gain"} ${sig(r.ecart)}`;
+      return `<li tabindex="0" aria-label="${esc(texte)}" data-modele="${esc(r.modele)}" data-n="${r.n}" data-achat="${r.achat}" data-cout="${r.cout}" data-revente="${r.revente}" data-ecart="${r.ecart}">
+        <span class="nom"><b>${esc(r.modele)}</b> <small>${r.n} annonce${r.n > 1 ? "s" : ""}</small></span><b class="ecart ${cls(r.ecart)}">${sig(r.ecart)}</b>
+        <div class="piste2" aria-hidden="true">${grille}${seg(r.achat, r.cout, "frais")}${seg(r.cout, r.revente, r.ecart < 0 ? "perte" : "gain")}${pt("a", r.achat)}${pt("c", r.cout)}${pt("r", r.revente)}</div></li>`;
+    };
+    const tableau = `<details class="chiffres-modeles"><summary class="note">Voir les chiffres</summary><div class="defile"><table><thead><tr><th>Modèle</th><th>Annonces</th><th>Achat</th><th>Rendue</th><th>Revente</th><th>Rendue → revente</th></tr></thead><tbody>${M.map(r => `<tr><th scope="row">${esc(r.modele)}</th><td>${r.n}</td><td>${eur(r.achat)}</td><td>${eur(r.cout)}</td><td>${eur(r.revente)}</td><td class="${cls(r.ecart)}">${sig(r.ecart)}</td></tr>`).join("")}</tbody></table></div></details>`;
+    $("#modeles").innerHTML = `<p class="legende-m"><span><em class="m-a"></em>achat</span><span><em class="m-c"></em>rendue en France</span><span><em class="m-r"></em>revente</span><span><s class="gain"></s><s class="perte"></s>rendue → revente</span></p>
+      <div class="pm">
+      <div class="axe-m" aria-hidden="true">${E.graduations.map(g => `<span style="left:${pc(g)}">${k(g)}</span>`).join("")}</div>
+      ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre${G.length > 1 ? "s" : ""} modèle${G.length > 1 ? "s" : ""}</summary>` : "") + `<ul class="modeles2">${G.map(ligne).join("")}</ul>` + (i ? "</details>" : "")).join("")}
+      <p class="bulle" aria-hidden="true" hidden></p></div>
+      <p class="note">Médianes des annonces du relevé, en euros. Écart = revente estimée − prix rendu en France, avant travaux.</p>${tableau}`;
+    const boite = $("#modeles .pm"), bulle = boite.querySelector(".bulle");
+    const montrer = li => {
+      const d = li.dataset, piste = li.querySelector(".piste2"), rb = boite.getBoundingClientRect(), pb = piste.getBoundingClientRect();
+      bulle.innerHTML = `<b>${sig(+d.ecart)}</b> ${esc(d.modele)}<br><span>achat ${eur(+d.achat)} · rendue ${eur(+d.cout)} · revente ${eur(+d.revente)} · ${d.n} annonce${d.n > 1 ? "s" : ""}</span>`;
+      const px = pb.left - rb.left + pb.width * x(Math.max(+d.cout, +d.revente)) / 100;
+      bulle.hidden = false; bulle.style.setProperty("--dx", "0%");
+      const w = bulle.offsetWidth;                         // la bulle reste dans la carte, même sur téléphone
+      bulle.style.left = Math.max(0, Math.min(px - w / 2, rb.width - w)) + "px"; bulle.style.top = (pb.top - rb.top) + "px";
+      boite.querySelectorAll("li.actif").forEach(l => l.classList.remove("actif")); li.classList.add("actif");
+    };
+    const cacher = () => { bulle.hidden = true; boite.querySelectorAll("li.actif").forEach(l => l.classList.remove("actif")); };
+    boite.querySelectorAll(".modeles2 li").forEach(li => {
+      li.addEventListener("pointerenter", () => montrer(li)); li.addEventListener("focus", () => montrer(li));
+      li.addEventListener("pointerleave", cacher); li.addEventListener("blur", cacher);
+    });
   }
   // Pictos au trait (24×24), couleur du texte : même famille partout.
   const PICTO = {

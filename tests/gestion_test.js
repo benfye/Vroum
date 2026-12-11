@@ -155,6 +155,17 @@ const tests = {
     assert.deepStrictEqual(A.map(a => a.type + ":" + a.montant), ["vente:8000", "depense:-700", "depense:-5000"]);
     assert.strictEqual(G.activite([v1, v2], 1).length, 1);
   },
+  echelle_ronde_qui_encadre() {
+    const E = G.echelle(3200, 14060);
+    assert.strictEqual(E.de, 2500); assert.strictEqual(E.a, 15000); assert.strictEqual(E.pas, 2500);
+    assert.deepStrictEqual(E.graduations, [2500, 5000, 7500, 10000, 12500, 15000]);
+    assert.ok(E.graduations.length <= 6);
+    const F = G.echelle(5000, 5000);                    // un seul prix : l'axe garde une largeur
+    assert.ok(F.a > F.de && F.de <= 5000 && F.a >= 5000);
+    assert.deepStrictEqual(G.echelle(NaN, 3).graduations, [0, 1000]);
+    const H = G.echelle(9000, 1200);                    // bornes inversées
+    assert.ok(H.de <= 1200 && H.a >= 9000);
+  },
 };
 let rates = 0;
 for (const [nom, f] of Object.entries(tests)) { try { f(); } catch (e) { rates++; console.error("ÉCHEC " + nom + " : " + e.message); } }
