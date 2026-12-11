@@ -81,10 +81,117 @@
       ${[M.slice(0, 8), M.slice(8)].map((G, i) => !G.length ? "" : (i ? `<details><summary class="note">${G.length} autre(s) modèle(s)</summary>` : "") + `<ul class="modeles">${G.map(r => `<li><span><b>${esc(r.modele)}</b> <span class="l">· ${r.n} annonce(s) · <span class="${cls(r.ecart)}">${sig(r.ecart)}</span></span></span>
         <div class="piste" role="img" aria-label="${esc(`${r.modele} : achat ${eur(r.achat)}, rendue ${eur(r.cout)}, revente ${eur(r.revente)}`)}"><span style="left:${pc(Math.min(r.achat, r.revente))};width:calc(${pc(Math.max(r.cout, r.revente))} - ${pc(Math.min(r.achat, r.revente))})"></span><em class="pa" style="left:${pc(r.achat)}"></em><em class="pc" style="left:${pc(r.cout)}"></em><em class="pr" style="left:${pc(r.revente)}"></em></div></li>`).join("")}</ul>` + (i ? "</details>" : "")).join("")}`;
   }
+  // Pictos au trait (24×24), couleur du texte : même famille partout.
+  const PICTO = {
+    voiture: '<path d="M3 16v-3l2-5h11l3 5h2v3"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M5 13h16"/>',
+    euro: '<path d="M18 6.5A7 7 0 1 0 18 17.5"/><path d="M4 10h9M4 14h9"/>',
+    courbe: '<path d="M3 19h18"/><path d="M4 15l5-5 4 3 7-7"/><path d="M15 6h5v5"/>',
+    alerte: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    liste: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6h.5M3.5 12h.5M3.5 18h.5"/>',
+    balance: '<path d="M12 3v18M5 21h14M4 7h16"/><path d="M4 7l-3 7a3 3 0 0 0 6 0zM20 7l-3 7a3 3 0 0 0 6 0z"/>',
+    fichier: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+    tel: '<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  };
+  const picto = n => `<svg class="picto" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PICTO[n]}</svg>`;
+  const calme = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  // Couleur de chaque étape : bleus pour la recherche, rouges pour l'achat et le rapatriement, jaune pour l'atelier, vert pour la vente.
+  const TEINTE = { reperee: "#8ea3e3", contactee: "#4f6fd1", vue: "#1b3fa8", achetee: "#e2231a", transport: "#f06a4f", papiers: "#b8160f",
+    travaux: "#ffd60a", "en-vente": "#c99700", vendue: "var(--vert)", abandonnee: "var(--gris)" };
+  let periode = 6, anime = !calme();
+
+  function rendreSalut() {
+    const L = etat.voitures, jour = aujourdhui(), T = Gestion.aFaire(L, jour);
+    const retards = T.filter(t => t.type === "retard").length, auj = T.filter(t => t.echeance === jour).length;
+    const d = new Date(), date = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const h = d.getHours(), bonjour = h >= 18 ? "Bonsoir" : "Bonjour";
+    const resume = !L.length ? "Aucune voiture suivie pour l'instant : commence par la meilleure offre ci-dessous."
+      : [`${T.filter(t => t.type !== "sans-action").length} chose(s) à faire`, auj ? `${auj} pour aujourd'hui` : "", retards ? `<b class="neg">${retards} en retard</b>` : "<b class=\"pos\">rien en retard</b>", `${eur(Gestion.tresorerieImmobilisee(L))} immobilisés`].filter(Boolean).join(" · ");
+    $("#salut").innerHTML = `<div><p class="date">${esc(date)}</p><p class="bonjour">${bonjour}${etat.moi ? " " + esc(etat.moi) : ""}</p><p class="resume">${resume}</p></div>
+      <div class="rapides">
+        <button class="rapide" data-act="nouvelle">${picto("plus")}<span>Suivre une voiture</span></button>
+        <a class="rapide" href="#titre-afaire">${picto("liste")}<span>À faire${retards ? `<em>${retards}</em>` : ""}</span></a>
+        <a class="rapide" href="#r3">${picto("balance")}<span>Comptes</span></a>
+        <a class="rapide" href="tableau.html">${picto("tel")}<span>À appeler</span></a>
+        <button class="rapide" data-act="exporter">${picto("fichier")}<span>Exporter</span></button>
+      </div>`;
+    const b = $("#badge-retard"); b.hidden = !retards; b.textContent = retards; b.title = `${retards} action(s) en retard`;
+  }
+
+  // Anneau : une part par étape non vide, total au centre ; la légende mène à la colonne de l'étape.
   function rendreEtapes() {
-    const E = Gestion.parEtape(etat.voitures), max = Math.max(1, ...E.map(e => e.n));
-    $("#etapes").innerHTML = `<ul class="barres">${E.map(e => `<li class="${e.n ? "" : "zero"}"><span>${esc(e.nom)}</span><i style="width:${(100 * e.n / max).toFixed(1)}%"></i><b>${e.n}</b></li>`).join("")}</ul>`
-      + (etat.voitures.length ? "" : `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`);
+    const E = Gestion.parEtape(etat.voitures), total = E.reduce((s, e) => s + e.n, 0);
+    const pleines = E.filter(e => e.n), vides = E.filter(e => !e.n);
+    const R = 15.915, C = 100;   // circonférence de 100 : un pourcentage = une longueur
+    let deja = 0;
+    const parts = pleines.map(e => { const p = C * e.n / total, arc = `<circle class="part" r="${R}" cx="21" cy="21" stroke="${TEINTE[e.etape]}" stroke-dasharray="${(p - (pleines.length > 1 ? .8 : 0)).toFixed(2)} ${(C - p + (pleines.length > 1 ? .8 : 0)).toFixed(2)}" stroke-dashoffset="${(25 - deja).toFixed(2)}"><title>${esc(e.nom)} : ${e.n}</title></circle>`; deja += p; return arc; }).join("");
+    const enCours = E.filter(e => e.etape !== "vendue" && e.etape !== "abandonnee").reduce((s, e) => s + e.n, 0);
+    $("#etapes").innerHTML = !total ? `<p class="note">Aucune voiture suivie dans ce navigateur : suis la meilleure offre ci-dessus, ou importe le fichier de ton associé.</p>`
+      : `<div class="anneau"><svg viewBox="0 0 42 42" role="img" aria-label="${esc(pleines.map(e => `${e.nom} ${e.n}`).join(", "))}"><circle r="${R}" cx="21" cy="21" stroke="var(--trait)"/>${parts}</svg>
+        <p class="centre"><b>${enCours}</b><span>en cours</span><small>${total} suivie(s)</small></p></div>
+        <ul class="legende-etapes">${pleines.map(e => `<li><button data-act="voir-etape" data-etape="${esc(e.etape)}"><i style="background:${TEINTE[e.etape]}"></i>${esc(e.nom)}<b>${e.n}</b><small>${Math.round(100 * e.n / total)} %</small></button></li>`).join("")}</ul>
+        ${vides.length ? `<p class="note">Aucune voiture : ${esc(vides.map(e => e.nom.toLowerCase()).join(", "))}.</p>` : ""}`;
+  }
+
+  // Courbe du solde cumulé (encaissé − sorti), barres du mois : sorti en rouge, encaissé en vert. Survol ou doigt : bulle du mois.
+  function rendreTresorerie() {
+    const F = Gestion.fluxMensuels(etat.voitures, aujourdhui(), periode);
+    if (!F.some(f => f.sorti || f.encaisse || f.solde)) { $("#tresorerie").innerHTML = `<p class="vide">La courbe se dessine dès la première dépense saisie sur une voiture.</p>`; return; }
+    const W = 320, H = 150, g = 6, d = 22, bas = H - 18;
+    const hautM = Math.max(1, ...F.map(f => Math.max(f.sorti, f.encaisse)));
+    const lo = Math.min(0, ...F.map(f => f.solde)), hi = Math.max(0, ...F.map(f => f.solde)), et = hi - lo || 1;
+    const x = i => g + (i + .5) * (W - 2 * g) / F.length, y = v => 8 + (hi - v) / et * (bas - 30);
+    const pts = F.map((f, i) => [x(i), y(f.solde)]);
+    const ligne = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const zone = `${ligne} L${pts[pts.length - 1][0].toFixed(1)} ${y(0).toFixed(1)} L${pts[0][0].toFixed(1)} ${y(0).toFixed(1)} Z`;
+    const bw = Math.min(10, (W - 2 * g) / F.length / 3);
+    const barres = F.map((f, i) => `<rect x="${(x(i) - bw - 1).toFixed(1)}" y="${(bas - d * f.sorti / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.sorti / hautM).toFixed(1)}" fill="var(--rouge-mag)" opacity=".75"/><rect x="${(x(i) + 1).toFixed(1)}" y="${(bas - d * f.encaisse / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.encaisse / hautM).toFixed(1)}" fill="var(--vert)"/>`).join("");
+    const nomMois = k => MOIS[+k.slice(5) - 1];
+    const etiq = F.map((f, i) => (F.length <= 6 || i % 2 === F.length % 2) ? `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle">${nomMois(f.mois)}</text>` : "").join("");
+    const der = F[F.length - 1], tot = k => F.reduce((s, f) => s + f[k], 0);
+    $("#tresorerie").innerHTML = `<div class="courbe" data-n="${F.length}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Solde cumulé fin ${nomMois(der.mois)} : ${sig(der.solde)}`)}">
+      <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bleu-trait)" stop-opacity=".35"/><stop offset="1" stop-color="var(--bleu-trait)" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${g}" x2="${W - g}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" class="zero"/>
+      ${barres}<path d="${zone}" fill="url(#degrade)"/><path d="${ligne}" class="trace" pathLength="1"/>
+      <line class="guide" x1="0" x2="0" y1="4" y2="${bas}"/><circle class="point" r="4.5" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}"/>${etiq}</svg>
+      <p class="bulle" aria-hidden="true"></p></div>
+      <p class="legende"><span><i style="background:var(--bleu-trait)"></i>solde cumulé (encaissé − sorti)</span><span><i style="background:var(--rouge-mag)"></i>sorti</span><span><i style="background:var(--vert)"></i>encaissé</span></p>
+      <dl class="mini"><div><dt>Sorti</dt><dd>${eur(tot("sorti"))}</dd></div><div><dt>Encaissé</dt><dd>${eur(tot("encaisse"))}</dd></div><div><dt>Solde à ce jour</dt><dd class="${cls(der.solde)}">${sig(der.solde)}</dd></div></dl>`;
+    const boite = $("#tresorerie .courbe"), svg = boite.querySelector("svg"), bulle = boite.querySelector(".bulle"), guide = svg.querySelector(".guide"), point = svg.querySelector(".point");
+    const montrer = i => {
+      const f = F[i], [px, py] = pts[i];
+      point.setAttribute("cx", px.toFixed(1)); point.setAttribute("cy", py.toFixed(1)); guide.setAttribute("x1", px); guide.setAttribute("x2", px);
+      bulle.innerHTML = `<b>${sig(f.solde)}</b> ${nomMois(f.mois)} ${f.mois.slice(0, 4)}<br><span>sorti ${eur(f.sorti)} · encaissé ${eur(f.encaisse)}</span>`;
+      bulle.style.left = (100 * px / W) + "%"; bulle.style.top = (100 * py / H) + "%";
+      bulle.style.setProperty("--dx", px > W * .66 ? "-100%" : px < W * .33 ? "0%" : "-50%");
+    };
+    montrer(F.length - 1);
+    const suivre = ev => { const r = svg.getBoundingClientRect(); montrer(Math.max(0, Math.min(F.length - 1, Math.floor((ev.clientX - r.left) / r.width * F.length)))); boite.classList.add("actif"); };
+    svg.addEventListener("pointermove", suivre); svg.addEventListener("pointerdown", suivre);
+    svg.addEventListener("pointerleave", () => { montrer(F.length - 1); boite.classList.remove("actif"); });
+  }
+
+  function rendreActivite() {
+    const A = Gestion.activite(etat.voitures, 6);
+    $("#activite").innerHTML = !A.length ? `<p class="vide">Les dépenses et les ventes saisies apparaîtront ici.</p>`
+      : `<ul class="operations">${A.map(a => `<li><button data-act="ouvrir" data-id="${esc(a.id)}"><span class="cat ${a.type === "vente" ? "vente" : ""}">${esc(a.categorie)}</span>
+        <span class="quoi"><b>${esc(a.titre)}</b><small>${dateFr(a.date)}${a.qui ? " · " + esc(a.qui) : ""}</small></span><b class="${cls(a.montant)}">${sig(a.montant)}</b></button></li>`).join("")}</ul>`;
+  }
+
+  // Chiffres qui montent jusqu'à leur valeur au premier affichage (désactivé si l'appareil demande moins d'animation).
+  function compter(racine) {
+    if (!anime) return;
+    for (const el of racine.querySelectorAll("[data-compte]")) {
+      const fin = el.textContent, m = fin.match(/^(\D*)(\d[\d\s\u202f\u00a0]*\d|\d)(\D*)$/);
+      const cible = m ? parseInt(m[2].replace(/\D/g, ""), 10) : 0;
+      if (!(cible > 0)) continue;
+      const t0 = performance.now(), duree = 700;
+      const pas = t => { const k = Math.min(1, (t - t0) / duree), v = Math.round(cible * (1 - Math.pow(1 - k, 3)));
+        el.textContent = k < 1 ? m[1] + v.toLocaleString("fr-FR") + m[3] : fin;
+        if (k < 1) requestAnimationFrame(pas); };
+      requestAnimationFrame(pas);
+    }
   }
 
   function rendreFond() {
@@ -93,20 +200,23 @@
     const cours = L.filter(v => v.etape !== "vendue" && v.etape !== "abandonnee");
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
-    $("#tuiles").innerHTML = [[cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`],
-      [eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock"],
-      [sig(Gestion.margeRealisee(L)), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`],
-      [retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`]]
-      .map(([n, t, d]) => `<div class="tuile"><b>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    const marge = Gestion.margeRealisee(L);
+    $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, ""],
+      ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", ""],
+      ["courbe", sig(marge), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, marge ? cls(marge) : ""],
+      ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : ""]]
+      .map(([p, n, t, d, c]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    compter($("#tuiles")); anime = false;
+    rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
-    $("#rappel").textContent = !etat.voitures.length ? "" : aSauver ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
+    $("#rappel").textContent = !etat.voitures.length ? "" : aSauver || !etat.exporte ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
     const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
     $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton ci-dessus.</p>`
       : !T.length ? `<p class="vide">Rien en attente.</p>`
       : `<ul class="taches">${T.map(t => { const v = trouver(t.id); return `<li><button data-act="ouvrir" data-id="${esc(t.id)}"><span class="pastille ${t.type}">${LIB[t.type]}</span><span><b>${esc(v.titre)}</b> : ${esc(t.texte)}${t.echeance ? ` · pour le ${dateFr(t.echeance)}` : ""}${t.retard > 0 ? ` · ${t.retard} j de retard` : ""}${t.responsable ? ` · ${esc(t.responsable)}` : ""}</span></button></li>`; }).join("")}</ul>`;
-    $("#suivi").innerHTML = Gestion.ETAPES.map(([k, n]) => { const G = L.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
+    $("#suivi").innerHTML = Gestion.ETAPES.map(([k, n]) => { const G = L.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}" id="etape-${k}" style="--teinte:${TEINTE[k]}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
     rendreComptes();
   }
 
@@ -188,6 +298,8 @@
     const b = ev.target.closest("[data-act]"); if (!b) return;
     const act = b.dataset.act, v = trouver(ouverte);
     if (act === "ouvrir") { ouverte = b.dataset.id; rendreFiche(); }
+    else if (act === "periode") { periode = +b.dataset.mois; document.querySelectorAll('[data-act="periode"]').forEach(x => x.setAttribute("aria-pressed", x === b)); rendreTresorerie(); }
+    else if (act === "voir-etape") { const c = document.getElementById("etape-" + b.dataset.etape); if (c) { c.scrollIntoView({ behavior: calme() ? "auto" : "smooth", block: "center" }); c.classList.remove("eclair"); void c.offsetWidth; c.classList.add("eclair"); } }
     else if (act === "suivre-vedette") { const o = OFFRES.find(x => x.id === b.dataset.id); if (o) ajouter(o, ""); }
     else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
     else if (act === "oter-depense" && v) {
@@ -212,7 +324,7 @@
   });
   document.addEventListener("change", ev => {
     const t = ev.target;
-    if (t.id === "moi") { etat.moi = t.value; sauver(); return; }
+    if (t.id === "moi") { etat.moi = t.value; sauver(); rendreSalut(); return; }
     if (t.id === "fichier" && t.files[0]) {
       t.files[0].text().then(txt => {
         const recu = JSON.parse(txt);
@@ -251,4 +363,10 @@
   $("#fiche").addEventListener("close", () => { ouverte = null; });
   rendreVedettes();
   rendreFond();
+  // Sommaire collant : la rubrique à l'écran est soulignée.
+  if ("IntersectionObserver" in window) {
+    const liens = [...document.querySelectorAll(".sommaire a")];
+    const io = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) liens.forEach(a => a.classList.toggle("ici", a.getAttribute("href") === "#" + e.target.querySelector("[id^=r]").id)); }, { rootMargin: "-30% 0px -60% 0px" });
+    document.querySelectorAll("main > section").forEach(x => io.observe(x));
+  }
 })();

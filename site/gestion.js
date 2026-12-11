@@ -197,7 +197,41 @@ const Gestion = (() => {
     return ETAPES.map(([k, nom]) => ({ etape: k, nom, n: n[k] }));
   }
 
-  return { ETAPES, CATEGORIES, parEtape, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+
+  /* Accueil, courbe de trésorerie : argent sorti (dépenses) et encaissé (ventes) mois par mois sur les `n` derniers
+     mois jusqu'au mois de `fin` (AAAA-MM-JJ), et le solde cumulé depuis le début (tout l'historique compte).
+     Renvoie [{mois:"AAAA-MM", sorti, encaisse, solde}] du plus ancien au plus récent. */
+  function fluxMensuels(L, fin, n) {
+    const f = /^\d{4}-\d{2}/.test(fin || "") ? fin.slice(0, 7) : "";
+    if (!f || !(n > 0)) return [];
+    const [a, m] = f.split("-").map(Number), mois = [];
+    for (let i = n - 1; i >= 0; i--) { const t = a * 12 + (m - 1) - i; mois.push(`${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`); }
+    const S = Object.fromEntries(mois.map(k => [k, { sorti: 0, encaisse: 0 }]));
+    let avant = 0;
+    const compter = (date, champ, x) => {
+      const k = (/^\d{4}-\d{2}-\d{2}$/.test(date || "") ? date : "").slice(0, 7);
+      if (!k || k > f) return;
+      if (S[k]) S[k][champ] += x; else avant += champ === "encaisse" ? x : -x;
+    };
+    for (const v of L || []) {
+      for (const d of v.depenses || []) compter(d.date, "sorti", num(d.montant));
+      if (vendue(v)) compter(v.vente.date, "encaisse", recette(v));
+    }
+    let solde = avant;
+    return mois.map(k => { solde += S[k].encaisse - S[k].sorti; return { mois: k, sorti: S[k].sorti, encaisse: S[k].encaisse, solde }; });
+  }
+
+  /* Accueil, activité récente : dernières dépenses et ventes, de la plus récente à la plus ancienne. */
+  function activite(L, n) {
+    const out = [];
+    for (const v of L || []) {
+      for (const d of v.depenses || []) if (jour(d.date) === jour(d.date)) out.push({ id: v.id, titre: v.titre, date: d.date, type: "depense", categorie: d.categorie, montant: -num(d.montant), qui: d.payeur || "" });
+      if (vendue(v) && jour(v.vente.date) === jour(v.vente.date)) out.push({ id: v.id, titre: v.titre, date: v.vente.date, type: "vente", categorie: "vente", montant: recette(v), qui: v.vente.encaisse_par || "" });
+    }
+    return out.sort((x, y) => y.date.localeCompare(x.date) || y.montant - x.montant).slice(0, n);
+  }
+
+  return { ETAPES, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;

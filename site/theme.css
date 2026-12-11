@@ -1,6 +1,6 @@
 /* Thème « magazine auto 90 » de l'accueil (site/page.html), repris par Gestion et À appeler.
    Inséré à la fin du <style> de gestion_page.html et tableau_page.html (repère THEME du gabarit) : il remplace
-   les couleurs et la typographie de ces pages sans toucher à leur mise en page. */
+   les couleurs et la typographie de ces pages sans toucher à leur mise en page. La fin du fichier ajoute les composants du tableau de bord (issue #113). */
 :root{
 --papier:light-dark(#f1ede4,#121210);--carte:light-dark(#faf8f3,#1a1a17);--encre:light-dark(#141414,#ece8df);--gris:light-dark(#6d685e,#9b968b);--trait:light-dark(#d8d1c3,#2d2c28);
 --jaune:#ffd60a;--rouge-mag:#e2231a;--bleu:#1b3fa8;--vert:light-dark(#17603a,#57c98a);--rouge:light-dark(#a8261d,#ff8a7f);
@@ -41,3 +41,105 @@ h3{font-family:var(--cond);font-stretch:85%}
 .rubrique p{grid-column:2;margin:2px 0 0;color:var(--gris);font-size:15px}
 .carte h3{margin:0;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
 section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;margin:28px 0 10px}
+/* ---- Veille dashboards (issue #113) : pictos, chiffres clés, anneau, courbe, actions rapides, survols.
+   Même D.A. : angles francs, trait encre 2 px, ombre portée décalée, rouge-jaune-bleu, capitales italiques. */
+:root{--bleu-trait:light-dark(#1b3fa8,#8aa6f5)}
+.picto{width:22px;height:22px;flex:none}
+/* Sommaire collant des rubriques */
+.sommaire{position:sticky;top:0;flex-wrap:nowrap;z-index:5;display:flex;gap:0 22px;overflow-x:auto;scrollbar-width:none;background:var(--papier);border-bottom:2px solid var(--encre);margin:14px 0 0;padding:0 2px}
+.sommaire a{flex:none;border:0;border-radius:0;background:none;padding:0;display:inline-flex;align-items:center;gap:7px;min-height:44px;white-space:nowrap;text-decoration:none;font:italic 800 15px/1 var(--cond);font-stretch:80%;text-transform:uppercase;color:var(--gris);border-bottom:4px solid transparent;margin-bottom:-2px;transition:color .15s}
+.sommaire a span{font:500 11px var(--mono);font-style:normal;background:var(--encre);color:var(--papier);padding:2px 5px}
+.sommaire a:hover,.sommaire a.ici{color:var(--encre);border-color:var(--rouge-mag)}
+.sommaire a.ici span{background:var(--rouge-mag);color:#fff}
+.sommaire em{font:700 12px var(--mono);font-style:normal;background:#b8160f;color:#fff;min-width:18px;height:18px;border-radius:9px;display:inline-grid;place-items:center;padding:0 4px}
+/* Salut du matin et actions rapides */
+.salut{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;margin:0 0 18px;padding:14px 16px;background:#141414;color:#f1ede4;box-shadow:6px 6px 0 var(--rouge-mag)}
+.salut p{margin:0}.salut .date{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--jaune)}
+.salut .bonjour{font:italic 900 clamp(30px,5vw,46px)/1 var(--cond);font-stretch:68%;text-transform:uppercase;margin:4px 0 6px}
+.salut .resume{font-size:15px}.salut .neg{color:#ff8a7f}.salut .pos{color:#7fe0a8}
+.rapides{display:flex;flex-wrap:wrap;gap:8px}
+.rapide{display:grid;justify-items:center;gap:4px;width:86px;min-height:70px;padding:9px 4px 7px;background:#f1ede4;color:#141414;border:0;text-decoration:none;cursor:pointer;font:italic 800 12px/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;text-align:center;transition:transform .15s,box-shadow .15s}
+.rapide em{font:700 11px var(--mono);font-style:normal;background:#b8160f;color:#fff;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.rapide:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--jaune)}
+.rapide:nth-child(1) .picto{color:var(--rouge-mag)}.rapide:nth-child(3) .picto{color:var(--bleu)}
+@media(max-width:640px){.salut{grid-template-columns:1fr}.rapides{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.rapide{width:auto;font-size:10.5px;padding:8px 2px 6px}}
+/* Chiffres clés : picto dans un carré de couleur, bande de couleur en tête */
+.tuile{border:2px solid var(--encre);border-top-width:7px;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;transition:transform .15s,box-shadow .15s}
+.tuile:nth-child(4n+1){border-top-color:var(--rouge-mag)}.tuile:nth-child(4n+2){border-top-color:var(--jaune)}.tuile:nth-child(4n+3){border-top-color:var(--bleu)}.tuile:nth-child(4n+4){border-top-color:var(--encre)}
+.tuile .ico{grid-row:1/4;width:44px;height:44px;display:grid;place-items:center;background:var(--encre);color:var(--papier);align-self:start}
+.tuile:nth-child(4n+1) .ico{background:var(--rouge-mag);color:#fff}.tuile:nth-child(4n+2) .ico{background:var(--jaune);color:#141414}.tuile:nth-child(4n+3) .ico{background:var(--bleu);color:#fff}
+.tuile b,.tuile span,.tuile small{grid-column:2}.tuile span.ico{grid-column:1}
+.tuile b{font-size:32px}
+.tuile:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--encre)}
+@media(max-width:640px){.tuile{grid-template-columns:1fr}.tuile .ico{grid-row:auto;width:32px;height:32px;margin-bottom:4px}.tuile .ico .picto{width:18px;height:18px}.tuile b,.tuile span,.tuile small,.tuile span.ico{grid-column:1}.tuile b{font-size:24px}}
+/* Cartes : légère levée au survol */
+.carte{transition:transform .15s,box-shadow .15s}
+@media(hover:hover){.carte:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--encre)}}
+/* Anneau des étapes */
+.anneau{position:relative;width:min(220px,70%);margin:6px auto 4px}
+.anneau svg{display:block;width:100%;transform:none}
+.anneau circle{fill:none;stroke-width:6}
+.anneau .part{transition:stroke-width .15s;animation:tracer .9s ease-out both}
+.anneau .part:hover{stroke-width:7.5}
+@keyframes tracer{from{stroke-dasharray:0 100}}
+.anneau .centre{position:absolute;inset:0;display:grid;place-content:center;text-align:center;margin:0;line-height:1}
+.anneau .centre b{font:italic 900 52px/.9 var(--cond);font-stretch:70%}
+.anneau .centre span{font:italic 800 14px var(--cond);text-transform:uppercase}
+.anneau .centre small{font:12px var(--mono);color:var(--gris);margin-top:3px}
+.legende-etapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;margin:8px 0 4px}
+.legende-etapes button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;min-height:40px;padding:4px 6px;border:0;border-bottom:1px solid var(--trait);background:none;cursor:pointer;text-align:left;font-size:14px}
+.legende-etapes button:hover{background:var(--papier)}
+.legende-etapes i{width:12px;height:12px}
+.legende-etapes b{font:italic 900 18px var(--cond)}.legende-etapes small{font:11px var(--mono);color:var(--gris);width:3.2em;text-align:right}
+.etape{border-top:5px solid var(--teinte,var(--trait))}.etape.vide-etape{border-top-style:solid;opacity:.8}
+.etape.eclair{animation:eclair 1.2s ease-out}
+@keyframes eclair{0%,40%{box-shadow:0 0 0 4px var(--jaune)}100%{box-shadow:0 0 0 0 transparent}}
+/* Courbe de trésorerie */
+.titre-outil{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.segments{display:inline-flex;border:2px solid var(--encre)}
+.segments button{min-height:34px;padding:0 10px;border:0;background:none;cursor:pointer;font:500 12px var(--mono);text-transform:uppercase}
+.segments button[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.courbe{position:relative;touch-action:pan-y}
+.courbe svg{display:block;width:100%;height:auto;overflow:visible;cursor:crosshair}
+.courbe text{font:10px var(--mono);fill:var(--gris)}
+.courbe .zero{stroke:var(--gris);stroke-dasharray:3 3;stroke-width:1}
+.courbe .trace{fill:none;stroke:var(--bleu-trait);stroke-width:2.5;stroke-linejoin:round;stroke-dasharray:1;animation:dessiner 1s ease-out both}
+@keyframes dessiner{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.courbe .guide{stroke:var(--encre);stroke-width:1;opacity:0;transition:opacity .15s}
+.courbe.actif .guide{opacity:.4}
+.courbe .point{fill:var(--jaune);stroke:var(--encre);stroke-width:2}
+.bulle{position:absolute;transform:translate(var(--dx,-50%),calc(-100% - 12px));margin:0;padding:5px 8px;background:var(--encre);color:var(--papier);font:12px/1.3 var(--mono);white-space:nowrap;pointer-events:none;box-shadow:3px 3px 0 var(--rouge-mag);transition:left .12s,top .12s;background:#141414;color:#f1ede4}
+.bulle b{font:italic 900 16px var(--cond);color:var(--jaune)}.bulle span{color:#bdb7ab;font-size:11px}
+.courbe[data-n] .bulle{max-width:none}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 0}
+.mini div{border-top:2px solid var(--encre);padding-top:4px}
+.mini dt{font:11px var(--mono);text-transform:uppercase;color:var(--gris)}
+.mini dd{margin:0;font:italic 900 20px var(--cond);font-stretch:75%;white-space:nowrap}
+/* Dernières opérations */
+.operations li+li{border-top:1px solid var(--trait)}
+.operations button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:52px;padding:6px 4px;border:0;background:none;cursor:pointer;text-align:left}
+.operations button:hover{background:var(--papier)}
+.operations .cat{font:500 11px var(--mono);text-transform:uppercase;background:var(--encre);color:var(--papier);padding:3px 6px;width:7.5em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations .cat.vente{background:var(--vert);color:#fff}
+.operations .quoi{display:grid}.operations .quoi b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.operations small{color:var(--gris);font-size:12px}
+.operations button>b{font:italic 900 18px var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Pastilles pleines, lisibles d'un coup d'œil */
+.pastille{border-radius:0;background:var(--carte)}
+.pastille.retard{background:#b8160f;color:#fff;border-color:#b8160f}
+.pastille.travaux{background:var(--jaune);color:#141414;border-color:var(--jaune)}
+.pastille.stock{background:var(--warnbg)}
+.taches button,.voiture,.legende-etapes button{transition:transform .12s,box-shadow .12s,background .12s}
+@media(hover:hover){.taches button:hover,.voiture:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--encre)}}
+/* Points du graphique par modèle plus gros */
+.piste em{width:14px;height:14px;margin-left:-7px;top:1px;transition:transform .12s}
+.piste em:hover{transform:scale(1.35)}
+/* À appeler : priorité en anneau, points de la note en barre */
+.anneau-note{--p:0;width:68px;height:68px;line-height:1;text-align:center!important;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--carte) 74%,transparent 75%),conic-gradient(var(--rouge-mag) calc(var(--p)*1%),var(--trait) 0)}
+.anneau-note b{font:italic 900 24px/1 var(--cond);font-stretch:75%}
+.anneau-note span{display:block;font:10px var(--mono);letter-spacing:0;text-transform:uppercase;color:var(--gris)}
+.pts{position:relative;padding-bottom:6px}
+.pts::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--w,0)*1%);background:var(--bleu)}
+.pts::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--trait)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){.operations button{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.operations .cat{grid-column:1;justify-self:start;width:auto;font-size:10px;padding:2px 5px}.operations .quoi{grid-column:1}.operations button>b{grid-column:2;grid-row:1/3}}

@@ -124,12 +124,14 @@ __THEME__
   <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p></div>
  <div class="mag-bandes" aria-hidden="true"></div>
  <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
+ <nav class="sommaire" aria-label="Rubriques de la page"><a href="#r1"><span>01</span>L'essentiel</a><a href="#r2"><span>02</span>Nos voitures<em id="badge-retard" hidden></em></a><a href="#r3"><span>03</span>Comptes</a><a href="#r4"><span>04</span>Sauvegarde</a></nav>
  <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
 <main>
 <section aria-labelledby="r1">
 <div class="rubrique"><span class="num">01</span><h2><span id="r1">L'essentiel</span></h2><p>La meilleure affaire du relevé, qui pourrait l'acheter, où en sont nos voitures, ce que rapporte chaque modèle.</p></div>
+<div class="salut" id="salut"></div>
 <div class="accueil">
  <div class="vedettes">
   <article class="carte" id="meilleure"></article>
@@ -138,6 +140,10 @@ __THEME__
  <div class="graphes">
   <article class="carte"><h3>Nos voitures par étape</h3><div id="etapes"></div></article>
   <article class="carte"><h3>Achat, coût rendu et revente par modèle</h3><div id="modeles"></div></article>
+ </div>
+ <div class="graphes">
+  <article class="carte"><div class="titre-outil"><h3>Trésorerie</h3><div class="segments" role="group" aria-label="Période"><button data-act="periode" data-mois="6" aria-pressed="true">6 mois</button><button data-act="periode" data-mois="12" aria-pressed="false">12 mois</button></div></div><div id="tresorerie"></div></article>
+  <article class="carte"><h3>Dernières opérations</h3><div id="activite"></div></article>
  </div>
 </div>
 </section>
@@ -148,7 +154,7 @@ __THEME__
  <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
 </div>
 <div class="tuiles" id="tuiles"></div>
-<h3>À faire</h3>
+<h3 id="titre-afaire">À faire</h3>
 <div id="afaire"></div>
 <h3>Par étape</h3>
 <div class="suivi" id="suivi"></div>
