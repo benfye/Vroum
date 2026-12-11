@@ -338,3 +338,15 @@ class ReleveAutomatique(unittest.TestCase):
             self.assertEqual(len(annonces), 1)
             quotidien.ecrire_export(lignes + [dict(lignes[0], url="https://www.ebay.co.uk/itm/43", id="EB-43")], os.path.join(d, "releves", "auto.jsonl"))
             self.assertEqual(len(BUILD.charger_annonces(d)), 2)
+
+
+class PourquoiUnBenefice(unittest.TestCase):
+    """Demande de jérém : la bulle « Pourquoi un bénéfice » refait le calcul ; ses lignes tombent juste sur le bénéfice."""
+
+    def test_les_lignes_font_le_benefice(self):
+        out, _ = BUILD.construire(BUILD.charger_annonces(), FICHES, CONF)
+        rentables = [o for o in out if o["marge"] > 0]
+        self.assertTrue(rentables)
+        for o in rentables:
+            self.assertEqual(sum(m for _, m, _ in o["pourquoi"]["lignes"]), o["marge"], o["titre"])
+        self.assertTrue(all(o["pourquoi"] == [] for o in out if o["marge"] <= 0))

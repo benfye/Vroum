@@ -252,6 +252,7 @@ footer p{margin:0;max-width:75ch}
 .courbe{width:100%;height:auto;max-width:420px;display:block;margin:8px 0 2px}.courbe line{stroke:var(--encre);stroke-dasharray:4 3;stroke-width:1}.courbe circle{fill:var(--gris);opacity:.75}.courbe circle.fr,.pt.fr{fill:var(--bleu);background:var(--bleu)}
 .pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--gris);vertical-align:middle;margin:0 2px 0 6px}
 .visite ul{list-style:none;padding:0;margin:0}.visite li{border-top:1px solid var(--trait);padding:6px 0}.visite label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;min-height:32px}.visite input{margin-top:4px;flex:none;width:18px;height:18px;accent-color:var(--bleu)}.visite small{font-weight:400;color:var(--gris);text-transform:none;letter-spacing:0}
+.pourquoi summary{border-color:var(--vert);color:var(--vert)}.pourquoi[open] summary{background:var(--vert);color:var(--papier)}.ramener .c.pos{color:var(--vert)}.ramener .c.neg{color:var(--rouge)}.pourquoi p{font-size:13px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -357,6 +358,11 @@ const ramener=a=>{const R=a.ramener||[];if(!R.length)return '';const c=R[0];
   return `<details class="ramener"><summary><svg class="pic" aria-hidden="true"><use href="#ic-camion"/></svg>La ramener : ${esc(c.nom)} <span class="nw">· ${eur(c.cout)}</span></summary>
   <ol>${R.map(o=>`<li${o.conseil?' class="conseil"':''}><b>${esc(o.nom)}${o.conseil?'<span class="tag">Conseillé</span>':''}</b><span class="c">${eur(o.cout)}</span>${pts(o.risque)}<small>${esc(o.texte)}</small></li>`).join('')}</ol>
   ${a.paiement?`<p>${esc(a.paiement)}</p>`:''}</details>`};
+/* Bulle « Pourquoi un bénéfice » (demande de jérém) : le calcul et ce qui le confirme, venus de vroum_lib (offres.pourquoi). */
+const pourquoi=a=>{const P=a.pourquoi;if(!P||!P.lignes)return '';
+  return `<details class="ramener pourquoi"><summary><svg class="pic" aria-hidden="true"><use href="#ic-collection"/></svg>Pourquoi un bénéfice <span class="nw">· ${sig(a.marge)}</span></summary>
+  <ol>${P.lignes.map(([t,m,x])=>`<li><b>${esc(t)}</b><span class="c ${m>=0?'pos':'neg'}">${sig(m)}</span><small>${esc(x)}</small></li>`).join('')}<li class="conseil"><b>Bénéfice possible</b><span class="c pos">${sig(a.marge)}</span><small>Avant travaux, comptés à part.</small></li></ol>
+  ${P.confirme.length?`<p><b>Ce qui le confirme :</b> ${P.confirme.map(esc).join(' · ')}</p>`:''}</details>`};
 const bulles=a=>{const p=pointsForts(a);return p.length?`<ul class="bulles" aria-label="Points forts">${p.map(r=>`<li class="f-${FAMILLE[r.i]||'rare'}" title="${esc({moteur:'Moteur',chassis:'Châssis et transmission',caisse:'Carrosserie',rare:'Rareté'}[FAMILLE[r.i]]||'')}"><svg class="pic" aria-hidden="true"><use href="#ic-${esc(r.i)}"/></svg>${esc(r.txt)}</li>`).join('')}</ul>`:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ')+' €';
@@ -465,7 +471,7 @@ function fiche(a,i){
     <button class="ouvrir" data-id="${esc(a.id)}" aria-expanded="${o}">
       <div class="photo${a.photo?'':' sans'}">${a.photo?`<img src="${a.photo}" alt="${esc(a.titre)}" loading="lazy">`:`<span class="an" aria-hidden="true">${esc(a.annee??'')}</span>`}<span class="lot">N°${LOT[a.id]}</span><span class="pastille ${k}">${ETIQ[k]}</span></div>
     </button>
-    <div><h3>${esc(a.titre)}</h3>${bulles(a)}<p class="spec">${esc(spec)}</p>${ramener(a)}
+    <div><h3>${esc(a.titre)}</h3>${bulles(a)}<p class="spec">${esc(spec)}</p>${ramener(a)}${pourquoi(a)}
       <div class="chiffres"><div><span>Bénéfice possible</span><div class="gain ${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</div></div><div><span>Prix demandé</span><div class="prix">${esc(prix)}</div></div></div>
       ${jauge}
     </div>

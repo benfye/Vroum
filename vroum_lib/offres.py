@@ -162,6 +162,41 @@ def liste_visite(fiche, version, pays, conf):
     return liste
 
 
+OU = {"GB": "au Royaume-Uni", "ES": "en Espagne", "PT": "au Portugal", "FR": "en France", "HU": "en Hongrie",
+      "DE": "en Allemagne", "BE": "en Belgique", "NL": "aux Pays-Bas", "IT": "en Italie"}
+
+
+def pourquoi(prix_eur, revente, cout, tva, immo, benefice, pays, collection, raisons, marche, conf):
+    """Bulle « Pourquoi un bénéfice » (demande de jérém) : le calcul en 3 ou 4 lignes chiffrées, puis ce qui le
+    confirme. [] si pas de bénéfice. Chaque ligne : [titre, montant ou None, texte court]."""
+    if benefice <= 0:
+        return []
+    ecart = revente - prix_eur
+    ou = OU.get(pays, "à l'étranger")
+    if pays == conf["marche_revente"]:
+        texte = f"Le vendeur en demande {_eur(prix_eur)} €, une pareille se revend {_eur(revente)} € en France."
+    else:
+        texte = f"Achetée {_eur(prix_eur)} € {ou}, une pareille se revend {_eur(revente)} € en France : l'écart entre les deux marchés."
+    lignes = [["Moins chère que le marché français", round(ecart), texte]]
+    frais = round(cout - prix_eur)
+    texte = "Déplacement et carte grise." if pays == conf["marche_revente"] else "Transport, douane et papiers."
+    if pays == "GB" and collection:
+        taux = f"{conf['taxe_import_collection'] * 100:g}".replace(".", ",")
+        texte = f"Plus de {conf['age_collection']} ans : douane au taux collection de {taux} %, transport et papiers."
+    lignes.append(["Frais pour la ramener", -frais, texte])
+    if tva:
+        lignes.append(["TVA à la revente", -round(tva), "Due par une société."])
+    if immo:
+        lignes.append(["Garde jusqu'à la vente", -round(immo), "Assurance pendant les mois avant la vente."])
+    confirme = []
+    if marche and marche.get("n", 0) >= 3:
+        med = sorted(p for _, p, _ in marche["points"])[len(marche["points"]) // 2]
+        if med >= revente:
+            confirme.append(f"{marche['n']} ventes conclues de cette version, autour de {_eur(med)} € : notre prix en France est prudent.")
+    confirme += [t for s, t in raisons if s == "+" and "marché français" not in t and "collection" not in t][:2]
+    return {"lignes": lignes, "confirme": confirme[:3]}
+
+
 _VENTES = []
 
 
@@ -310,4 +345,5 @@ def evaluer(a, fiches, conf):
                    immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0) - detail.get("prime_encheres", 0))),
         etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp, immo=immo,
         ventes_modele=ventes.marche_modele(fiche["id"], _ventes(), conf, cle),
+        pourquoi=pourquoi(prix_eur, revente, cout, tva, immo["cout"], benefice, pays, collection, raisons, ventes.marche_modele(fiche["id"], _ventes(), conf, cle), conf),
         societe=societe, ramener=rapatriement.options(pays, detail["transport"], revente, conf["marche_revente"]), paiement=rapatriement.PAIEMENT)
