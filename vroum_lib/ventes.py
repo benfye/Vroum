@@ -254,12 +254,98 @@ def tableau(fiches, conf, ventes=None):
     return "\n".join(lignes)
 
 
+COLONNES_PHOTO = ("date", "modele_id", "version_cle", "repere_eur", "origine", "ventes", "ventes_france")
+DOSSIER_PHOTOS = os.path.join(os.path.dirname(FICHIER), "reperes")
+
+
+def photo(fiches, conf, ventes=None, jour=None):
+    """Repères de revente du jour, une ligne par fiche et version : de quoi suivre leur évolution d'un relevé à l'autre."""
+    from . import score
+    ventes = charger_ventes() if ventes is None else ventes
+    jour = (jour or date.today()).isoformat()
+    lignes = []
+    for f in fiches:
+        if f["id"] == "autre":
+            continue
+        for cle in [None] + [v["cle"] for v in f.get("versions", [])]:
+            valeur, note = score.repere(f, cle, conf)
+            du = [v for v in ventes if v["modele_id"] == f["id"] and v["version_cle"] == (cle or "base")]
+            origine = ("aucun" if not valeur else "estimation" if not note.startswith("médiane de")
+                       else "ventes-fragile" if FRAGILE in note else "ventes")
+            lignes.append(dict(date=jour, modele_id=f["id"], version_cle=cle or "base", repere_eur=round(valeur) if valeur else "",
+                               origine=origine, ventes=len(du), ventes_france=sum(v["pays"] == "FR" for v in du)))
+    return lignes
+
+
+def ecrire_photo(lignes, dossier=DOSSIER_PHOTOS):
+    os.makedirs(dossier, exist_ok=True)
+    chemin = os.path.join(dossier, lignes[0]["date"] + ".csv")
+    with open(chemin, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLONNES_PHOTO)
+        w.writeheader()
+        w.writerows(lignes)
+    return chemin
+
+
+def lire_photo(chemin):
+    with open(chemin, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def evolution(avant, apres):
+    """Repères qui ont bougé entre deux photos : (modele_id, version, avant, après, écart en %, origine après)."""
+    cle = lambda l: (l["modele_id"], l["version_cle"])  # noqa: E731
+    a = {cle(l): l for l in avant}
+    res = []
+    for l in apres:
+        b = a.get(cle(l))
+        if not b or not b["repere_eur"] or not l["repere_eur"]:
+            continue
+        x, y = int(b["repere_eur"]), int(l["repere_eur"])
+        if x != y:
+            res.append((*cle(l), x, y, round((y - x) / x * 100, 1), l["origine"]))
+    return sorted(res, key=lambda r: -abs(r[4]))
+
+
+def tendance(fiches, conf, ventes=None):
+    """Médiane par année des ventes réelles de chaque fiche (version de base seulement, hors atypiques : les versions mélangées fausseraient la tendance), en euros à gauche.
+    Une année ne compte qu'avec VENTES_MIN ventes ou plus : la tendance vient des ventes, pas des photos."""
+    ventes = charger_ventes() if ventes is None else ventes
+    res = {}
+    for f in fiches:
+        par_an = {}
+        for v in ventes:
+            if v["modele_id"] != f["id"] or v["atypique"] or v["version_cle"] != "base":
+                continue
+            p = prix_eur_gauche(v, conf)
+            if p:
+                par_an.setdefault(v["date_vente"][:4], []).append(p)
+        an = {a: (round(median(p)), len(p)) for a, p in sorted(par_an.items()) if len(p) >= VENTES_MIN}
+        if len(an) >= 2:
+            res[f["id"]] = an
+    return res
+
+
 if __name__ == "__main__":
     import sys
     from .config import DEFAUT, charger_fiches
     F = charger_fiches()
     if "--tableau" in sys.argv:
         print(tableau(F, DEFAUT))
+        sys.exit()
+    if "--photo" in sys.argv:  # photo datée des repères, à faire à chaque relevé de ventes
+        print(ecrire_photo(photo(F, DEFAUT)))
+        sys.exit()
+    if "--evolution" in sys.argv:  # entre les deux dernières photos
+        P = sorted(os.listdir(DOSSIER_PHOTOS))
+        if len(P) < 2:
+            print("Une seule photo pour l'instant : relance --photo au prochain relevé.")
+        for m, c, x, y, pct, o in evolution(lire_photo(os.path.join(DOSSIER_PHOTOS, P[-2])), lire_photo(os.path.join(DOSSIER_PHOTOS, P[-1]))) if len(P) >= 2 else []:
+            print(f"{m} {c} : {x} → {y} € ({pct:+g} %, {o})")
+        sys.exit()
+    if "--tendance" in sys.argv:
+        for m, an in tendance(F, DEFAUT).items():
+            print(m, " · ".join(f"{a} : {p} € ({n} ventes)" for a, (p, n) in an.items()))
         sys.exit()
     print("Toutes les ventes utiles :", resume(controle(F, DEFAUT)))
     print("France et Europe à gauche :", resume(controle(F, DEFAUT, niveau_max=2)))
