@@ -231,7 +231,40 @@ const Gestion = (() => {
     return out.sort((x, y) => y.date.localeCompare(x.date) || y.montant - x.montant).slice(0, n);
   }
 
-  return { ETAPES, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  /* Nos voitures, barre de recherche : garde les voitures qui répondent à tous les critères de `f`.
+     f.q : mots cherchés dans le titre, le modèle, l'action, le responsable et le journal (sans accents ni casse) ;
+     f.qui : "" (tous), "fye", "Jerem" ou "personne" ; f.retard : seulement les actions en retard ;
+     f.actives : cache les vendues et les abandonnées. */
+  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const terminee = v => v.etape === "vendue" || v.etape === "abandonnee";
+  function enRetard(v, aujourdhui) { const r = v.echeance ? jours(v.echeance, aujourdhui) : null; return !!v.action && r !== null && r > 0 && !terminee(v); }
+  function filtrer(L, f, aujourdhui) {
+    f = f || {};
+    const mots = plat(f.q).split(/\s+/).filter(Boolean);
+    return (L || []).filter(v => {
+      if (f.actives && terminee(v)) return false;
+      if (f.qui === "personne" ? v.responsable : f.qui && v.responsable !== f.qui) return false;
+      if (f.retard && !enRetard(v, aujourdhui)) return false;
+      if (!mots.length) return true;
+      const texte = plat([v.titre, v.modele, v.action, v.responsable, v.pays, ...(v.journal || []).map(j => j.texte)].join(" "));
+      return mots.every(m => texte.includes(m));
+    });
+  }
+  /* Ordre des voitures dans chaque étape. mode : "urgence" (retards, puis échéance la plus proche, sans échéance en dernier),
+     "benefice" (réalisé, sinon estimé, du plus grand au plus petit), "stock" (le plus longtemps en stock d'abord), "recent" (dernière modification). */
+  function trier(L, mode, aujourdhui) {
+    const cle = {
+      urgence: v => [enRetard(v, aujourdhui) ? 0 : 1, v.action && v.echeance ? jour(v.echeance) : Infinity],
+      benefice: v => { const b = bilanVoiture(v, aujourdhui); const m = b.marge !== null ? b.marge : b.marge_estimee; return [m === null ? Infinity : -m]; },
+      stock: v => { const j = joursEnStock(v, aujourdhui); return [j === null ? Infinity : -j]; },
+      recent: v => [-(Date.parse(v.maj || "") || 0)],
+    }[mode] || (() => [0]);
+    return (L || []).map((v, i) => [cle(v), i, v]).sort((a, b) => { for (let k = 0; k < a[0].length; k++) if (a[0][k] !== b[0][k]) return a[0][k] < b[0][k] ? -1 : 1; return a[1] - b[1]; }).map(x => x[2]);
+  }
+  /* Étape suivante pour le bouton « Passer à … » de la fiche ; null en vente (il faut saisir la vente) et après. */
+  function etapeSuivante(e) { const i = RANG[e]; return i === undefined || i >= RANG["en-vente"] ? null : ETAPES[i + 1][0]; }
+
+  return { ETAPES, CATEGORIES, parEtape, filtrer, trier, enRetard, etapeSuivante, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;

@@ -114,6 +114,52 @@ input,select,textarea{min-height:44px;border-radius:10px;border:1px solid var(--
 .danger .lien{color:var(--bad);font-weight:400;min-height:44px}
 .ou{color:var(--mut);margin:10px 0;font-size:14px}
 __THEME__
+/* Praticité (#114) : recherche et filtres, tâches faites en un geste, retour visuel, raccourcis, téléphone. */
+kbd{font:500 11px/1 var(--mono);border:1px solid currentColor;padding:2px 5px;margin-left:6px;opacity:.7;font-style:normal}
+label.moi{display:inline;font:500 12px var(--mono);text-transform:uppercase;color:var(--gris);margin-left:6px}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:28px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
+.filtres .cherche{flex:1 1 260px;position:relative;display:block}
+.filtres .cherche input{padding-right:40px;border:1px solid var(--encre);font-size:16px}
+.filtres .cherche kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);margin:0}
+.filtres select{width:auto;flex:0 1 auto}
+.puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.02em;color:var(--encre)}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}
+.puce[aria-pressed=true]::before{content:"✓ "}
+.compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
+.compte button{margin-left:8px}
+.taches li{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+.taches li>button:only-child{grid-column:1/-1}
+.taches li>button[data-act=ouvrir]{border-radius:0}
+.toast[hidden]{display:none}
+.taches .fait{border-radius:0;min-height:48px;text-align:center;display:block;padding:0 12px;border:2px solid var(--vert);background:none;color:var(--vert);cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
+.taches .fait:hover{background:var(--vert);color:var(--papier)}
+.plus-taches{margin-top:8px}
+.passer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.passer .etiq{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
+.vide-filtre{padding:20px;border:2px dashed var(--trait);text-align:center;display:grid;gap:10px;justify-items:center}
+.vide-filtre b{font:italic 900 22px/1 var(--cond);font-stretch:75%;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px);padding:12px 16px;background:var(--encre);color:var(--papier);box-shadow:5px 5px 0 var(--jaune);font-size:15px}
+.toast button{flex:none;white-space:nowrap;min-height:40px;padding:0 12px;background:var(--jaune);color:#141414;border:0;cursor:pointer;font:italic 800 15px/1 var(--cond);text-transform:uppercase}
+@media(prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:monte .18s ease-out}@keyframes monte{from{opacity:0;transform:translate(-50%,12px)}}}
+.fab{display:none}
+.raccourcis kbd{margin:0 2px}
+@media(hover:none){.raccourcis,kbd{display:none}}
+@media(max-width:640px){
+ section[aria-labelledby=r2]{display:flex;flex-direction:column}
+ section[aria-labelledby=r2]>#tuiles{order:5;margin-top:24px}
+ .filtres{margin-top:16px;box-shadow:3px 3px 0 var(--encre)}
+ .filtres select{flex:1 1 45%}
+ .suivi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:8px;margin-inline:calc(-1 * max(4vw,16px));padding-inline:max(4vw,16px)}
+ .suivi .etape{flex:0 0 84%;scroll-snap-align:start}
+ .suivi .vide-etape{display:none}
+ .fab{display:grid;place-items:center;position:fixed;right:16px;bottom:16px;z-index:15;width:58px;height:58px;border:2px solid var(--encre);background:var(--jaune);color:#141414;font:900 34px/1 var(--cond);box-shadow:4px 4px 0 var(--encre);cursor:pointer}
+ .toast{bottom:88px;left:12px;right:12px;transform:none;max-width:none}
+ @media(prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:monte-tel .18s ease-out}@keyframes monte-tel{from{opacity:0;transform:translateY(12px)}}}
+ .taches li{grid-template-columns:minmax(0,1fr) 64px}
+ .taches li>button[data-act=ouvrir]{grid-template-columns:1fr;gap:4px;justify-items:start}
+ .filtres .puce{flex:1 1 40%;padding:0 8px}
+}
+.suivi.filtre .vide-etape{display:none}
 </style>
 </head>
 <body>
@@ -150,14 +196,23 @@ __THEME__
 <section aria-labelledby="r2">
 <div class="rubrique"><span class="num">02</span><h2><span id="r2">Nos voitures</span></h2><p>Ce qu'il faut faire, puis chaque voiture à son étape. Touche une voiture pour ouvrir sa fiche.</p></div>
 <div class="barre">
- <button class="btn" data-act="nouvelle">Suivre une voiture</button>
- <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
+ <button class="btn" data-act="nouvelle" aria-keyshortcuts="n">Suivre une voiture <kbd>N</kbd></button>
+ <label class="moi" for="moi">Je suis</label><select id="moi"></select>
 </div>
 <div class="tuiles" id="tuiles"></div>
+<div class="filtres" role="search" aria-label="Chercher et filtrer nos voitures">
+ <label class="cherche"><span class="vh">Chercher une voiture</span><input type="search" id="q" placeholder="Chercher : modèle, action, note…" autocomplete="off" aria-keyshortcuts="/"><kbd aria-hidden="true">/</kbd></label>
+ <label class="vh" for="qui">Responsable</label><select id="qui"><option value="">Tout le monde</option><option value="fye">fye</option><option value="Jerem">Jerem</option><option value="personne">Sans responsable</option></select>
+ <button type="button" class="puce" data-filtre="retard" aria-pressed="false">En retard</button>
+ <button type="button" class="puce" data-filtre="actives" aria-pressed="false" title="Cache les vendues et les abandonnées">En cours seulement</button>
+ <label class="vh" for="tri">Ordre dans chaque étape</label><select id="tri"><option value="urgence">Tri : urgence</option><option value="benefice">Tri : bénéfice</option><option value="stock">Tri : stock le plus vieux</option><option value="recent">Tri : modifiées récemment</option></select>
+ <p class="compte" id="compte" role="status"></p>
+</div>
 <h3 id="titre-afaire">À faire</h3>
 <div id="afaire"></div>
-<h3>Par étape</h3>
+<h3 id="titre-etapes">Par étape</h3>
 <div class="suivi" id="suivi"></div>
+<p class="note raccourcis" id="raccourcis">Raccourcis : <kbd>N</kbd> suivre une voiture · <kbd>/</kbd> chercher · <kbd>Échap</kbd> fermer · <kbd>?</kbd> rappel.</p>
 </section>
 <section aria-labelledby="r3">
 <div class="rubrique"><span class="num">03</span><h2><span id="r3">Comptes</span></h2><p>Ce que chaque voiture a coûté et rapporté, et qui doit quoi à qui.</p></div>
@@ -174,13 +229,20 @@ __THEME__
 </section>
 </main>
 </div>
+<button class="fab" data-act="nouvelle" aria-label="Suivre une voiture">+</button>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <dialog id="fiche" aria-label="Fiche de la voiture"></dialog>
 <dialog id="nouvelle" aria-labelledby="tn">
  <form method="dialog" class="tetefiche"><h2 id="tn">Suivre une voiture</h2><button class="fermer">Fermer</button></form>
  <form data-form="nouvelle">
-  <label>Depuis une annonce chiffrée par Vroum (__N__ au relevé du __MAJ__)<select name="offre" id="choix"></select></label>
+  <label>Depuis une annonce chiffrée par Vroum (__N__ au relevé du __MAJ__)<input type="search" id="filtre-offres" placeholder="Filtrer : 205, Clio, UK…" autocomplete="off"></label>
+  <label><span class="vh">Annonce</span><select name="offre" id="choix"></select></label>
   <p class="ou">ou une voiture trouvée ailleurs :</p>
-  <label>Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+  <div class="grille">
+   <label class="large">Titre<input type="text" name="titre" maxlength="120" placeholder="1989 Peugeot 205 GTI 1.9"></label>
+   <label>Prix demandé (€)<input type="number" name="prix" min="0" step="1" inputmode="decimal"></label>
+   <label>Lien de l'annonce<input type="url" name="url" maxlength="500" placeholder="https://…"></label>
+  </div>
   <p><button class="plein">Ajouter au suivi</button></p>
  </form>
 </dialog>

@@ -194,6 +194,28 @@
     }
   }
 
+  // --- Praticité (#114) : vue filtrée (gardée dans ce navigateur, jamais exportée), message bref avec « Annuler ».
+  const CLE_VUE = "vroum-gestion-vue";
+  let vue = { q: "", qui: "", retard: false, actives: false, tri: "urgence" }, tachesToutes = false;
+  try { Object.assign(vue, JSON.parse(localStorage.getItem(CLE_VUE) || "{}")); vue.q = ""; } catch (e) { /* vue par défaut */ }
+  const garderVue = () => { try { localStorage.setItem(CLE_VUE, JSON.stringify(vue)); } catch (e) { /* sans effet */ } };
+  const filtreActif = () => !!(vue.q.trim() || vue.qui || vue.retard || vue.actives);
+  let minuterie = null;
+  const TOAST = $("#toast");
+  function toast(texte, defaire) {
+    const t = TOAST; clearTimeout(minuterie);
+    (document.querySelector("dialog[open]") || document.body).appendChild(t);   // au-dessus de la fiche ouverte
+    t.innerHTML = `<span>${esc(texte)}</span>${defaire ? `<button type="button" data-act="defaire">Annuler</button>` : ""}`;
+    t.hidden = false; t.defaire = defaire || null;
+    minuterie = setTimeout(() => { t.hidden = true; t.defaire = null; }, defaire ? 7000 : 3500);
+  }
+  // Fait un changement annulable : la copie d'avant est remise si on appuie sur « Annuler ».
+  function annulable(texte, changer) {
+    const avant = JSON.stringify(etat);
+    changer(); sauver(); rendreFond(); if (ouverte) rendreFiche();
+    toast(texte, () => { etat = JSON.parse(avant); sauver(); rendreFond(); if (ouverte) rendreFiche(); toast("Annulé."); });
+  }
+
   function rendreFond() {
     rendreEtapes();
     const L = etat.voitures, jour = aujourdhui();
@@ -212,12 +234,29 @@
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
     $("#rappel").textContent = !etat.voitures.length ? "" : aSauver || !etat.exporte ? (etat.exporte ? `Des saisies ne sont pas dans ton dernier export (${dateFr(etat.exporte.slice(0, 10))}). Exporte pour ne rien perdre si ce navigateur est vidé.` : "Tu n'as encore jamais exporté : ce navigateur détient la seule copie. Exporte pour ne rien perdre.") : `Tout est dans ton export du ${dateFr(etat.exporte.slice(0, 10))}.`;
     $("#moi").innerHTML = options(Gestion.ASSOCIES, etat.moi, "Qui es-tu ?");
-    const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
-    $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton ci-dessus.</p>`
-      : !T.length ? `<p class="vide">Rien en attente.</p>`
-      : `<ul class="taches">${T.map(t => { const v = trouver(t.id); return `<li><button data-act="ouvrir" data-id="${esc(t.id)}"><span class="pastille ${t.type}">${LIB[t.type]}</span><span><b>${esc(v.titre)}</b> : ${esc(t.texte)}${t.echeance ? ` · pour le ${dateFr(t.echeance)}` : ""}${t.retard > 0 ? ` · ${t.retard} j de retard` : ""}${t.responsable ? ` · ${esc(t.responsable)}` : ""}</span></button></li>`; }).join("")}</ul>`;
-    $("#suivi").innerHTML = Gestion.ETAPES.map(([k, n]) => { const G = L.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}" id="etape-${k}" style="--teinte:${TEINTE[k]}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
+    rendreListe();
     rendreComptes();
+  }
+
+  // À faire et Par étape, selon la recherche et les filtres ; les chiffres clés restent sur toutes les voitures.
+  function rendreListe() {
+    const L = etat.voitures, jour = aujourdhui(), actif = filtreActif();
+    const F = Gestion.trier(Gestion.filtrer(L, vue, jour), vue.tri, jour), garde = new Set(F.map(v => v.id));
+    const T = Gestion.aFaire(L, jour).filter(t => garde.has(t.id));
+    if (document.activeElement !== $("#q")) $("#q").value = vue.q;
+    $("#qui").value = vue.qui; $("#tri").value = vue.tri;
+    document.querySelectorAll("[data-filtre]").forEach(b => b.setAttribute("aria-pressed", !!vue[b.dataset.filtre]));
+    $("#compte").innerHTML = !L.length ? "" : actif ? `${F.length} voiture(s) sur ${L.length} · ${T.length} chose(s) à faire<button type="button" class="lien" data-act="effacer-filtres">Tout afficher</button>` : `${L.length} voiture(s) suivie(s) · ${T.length} chose(s) à faire`;
+    const LIB = { retard: "En retard", travaux: "Travaux", stock: "Stock long", action: "À faire", "sans-action": "À préciser" };
+    const MAX = 6, vues = tachesToutes ? T : T.slice(0, MAX);
+    const videFiltre = `<div class="vide-filtre"><b>Aucune voiture ne correspond</b><span class="note">${vue.q.trim() ? `Rien pour « ${esc(vue.q.trim())} »` : "Aucune voiture avec ces filtres"}.</span><button type="button" class="btn sec" data-act="effacer-filtres">Tout afficher</button></div>`;
+    $("#afaire").innerHTML = !L.length ? `<p class="vide">Rien à faire tant qu'aucune voiture n'est suivie. Ajoute la première avec le bouton « Suivre une voiture ».</p>`
+      : actif && !F.length ? videFiltre
+      : !T.length ? `<p class="vide">${actif ? "Rien à faire pour ces voitures." : "Rien en attente."}</p>`
+      : `<ul class="taches">${vues.map(t => { const v = trouver(t.id), finissable = t.type === "action" || t.type === "retard"; return `<li><button data-act="ouvrir" data-id="${esc(t.id)}"><span class="pastille ${t.type}">${LIB[t.type]}</span><span><b>${esc(v.titre)}</b> : ${esc(t.texte)}${t.echeance ? ` · pour le ${dateFr(t.echeance)}` : ""}${t.retard > 0 ? ` · ${t.retard} j de retard` : ""}${t.responsable ? ` · ${esc(t.responsable)}` : ""}</span></button>${finissable ? `<button class="fait" data-act="fait" data-id="${esc(t.id)}" aria-label="${esc(`Fait : ${t.texte}, ${v.titre}`)}">Fait</button>` : ""}</li>`; }).join("")}</ul>`
+        + (T.length > MAX ? `<p class="plus-taches"><button type="button" class="btn sec" data-act="toutes-taches" aria-expanded="${tachesToutes}">${tachesToutes ? "N'afficher que les plus urgentes" : `Voir les ${T.length - MAX} autres`}</button></p>` : "");
+    $("#suivi").classList.toggle("filtre", actif); $("#titre-etapes").hidden = !!(L.length && actif && !F.length);
+    $("#suivi").innerHTML = L.length && actif && !F.length ? "" : Gestion.ETAPES.map(([k, n]) => { const G = F.filter(v => v.etape === k); return `<section class="etape${G.length ? "" : " vide-etape"}" id="etape-${k}" style="--teinte:${TEINTE[k]}"><h3>${esc(n)} <span>${G.length}</span></h3>${G.map(carteVoiture).join("")}</section>`; }).join("");
   }
 
   function rendreComptes() {
@@ -252,10 +291,12 @@
   function rendreFiche() {
     const v = trouver(ouverte), d = $("#fiche");
     if (!v) { if (d.open) d.close(); return; }
+    const haut = d.open ? d.scrollTop : 0, suite = Gestion.etapeSuivante(v.etape);
+    if (d.contains(TOAST)) document.body.appendChild(TOAST);   // le message survit au redessin de la fiche
     const champ = (lib, nom, val, type, extra) => `<label>${lib}<input type="${type || "text"}" data-champ="${nom}" value="${esc(val || (type === "number" ? "" : ""))}" ${extra || ""}></label>`;
     const nb = (lib, nom, val) => champ(lib, nom, val || "", "number", 'min="0" step="1" inputmode="decimal"');
     d.innerHTML = `<form method="dialog" class="tetefiche"><h2>${esc(v.titre)}</h2><button class="fermer" aria-label="Fermer la fiche">Fermer</button></form>
-     ${v.url ? `<p><a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a></p>` : ""}
+     <p class="passer"><span class="etiq">${esc(NOM[v.etape])}</span>${suite ? `<button class="btn" data-act="passer" data-etape="${suite}">Passer à « ${esc(NOM[suite])} »</button>` : v.etape === "en-vente" ? `<a class="btn sec" href="#vente-fiche" style="display:inline-flex;align-items:center;text-decoration:none">Saisir la vente</a>` : ""}${v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">Voir l'annonce</a>` : ""}</p>
      <div class="grille">
       <label>Étape${v.vente ? " (vendue : annule la vente pour la changer)" : ""}<select data-champ="etape"${v.vente ? " disabled" : ""}>${options(Gestion.ETAPES, v.etape)}</select></label>
       <label>Responsable<select data-champ="responsable">${options(Gestion.ASSOCIES, v.responsable, "Personne")}</select></label>
@@ -274,7 +315,7 @@
       <label>Payé par<select name="payeur" required>${options(Gestion.ASSOCIES, etat.moi, "Choisir")}</select></label>
       <label class="large">Note<input type="text" name="note" maxlength="200" placeholder="Facture, devis, détail"></label>
       <button class="plein">Ajouter la dépense</button></form>
-     <h3>Vente</h3>
+     <h3 id="vente-fiche">Vente</h3>
      <form class="grille ajout" data-form="vente">
       <label>Date de vente<input type="date" name="date" value="${esc(v.vente ? v.vente.date : "")}" required></label>
       <label>Prix de vente (€)<input type="number" name="prix" min="1" step="1" inputmode="decimal" value="${v.vente ? v.vente.prix : ""}" required></label>
@@ -285,14 +326,21 @@
      ${v.journal.length ? `<ul class="journal">${v.journal.slice().reverse().map(j => `<li><small>${dateFr(j.date)} · ${esc(j.auteur || "?")}</small>${esc(j.texte)}</li>`).join("")}</ul>` : `<p class="vide">Rien de noté. Écris ici ce qui a été dit au vendeur, le prix proposé, pourquoi on continue ou on arrête.</p>`}
      <form class="ajout" data-form="journal"><label>Nouvelle note<textarea name="texte" rows="2" maxlength="1000" required></textarea></label><button class="plein">Noter</button></form>
      <p class="danger"><button data-act="supprimer" class="lien">Supprimer cette voiture du suivi</button></p>`;
-    if (!d.open) d.showModal();
+    if (!d.open) d.showModal(); else d.scrollTop = haut;
+    if (!TOAST.hidden) d.appendChild(TOAST);
   }
 
-  function ajouter(o, titre) {
-    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : "",
-      etape: "reperee", responsable: etat.moi, estime: o ? { achat: o.prix_eur, cout: o.cout, revente: o.revente, travaux: o.travaux } : {}, cree: aujourdhui(), depuis: aujourdhui() });
+  function ajouter(o, titre, main) {
+    main = main || {};
+    const v = Gestion.nettoyer({ id: uid(), titre: o ? o.titre : titre, modele: o ? o.modele : "", pays: o ? o.pays : "", source: o ? "annonce Vroum" : "saisie à la main", url: o ? o.url : main.url || "",
+      etape: "reperee", responsable: etat.moi, estime: o ? { achat: o.prix_eur, cout: o.cout, revente: o.revente, travaux: o.travaux } : { achat: Math.max(parseFloat(main.prix) || 0, 0) }, cree: aujourdhui(), depuis: aujourdhui() });
     etat.voitures.push(v); sauver(v); ouverte = v.id; message = ""; rendreFond(); rendreFiche();
+    toast(`« ${v.titre} » ajoutée au suivi, étape Repérée.`);
   }
+  const offresListe = filtre => { const mots = filtre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/\s+/).filter(Boolean);
+    const L = OFFRES.filter(o => { const t = `${o.titre} ${o.modele} ${o.pays}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return mots.every(m => t.includes(m)); });
+    return options(L.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), mots.length && L.length ? L[0].id : "", L.length ? `Choisir une annonce (${L.length})` : "Aucune annonce ne correspond"); };
+  function ouvrirNouvelle() { $("#filtre-offres").value = ""; $("#choix").innerHTML = offresListe(""); $("#nouvelle").showModal(); $("#filtre-offres").focus(); }
 
   document.addEventListener("click", ev => {
     const b = ev.target.closest("[data-act]"); if (!b) return;
@@ -301,17 +349,21 @@
     else if (act === "periode") { periode = +b.dataset.mois; document.querySelectorAll('[data-act="periode"]').forEach(x => x.setAttribute("aria-pressed", x === b)); rendreTresorerie(); }
     else if (act === "voir-etape") { const c = document.getElementById("etape-" + b.dataset.etape); if (c) { c.scrollIntoView({ behavior: calme() ? "auto" : "smooth", block: "center" }); c.classList.remove("eclair"); void c.offsetWidth; c.classList.add("eclair"); } }
     else if (act === "suivre-vedette") { const o = OFFRES.find(x => x.id === b.dataset.id); if (o) ajouter(o, ""); }
-    else if (act === "nouvelle") { $("#choix").innerHTML = options(OFFRES.map(o => [o.id, `${o.titre} · ${eur(o.prix_eur)}`]), "", "Choisir une annonce"); $("#nouvelle").showModal(); }
+    else if (act === "nouvelle") ouvrirNouvelle();
+    else if (act === "defaire") { if (TOAST.defaire) TOAST.defaire(); }
+    else if (act === "effacer-filtres") { vue = Object.assign(vue, { q: "", qui: "", retard: false, actives: false }); garderVue(); rendreListe(); }
+    else if (act === "toutes-taches") { tachesToutes = !tachesToutes; rendreListe(); }
+    else if (act === "fait") { const w = trouver(b.dataset.id); if (w) annulable(`Fait : « ${w.action} ». Noté dans le journal.`, () => { w.journal.push({ date: aujourdhui(), auteur: etat.moi, texte: "Fait : " + w.action }); w.action = ""; w.echeance = ""; w.maj = new Date().toISOString(); }); }
+    else if (act === "passer" && v) annulable(`« ${v.titre} » passe à l'étape ${NOM[b.dataset.etape]}.`, () => { v.etape = b.dataset.etape; v.depuis = aujourdhui(); v.maj = new Date().toISOString(); });
     else if (act === "oter-depense" && v) {
-      if (!b.dataset.sur) { b.dataset.sur = "1"; b.textContent = "Confirmer"; return; }
-      v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); v.retires = [...(v.retires || []), b.dataset.dep]; sauver(v); rendreFond(); rendreFiche();
+      const x = v.depenses.find(x => x.id === b.dataset.dep);
+      annulable(`Dépense de ${eur(x ? x.montant : 0)} retirée.`, () => { v.depenses = v.depenses.filter(x => x.id !== b.dataset.dep); v.retires = [...(v.retires || []), b.dataset.dep]; v.maj = new Date().toISOString(); });
     }
     else if (act === "annuler-vente" && v) { v.vente = null; v.etape = "en-vente"; v.depuis = aujourdhui(); sauver(v); rendreFond(); rendreFiche(); }
     else if (act === "regler") { etat.reglements.push({ id: uid(), date: aujourdhui(), de: b.dataset.de, a: b.dataset.a, montant: parseFloat(b.dataset.montant) || 0 }); sauver(); rendreFond(); }
-    else if (act === "oter-reglement") { etat.reglements = etat.reglements.filter(r => r.id !== b.dataset.reg); sauver(); rendreFond(); }
+    else if (act === "oter-reglement") annulable("Versement annulé.", () => { etat.reglements = etat.reglements.filter(r => r.id !== b.dataset.reg); });
     else if (act === "supprimer" && v) {
-      if (b.dataset.sur) { etat.voitures = etat.voitures.filter(x => x.id !== v.id); etat.supprimees[v.id] = new Date().toISOString(); ouverte = null; sauver(); $("#fiche").close(); rendreFond(); }
-      else { b.dataset.sur = "1"; b.textContent = "Appuie encore pour supprimer définitivement (dépenses et journal compris)"; }
+      annulable(`« ${v.titre} » retirée du suivi, dépenses et journal compris.`, () => { etat.voitures = etat.voitures.filter(x => x.id !== v.id); etat.supprimees[v.id] = new Date().toISOString(); ouverte = null; $("#fiche").close(); });
     }
     else if (act === "exporter") {
       const a = document.createElement("a");
@@ -324,6 +376,7 @@
   });
   document.addEventListener("change", ev => {
     const t = ev.target;
+    if (t.id === "qui" || t.id === "tri") { vue[t.id] = t.value; garderVue(); rendreListe(); return; }
     if (t.id === "moi") { etat.moi = t.value; sauver(); rendreSalut(); return; }
     if (t.id === "fichier" && t.files[0]) {
       t.files[0].text().then(txt => {
@@ -345,9 +398,9 @@
     ev.preventDefault();
     const D = Object.fromEntries(new FormData(f));
     if (type === "nouvelle") {
-      const o = OFFRES.find(x => x.id === D.offre);
-      if (!o && !D.titre.trim()) return;
-      $("#nouvelle").close(); f.reset(); ajouter(o, D.titre.trim()); return;
+      const o = D.titre.trim() ? null : OFFRES.find(x => x.id === D.offre);
+      if (!o && !D.titre.trim()) { toast("Choisis une annonce ou écris un titre."); ($("#choix").options.length > 1 ? $("#choix") : f.titre).focus(); return; }
+      $("#nouvelle").close(); f.reset(); ajouter(o, D.titre.trim(), { prix: D.prix, url: /^https?:\/\//.test(D.url || "") ? D.url : "" }); return;
     }
     const v = trouver(ouverte); if (!v) return;
     if (type === "depense") {
@@ -359,10 +412,40 @@
       v.action = ""; v.echeance = "";
     } else if (type === "journal") v.journal.push({ date: aujourdhui(), auteur: etat.moi, texte: D.texte.slice(0, 1000) });
     sauver(v); rendreFond(); rendreFiche();
+    toast(type === "depense" ? `Dépense ajoutée : ${eur(parseFloat(D.montant) || 0)} (${D.categorie}).${v.etape === "achetee" && D.categorie === "achat" ? " Voiture passée à Achetée." : ""}` : type === "vente" ? `Vente enregistrée : ${eur(parseFloat(D.prix) || 0)}.` : "Note ajoutée au journal.");
+    if (type === "depense") { const m = $('#fiche [data-form="depense"] [name="montant"]'); if (m) m.focus({ preventScroll: true }); }
   });
-  $("#fiche").addEventListener("close", () => { ouverte = null; });
+  // Recherche, filtres, saisie rapide d'une annonce, raccourcis clavier.
+  document.addEventListener("input", ev => {
+    if (ev.target.id === "q") { vue.q = ev.target.value; rendreListe(); }
+    else if (ev.target.id === "filtre-offres") $("#choix").innerHTML = offresListe(ev.target.value);
+  });
+  document.addEventListener("click", ev => { const b = ev.target.closest("[data-filtre]"); if (!b) return; vue[b.dataset.filtre] = !vue[b.dataset.filtre]; garderVue(); rendreListe(); });
+  document.addEventListener("keydown", ev => {
+    const t = ev.target, saisie = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
+    if (t.id === "q" && ev.key === "Escape" && t.value) { ev.preventDefault(); t.value = ""; vue.q = ""; rendreListe(); return; }
+    if (t.id === "filtre-offres" && ev.key === "Enter") { ev.preventDefault(); t.form.requestSubmit(); return; }
+    if (saisie || ev.ctrlKey || ev.metaKey || ev.altKey || document.querySelector("dialog[open]")) return;
+    if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); ouvrirNouvelle(); }
+    else if (ev.key === "/") { ev.preventDefault(); $("#q").focus(); $("#q").scrollIntoView({ block: "center", behavior: calme() ? "auto" : "smooth" }); }
+    else if (ev.key === "?") toast("Raccourcis : N suivre une voiture · / chercher · Échap fermer ou effacer la recherche.");
+  });
+  $("#fiche").addEventListener("close", () => { ouverte = null; document.body.appendChild(TOAST); });
+  $("#nouvelle").addEventListener("close", () => document.body.appendChild(TOAST));
   rendreVedettes();
   rendreFond();
+  // Lien « Suivre » de la page À appeler : gestion.html#suivre=<id de l'annonce> ouvre sa fiche (ajoutée si elle n'est pas suivie).
+  function suivreDepuisLien() {
+  const lienSuivre = decodeURIComponent((location.hash.match(/^#suivre=(.+)$/) || [])[1] || "");
+  if (lienSuivre) {
+    history.replaceState(null, "", location.pathname + location.search);
+    const o = OFFRES.find(x => x.id === lienSuivre), deja = o && etat.voitures.find(v => v.url && v.url === o.url);
+    if (deja) { ouverte = deja.id; rendreFiche(); toast(`« ${deja.titre} » est déjà suivie : voici sa fiche.`); }
+    else if (o) ajouter(o, "");
+    else toast("Cette annonce n'est plus dans le relevé.");
+  }
+  }
+  suivreDepuisLien(); window.addEventListener("hashchange", suivreDepuisLien);
   // Sommaire collant : la rubrique à l'écran est soulignée.
   if ("IntersectionObserver" in window) {
     const liens = [...document.querySelectorAll(".sommaire a")];

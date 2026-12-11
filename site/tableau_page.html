@@ -118,6 +118,18 @@ details.bloc[open] summary::after{content:"Masquer"}
 [hidden]{display:none!important}
 .methode p{margin:0 0 8px}
 __THEME__
+/* Praticité (#114) : recherche, « déjà suivie », suivre en un geste. */
+.filtres{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:24px 0 0;padding:12px;background:var(--carte);border:2px solid var(--encre);box-shadow:4px 4px 0 var(--encre)}
+.filtres .cherche{flex:1 1 260px;display:block}
+.filtres input{width:100%;min-height:44px;border:1px solid var(--encre);border-radius:0;background:var(--papier);color:var(--encre);padding:8px 10px;font:inherit;font-size:16px}
+.puce{min-height:44px;padding:0 14px;border:1px solid var(--encre);border-radius:0;background:none;cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;color:var(--encre)}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--papier)}.puce[aria-pressed=true]::before{content:"✓ "}
+.compte{flex-basis:100%;margin:0;font:500 13px var(--mono);color:var(--gris)}
+.cache-q,.cache-suivie{display:none!important}
+.gestes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 0}
+.gestes .suivre{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:var(--encre);color:var(--papier);text-decoration:none;font:italic 800 16px/1 var(--cond);text-transform:uppercase}
+.gestes .deja{font:500 12px var(--mono);text-transform:uppercase;padding:4px 8px;background:var(--jaune);color:#141414}
+.vide-filtre{padding:16px;border:2px dashed var(--trait);text-align:center}
 </style>
 </head>
 <body>
@@ -133,6 +145,12 @@ __THEME__
 <div class="tuiles">__TUILES__</div>
 <p class="pays">Annonces suivies : __PAYS__</p>
 __PREFS__
+<div class="filtres" role="search" aria-label="Chercher une annonce">
+ <label class="cherche"><span class="vh">Chercher une annonce</span><input type="search" id="q" placeholder="Chercher : 190, MX-5, Royaume-Uni, 1989…" autocomplete="off"></label>
+ <button type="button" class="puce" id="cacher-suivies" aria-pressed="false">Cacher celles déjà suivies</button>
+ <p class="compte" id="compte" role="status"></p>
+</div>
+<p class="vide-filtre" id="vide-filtre" hidden>Aucune annonce ne correspond. <button type="button" class="puce" id="tout-afficher">Tout afficher</button></p>
 <h2>À appeler d'abord</h2>
 <p class="h2aide">Le bénéfice estimé couvre la réserve de travaux. Le risque est écrit sur chaque carte.</p>
 __APPELER__
@@ -155,6 +173,45 @@ __BOUGE__
 </div>
 <script>
 __PREFSJS__
+</script>
+<script>
+/* Recherche dans les annonces et repère « déjà suivie » : lit le suivi de Gestion gardé dans ce navigateur (rien n'est envoyé). */
+(() => {
+  const plat = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let suivies = new Map();
+  try { for (const v of (JSON.parse(localStorage.getItem("vroum-gestion-v1") || "{}").voitures || [])) if (v.url) suivies.set(v.url, v.etape); } catch (e) { /* pas de suivi */ }
+  const NOM = { reperee: "Repérée", contactee: "Contactée", vue: "Vue", achetee: "Achetée", transport: "En transport", papiers: "En papiers", travaux: "En travaux", "en-vente": "En vente", vendue: "Vendue", abandonnee: "Abandonnée" };
+  const items = [...document.querySelectorAll("[data-texte]")], q = document.getElementById("q"), bouton = document.getElementById("cacher-suivies");
+  for (const el of items) {
+    const etape = suivies.get(el.dataset.url); if (!el.dataset.url || etape === undefined) continue;
+    el.dataset.suivie = "1";
+    const d = el.querySelector(".deja"), s = el.querySelector(".suivre");
+    if (d) { d.hidden = false; d.textContent = "Déjà suivie · " + (NOM[etape] || etape); }
+    if (s) s.textContent = "Ouvrir sa fiche";
+  }
+  let cacher = false;
+  try { cacher = localStorage.getItem("vroum-appeler-cacher") === "1"; } catch (e) { /* défaut */ }
+  function filtrer() {
+    const mots = plat(q.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const el of items) {
+      el.classList.toggle("cache-q", !mots.every(m => plat(el.dataset.texte).includes(m)));
+      el.classList.toggle("cache-suivie", cacher && el.dataset.suivie === "1");
+      if (el.tagName === "ARTICLE" && !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie")) n++;
+    }
+    bouton.setAttribute("aria-pressed", cacher);
+    document.getElementById("vide-filtre").hidden = !(mots.length || cacher) || items.some(el => !el.classList.contains("cache-q") && !el.classList.contains("cache-suivie"));
+    const total = items.filter(el => el.tagName === "ARTICLE").length, actif = mots.length || cacher;
+    document.getElementById("compte").textContent = actif ? `${n} fiche(s) sur ${total} · ${suivies.size ? items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length + " déjà suivie(s)" : "aucune suivie dans ce navigateur"}`
+      : `${total} fiche(s) détaillée(s)${suivies.size ? " · " + items.filter(el => el.dataset.suivie && el.tagName === "ARTICLE").length + " déjà suivie(s)" : ""}`;
+  }
+  q.addEventListener("input", filtrer);
+  document.getElementById("tout-afficher").addEventListener("click", () => { q.value = ""; cacher = false; try { localStorage.setItem("vroum-appeler-cacher", "0"); } catch (e) { /* sans effet */ } filtrer(); });
+  q.addEventListener("keydown", ev => { if (ev.key === "Escape" && q.value) { q.value = ""; filtrer(); } });
+  bouton.addEventListener("click", () => { cacher = !cacher; try { localStorage.setItem("vroum-appeler-cacher", cacher ? "1" : "0"); } catch (e) { /* sans effet */ } filtrer(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); q.focus(); } });
+  filtrer();
+})();
 </script>
 </body>
 </html>

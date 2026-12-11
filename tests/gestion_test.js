@@ -155,6 +155,39 @@ const tests = {
     assert.deepStrictEqual(A.map(a => a.type + ":" + a.montant), ["vente:8000", "depense:-700", "depense:-5000"]);
     assert.strictEqual(G.activite([v1, v2], 1).length, 1);
   },
+  recherche_et_filtres() {
+    const L = [voiture({ id: "a", titre: "Peugeot 205 GTI", responsable: "fye", action: "Appeler", echeance: "2026-01-05", etape: "contactee" }),
+      voiture({ id: "b", titre: "Clio Williams", modele: "Renault Clio", responsable: "Jerem", journal: [{ date: "2026-01-01", auteur: "fye", texte: "Bas de caisse rouillé" }] }),
+      voiture({ id: "c", titre: "Citroën AX", etape: "vendue", vente: { date: "2026-01-02", prix: 4000, encaisse_par: "fye" } }),
+      voiture({ id: "d", titre: "Golf", etape: "abandonnee", action: "Rappeler", echeance: "2026-01-01" })];
+    const ids = f => G.filtrer(L, f, "2026-01-10").map(v => v.id).join("");
+    assert.strictEqual(ids({}), "abcd");
+    assert.strictEqual(ids({ q: "citroen" }), "c");              // sans accent ni majuscule
+    assert.strictEqual(ids({ q: "rouille" }), "b");              // cherche aussi dans le journal
+    assert.strictEqual(ids({ q: "renault williams" }), "b");     // tous les mots, n'importe où
+    assert.strictEqual(ids({ qui: "Jerem" }), "b");
+    assert.strictEqual(ids({ qui: "personne" }), "cd");
+    assert.strictEqual(ids({ retard: true }), "a");              // une abandonnée n'est jamais en retard
+    assert.strictEqual(ids({ actives: true }), "ab");
+  },
+  tri_des_voitures() {
+    const j = "2026-03-01";
+    const L = [voiture({ id: "a", action: "x", echeance: "2026-03-20", depenses: [dep("achat", 5000, "fye", "2026-02-20")], maj: "2026-02-01T00:00:00Z" }),
+      voiture({ id: "b", action: "y", echeance: "2026-02-25", depenses: [dep("achat", 5000, "fye", "2026-01-01")], maj: "2026-02-03T00:00:00Z" }),
+      voiture({ id: "c", etape: "reperee", estime: { achat: 1000, cout: 1000, revente: 9000, travaux: 0 }, maj: "2026-02-02T00:00:00Z" }),
+      voiture({ id: "d", action: "z", echeance: "2026-03-05", depenses: [dep("achat", 5000, "fye", "2026-02-27")] })];
+    const ordre = m => G.trier(L, m, j).map(v => v.id).join("");
+    assert.strictEqual(ordre("urgence"), "bdac");   // b en retard, puis échéances proches, sans échéance en dernier
+    assert.strictEqual(ordre("benefice"), "cabd");  // c : 8 000 estimés ; les autres 2 500, ordre d'origine gardé
+    assert.strictEqual(ordre("stock"), "badc");     // c pas achetée : en dernier
+    assert.strictEqual(ordre("recent"), "bcad");
+  },
+  etape_suivante() {
+    assert.strictEqual(G.etapeSuivante("reperee"), "contactee");
+    assert.strictEqual(G.etapeSuivante("travaux"), "en-vente");
+    assert.strictEqual(G.etapeSuivante("en-vente"), null);
+    assert.strictEqual(G.etapeSuivante("inconnue"), null);
+  },
 };
 let rates = 0;
 for (const [nom, f] of Object.entries(tests)) { try { f(); } catch (e) { rates++; console.error("ÉCHEC " + nom + " : " + e.message); } }

@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+from urllib.parse import quote
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
@@ -193,7 +194,7 @@ def carte(rang, o):
     parts = "".join(f'<li><span class="pts" style="--w:{round(100 * pts / mx) if mx else 0}">{pts}<small>/{mx}</small></span><span><b>{e(lib)}</b> : {e(pq)}</span></li>' for lib, pts, mx, pq in p["parts"])
     risq = "".join(f'<li class="{PIED_RISQUE[s][0]}"><span class="pic" aria-hidden="true">{"!" if s == "!" else "−"}</span>'
                    f'<span><span class="vh">{PIED_RISQUE[s][1]} : </span>{e(t)}</span></li>' for s, t in R) or "<li>Rien de signalé dans l'annonce. Ce n'est pas une voiture sans risque : seule la visite le dira.</li>"
-    return f"""<article class="carte {e(o.get('palier', ''))}"{attr_prefs(o)}>
+    return f"""<article class="carte {e(o.get('palier', ''))}"{attr_prefs(o)}{attr_suivi(o)}>
  <div class="tete"><span class="rang">{rang}</span>
   <div class="qui"><h3>{lien(o)}</h3><p class="meta"><span class="tag">{e(pays)}</span>{e(meta)}</p></div>
   <div class="note anneau-note" style="--p:{p['total']}" role="img" aria-label="priorité {p['total']} sur 100"><b>{p['total']}</b><span>/100</span></div></div>
@@ -204,6 +205,7 @@ def carte(rang, o):
   <div><dt>Rendue en France</dt><dd>{eur(o['cout'])}</dd></div>
   <div><dt>Revente estimée</dt><dd>{eur(o['revente'])}</dd></div>
  </dl>
+ <p class="gestes"><a class="suivre" href="gestion.html#suivre={e(quote(o['id'], safe=''), quote=True)}">Suivre dans Gestion</a><span class="deja" hidden></span></p>
  <p class="phrase">{e(o['phrase'])}</p>
  <div class="suite"><h4>À faire maintenant</h4><ol>{a_faire(o)}</ol></div>
  <p class="maxi">{e(phrase_prix_max(o))}</p>
@@ -215,8 +217,14 @@ def carte(rang, o):
 </article>"""
 
 
+def attr_suivi(o):
+    """Attributs lus par le script de la page : recherche (titre, modèle, pays) et « déjà suivie » (lien de l'annonce)."""
+    texte = " ".join(str(x) for x in (o.get("titre"), o.get("modele"), PAYS.get(o.get("pays"), o.get("pays")), o.get("annee")) if x)
+    return f' data-texte="{e(texte, quote=True)}" data-url="{e(o.get("url") or "", quote=True)}"'
+
+
 def ligne(o, extra=""):
-    return (f'<li{attr_prefs(o)}><span class="l1">{lien(o)}</span><span class="l2">{e(PAYS.get(o["pays"], o["pays"]))} · {montant(o["prix"], o["devise"])}{extra}</span>'
+    return (f'<li{attr_prefs(o)}{attr_suivi(o)}><span class="l1">{lien(o)}</span><span class="l2">{e(PAYS.get(o["pays"], o["pays"]))} · {montant(o["prix"], o["devise"])}{extra}</span>'
             f'<span class="l3 {"pos" if o["marge"] >= 0 else "neg"}">{signe(o["marge"])}</span></li>')
 
 
