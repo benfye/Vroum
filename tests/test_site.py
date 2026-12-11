@@ -57,7 +57,7 @@ class MemeCoutQueLOutil(unittest.TestCase):
                 total, detail = score.cout_rendu(voiture, fiche, CONF)
                 self.assertEqual(o["cout"], total - detail["provision_remise_en_etat"])
                 self.assertEqual(o["travaux"], detail["provision_remise_en_etat"])
-                self.assertEqual(o["marge"], o["revente"] - o["cout"])
+                self.assertEqual(o["marge"], o["revente"] - o["cout"] - o["immo"]["cout"])  # immobilisation (#163)
                 self.assertEqual(o["net"], o["marge"] - o["travaux"])
                 self.assertEqual(sum(o["frais"].values()), o["cout"] - o["prix_eur"])
 

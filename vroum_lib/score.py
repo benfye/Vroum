@@ -155,6 +155,15 @@ def frais_carte_grise(cv, age, conf):
     return round(regionale + conf["taxes_fixes_carte_grise_eur"])
 
 
+def immobilisation(fiche, conf):
+    """Coût de garder la voiture jusqu'à sa vente : {"mois", "par_mois", "cout"} (réglage « immobilisation » de config.py ;
+    une fiche modèle peut donner son propre délai « mois_vente »)."""
+    r = conf.get("immobilisation") or {}
+    mois = fiche.get("mois_vente", r.get("mois_vente", 0)) or 0
+    par_mois = r.get("cout_mois_eur", 0) or 0
+    return {"mois": mois, "par_mois": par_mois, "cout": round(mois * par_mois)}
+
+
 def tva_revente(a, revente, conf):
     """TVA qu'une société assujettie doit sur la revente (0 pour un particulier). Sources dans config.py.
 
@@ -282,7 +291,10 @@ def evaluer_tout(con, fiches, conf):
         tva, note_tva = tva_revente(a, revente, conf)
         if note_tva:
             detail["note_tva_revente"] = f"{note_tva} : {tva} EUR retirés de la marge"
-        marge = round(revente - cout - tva) if revente and a.get("prix_eur") else None
+        immo = immobilisation(fiche or {}, conf)
+        if immo["cout"]:
+            detail["note_immobilisation"] = f"{immo['mois']} mois avant la vente × {immo['par_mois']} EUR (assurance) retirés de la marge"
+        marge = round(revente - cout - tva - immo["cout"]) if revente and a.get("prix_eur") else None
 
         risque = note_risque(alertes, forts)
         if marge is not None and cout:

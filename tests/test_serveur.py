@@ -197,7 +197,8 @@ class Ajout(ServeurTest):
         self.assertIsInstance(a["detail_cout"], dict)
         self.assertEqual(a["detail_cout"]["prix"], 6500)
         self.assertEqual(a["cout_rendu_eur"], sum(v for v in a["detail_cout"].values() if isinstance(v, (int, float))))
-        self.assertEqual(a["marge_eur"], a["valeur_marche_eur"] - a["cout_rendu_eur"])
+        immo = DEFAUT["immobilisation"]["mois_vente"] * DEFAUT["immobilisation"]["cout_mois_eur"]  # #163 (Prelude : délai par défaut)
+        self.assertEqual(a["marge_eur"], a["valeur_marche_eur"] - a["cout_rendu_eur"] - immo)
         self.assertNotIn("description", a)
 
     def test_manuel_nouvelle_puis_maj(self):
