@@ -233,6 +233,21 @@ const Gestion = (() => {
 
   /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
      Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
+  /* Mouvement des n derniers jours (30 par défaut), pour la ligne sous chaque chiffre clé :
+     voitures ajoutées au suivi, argent dépensé (toutes voitures), bénéfice des voitures vendues dans la période. */
+  function mouvement(L, aujourdhui, n) {
+    n = n || 30;
+    const dans = d => { const j = jours(d, aujourdhui); return j !== null && j >= 0 && j < n; };
+    const vendues = (L || []).filter(v => vendue(v) && dans(v.vente.date));
+    return {
+      jours: n,
+      suivies: (L || []).filter(v => dans(v.cree)).length,
+      depense: somme((L || []).flatMap(v => v.depenses.filter(d => dans(d.date)).map(d => num(d.montant)))),
+      ventes: vendues.length,
+      benefice: somme(vendues.map(v => recette(v) - coutReel(v))),
+    };
+  }
+
   function echelle(min, max, nMax) {
     nMax = nMax || 6;
     if (!(isFinite(min) && isFinite(max))) return { de: 0, a: 1000, pas: 1000, graduations: [0, 1000] };
@@ -247,7 +262,7 @@ const Gestion = (() => {
     return { de, a, pas, graduations };
   }
 
-  return { ETAPES, echelle, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  return { ETAPES, echelle, mouvement, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;

@@ -173,3 +173,19 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 @media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
 @media(max-width:640px){.axe-m span:nth-child(even):not(:last-child){visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .pm .bulle{max-width:100%;white-space:normal}
+/* Trésorerie : bulle dans une bande réservée en haut, montrée au survol seulement ; zéro et solde final écrits. */
+.courbe{padding-top:46px}
+.courbe .bulle{top:0;transform:translateX(var(--dx,-50%));opacity:0;transition:opacity .12s,left .12s}
+.courbe.actif .bulle{opacity:1}
+.courbe.actif .fin{opacity:0}
+.courbe .fin{font:italic 900 13px var(--cond);font-stretch:75%;fill:var(--encre);transition:opacity .12s}
+.courbe .axe0{font-size:9px}
+.courbe .base{stroke:var(--trait);stroke-width:1}
+.courbe svg:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+.courbe::before{content:"Survole ou touche un mois pour le détail";position:absolute;top:14px;left:0;font:11px var(--mono);color:var(--gris);transition:opacity .12s}
+.courbe.actif::before{opacity:0}
+/* Chiffres clés : ligne des 30 derniers jours */
+.tuile .mvt{grid-column:2;font:500 12px/1.3 var(--mono);font-style:normal;color:var(--encre);margin-top:6px;padding-top:6px;border-top:1px dashed var(--trait)}
+.tuile .mvt i{font-style:normal;color:var(--gris)}
+.tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
+@media(max-width:640px){.tuile .mvt{grid-column:1}}

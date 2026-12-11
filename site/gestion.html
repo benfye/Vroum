@@ -282,6 +282,22 @@ s.gain{background:var(--vert)}s.perte{background:var(--rouge)}s.frais{background
 @media (prefers-reduced-motion:reduce){.piste2 em{transition:none}}
 @media(max-width:640px){.axe-m span:nth-child(even):not(:last-child){visibility:hidden}.legende-etapes{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .pm .bulle{max-width:100%;white-space:normal}
+/* Trésorerie : bulle dans une bande réservée en haut, montrée au survol seulement ; zéro et solde final écrits. */
+.courbe{padding-top:46px}
+.courbe .bulle{top:0;transform:translateX(var(--dx,-50%));opacity:0;transition:opacity .12s,left .12s}
+.courbe.actif .bulle{opacity:1}
+.courbe.actif .fin{opacity:0}
+.courbe .fin{font:italic 900 13px var(--cond);font-stretch:75%;fill:var(--encre);transition:opacity .12s}
+.courbe .axe0{font-size:9px}
+.courbe .base{stroke:var(--trait);stroke-width:1}
+.courbe svg:focus-visible{outline:3px solid var(--encre);outline-offset:2px}
+.courbe::before{content:"Survole ou touche un mois pour le détail";position:absolute;top:14px;left:0;font:11px var(--mono);color:var(--gris);transition:opacity .12s}
+.courbe.actif::before{opacity:0}
+/* Chiffres clés : ligne des 30 derniers jours */
+.tuile .mvt{grid-column:2;font:500 12px/1.3 var(--mono);font-style:normal;color:var(--encre);margin-top:6px;padding-top:6px;border-top:1px dashed var(--trait)}
+.tuile .mvt i{font-style:normal;color:var(--gris)}
+.tuile .mvt.pos span{color:var(--vert)}.tuile .mvt.neg span{color:var(--rouge)}.tuile .mvt.calme{color:var(--gris)}
+@media(max-width:640px){.tuile .mvt{grid-column:1}}
 
 </style>
 </head>
@@ -592,6 +608,21 @@ const Gestion = (() => {
 
   /* Échelle d'un axe en euros : bornes rondes qui encadrent [min, max] et graduations régulières (6 au plus).
      Sert au graphique des prix par modèle : sa ligne de base n'est pas 0 (des points, pas des longueurs). */
+  /* Mouvement des n derniers jours (30 par défaut), pour la ligne sous chaque chiffre clé :
+     voitures ajoutées au suivi, argent dépensé (toutes voitures), bénéfice des voitures vendues dans la période. */
+  function mouvement(L, aujourdhui, n) {
+    n = n || 30;
+    const dans = d => { const j = jours(d, aujourdhui); return j !== null && j >= 0 && j < n; };
+    const vendues = (L || []).filter(v => vendue(v) && dans(v.vente.date));
+    return {
+      jours: n,
+      suivies: (L || []).filter(v => dans(v.cree)).length,
+      depense: somme((L || []).flatMap(v => v.depenses.filter(d => dans(d.date)).map(d => num(d.montant)))),
+      ventes: vendues.length,
+      benefice: somme(vendues.map(v => recette(v) - coutReel(v))),
+    };
+  }
+
   function echelle(min, max, nMax) {
     nMax = nMax || 6;
     if (!(isFinite(min) && isFinite(max))) return { de: 0, a: 1000, pas: 1000, graduations: [0, 1000] };
@@ -606,7 +637,7 @@ const Gestion = (() => {
     return { de, a, pas, graduations };
   }
 
-  return { ETAPES, echelle, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
+  return { ETAPES, echelle, mouvement, CATEGORIES, parEtape, fluxMensuels, activite, ASSOCIES, STOCK_LONG, jours, coutReel, coutHorsTravaux, dateAchat, joursEnStock, bilanVoiture,
     tresorerieImmobilisee, margeRealisee, bilanPar, comptesAssocies, aFaire, nettoyer, reunir, fusionner, possedee, vendue, soldee };
 })();
 if (typeof module !== "undefined") module.exports = Gestion;
@@ -789,23 +820,25 @@ if (typeof module !== "undefined") module.exports = Gestion;
   function rendreTresorerie() {
     const F = Gestion.fluxMensuels(etat.voitures, aujourdhui(), periode);
     if (!F.some(f => f.sorti || f.encaisse || f.solde)) { $("#tresorerie").innerHTML = `<p class="vide">La courbe se dessine dès la première dépense saisie sur une voiture.</p>`; return; }
-    const W = 320, H = 150, g = 6, d = 22, bas = H - 18;
+    const W = 320, H = 160, g = 6, d = 30, bas = H - 18;   // deux bandes : courbe du solde en haut, barres du mois en bas (échelles séparées)
     const hautM = Math.max(1, ...F.map(f => Math.max(f.sorti, f.encaisse)));
     const lo = Math.min(0, ...F.map(f => f.solde)), hi = Math.max(0, ...F.map(f => f.solde)), et = hi - lo || 1;
-    const x = i => g + (i + .5) * (W - 2 * g) / F.length, y = v => 8 + (hi - v) / et * (bas - 30);
+    const x = i => g + (i + .5) * (W - 2 * g) / F.length, y = v => 8 + (hi - v) / et * (bas - d - 18);
     const pts = F.map((f, i) => [x(i), y(f.solde)]);
     const ligne = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
     const zone = `${ligne} L${pts[pts.length - 1][0].toFixed(1)} ${y(0).toFixed(1)} L${pts[0][0].toFixed(1)} ${y(0).toFixed(1)} Z`;
     const bw = Math.min(10, (W - 2 * g) / F.length / 3);
-    const barres = F.map((f, i) => `<rect x="${(x(i) - bw - 1).toFixed(1)}" y="${(bas - d * f.sorti / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.sorti / hautM).toFixed(1)}" fill="var(--rouge-mag)" opacity=".75"/><rect x="${(x(i) + 1).toFixed(1)}" y="${(bas - d * f.encaisse / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.encaisse / hautM).toFixed(1)}" fill="var(--vert)"/>`).join("");
+    const barres = F.map((f, i) => `<rect x="${(x(i) - bw - 1).toFixed(1)}" y="${(bas - d * f.sorti / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.sorti / hautM).toFixed(1)}" fill="var(--rouge-mag)" opacity=".85"/><rect x="${(x(i) + 1).toFixed(1)}" y="${(bas - d * f.encaisse / hautM).toFixed(1)}" width="${bw.toFixed(1)}" height="${(d * f.encaisse / hautM).toFixed(1)}" fill="var(--vert)"/>`).join("");
     const nomMois = k => MOIS[+k.slice(5) - 1];
     const etiq = F.map((f, i) => (F.length <= 6 || i % 2 === F.length % 2) ? `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle">${nomMois(f.mois)}</text>` : "").join("");
     const der = F[F.length - 1], tot = k => F.reduce((s, f) => s + f[k], 0);
     $("#tresorerie").innerHTML = `<div class="courbe" data-n="${F.length}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Solde cumulé fin ${nomMois(der.mois)} : ${sig(der.solde)}`)}">
-      <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bleu-trait)" stop-opacity=".35"/><stop offset="1" stop-color="var(--bleu-trait)" stop-opacity="0"/></linearGradient></defs>
-      <line x1="${g}" x2="${W - g}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" class="zero"/>
+      <defs><linearGradient id="degrade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bleu-trait)" stop-opacity=".16"/><stop offset="1" stop-color="var(--bleu-trait)" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${g}" x2="${W - g}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" class="zero"/><text class="axe0" x="${g}" y="${(y(0) + (y(0) < 20 ? 11 : -4)).toFixed(1)}">0 €</text>
+      <line class="base" x1="${g}" x2="${W - g}" y1="${bas}" y2="${bas}"/>
       ${barres}<path d="${zone}" fill="url(#degrade)"/><path d="${ligne}" class="trace" pathLength="1"/>
-      <line class="guide" x1="0" x2="0" y1="4" y2="${bas}"/><circle class="point" r="4.5" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}"/>${etiq}</svg>
+      <line class="guide" x1="0" x2="0" y1="0" y2="${bas}"/><circle class="point" r="4.5" cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}"/>${etiq}
+      <text class="fin" x="${(pts[pts.length - 1][0] + 2).toFixed(1)}" y="${(pts[pts.length - 1][1] + (pts[pts.length - 1][1] > bas - 50 ? -10 : 16)).toFixed(1)}" text-anchor="end">${sig(der.solde)}</text></svg>
       <p class="bulle" aria-hidden="true"></p></div>
       <p class="legende"><span><i style="background:var(--bleu-trait)"></i>solde cumulé (encaissé − sorti)</span><span><i style="background:var(--rouge-mag)"></i>sorti</span><span><i style="background:var(--vert)"></i>encaissé</span></p>
       <dl class="mini"><div><dt>Sorti</dt><dd>${eur(tot("sorti"))}</dd></div><div><dt>Encaissé</dt><dd>${eur(tot("encaisse"))}</dd></div><div><dt>Solde à ce jour</dt><dd class="${cls(der.solde)}">${sig(der.solde)}</dd></div></dl>`;
@@ -814,12 +847,15 @@ if (typeof module !== "undefined") module.exports = Gestion;
       const f = F[i], [px, py] = pts[i];
       point.setAttribute("cx", px.toFixed(1)); point.setAttribute("cy", py.toFixed(1)); guide.setAttribute("x1", px); guide.setAttribute("x2", px);
       bulle.innerHTML = `<b>${sig(f.solde)}</b> ${nomMois(f.mois)} ${f.mois.slice(0, 4)}<br><span>sorti ${eur(f.sorti)} · encaissé ${eur(f.encaisse)}</span>`;
-      bulle.style.left = (100 * px / W) + "%"; bulle.style.top = (100 * py / H) + "%";
+      bulle.style.left = (100 * px / W) + "%";   // bulle dans la bande réservée au-dessus du graphique : elle ne cache ni courbe ni barres
       bulle.style.setProperty("--dx", px > W * .66 ? "-100%" : px < W * .33 ? "0%" : "-50%");
     };
     montrer(F.length - 1);
     const suivre = ev => { const r = svg.getBoundingClientRect(); montrer(Math.max(0, Math.min(F.length - 1, Math.floor((ev.clientX - r.left) / r.width * F.length)))); boite.classList.add("actif"); };
     svg.addEventListener("pointermove", suivre); svg.addEventListener("pointerdown", suivre);
+    svg.tabIndex = 0; let i0 = F.length - 1;              // clavier : flèches gauche et droite d'un mois à l'autre
+    svg.addEventListener("keydown", ev => { if (!/Arrow(Left|Right)/.test(ev.key)) return; ev.preventDefault(); i0 = Math.max(0, Math.min(F.length - 1, i0 + (ev.key === "ArrowLeft" ? -1 : 1))); montrer(i0); boite.classList.add("actif"); });
+    svg.addEventListener("blur", () => { montrer(F.length - 1); boite.classList.remove("actif"); });
     svg.addEventListener("pointerleave", () => { montrer(F.length - 1); boite.classList.remove("actif"); });
   }
 
@@ -852,11 +888,14 @@ if (typeof module !== "undefined") module.exports = Gestion;
     const T = Gestion.aFaire(L, jour);
     const retards = T.filter(t => t.type === "retard").length;
     const marge = Gestion.margeRealisee(L);
-    $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, ""],
-      ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", ""],
-      ["courbe", sig(marge), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, marge ? cls(marge) : ""],
-      ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : ""]]
-      .map(([p, n, t, d, c]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small></div>`).join("");
+    const Mv = Gestion.mouvement(L, jour, 30), pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+    // Ligne « 30 derniers jours » : ce qui a bougé, flèche et sens écrits (jamais la couleur seule).
+    const mvt = (n, texte, signe) => n ? `<em class="mvt ${signe || ""}"><span aria-hidden="true">${signe === "neg" ? "▼" : "▲"}</span> ${esc(texte)} <i>en 30 j</i></em>` : `<em class="mvt calme">rien de neuf en 30 j</em>`;
+    $("#tuiles").innerHTML = [["voiture", cours.length, "voitures en cours", `dont ${L.filter(Gestion.possedee).length} en stock (achetées, pas encore vendues)`, "", mvt(Mv.suivies, `+${Mv.suivies} au suivi`)],
+      ["euro", eur(Gestion.tresorerieImmobilisee(L)), "argent immobilisé", "dépensé pour les voitures en stock", "", mvt(Mv.depense, `${eur(Mv.depense)} dépensés`)],
+      ["courbe", sig(marge), "bénéfice réalisé", `${L.filter(Gestion.vendue).length} voiture(s) vendue(s), tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
+      ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : "", `<em class="mvt ${retards ? "neg" : "calme"}">${retards ? `<span aria-hidden="true">▼</span> à rattraper d'abord` : "tout est à l'heure"}</em>`]]
+      .map(([p, n, t, d, c, m]) => `<div class="tuile"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</div>`).join("");
     compter($("#tuiles")); anime = false;
     rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");

@@ -166,6 +166,17 @@ const tests = {
     const H = G.echelle(9000, 1200);                    // bornes inversées
     assert.ok(H.de <= 1200 && H.a >= 9000);
   },
+  mouvement_des_30_jours() {
+    const v1 = voiture({ cree: "2026-03-05", depenses: [Object.assign(dep("achat", 5000, "fye"), { date: "2026-03-02" }), Object.assign(dep("travaux", 400, "fye"), { date: "2026-01-02" })],
+      vente: { date: "2026-03-20", prix: 6000, encaisse_par: "fye" }, etape: "vendue" });
+    const v2 = voiture({ id: "v2", cree: "2026-01-05", depenses: [Object.assign(dep("transport", 300, "Jerem"), { date: "2026-03-25" })] });
+    const M = G.mouvement([v1, v2], "2026-03-31");
+    assert.strictEqual(M.suivies, 1);                   // v2 suivie il y a plus de 30 jours
+    assert.strictEqual(M.depense, 5300);                // les 400 € de janvier sont hors période
+    assert.strictEqual(M.ventes, 1); assert.strictEqual(M.benefice, 600);   // 6 000 − (5 000 + 400) : tous frais de la voiture
+    assert.strictEqual(G.mouvement([v1, v2], "2026-03-31", 7).depense, 300);
+    assert.deepStrictEqual(G.mouvement([], "2026-03-31"), { jours: 30, suivies: 0, depense: 0, ventes: 0, benefice: 0 });
+  },
 };
 let rates = 0;
 for (const [nom, f] of Object.entries(tests)) { try { f(); } catch (e) { rates++; console.error("ÉCHEC " + nom + " : " + e.message); } }
