@@ -9,6 +9,7 @@ calcul du coût rendu). Voir vroum_lib/offres.py pour les règles propres au sit
 """
 import argparse
 import base64
+import glob
 import json
 import os
 import re
@@ -40,6 +41,22 @@ def charger_annonces(dossier=ICI):
                 a = {"titre": f"listings.jsonl ligne {numero}", "_invalide": "attendu un objet JSON par ligne"}
             annonces.append(a)
     identifiant = lambda url: str(url or "").rstrip("/").split("/")[-1]
+    # Relevé automatique du jour (audit, point 4) : site/releves/*.jsonl, écrit par
+    # « vroum.py quotidien --site » dans le workflow « Publier le site », jamais versionné.
+    vus_url = {a.get("url") for a in annonces}
+    for chemin in sorted(glob.glob(os.path.join(dossier, "releves", "*.jsonl"))):
+        with open(chemin, encoding="utf-8") as f:
+            for numero, ligne in enumerate(f, start=1):
+                if not ligne.strip():
+                    continue
+                try:
+                    a = json.loads(ligne)
+                except ValueError as err:
+                    a = {"titre": f"{os.path.basename(chemin)} ligne {numero}", "_invalide": f"JSON illisible ({err})"}
+                if isinstance(a, dict) and a.get("url") in vus_url:
+                    continue  # déjà dans listings.jsonl
+                annonces.append(a if isinstance(a, dict) else {"titre": f"{os.path.basename(chemin)} ligne {numero}", "_invalide": "attendu un objet JSON par ligne"})
+                vus_url.add(a.get("url") if isinstance(a, dict) else None)
     vus = {identifiant(a.get("url")) for a in annonces}
     chemin_v2 = os.path.join(dossier, "data_v2.json")
     if not os.path.exists(chemin_v2):

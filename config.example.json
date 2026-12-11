@@ -58,6 +58,22 @@
     "mois_vente": 3,
     "cout_mois_eur": 25
   },
+  "primes_encheres": {
+    "angliacarauctions.co.uk": {
+      "nom": "Anglia Car Auctions",
+      "taux": 0.06,
+      "min_gbp": 120,
+      "tva": 0.2,
+      "source": "angliacarauctions.co.uk/classic/buying-a-classic, lu le 11/12/2026"
+    },
+    "swva.co.uk": {
+      "nom": "South Western Vehicle Auctions",
+      "taux": 0.1,
+      "min_gbp": 150,
+      "tva": 0.2,
+      "source": "swva.co.uk/classic-buying-a-classic, lu le 11/12/2026"
+    }
+  },
   "ebay": {
     "client_id": "",
     "client_secret": "",

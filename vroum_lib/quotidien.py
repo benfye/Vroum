@@ -353,3 +353,32 @@ def rapport_md(bilan, conf):
                      f"{VERDICTS.get(a['verdict'], a['verdict'] or '')}")
         L.append("")
     return "\n".join(L)
+
+
+def exporter_site(con, conf, jour=None):
+    """Annonces actives de la base au format de site/listings.jsonl (audit du 11/12/2026, point 4, issue #171).
+
+    Seules les annonces d'un modèle reconnu, avec un prix, partent vers le site ; le site applique ensuite
+    son propre plafond de budget. Identifiant : préfixe de la source + identifiant de la source (ou fin d'URL).
+    """
+    jour = jour or datetime.now().strftime("%Y-%m-%d")
+    out = []
+    for r in con.execute("SELECT * FROM annonces WHERE actif=1 AND modele_id IS NOT NULL AND prix IS NOT NULL ORDER BY id"):
+        r = dict(r) if not isinstance(r, dict) else r
+        sid = str(r.get("source_id") or str(r["url"]).rstrip("/").split("/")[-1])
+        src = (r.get("source") or "x")[:2].upper()
+        spec = " · ".join(x for x in (f"{r['km']:,} {r.get('km_unite') or 'km'}".replace(",", " ") if r.get("km") else "",
+                                      {"droite": "RHD", "gauche": "LHD"}.get(r.get("conduite") or "", "")) if x)
+        out.append({"id": f"{src}-{sid}", "url": r["url"], "titre": r["titre"], "spec": spec, "prix": r["prix"],
+                    "devise": r["devise"], "lieu": r.get("localisation") or "", "pays": r["pays"],
+                    "annee": r.get("annee"), "releve": jour, "source": r.get("source") or ""})
+    return out
+
+
+def ecrire_export(annonces, chemin):
+    """Écrit l'export (une annonce JSON par ligne) ; crée le dossier au besoin."""
+    os.makedirs(os.path.dirname(chemin) or ".", exist_ok=True)
+    with open(chemin, "w", encoding="utf-8") as f:
+        for a in annonces:
+            f.write(json.dumps(a, ensure_ascii=False) + "\n")
+    return len(annonces)

@@ -51,7 +51,10 @@ def _etapes(pays, collection, droite, detail, conf):
         normal = conf["droits_douane_normal"] + (1 + conf["droits_douane_normal"]) * conf["tva_import_normale"]
         douane = (f"Taux collection de {pct(conf['taxe_import_collection'])} ({conf['age_collection']} ans et plus, état d'origine)." if collection
                   else f"{pct(conf['droits_douane_normal'])} de droits de douane puis {pct(conf['tva_import_normale'])} de TVA, environ {pct(round(normal, 3))} en tout.")
-        e = [("Acheter et récupérer les papiers", "Carte grise anglaise (V5C) originale, facture, et si possible le certificat de conformité (COC).", None),
+        e = [("Acheter et récupérer les papiers", "Carte grise anglaise (V5C) originale, facture, et si possible le certificat de conformité (COC).", None)]
+        if detail.get("prime_encheres"):
+            e.append(("Payer la prime de la maison de ventes", detail["note_prime_encheres"][0].upper() + detail["note_prime_encheres"][1:].split(" ; ")[0] + ".", detail["prime_encheres"]))
+        e += [
              ("Ramener la voiture", "Camion porte-voiture et ferry, ou par la route avec une assurance temporaire.", transport),
              ("Dédouaner", "Au bureau de douane, avec la voiture. " + douane + " Tu repars avec le certificat 846A.", detail["taxes_import"]),
              (("Attestation FFVE", "Demandée à la fédération des véhicules d'époque, 4 à 6 semaines. Elle remplace l'homologation.", homol) if collection
@@ -230,7 +233,7 @@ def evaluer(a, fiches, conf):
     # --- Coût rendu : le calcul de l'outil, provision mise à part
     alertes, risque = _alertes(a, fiche, prix_eur, repere)
     modifiee = any(x["code"] == "modifiee" for x in alertes)
-    voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": alertes}
+    voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": alertes, "url": a.get("url")}
     total, detail = score.cout_rendu(voiture, fiche, conf)
     reserve_defaut = detail["provision_remise_en_etat"]
     cout = total - reserve_defaut
@@ -303,8 +306,8 @@ def evaluer(a, fiches, conf):
         url=a["url"], volant="droite" if droite else "gauche", travaux=reserve, risque=risque,
         reserve=score.champ(fiche, cle, "reserve") or [p["texte"] for p in fiche.get("problemes", [])][:3],
         connus=a.get("travaux_connus") or "L'annonce ne signale aucun travaux.", net=round(net),
-        frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0),
-                   immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0))),
+        frais=dict(transport=detail["transport"], taxes=detail.get("taxes_import", 0), encheres=detail.get("prime_encheres", 0),
+                   immat=round(cout - prix_eur - detail["transport"] - detail.get("taxes_import", 0) - detail.get("prime_encheres", 0))),
         etapes=[[titre, texte, round(c) if c else None] for titre, texte, c in etapes], imp=imp, immo=immo,
         ventes_modele=ventes.marche_modele(fiche["id"], _ventes(), conf, cle),
         societe=societe, ramener=rapatriement.options(pays, detail["transport"], revente, conf["marche_revente"]), paiement=rapatriement.PAIEMENT)
