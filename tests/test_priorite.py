@@ -51,6 +51,16 @@ class Priorite(unittest.TestCase):
         self.assertEqual([o["id"] for o in devant], ["risquee"])
         self.assertEqual([o["id"] for o in reste], ["chere"])
 
+    def test_classer_celles_qui_couvrent_la_reserve_passent_devant(self):
+        fraiche = offre(id="fraiche", marge=300, net=-100)      # 40 points sans bénéfice net, mais nouvelle
+        solide = offre(id="solide", net=80, source="estimation", raisons=[("+", "prix")] + [("!", "x")] * 5)
+        devant, _ = priorite.classer([fraiche, solide], {"nouvelles": ["fraiche"]})
+        self.assertEqual([(o["id"], o["palier"]) for o in devant], [("solide", "appeler"), ("fraiche", "si-saine")])
+
+    def test_classer_ignore_un_id_en_double(self):
+        devant, reste = priorite.classer([offre(), offre()])
+        self.assertEqual(len(devant) + len(reste), 1)
+
     def test_classer_cinq_au_plus_et_ordre(self):
         L = [offre(id=str(i), net=i * 100) for i in range(8)]
         devant, reste = priorite.classer(L)
@@ -81,6 +91,10 @@ class Changements(unittest.TestCase):
         self.assertEqual(e["baisses"], [{"id": "1", "avant": 5000, "apres": 4500}])
         self.assertEqual(e["hausses"], [{"id": "2", "avant": 4000, "apres": 4200}])   # « 5 » change de devise : pas comparé
 
+    def test_devise_sans_casse(self):
+        e = priorite.changements([dict(id="1", prix=5000, devise="gbp")], [dict(id="1", prix=4000, devise="GBP")])
+        self.assertEqual(len(e["baisses"]), 1)
+
     def test_releves_vides(self):
         self.assertEqual(priorite.changements([], []), {"nouvelles": [], "disparues": [], "baisses": [], "hausses": []})
 
@@ -101,6 +115,15 @@ class PrixMax(unittest.TestCase):
     def test_objectif_plus_haut_prix_plus_bas(self):
         self.assertLess(priorite.prix_max(self.a, self.fiches, self.conf, 1500), priorite.prix_max(self.a, self.fiches, self.conf))
 
+    def test_annonce_non_chiffrable_ou_sans_prix(self):
+        self.assertIsNone(priorite.prix_max(dict(self.a, titre="Voiture inconnue"), self.fiches, self.conf))
+        self.assertIsNotNone(priorite.prix_max(dict(self.a, prix=None), self.fiches, self.conf))
+
+    def test_prix_nul_ecarte(self):
+        for prix in (0, None, -5):
+            with self.assertRaises(offres.AnnonceEcartee):
+                offres.evaluer(dict(self.a, prix=prix), self.fiches, self.conf)
+
     def test_objectif_inatteignable(self):
         self.assertIsNone(priorite.prix_max(self.a, self.fiches, self.conf, 10 ** 6))
 
@@ -116,10 +139,11 @@ class Page(unittest.TestCase):
 
     def test_tout_est_remplace(self):
         self.assertIsNone(re.search(r"__[A-Z]+__", self.page))
+        self.assertIn("Les mots de cette page", self.page)
 
     def test_chaque_mise_en_avant_a_ses_risques_et_son_benefice(self):
         self.assertTrue(self.devant)
-        self.assertEqual(self.page.count('<article class="carte">'), len(self.devant))
+        self.assertEqual(self.page.count('<article class="carte '), len(self.devant))
         self.assertEqual(self.page.count("<h4>Risques</h4>"), len(self.devant))
         for o in self.devant:
             self.assertGreaterEqual(o["marge"], 0)
@@ -127,14 +151,33 @@ class Page(unittest.TestCase):
 
     def test_rien_de_prive_ni_photo(self):
         self.assertNotIn("data:image/", self.page)
-        for mot in ("vendeur :", "@", "tel:", "mailto:"):
-            self.assertNotIn(mot, self.page.lower().replace("vendeur : roule bien", ""))
+        corps = self.page.split("<body>")[1].lower()
+        for mot in ("@", "tel:", "mailto:"):
+            self.assertNotIn(mot, corps)
+        for o in self.devant:   # la commune du vendeur reste sur l'annonce d'origine, pas ici
+            if o.get("lieu"):
+                self.assertNotIn(o["lieu"].lower(), corps)
 
     def test_texte_d_annonce_echappe(self):
         o = dict(self.devant[0], titre='<script>alert(1)</script>', url='https://exemple.test/"><b>')
         h = tableau.carte(1, o)
         self.assertNotIn("<script>", h)
         self.assertNotIn('exemple.test/"', h)
+
+    def test_un_titre_ne_peut_pas_detourner_le_gabarit(self):
+        o = dict(self.devant[0], titre="Voiture __TAUX__")
+        with open(os.path.join(RACINE, "site", "tableau_page.html"), encoding="utf-8") as f:
+            page = tableau.rendre([o], [], self.ecarts, self.conf, "x", f.read())
+        self.assertIn("Voiture __TAUX__", page)
+
+    def test_rabais_irrealiste_signale(self):
+        o = dict(self.devant[0], prix=3000, devise="GBP", prix_max=2000)
+        self.assertIn("peu réaliste", tableau.phrase_prix_max(o))
+        self.assertNotIn("peu réaliste", tableau.phrase_prix_max(dict(o, prix_max=2800)))
+
+    def test_papiers_selon_le_pays(self):
+        self.assertIn("V5C", tableau.a_faire(dict(self.devant[0], pays="GB")))
+        self.assertIn("non-gage", tableau.a_faire(dict(self.devant[0], pays="FR")))
 
     def test_lien_non_http_non_cliquable(self):
         self.assertNotIn("<a ", tableau.lien(dict(titre="x", url="javascript:alert(1)")))

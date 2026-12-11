@@ -14,6 +14,7 @@ POINTS_RISQUE = 25      # capital entamé par chaque alerte de l'annonce
 PENALITE = {"-": 4, "!": 6}  # un défaut connu coûte moins qu'une information manquante
 POINTS_FRAICHEUR = 10   # nouvelle annonce ou baisse de prix : à voir avant les autres
 MAX_EN_AVANT = 5        # nombre d'annonces mises en avant
+RABAIS_REALISTE = 0.15  # au-delà, le rabais à obtenir est signalé comme peu réaliste
 
 PAS_REVUE = "Pas revue au dernier relevé : vérifier que l'annonce existe encore"
 
@@ -45,7 +46,7 @@ def priorite(o, nouvelle=False, baisse=False):
     p_risque = max(POINTS_RISQUE - sum(PENALITE[s] for s, _ in R), 0)
     p_frais = POINTS_FRAICHEUR if (nouvelle or baisse) else 0
     parts = [
-        ("Bénéfice", p_marge, POINTS_MARGE, pourquoi),
+        ("Bénéfice après réserve", p_marge, POINTS_MARGE, pourquoi),
         ("Confiance dans la revente", p_conf, POINTS_CONFIANCE,
          "prix de revente estimé, sans repère chiffré" if estime else "prix de revente appuyé sur un repère sourcé"),
         ("Risque", p_risque, POINTS_RISQUE,
@@ -60,21 +61,29 @@ def classer(offres_chiffrees, ecarts=None):
     """Ajoute `priorite` à chaque offre et renvoie (à traiter d'abord, les autres), triées par priorité.
 
     Une offre sans bénéfice avant travaux (marge < 0) n'est jamais mise en avant, quelle que soit sa note.
+    Chaque offre mise en avant porte `palier` : "appeler" (le bénéfice couvre la réserve de travaux) ou
+    "si-saine" (rentable seulement si elle n'a pas besoin de travaux) ; les premières passent toujours devant.
     `ecarts` : résultat de `changements` (facultatif).
     """
     ecarts = ecarts or {}
     nouvelles = set(ecarts.get("nouvelles", []))
     baisses = {b["id"] for b in ecarts.get("baisses", [])}
     disparues = set(ecarts.get("disparues", []))
-    out = []
+    out, vus = [], set()
     for o in offres_chiffrees:
+        if o["id"] in vus:  # même annonce deux fois dans le relevé : la première suffit
+            continue
+        vus.add(o["id"])
         o = dict(o)
         if o["id"] in disparues and (("!", PAS_REVUE) not in [tuple(r) for r in o["raisons"]]):
             o["raisons"] = list(o["raisons"]) + [("!", PAS_REVUE)]
         o["priorite"] = priorite(o, o["id"] in nouvelles, o["id"] in baisses)
         out.append(o)
     out.sort(key=lambda o: (-o["priorite"]["total"], -o["net"], o["id"]))
-    devant = [o for o in out if o["marge"] >= 0][:MAX_EN_AVANT]
+    # D'abord celles dont le bénéfice couvre la réserve de travaux, puis celles qui ne sont rentables que saines.
+    devant = ([o for o in out if o["net"] >= 0] + [o for o in out if o["net"] < 0 <= o["marge"]])[:MAX_EN_AVANT]
+    for o in devant:
+        o["palier"] = "appeler" if o["net"] >= 0 else "si-saine"
     ids = {o["id"] for o in devant}
     return devant, [o for o in out if o["id"] not in ids]
 
@@ -88,9 +97,12 @@ def prix_max(a, fiches, conf, objectif_net=0):
     def net(prix):
         return offres.evaluer(dict(a, prix=prix), fiches, conf)["net"]
 
-    if net(1) < objectif_net:
+    try:
+        if net(1) < objectif_net:
+            return None
+    except offres.AnnonceEcartee:
         return None
-    bas, haut = 1, max(a["prix"], 1)
+    bas, haut = 1, max(a.get("prix") or 1, 1)
     while net(haut) >= objectif_net:
         bas, haut = haut, haut * 2
         if haut > 10 ** 7:
@@ -108,14 +120,15 @@ def changements(avant, apres):
     """Écarts entre deux relevés (listes de {id, prix, devise}).
 
     Renvoie {"nouvelles": [id], "disparues": [id], "baisses": [{id, avant, apres}], "hausses": [...]}.
-    Un prix n'est comparé que dans la même devise. « Disparue » veut dire : absente du second relevé.
+    Un prix n'est comparé que dans la même devise (casse ignorée) ; un id en double compte une fois. « Disparue » veut dire : absente du second relevé.
     """
+    devise = lambda x: (x.get("devise") or "").upper()
     A = {a["id"]: a for a in avant}
     B = {b["id"]: b for b in apres}
     out = {"nouvelles": [i for i in B if i not in A], "disparues": [i for i in A if i not in B], "baisses": [], "hausses": []}
     for i, b in B.items():
         a = A.get(i)
-        if not a or a.get("devise") != b.get("devise") or not a.get("prix") or not b.get("prix"):
+        if not a or devise(a) != devise(b) or not a.get("prix") or not b.get("prix"):
             continue
         if b["prix"] < a["prix"]:
             out["baisses"].append({"id": i, "avant": a["prix"], "apres": b["prix"]})

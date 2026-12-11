@@ -79,6 +79,8 @@ def evaluer(a, fiches, conf):
     an = a.get("annee") or extract.parse_annee(a["titre"], mini=1950, maxi=2030)
     if not an:
         raise AnnonceEcartee("année introuvable (ajouter le champ annee)")
+    if not isinstance(a.get("prix"), (int, float)) or a["prix"] <= 0:
+        raise AnnonceEcartee("prix manquant ou nul")
     pe = score.en_eur(a["prix"], a["devise"], conf)
     if pe is None:
         raise AnnonceEcartee(f"devise {a['devise']} sans taux de change dans la configuration")
@@ -92,7 +94,7 @@ def evaluer(a, fiches, conf):
     if droite:
         d = conf["decote_conduite_droite"]
         rev *= 1 - d
-        R.append(("-", f"Volant à droite : environ {d * 100:g} % de moins à la revente en France"))
+        R.append(("-", f"Volant à droite : environ {d * 100:g} % de moins à la revente en France (estimation, non vérifiée)"))
     if km and km > KM_TRES_ELEVE:
         rev *= 1 - DECOTE_KM_TRES_ELEVE
         R.append(("-", f"{km // 1000} 000 km : kilométrage très élevé"))
