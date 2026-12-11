@@ -119,18 +119,25 @@ body{font-family:var(--cond);font-stretch:100%;-webkit-font-smoothing:antialiase
 nav.onglets{display:flex;flex-wrap:wrap;gap:0 28px;border-bottom:1px solid var(--trait);margin:6px 0 0}
 nav.onglets a{font:italic 800 clamp(20px,3vw,30px)/1 var(--cond);font-stretch:75%;text-transform:uppercase;text-decoration:none;background:none;border:0;border-radius:0;color:var(--gris);padding:16px 0 12px;min-height:44px;border-bottom:4px solid transparent;margin-bottom:-1px}
 nav.onglets a[aria-current=page]{color:var(--encre);background:none;border-color:var(--rouge-mag)}
-@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 18px}}
+@media(max-width:640px){.mag-tete{grid-template-columns:1fr}.mag-tete h1,.mag-tete .sub{justify-self:start;text-align:left}nav.onglets{gap:0 14px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.onglets a{font-size:19px;white-space:nowrap;flex:none}}
 /* Titres, chiffres et étiquettes : mêmes polices que l'accueil */
 h2{font:italic 900 clamp(22px,3vw,30px)/1.05 var(--cond);font-stretch:75%;text-transform:uppercase;letter-spacing:0}
 h3{font-family:var(--cond);font-stretch:85%}
 .tuile b,.carte .gros,.bilan dd{font-family:var(--cond);font-stretch:75%;font-weight:900}
-.tuile small,.l,.note,.eti,.pastille,thead th,.bilan dt{font-family:var(--mono);letter-spacing:.02em}
+.eti,.pastille,thead th,.bilan dt,.legende{font-family:var(--mono);letter-spacing:.02em}
 .carte .eti{color:var(--rouge-mag)}
 /* Cartes et boutons : angles francs, ombre portée noire comme les photos de l'accueil */
 .tuile,.carte,.etape,.defile,.regle,dialog,.prive,.alerte,.ok,.chiffres div,.maxi,.suite,.bloc,.glossaire div{border-radius:0}
 .carte{border:2px solid var(--encre);box-shadow:6px 6px 0 var(--encre)}
 .btn,.plein{border-radius:0;font:italic 800 16px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
 .btn.sec,.fermer,.barre select,input,select,textarea,.voiture,.depenses button{border-radius:0}
+/* Rubriques numérotées, comme « 01 À acheter » sur l'accueil */
+.rubrique{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;margin:44px 0 16px;border-top:3px solid var(--encre);padding-top:14px}
+.rubrique .num{font:800 15px var(--mono);background:var(--bleu);color:#fff;width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.rubrique h2{margin:0;font:italic 900 clamp(26px,4vw,40px)/1 var(--cond);font-stretch:70%;text-transform:uppercase;justify-self:start;background:var(--rouge-mag);color:#fff;padding:6px 16px 4px 12px;transform:skewX(-8deg)}
+.rubrique p{grid-column:2;margin:2px 0 0;color:var(--gris);font-size:15px}
+.carte h3{margin:0;font:italic 900 20px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase}
+section>h3{font:italic 900 22px/1.1 var(--cond);font-stretch:75%;text-transform:uppercase;margin:28px 0 10px}
 
 </style>
 </head>

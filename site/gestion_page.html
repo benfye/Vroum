@@ -124,35 +124,48 @@ __THEME__
   <p class="sub">Où en est chaque voiture, ce qu'il faut faire aujourd'hui, ce qu'elle a coûté, ce qu'elle a rapporté, et qui doit quoi à qui.</p></div>
  <div class="mag-bandes" aria-hidden="true"></div>
  <nav class="onglets" aria-label="Pages"><a href="index.html">Offres</a><a href="index.html#acheteurs">Acheteurs</a><a href="gestion.html" aria-current="page">Gestion</a><a href="tableau.html">À appeler</a></nav>
- <div class="barre">
-  <button class="btn" data-act="nouvelle">Suivre une voiture</button>
-  <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
-  <button class="btn sec" data-act="exporter">Exporter</button>
-  <button class="btn sec" data-act="importer">Importer</button>
-  <input type="file" id="fichier" accept="application/json,.json" hidden>
- </div>
- <p class="prive">Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public. Pour les sauvegarder ou les passer à ton associé, exporte le fichier ; il l'importe de son côté : les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
  <p class="rappel" id="rappel" role="status"></p>
  <div id="info"></div>
 </header>
 <main>
-<section class="accueil" aria-label="L'essentiel">
+<section aria-labelledby="r1">
+<div class="rubrique"><span class="num">01</span><h2><span id="r1">L'essentiel</span></h2><p>La meilleure affaire du relevé, qui pourrait l'acheter, où en sont nos voitures, ce que rapporte chaque modèle.</p></div>
+<div class="accueil">
  <div class="vedettes">
   <article class="carte" id="meilleure"></article>
   <article class="carte" id="acheteur"></article>
  </div>
  <div class="graphes">
-  <article class="carte"><h2>Voitures par étape</h2><div id="etapes"></div></article>
-  <article class="carte"><h2>Achat, coût rendu et revente par modèle</h2><div id="modeles"></div></article>
+  <article class="carte"><h3>Nos voitures par étape</h3><div id="etapes"></div></article>
+  <article class="carte"><h3>Achat, coût rendu et revente par modèle</h3><div id="modeles"></div></article>
  </div>
+</div>
 </section>
+<section aria-labelledby="r2">
+<div class="rubrique"><span class="num">02</span><h2><span id="r2">Nos voitures</span></h2><p>Ce qu'il faut faire, puis chaque voiture à son étape. Touche une voiture pour ouvrir sa fiche.</p></div>
+<div class="barre">
+ <button class="btn" data-act="nouvelle">Suivre une voiture</button>
+ <label class="vh" for="moi">Qui es-tu ?</label><select id="moi"></select>
+</div>
 <div class="tuiles" id="tuiles"></div>
-<h2>À faire</h2>
+<h3>À faire</h3>
 <div id="afaire"></div>
-<h2>Suivi des voitures</h2>
+<h3>Par étape</h3>
 <div class="suivi" id="suivi"></div>
-<h2>Comptes</h2>
+</section>
+<section aria-labelledby="r3">
+<div class="rubrique"><span class="num">03</span><h2><span id="r3">Comptes</span></h2><p>Ce que chaque voiture a coûté et rapporté, et qui doit quoi à qui.</p></div>
 <div id="comptes"></div>
+</section>
+<section aria-labelledby="r4">
+<div class="rubrique"><span class="num">04</span><h2><span id="r4">Sauvegarde</span></h2><p>Tes voitures, tes prix et tes notes restent dans ce navigateur : rien n'est envoyé sur le site, qui est public.</p></div>
+<div class="barre">
+ <button class="btn sec" data-act="exporter">Exporter</button>
+ <button class="btn sec" data-act="importer">Importer</button>
+ <input type="file" id="fichier" accept="application/json,.json" hidden>
+</div>
+<p class="note">Exporte le fichier pour le sauvegarder ou le passer à ton associé ; il l'importe de son côté. Les dépenses et les notes des deux sont réunies, rien de ce que l'un a saisi n'est effacé.</p>
+</section>
 </main>
 </div>
 <dialog id="fiche" aria-label="Fiche de la voiture"></dialog>
