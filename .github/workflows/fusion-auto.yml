@@ -1,13 +1,17 @@
 name: Fusion automatique des PR
 
-# Une PR d'un membre vers main est fusionnée toute seule quand tous ses contrôles sont verts.
+# Une PR d'un membre vers main est fusionnée toute seule quand le contrôle « tests » est vert.
 # Les « très gros changements » (liste SENSIBLE) ne sont jamais fusionnés ici : label « a-valider »,
-# mention du directeur sur Discord, et c'est lui qui fusionne à la main.
-# pull_request_target : c'est la version de ce fichier sur main qui tourne ; une PR ne peut pas changer
-# les règles de sa propre fusion. Le code de la PR n'est jamais exécuté ici.
+# et c'est le Claude qui porte la PR (ou le directeur) qui fusionne.
+#
+# Déclencheur workflow_run (issue #100) : l'ancien déclencheur pull_request_target finissait en
+# startup_failure depuis le 10/12/2026 à 20:57 UTC, fichier inchangé. workflow_run tourne aussi avec
+# la version de ce fichier sur main et n'exécute jamais le code de la PR ; il démarre quand « Tests »
+# a fini, donc plus d'attente active (moins de minutes Actions).
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
 
 permissions:
   contents: write
@@ -16,34 +20,29 @@ permissions:
   checks: read
 
 concurrency:
-  group: fusion-auto-${{ github.event.pull_request.number }}
+  group: fusion-auto-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: true
 
 jobs:
   fusion-auto:
     if: >-
-      github.event.pull_request.draft == false
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.base.ref == 'main'
-      && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)
+      github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       DIRECTEUR: ${{ vars.DIRECTEUR }}
       DISCORD_ID_DIRECTEUR: ${{ vars.DISCORD_ID_DIRECTEUR }}
-      PR: ${{ github.event.pull_request.number }}
-      SHA: ${{ github.event.pull_request.head.sha }}
-      AUTEUR: ${{ github.event.pull_request.user.login }}
-      TITRE: ${{ github.event.pull_request.title }}
-      URL: ${{ github.event.pull_request.html_url }}
-      # À adapter : ce qui touche le système ou la sécurité attend le directeur.
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      BRANCHE: ${{ github.event.workflow_run.head_branch }}
+      # Ce qui touche le système ou la sécurité attend une fusion à la main.
       SENSIBLE: '^(\.github/|scripts/(coord|setup|controle|arbo)\.sh$|\.claude/(hooks/|settings)|\.equipe\.conf$|preferences\.md$|\.gitmodules$|\.gitattributes$)'
     steps:
-      - name: Annoncer sur Discord (fonction)
+      - name: Trier et fusionner
         run: |
-          cat > "$RUNNER_TEMP/annoncer.sh" <<'FIN'
           annoncer() {
             [ -n "$DISCORD_WEBHOOK_URL" ] || return 0
             msg="$1"; ids="[]"
@@ -53,48 +52,43 @@ jobs:
             jq -n --arg c "$msg" --argjson ids "$ids" '{content: $c, allowed_mentions: {parse: [], users: $ids}}' \
               | curl -fsS -o /dev/null -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK_URL" || true
           }
-          FIN
-      - name: Trier, attendre les contrôles, fusionner
-        run: |
-          . "$RUNNER_TEMP/annoncer.sh"
-          titre=$(printf '%s' "$TITRE" | cut -c1-150 | sed 's/<@/<@ /g')
-          fichiers=$(for p in 1 2 3 4 5 6 7 8 9; do
-            page=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$p")
-            jq -r '.[] | .filename, (.previous_filename // empty)' <<<"$page"
+          R="$GITHUB_REPOSITORY"
+          # La PR ouverte vers main dont la tête est exactement le commit testé.
+          pr_json=$(gh api "repos/$R/pulls?state=open&base=main&head=${R%%/*}:$BRANCHE" \
+            --jq "[.[] | select(.head.sha == \"$SHA\")][0] // empty")
+          [ -n "$pr_json" ] || { echo "Aucune PR ouverte vers main sur ce commit : rien à faire."; exit 0; }
+          PR=$(jq -r .number <<<"$pr_json")
+          [ "$(jq -r .draft <<<"$pr_json")" = "false" ] || { echo "PR #$PR en brouillon."; exit 0; }
+          assoc=$(jq -r .author_association <<<"$pr_json")
+          case "$assoc" in OWNER|MEMBER|COLLABORATOR) ;; *) echo "Auteur $assoc : pas de fusion auto."; exit 0;; esac
+          titre=$(jq -r .title <<<"$pr_json" | cut -c1-150 | sed 's/<@/<@ /g')
+          auteur=$(jq -r .user.login <<<"$pr_json"); url=$(jq -r .html_url <<<"$pr_json")
+          fichiers=""; suppr=0
+          for p in 1 2 3 4 5 6 7 8 9; do
+            page=$(gh api "repos/$R/pulls/$PR/files?per_page=100&page=$p")
+            fichiers="$fichiers$(jq -r '.[] | .filename, (.previous_filename // empty)' <<<"$page")"$'\n'
+            suppr=$((suppr + $(jq '[.[] | select(.status == "removed")] | length' <<<"$page")))
             [ "$(jq length <<<"$page")" -eq 100 ] || break
-          done)
-          suppr=$(for p in 1 2 3 4 5 6 7 8 9; do
-            page=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100&page=$p")
-            jq '[.[] | select(.status == "removed")] | length' <<<"$page"
-            [ "$(jq length <<<"$page")" -eq 100 ] || break
-          done | awk '{s+=$1} END {print s+0}')
-          sensibles=$(printf '%s\n' "$fichiers" | grep -E "$SENSIBLE" | head -5 | paste -sd, - || true)
+          done
+          sensibles=$(printf '%s' "$fichiers" | grep -E "$SENSIBLE" | head -5 | paste -sd, - || true)
           if [ -n "$sensibles" ] || [ "$suppr" -gt 100 ]; then
-            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=a-valider" >/dev/null || true
-            annoncer "🔐 PR #$PR « $titre » de $AUTEUR touche au système (${sensibles:-suppression massive}) : à valider et fusionner par $DIRECTEUR.
-          $URL" mention
+            gh api -X POST "repos/$R/issues/$PR/labels" -f "labels[]=a-valider" >/dev/null || true
+            annoncer "🔐 PR #$PR « $titre » de $auteur touche au système (${sensibles:-suppression massive}) : à fusionner à la main.
+          $url" mention
             exit 0
           fi
-          # Laisser aux autres contrôles le temps de démarrer, puis attendre (10 min max). Ce job lui-même est ignoré.
-          sleep 45
-          for i in $(seq 1 40); do
-            runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "fusion-auto")]')
-            rouges=$(jq '[.[] | select(.status == "completed" and (.conclusion | IN("success","neutral","skipped") | not))] | length' <<<"$runs")
-            en_cours=$(jq '[.[] | select(.status != "completed")] | length' <<<"$runs")
-            if [ "$rouges" -gt 0 ]; then
-              annoncer "❌ PR #$PR « $titre » : contrôle rouge, pas de fusion. Corrige puis pousse à nouveau.
-          $URL"; exit 0
-            fi
-            # Vroum : on attend aussi que le contrôle « tests » existe, sinon une PR sans contrôle démarré passerait.
-            tests_ok=$(jq '[.[] | select(.name == "tests" and .status == "completed" and .conclusion == "success")] | length' <<<"$runs")
-            [ "$en_cours" -eq 0 ] && [ "$tests_ok" -gt 0 ] && break
-            sleep 15
-          done
-          [ "$en_cours" -eq 0 ] && [ "$tests_ok" -gt 0 ] || { echo "Tests absents ou trop longs : pas de fusion."; exit 0; }
-          if gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" >/dev/null; then
-            annoncer "🎉 PR #$PR « $titre » de $AUTEUR fusionnée automatiquement.
-          $URL"
+          # Aucun autre contrôle rouge ni en cours sur ce commit (ce job exclu).
+          runs=$(gh api "repos/$R/commits/$SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name != "fusion-auto")]')
+          rouges=$(jq '[.[] | select(.status == "completed" and (.conclusion | IN("success","neutral","skipped") | not))] | length' <<<"$runs")
+          if [ "$rouges" -gt 0 ]; then
+            annoncer "❌ PR #$PR « $titre » : contrôle rouge, pas de fusion.
+          $url"; exit 0
+          fi
+          if gh api -X PUT "repos/$R/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" >/dev/null; then
+            annoncer "🎉 PR #$PR « $titre » de $auteur fusionnée automatiquement.
+          $url"
           else
             annoncer "⚠️ PR #$PR « $titre » : fusion refusée par GitHub (conflit avec main ?).
-          $URL"
+          $url"
+            exit 1
           fi
