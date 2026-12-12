@@ -11,6 +11,15 @@ GitHub Pages est public pour qui a l'adresse, même avec un dépôt privé ; la 
 3. **Adresse publique** : GitHub Pages ne garde que la page Offres (et Acheteurs), ou rien du tout. À trancher par fye.
 4. **Suivi partagé (point 23, après 1 et 2)** : une petite fonction Cloudflare Pages (`functions/suivi.js`) qui lit et écrit le suivi de Gestion dans un espace **Workers KV**. Elle n'est joignable qu'à travers Access. Gestion garde le localStorage comme copie de secours, et l'export de fichier reste.
 
+## Choix du 12/12 (vidéo vue par jérém)
+La vidéo compare Supabase (clé de base dans la page, projets mis en pause en gratuit) et Cloudflare (D1 + Better Auth). Pour Vroum : **Cloudflare Pages + Access**. Gratuit, rien à coder pour la connexion, aucune base exposée. D1 remplacera KV pour le suivi partagé (point 4). Better Auth et TanStack Start écartés : pas de comptes publics à gérer, site généré en Python.
+
+## Mise en route (une fois, 10 minutes)
+1. Créer un compte Cloudflare gratuit, puis Workers & Pages > Créer > Pages > « Envoi direct » : projet `vroum` (adresse `https://vroum.pages.dev`).
+2. Zero Trust > Access > Applications > Self-hosted : domaine `vroum.pages.dev` (et `*.vroum.pages.dev`), règle « Emails » avec les adresses de fye et jérém, connexion par code à usage unique.
+3. Mon profil > Jetons d'API : jeton « Cloudflare Pages : modifier ». Dans le dépôt (Settings > Secrets and variables > Actions) : secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, variable `CLOUDFLARE_ADRESSE` = `https://vroum.pages.dev`.
+Le workflow « Publier le site » refuse d'envoyer tant que l'adresse ne redirige pas vers la connexion Access.
+
 ## Ce qu'il faut de fye (et de jérém)
 - [ ] fye : d'accord pour ce montage (nouveau compte, hébergement en plus de GitHub) ?
 - [ ] fye : créer un compte Cloudflare (gratuit) et activer Zero Trust (choisir un nom d'équipe).
@@ -19,7 +28,7 @@ GitHub Pages est public pour qui a l'adresse, même avec un dépôt privé ; la 
 - [ ] fye : dire si GitHub Pages reste public pour Offres ou s'il est coupé.
 
 ## Ce que Claude fera ensuite (une PR par étape)
-1. Étape de déploiement Cloudflare dans `pages.yml`, sautée tant que les secrets manquent. Contrôle après déploiement : l'adresse répond 302 vers la connexion Access sans session.
+1. ✓ (12/12) Étape de déploiement Cloudflare dans `pages.yml`, sautée tant que les secrets manquent, refusée si l'adresse n'est pas derrière Access. Contrôle après déploiement : l'adresse répond 302 vers la connexion Access sans session.
 2. Retirer « Envoi activé une fois l'accès protégé » de Dossiers seulement quand l'adresse protégée est vérifiée.
 3. Fonction `suivi` + KV, puis Gestion qui synchronise (dernier écrit gagne, date de modification par voiture).
 
