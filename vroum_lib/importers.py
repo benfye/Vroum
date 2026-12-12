@@ -28,6 +28,8 @@ def _nombre(valeur):
 
 def _devise_du_prix(valeur):
     t = str(valeur).upper()
+    if "₩" in t or "KRW" in t or "원" in t:
+        return "KRW"
     return "GBP" if "£" in t or "GBP" in t else "EUR" if "€" in t or "EUR" in t else None
 
 
@@ -49,6 +51,8 @@ def normaliser_annonce(brut, fiches, conf):
         for k, v in fiche.items():
             if v is not None and not a.get(k):
                 a[k] = v
+    if isinstance(a.get("prix"), str) and "만" in a["prix"]:  # « 1,250만원 » : dix mille wons
+        a["prix"], a["devise"] = extract.parse_prix(a["prix"])
     if isinstance(a.get("prix"), str):
         if _devise_du_prix(a["prix"]):
             a.setdefault("devise", _devise_du_prix(a["prix"]))
@@ -57,7 +61,7 @@ def normaliser_annonce(brut, fiches, conf):
         a["prix"], dev = extract.parse_prix(texte)
         if dev:
             a.setdefault("devise", dev)
-    a.setdefault("devise", "GBP" if a["pays"] == "GB" else "EUR")
+    a.setdefault("devise", {"GB": "GBP", "KR": "KRW"}.get(a["pays"], "EUR"))
     a["prix_eur"] = en_eur(a["prix"], a["devise"], conf)
     annee = _nombre(a.get("annee"))
     a["annee"] = int(annee) if annee and 1900 <= annee <= 2100 else extract.parse_annee(texte)

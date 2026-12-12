@@ -18,6 +18,9 @@ SOI_MEME_EUR = {"ES": 500, "GB": 750, "autre": 600}  # en France : le déplaceme
 CAMION_FRANCE_EUR = 500
 # Camion fermé : environ 1,7 fois le camion ouvert en groupage.
 COEF_FERME = 1.7
+# Corée du Sud : conteneur partagé plutôt que roulier, supplément NON VÉRIFIÉ (fret Corée-Europe 1 200 à 4 000 USD
+# en conteneur contre 800 à 2 500 en roulier, shglobalauto.com, 26/04/2026).
+CONTENEUR_EN_PLUS_EUR = 600
 # Agent d'import clés en main (transport, dédouanement, papiers) : honoraires en plus du camion.
 AGENT_HONORAIRES_EUR = 1000
 
@@ -44,6 +47,11 @@ def options(pays, transport_camion, valeur, marche="FR"):
     """Liste des façons de ramener la voiture, dans l'ordre du conseil (la conseillée en premier).
 
     Chaque option : dict(nom, texte, cout, risque, conseil). `valeur` = ce que vaut la voiture en France."""
+    if pays == "KR":  # pas de route : bateau seulement, le transport compté est le roulier (config transport_eur)
+        modes = [("Bateau roulier", "Voiture roulée dans le navire jusqu'à Anvers ou Bremerhaven, puis camion.", transport_camion, "moyen"),
+                 ("Conteneur", "Voiture calée dans un conteneur, à l'abri, souvent partagé avec d'autres.", transport_camion + CONTENEUR_EN_PLUS_EUR, "faible"),
+                 ("Agent d'import", "Il gère radiation, bateau, douane et papiers à ta place.", transport_camion + AGENT_HONORAIRES_EUR, "très faible")]
+        return _classer(modes, valeur)
     soi = _soi_meme(pays, marche, transport_camion)
     if pays == marche:
         transport_camion = CAMION_FRANCE_EUR
@@ -52,6 +60,10 @@ def options(pays, transport_camion, valeur, marche="FR"):
              ("Camion fermé", "À l'abri des chocs et des regards, assurance plus haute.", transport_camion * COEF_FERME, "très faible")]
     if pays not in (marche, "ES") and pays != "autre":
         modes.append(("Agent d'import", "Il gère camion, douane et papiers à ta place.", transport_camion + AGENT_HONORAIRES_EUR, "très faible"))
+    return _classer(modes, valeur)
+
+
+def _classer(modes, valeur):
     valeur = max(valeur or 0, 0)
     total = lambda m: m[2] + RISQUE_PART[m[3]] * valeur
     modes.sort(key=lambda m: (round(total(m)), NIVEAUX.index(m[3])))

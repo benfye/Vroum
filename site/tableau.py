@@ -23,13 +23,14 @@ import build  # noqa: E402
 from vroum_lib import preferences, priorite  # noqa: E402
 from vroum_lib.config import charger_config, charger_fiches, maj_taux_bce  # noqa: E402
 
-PAYS = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "PT": "Portugal", "HU": "Hongrie", "DE": "Allemagne",
+PAYS = {"FR": "France", "GB": "Royaume-Uni", "KR": "Corée du Sud", "ES": "Espagne", "PT": "Portugal", "HU": "Hongrie", "DE": "Allemagne",
         "IT": "Italie", "BE": "Belgique", "NL": "Pays-Bas", "autre": "autre pays"}
-SYMBOLE = {"EUR": "€", "GBP": "£"}
+SYMBOLE = {"EUR": "€", "GBP": "£", "KRW": "₩"}
 PIED_RISQUE = {"-": ("moins", "Point négatif"), "!": ("alerte", "Information manquante")}
 PAPIERS = {
     "FR": "une photo de la carte grise au nom du vendeur et le certificat de situation administrative (non-gage) de moins de 15 jours",
     "GB": "une photo du V5C (la carte grise anglaise) au nom du vendeur et le numéro de plaque, pour lire l'historique des contrôles (MOT) sur gov.uk",
+    "KR": "une photo du certificat d'immatriculation coréen au nom du vendeur et le rapport d'historique des sinistres (Carhistory), puis des photos datées du dessous de caisse",
 }
 PAPIERS_AUTRES = "une photo du certificat d'immatriculation au nom du vendeur"
 GLOSSAIRE = [

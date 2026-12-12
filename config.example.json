@@ -3,15 +3,26 @@
   "marche_revente": "FR",
   "taux_change": {
     "EUR": 1.0,
-    "GBP": 1.17
+    "GBP": 1.17,
+    "KRW": 0.000697
   },
   "taux_auto_bce": true,
   "transport_eur": {
     "FR": 250,
     "ES": 900,
     "GB": 1200,
+    "KR": 3700,
     "autre": 1500
   },
+  "pays_tiers": [
+    "GB",
+    "KR"
+  ],
+  "frais_reception_isolee_eur": 3000,
+  "pays_sans_coc": [
+    "KR"
+  ],
+  "droits_douane_preferentiel": 0.0,
   "espagne": {
     "transport_zone_eur": {
       "nord-est": 775,
@@ -35,7 +46,8 @@
   "frais_ffve_eur": 90,
   "frais_controle_technique_eur": 80,
   "pays_ct_a_refaire": [
-    "GB"
+    "GB",
+    "KR"
   ],
   "frais_homologation_eur": 250,
   "adaptation_conduite_droite_eur": 300,

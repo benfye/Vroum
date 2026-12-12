@@ -369,7 +369,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const eur=v=>v==null?'—':Math.round(v).toLocaleString('fr-FR').replace(/\s/g,' ')+' €';
 const sig=v=>v==null?'—':(v>0?'+':v<0?'−':'')+eur(Math.abs(v));
 const SYM={'+':['p','+'],'-':['n','−'],'!':['w','!'],'=':['e','=']};
-const PAYS={GB:'Royaume-Uni',FR:'France',ES:'Espagne',PT:'Portugal',HU:'Hongrie',autre:'Europe'};
+const PAYS={GB:'Royaume-Uni',KR:'Corée du Sud',FR:'France',ES:'Espagne',PT:'Portugal',HU:'Hongrie',autre:'Europe'};
 const lien=u=>/^https?:\/\//.test(u||'');
 const classe=a=>a.net>=0?'a':a.marge>=0?'b':'c';
 const ETIQ={a:'À acheter',b:'Si saine',c:'Trop chère'};
@@ -444,7 +444,7 @@ function detail(a,prix){
     <p class="phrase">${esc(a.phrase)}</p>
     <div><h4>Le calcul</h4><div class="compte">
       <div><span>Vaut en France</span><b>${eur(a.revente)}</b></div>
-      <div><span>Achat${a.devise==='GBP'?` <small>(${esc(prix)} à 1 £ = __TAUX__ €)</small>`:''}</span><b>${eur(a.prix_eur)}</b></div>
+      <div><span>Achat${a.devise==='GBP'?` <small>(${esc(prix)} à 1 £ = __TAUX__ €)</small>`:a.devise==='KRW'?` <small>(${esc(prix)}, taux BCE du jour)</small>`:''}</span><b>${eur(a.prix_eur)}</b></div>
       <div><span>${a.pays==='FR'?'Déplacement et papiers':'Import et papiers'}</span><b>${eur(a.cout-a.prix_eur)}</b></div>
       ${a.immo&&a.immo.cout?`<div><span>Garde jusqu'à la vente <small>(${a.immo.mois} mois × ${eur(a.immo.par_mois)} d'assurance, hypothèse)</small></span><b>−${eur(a.immo.cout)}</b></div>`:''}
       <div class="tot"><span>Bénéfice possible</span><b class="${a.marge>=0?'pos':'neg'}">${sig(a.marge)}</b></div>
@@ -463,7 +463,7 @@ function detail(a,prix){
   </div>`;
 }
 function fiche(a,i){
-  const prix=a.devise==='GBP'?`${Math.round(a.prix).toLocaleString('fr-FR').replace(/\s/g,' ')} £`:eur(a.prix);
+  const prix=a.devise==='GBP'?`${Math.round(a.prix).toLocaleString('fr-FR').replace(/\s/g,' ')} £`:a.devise==='KRW'?`${(a.prix/1e6).toFixed(1).replace('.',',')} millions de wons`:eur(a.prix);
   const spec=[a.annee,a.km?Math.round(a.km/1000)+' 000 km':'km inconnu',a.volant==='droite'?'volant à droite':null,a.pays==='FR'?'France':'import '+(PAYS[a.pays]||'')].filter(Boolean).join(' · ');
   const k=classe(a),o=ouvert===a.id,tot=Math.max(a.cout,a.revente)||1,pc=v=>(Math.max(v,0)/tot*100).toFixed(1)+'%';
   const jauge=`<div class="jauge" aria-hidden="true"><i style="width:${pc(a.prix_eur)}" title="Achat ${eur(a.prix_eur)}"></i><i class="f" style="width:${pc(a.cout-a.prix_eur)}" title="${a.pays==='FR'?'Déplacement et papiers':'Import et papiers'} ${eur(a.cout-a.prix_eur)}"></i>${a.marge>=0?`<i class="g" style="width:${pc(a.marge)}" title="Bénéfice possible ${sig(a.marge)}"></i>`:`<u style="left:${pc(a.revente)}" title="Vaut en France ${eur(a.revente)}"></u>`}</div>

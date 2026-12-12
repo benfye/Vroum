@@ -35,6 +35,23 @@ Vroum retire cette TVA de la marge et l'écrit dans le détail. Limites : seul l
 | Voiture modifiée | 10 % + 20 %, pas d'attestation FFVE | Vérifié | La collection exige les caractéristiques d'origine (QE 27094 et F1925 ci-dessus). |
 | 30 ans tout juste | alerte affichée | Hypothèse | Vroum compte par année ; la douane regarde la date de 1re immatriculation. Écart possible entre 5,5 % et 32 %. |
 
+## Corée du Sud (ajout du 12/12/2026, issue #189)
+
+Pays tiers comme le Royaume-Uni : douane, certificat 846 A, contrôle technique français. Volant à gauche. Les valeurs vivent dans `DEFAUT` (`vroum_lib/config.py`).
+
+| Frais | Valeur dans Vroum | Statut | Source et date |
+|---|---|---|---|
+| Plus de 30 ans, d'origine | 5,5 % de TVA, droits exonérés, attestation FFVE | Vérifié | Mêmes textes que pour le Royaume-Uni (position 9705, CGI art. 278-0 bis). |
+| Moins de 30 ans : droits | 10 % ; 0 % si la voiture est fabriquée en Corée et que l'exportateur signe la déclaration d'origine (champ `origine_preferentielle` de l'annonce) | Vérifié pour la règle, 0 % non appliqué par défaut | Accord UE-Corée : déclaration d'origine par tout exportateur jusqu'à 6 000 €, au-delà exportateur agréé ; [Access2Markets, accord UE-Corée du Sud](https://trade.ec.europa.eu/access-to-markets/fr/content/accord-de-libre-echange-ue-coree-du-sud), lu le 12/12/2026. Une Mercedes ou une BMW vendue en Corée n'est pas d'origine coréenne : 10 %. |
+| Moins de 30 ans : homologation | 3 000 € (réception à titre isolé) | Non vérifié | Une version du marché coréen n'a pas de certificat de conformité européen : réception à titre isolé à la Dreal ([service-public F20992](https://www.service-public.gouv.fr/particuliers/vosdroits/F20992), 30/09/2026). Prix : ordre de grandeur prudent, aucun barème. |
+| Transport | 3 700 € | Non vérifié | Fret roulier Corée-Europe environ 2 200 € et 100 € jusqu'au port coréen ([mobile.md, calculateur import KR](https://mobile.md/en/tools/import-kr), lu le 12/12/2026, moyennes ±7 %) ; manutention, papiers d'export et radiation, transitaire au port d'arrivée et camion Anvers ou Bremerhaven vers la France : environ 1 400 €, estimation. À remplacer par un devis. |
+| Conteneur au lieu du roulier | + 600 € | Non vérifié | Conteneur 1 200 à 4 000 USD contre 800 à 2 500 USD en roulier ([shglobalauto.com](https://shglobalauto.com/blog/shipping-used-car-from-korea), 26/04/2026). |
+| Change | 1 € = 1 435,29 KRW au 10/12/2026, mis à jour chaque jour par la BCE | Vérifié | Taux de référence BCE, [copie Banca d'Italia du 10/12/2026](https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210). |
+
+**Ce qu'on y trouve** : les voitures japonaises n'ont pu être importées en Corée qu'à partir de juillet 1999 ([Toyota, 75 ans d'histoire](https://www.toyota-global.com/company/history_of_toyota/75years/text/leaping_forward_as_a_global_corporation/chapter4/section3/item1_f.html)) : presque aucune JDM des années 90 sur place. Les allemandes vendues neuves en Corée (W124, 190, E34, W126) entrent dans les fiches existantes.
+
+**Annonces** : ajout à la main seulement. Encar interdit aux robots ses pages d'annonces (`/cars/detail/` dans son robots.txt, lu le 12/12/2026) : marque-page dans ton navigateur, jamais de collecte automatique. KCar autorise la lecture mais ne vend presque que des voitures récentes. Le marque-page lit le pays (`.kr`, encar, kcar), le prix en 만원 (dix mille wons) et les mots coréens courants (벤츠 = Mercedes, 클래스, 시리즈, 만km).
+
 ## Frais non comptés (à ajouter toi-même si tu les paies)
 
 Aucun n'a de barème officiel ; les montants sont des estimations du regard neuf du 10/12/2026, non sourcées.

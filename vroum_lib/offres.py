@@ -8,6 +8,7 @@ import re
 from datetime import date
 
 from . import extract, rapatriement, score, signaux, ventes
+from .config import DEFAUT
 
 # Règles propres au site (le repère de la fiche vaut pour un exemplaire sain au kilométrage courant).
 KM_TRES_ELEVE = 250000
@@ -17,11 +18,13 @@ PRIME_KM_FAIBLE = 0.08
 SOUS_LE_MARCHE_PCT = 20  # écart au repère à partir duquel le prix d'achat compte comme un atout
 ANNEE_MIN = 1950  # bornes de l'année lue dans un titre
 ANNEE_MAX = 2030
-# Pays chiffrables : la France, le Royaume-Uni (douane) et l'Union européenne (quitus fiscal, sans douane).
+# Pays chiffrables : la France, les pays tiers de la configuration (pays_tiers : Royaume-Uni, Corée du Sud, avec douane)
+# et l'Union européenne (quitus fiscal, sans douane).
 # « autre » = pays de l'Union non précisé dans un ancien relevé. Tout autre pays est écarté : le calcul ne sait pas le dédouaner.
 PAYS_UE = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL",
            "PL", "PT", "RO", "SE", "SI", "SK", "autre"}
-PAYS_ALIAS = {"UK": "GB", "AUTRE": "autre"}
+PAYS_ALIAS = {"UK": "GB", "AUTRE": "autre", "COREE": "KR", "KOR": "KR"}
+PAYS_TIERS = set(DEFAUT["pays_tiers"])
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 
@@ -63,6 +66,18 @@ def _etapes(pays, collection, droite, detail, conf):
             e.append(("Adapter au volant à droite", "Phares réglés pour la conduite à droite, compteur en km si besoin.", detail["adaptation_conduite_droite"]))
         e += [("Contrôle technique français", "Le contrôle anglais (MOT) n'est plus accepté depuis le Brexit.", detail.get("controle_technique")),
               ("Carte grise", "Plaque provisoire WW, puis carte grise " + ("collection" if collection else "normale") + " sur le site de l'ANTS, 3 à 6 semaines.", carte)]
+        return e
+    if pays == "KR":
+        pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
+        douane = (f"Taux collection de {pct(conf['taxe_import_collection'])} ({conf['age_collection']} ans et plus, état d'origine)." if collection
+                  else f"{pct(conf['droits_douane_normal'])} de droits (0 % pour une voiture fabriquée en Corée avec la déclaration d'origine) puis {pct(conf['tva_import_normale'])} de TVA.")
+        e = [("Acheter et faire radier la voiture", "Le vendeur ou l'agent la radie en Corée (certificat de radiation) et fait la déclaration d'export.", None),
+             ("Bateau jusqu'en Europe", "Roulier ou conteneur jusqu'à Anvers ou Bremerhaven, 6 à 10 semaines, puis camion jusqu'en France.", transport),
+             ("Dédouaner", "Au port d'arrivée, souvent par le transitaire. " + douane + " Tu repars avec le certificat 846A.", detail["taxes_import"]),
+             (("Attestation FFVE", "Demandée à la fédération des véhicules d'époque, 4 à 6 semaines. Elle remplace l'homologation.", homol) if collection
+              else ("Réception à titre isolé", "Version du marché coréen, sans certificat de conformité européen : passage à la Dreal, avec essais.", homol)),
+             ("Contrôle technique français", "Le contrôle coréen n'est pas reconnu en France.", detail.get("controle_technique")),
+             ("Carte grise", "Plaque provisoire WW, puis carte grise " + ("collection" if collection else "normale") + " sur le site de l'ANTS, 3 à 6 semaines.", carte)]
         return e
     return [("Acheter et récupérer les papiers", "Carte grise étrangère, facture, certificat de conformité si possible.", None),
             ("Ramener la voiture", "Camion porte-voiture.", transport),
@@ -109,8 +124,8 @@ def valider(a):
     b["devise"] = a["devise"].strip().upper()
     pays = a["pays"].strip().upper()
     b["pays"] = PAYS_ALIAS.get(pays, pays)
-    if b["pays"] != "GB" and b["pays"] not in PAYS_UE:
-        raise AnnonceEcartee(f"pays {a['pays']!r} non géré : seuls la France, le Royaume-Uni et l'Union européenne sont chiffrés")
+    if b["pays"] not in PAYS_TIERS and b["pays"] not in PAYS_UE:
+        raise AnnonceEcartee(f"pays {a['pays']!r} non géré : seuls la France, l'Union européenne, le Royaume-Uni et la Corée du Sud sont chiffrés")
     if a.get("annee") not in (None, ""):
         b["annee"] = int(_nombre(a["annee"], "année"))
         if not ANNEE_MIN <= b["annee"] <= ANNEE_MAX:
@@ -146,6 +161,9 @@ VISITE_PAYS = {
     "GB": ["Historique MOT en ligne (gov.uk) : kilométrages qui montent sans trou, défauts déjà signalés",
            "V5C original au nom du vendeur, partie verte (new keeper) présente"],
     "ES": ["Informe DGT du véhicule : pas de charge, pas d'interdiction de transfert"],
+    "KR": ["Historique des sinistres de l'assurance coréenne (rapport Carhistory) et rapport d'inspection de l'annonce",
+           "Certificat d'immatriculation coréen au nom du vendeur, sans gage ni saisie (extrait du registre)",
+           "Photos datées de la caisse par-dessous : tu ne verras pas la voiture avant son arrivée"],
     "FR": ["Certificat de non-gage de moins de 15 jours (histovec.interieur.gouv.fr)"],
 }
 
@@ -162,7 +180,7 @@ def liste_visite(fiche, version, pays, conf):
     return liste
 
 
-OU = {"GB": "au Royaume-Uni", "ES": "en Espagne", "PT": "au Portugal", "FR": "en France", "HU": "en Hongrie",
+OU = {"GB": "au Royaume-Uni", "KR": "en Corée du Sud", "ES": "en Espagne", "PT": "au Portugal", "FR": "en France", "HU": "en Hongrie",
       "DE": "en Allemagne", "BE": "en Belgique", "NL": "aux Pays-Bas", "IT": "en Italie"}
 
 
@@ -179,8 +197,8 @@ def pourquoi(prix_eur, revente, cout, tva, immo, benefice, pays, collection, rai
         texte = f"Achetée {_eur(prix_eur)} € {ou}, une pareille se revend {_eur(revente)} € en France : l'écart entre les deux marchés."
     lignes = [["Moins chère que le marché français", round(ecart), texte]]
     frais = round(cout - prix_eur)
-    texte = "Déplacement et carte grise." if pays == conf["marche_revente"] else "Transport, douane et papiers."
-    if pays == "GB" and collection:
+    texte = "Déplacement et carte grise." if pays == conf["marche_revente"] else "Bateau, douane et papiers." if pays == "KR" else "Transport, douane et papiers."
+    if pays in PAYS_TIERS and collection:
         taux = f"{conf['taxe_import_collection'] * 100:g}".replace(".", ",")
         texte = f"Plus de {conf['age_collection']} ans : douane au taux collection de {taux} %, transport et papiers."
     lignes.append(["Frais pour la ramener", -frais, texte])
@@ -268,20 +286,25 @@ def evaluer(a, fiches, conf):
     # --- Coût rendu : le calcul de l'outil, provision mise à part
     alertes, risque = _alertes(a, fiche, prix_eur, repere)
     modifiee = any(x["code"] == "modifiee" for x in alertes)
-    voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": alertes, "url": a.get("url")}
+    voiture = {"prix_eur": prix_eur, "pays": pays, "annee": annee, "conduite": "droite" if droite else "gauche", "_alertes": alertes, "url": a.get("url"),
+               "origine_preferentielle": bool(a.get("origine_preferentielle"))}
     total, detail = score.cout_rendu(voiture, fiche, conf)
     reserve_defaut = detail["provision_remise_en_etat"]
     cout = total - reserve_defaut
     collection = score.est_collection(voiture, conf) and not modifiee
     if modifiee:
         raisons.append(("!", "Voiture modifiée d'après l'annonce : pas de régime collection, et moins recherchée"))
-    if pays == "GB":
+    if pays in PAYS_TIERS:
         if collection:
             raisons.append(("+", f"Plus de {conf['age_collection']} ans : import en collection à {conf['taxe_import_collection'] * 100:g} %".replace(".", ",")))
         else:
             taux = round(detail["taxes_import"] / (prix_eur + detail["transport"]) * 100)
             cause = "Voiture modifiée" if modifiee and score.est_collection(voiture, conf) else f"Moins de {conf['age_collection']} ans"
             raisons.append(("-", f"{cause} : environ {taux} % de taxes d'import"))
+        if pays == "KR" and not collection:
+            raisons.append(("-", f"Version coréenne de moins de {conf['age_collection']} ans : réception à titre isolé, {_eur(detail['homologation'])} € comptés"))
+    if pays == "KR":
+        raisons.append(("!", "Achetée sans la voir : 6 à 10 semaines de bateau, fais-la inspecter sur place avant de payer"))
     elif pays == conf["marche_revente"]:
         raisons.append(("=", f"Achat en France : {_eur(detail['transport'])} € de déplacement et {_eur(detail['immatriculation'])} € de carte grise comptés"))
     surcout = reserve_defaut - fiche.get("provision_eur", reserve_defaut)
