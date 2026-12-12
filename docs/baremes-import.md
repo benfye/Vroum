@@ -52,6 +52,17 @@ Pays tiers comme le Royaume-Uni : douane, certificat 846 A, contrôle technique 
 
 **Annonces** : ajout à la main seulement. Encar interdit aux robots ses pages d'annonces (`/cars/detail/` dans son robots.txt, lu le 12/12/2026) : marque-page dans ton navigateur, jamais de collecte automatique. KCar autorise la lecture mais ne vend presque que des voitures récentes. Le marque-page lit le pays (`.kr`, encar, kcar), le prix en 만원 (dix mille wons) et les mots coréens courants (벤츠 = Mercedes, 클래스, 시리즈, 만km).
 
+**Sites d'annonces vérifiés le 12/12/2026 (issue #191)**
+
+| Site | Équivalent | robots.txt et conditions | Usage dans Vroum |
+|---|---|---|---|
+| Bobaedream (bobaedream.co.kr) | leboncoin des voitures, particuliers et pros | robots.txt ouvert à tous sauf Amazonbot ; conditions (art. 11 ③) : pas de copie ni de réutilisation des contenus sans accord | Lecture d'une annonce comme un visiteur, marque-page ; on garde prix, année, km et lien, jamais texte ni photo |
+| Danggeun / Karrot (daangn.com) | leboncoin généraliste | robots.txt bloque Claude-User, Claude-SearchBot et ClaudeBot sur tout le site | Marque-page à la main par un humain seulement |
+| Encar | le plus gros site auto | `/cars/detail/` interdit aux robots | Marque-page à la main seulement |
+| KB Chachacha | site auto d'une banque | pas de robots.txt lisible le 12/12 ; voitures récentes de pros | Non utilisé |
+
+**Sondage Bobaedream du 12/12/2026** (rubrique 수입차, voitures importées d'avant 2000, change 1 435,29 KRW) : 48 annonces en tout, dont 16 Mercedes, 4 BMW, 5 Porsche, 2 Skyline GT-R (R33, R34). La moitié est « prix sur demande » (상담). Prix affichés des cibles : W124 E220 de 1995, 1 800 만원 (12 541 €) ; W126 300 SEL de 1989, 3 000 만원 (20 902 €) ; 190 E 2.6, 2 890 만원 (20 135 €). Seule annonce sous 9 000 € : une W210 E280 de 06/1997 à 990 만원 (6 898 €), pas encore 30 ans et sans fiche dans Vroum. Les vieilles allemandes se vendent en Corée comme pièces de collection : **aucune annonce dans le budget**, la Corée ne vaut que pour une affaire ponctuelle repérée à la main.
+
 ## Frais non comptés (à ajouter toi-même si tu les paies)
 
 Aucun n'a de barème officiel ; les montants sont des estimations du regard neuf du 10/12/2026, non sourcées.
