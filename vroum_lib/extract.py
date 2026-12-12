@@ -5,11 +5,24 @@ import unicodedata
 MILES_KM = 1.609344
 
 
+# Mots coréens des annonces (Encar, KCar) traduits avant la détection du modèle. Faits avant la décomposition
+# NFKD, qui casse les syllabes coréennes en lettres.
+COREEN = {"벤츠": " mercedes ", "메르세데스": " mercedes ", "클래스": " class ", "시리즈": " series ", "포르쉐": " porsche ",
+          "재규어": " jaguar ", "볼보": " volvo ", "사브": " saab ", "아우디": " audi ", "폭스바겐": " volkswagen ",
+          "만원": "0000 krw", "만 원": "0000 krw", "만km": "0000 km", "만 km": "0000 km", "년식": " "}
+
+
+def _coreen(texte):
+    for mot, fr in COREEN.items():
+        texte = texte.replace(mot, fr)
+    return texte
+
+
 def normaliser(texte):
-    """Minuscules sans accents, espaces simples."""
+    """Minuscules sans accents, espaces simples. Les mots coréens courants sont traduits (COREEN)."""
     if not texte:
         return ""
-    t = unicodedata.normalize("NFKD", str(texte))
+    t = unicodedata.normalize("NFKD", _coreen(str(texte)))
     t = "".join(c for c in t if not unicodedata.combining(c))
     return re.sub(r"\s+", " ", t.lower()).strip()
 
@@ -23,6 +36,8 @@ def pays_depuis_url(url):
         return "ES"
     if host.endswith(".fr"):
         return "FR"
+    if host.endswith(".kr") or host.split(".")[-2:-1] in (["encar"], ["kcar"]) or "bobaedream" in host:
+        return "KR"
     for fin, pays in ((".de", "DE"), (".be", "BE"), (".nl", "NL"), (".it", "IT")):
         if host.endswith(fin):
             return pays
@@ -99,8 +114,15 @@ def parse_km(texte, pays=None):
 
 
 def parse_prix(texte):
-    """Renvoie (montant, devise) en cherchant €, £, EUR, GBP."""
+    """Renvoie (montant, devise) en cherchant €, £, EUR, GBP, et pour la Corée ₩, KRW ou 만원 (dix mille wons)."""
     t = (texte or "").replace(" ", " ").replace(" ", " ")
+    m = re.search(r"(\d{1,3}(?:,\d{3})+|\d+)\s*만\s*원", t)
+    if m:
+        return float(m.group(1).replace(",", "")) * 10000, "KRW"
+    for m in re.finditer(r"(?:₩|KRW)\s*(\d{1,3}(?:,\d{3})+|\d+)|(\d{1,3}(?:,\d{3})+|\d+)\s*(?:₩|KRW|원)", t):
+        v = float((m.group(1) or m.group(2)).replace(",", ""))
+        if 1000000 <= v <= 5000000000:
+            return v, "KRW"
     motifs = [
         (r"£\s*" + _NOMBRE, "GBP"), (_NOMBRE + r"\s*£", "GBP"), (r"GBP\s*" + _NOMBRE, "GBP"),
         (_NOMBRE + r"\s*€", "EUR"), (r"€\s*" + _NOMBRE, "EUR"), (_NOMBRE + r"\s*EUR\b", "EUR"),

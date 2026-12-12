@@ -175,13 +175,13 @@ def tva_revente(a, revente, conf):
     if conf.get("statut_acheteur") != "societe" or not revente:
         return 0, None
     pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
-    if a.get("pays") == "GB":
+    if a.get("pays") in conf.get("pays_tiers", ["GB"]):
         modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
         taux = conf["taxe_import_collection"] if est_collection(a, conf) and not modifiee else conf["tva_revente_normale"]
         return round(revente * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur tout le prix de revente (bien importé)"
     if not a.get("prix_eur"):
         return 0, None  # prix d'achat inconnu : marge inconnue, rien à calculer
-    # Tout autre pays est traité comme la France ou l'UE, comme dans cout_rendu (douane comptée pour GB seulement).
+    # Tout autre pays est traité comme la France ou l'UE, comme dans cout_rendu (douane comptée pour les pays tiers seulement).
     taux = conf["tva_revente_normale"]
     marge = max(0, revente - a["prix_eur"])
     return round(marge * taux / (1 + taux)), f"société : TVA de {pct(taux)} due sur la marge (achat à un particulier, hypothèse)"
@@ -243,7 +243,7 @@ def cout_rendu(a, fiche, conf):
     collection = est_collection(a, conf)
     modifiee = any(x["code"] == "modifiee" for x in a.get("_alertes", []))
     pct = lambda t: f"{t * 100:g}".replace(".", ",") + " %"
-    if pays == "GB":
+    if pays in conf.get("pays_tiers", ["GB"]):
         assiette = prix + detail.get("prime_encheres", 0) + transport  # la prime fait partie du prix payé
         societe = conf.get("statut_acheteur") == "societe"  # la TVA d'import se déduit : seuls les droits restent
         if collection and not modifiee:
@@ -252,10 +252,14 @@ def cout_rendu(a, fiche, conf):
             if a.get("annee") and date.today().year - a["annee"] == conf["age_collection"]:
                 detail["note_taxes"] += f" ; attention : les {conf['age_collection']} ans se comptent à la date de 1re immatriculation, à vérifier avant d'acheter"
         else:
-            droits = assiette * conf["droits_douane_normal"]
+            pref = bool(a.get("origine_preferentielle"))  # déclaration d'origine de l'exportateur (accord UE-Corée)
+            taux_droits = conf["droits_douane_preferentiel"] if pref else conf["droits_douane_normal"]
+            droits = assiette * taux_droits
             detail["taxes_import"] = round(droits if societe else droits + (assiette + droits) * conf["tva_import_normale"])
-            detail["note_taxes"] = (f"moins de {conf['age_collection']} ans ou modifiée : {pct(conf['droits_douane_normal'])} de droits"
-                                    f" + {pct(conf['tva_import_normale'])} de TVA")
+            detail["note_taxes"] = (f"moins de {conf['age_collection']} ans ou modifiée : {pct(taux_droits)} de droits"
+                                    f"{' (origine préférentielle prouvée)' if pref else ''} + {pct(conf['tva_import_normale'])} de TVA")
+            if pays == "KR" and not pref:
+                detail["note_taxes"] += " ; 0 % de droits possible pour une voiture fabriquée en Corée avec la déclaration d'origine de l'exportateur"
         if societe:
             detail["note_taxes"] += " ; société : TVA d'import déduite, non comptée"
     # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute
@@ -270,6 +274,9 @@ def cout_rendu(a, fiche, conf):
     if pays != conf["marche_revente"]:
         # Voiture modifiée : pas d'attestation FFVE (elle exige l'état d'origine), donc homologation classique.
         detail["homologation"] = conf["frais_ffve_eur"] if collection and not modifiee else conf["frais_homologation_eur"]
+        if detail["homologation"] != conf["frais_ffve_eur"] and pays in conf.get("pays_sans_coc", []):
+            detail["homologation"] = conf["frais_reception_isolee_eur"]
+            detail["note_homologation"] = "modèle du marché local sans certificat de conformité européen : réception à titre isolé à la Dreal"
         if pays in conf["pays_ct_a_refaire"]:
             detail["controle_technique"] = conf["frais_controle_technique_eur"]
     if a.get("conduite") == "droite":
