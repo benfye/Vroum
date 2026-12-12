@@ -22,7 +22,8 @@ from .config import RACINE
 CHEMIN = os.path.join(RACINE, "data", "preferences.json")
 
 # Pays que la collecte sait chercher. Hors France, Royaume-Uni et Espagne, le coût rendu suit la règle « UE » de
-# score.cout_rendu (pas de douane, transport_eur["autre"], NON VÉRIFIÉ) : ces pays sont donc moins bien chiffrés.
+# score.cout_rendu (pas de douane) avec le transport du pays dans transport_eur (Allemagne sourcée ; Belgique, Pays-Bas,
+# Italie estimés, NON VÉRIFIÉ).
 PAYS_POSSIBLES = {"FR": "France", "GB": "Royaume-Uni", "ES": "Espagne", "DE": "Allemagne", "BE": "Belgique",
                   "NL": "Pays-Bas", "IT": "Italie"}
 MARCHE_EBAY = {"FR": "EBAY_FR", "GB": "EBAY_GB", "ES": "EBAY_ES", "DE": "EBAY_DE", "BE": "EBAY_BE",
@@ -33,7 +34,7 @@ DEFAUT = {
     "budget_max_eur": 9000,
     "annee_min": 1975,
     "annee_max": 2006,
-    "pays": ["FR", "GB", "ES", "DE", "BE"],
+    "pays": ["FR", "GB", "ES", "DE", "BE", "NL", "IT"],
     # Identifiants de data/modeles.json ; liste vide = tous les modèles suivis.
     "modeles": [],
     # Kilométrage maximum ; null = sans limite.

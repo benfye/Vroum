@@ -17,7 +17,10 @@ DEFAUT = {
     # Transport : devis de marché, pas de barème officiel. NON VÉRIFIÉ, à remplacer par tes devis.
     # Corée du Sud (KR) : bateau jusqu'à Anvers ou Bremerhaven puis camion, détail et sources dans docs/baremes-import.md.
     # Allemagne (DE) : camion 400 à 900 € entre l'Allemagne et la France (motorsactu.com, 12/05/2026), haut de fourchette.
-    "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "KR": 3700, "JP": 3000, "DE": 900, "autre": 1500},
+    # Belgique (BE) 600 €, Pays-Bas (NL) 800 €, Italie (IT) 1 100 € : estimations NON VÉRIFIÉES calées sur cette fourchette
+    # et sur la distance (Bruxelles-Paris 300 km, Amsterdam-Paris 500 km, Milan-Paris 850 km), détail dans docs/baremes-import.md.
+    "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "KR": 3700, "JP": 3000, "DE": 900, "BE": 600, "NL": 800, "IT": 1100,
+                      "autre": 1500},
     # Pays hors Union européenne : douane, 846 A et contrôle technique français. Tout autre pays non UE est écarté.
     # Japon (JP) : enchères via un exportateur, bateau jusqu'à Anvers, Bremerhaven ou Le Havre (docs/baremes-import.md).
     "pays_tiers": ["GB", "KR", "JP"],

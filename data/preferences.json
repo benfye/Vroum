@@ -3,7 +3,7 @@
   "budget_max_eur": 9000,
   "annee_min": 1975,
   "annee_max": 2006,
-  "pays": ["FR", "GB", "ES", "DE", "BE"],
+  "pays": ["FR", "GB", "ES", "DE", "BE", "NL", "IT"],
   "modeles": [],
   "km_max": null,
   "marge_min_eur": null
