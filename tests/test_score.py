@@ -277,7 +277,7 @@ class CoutRendu(unittest.TestCase):
         self.assertEqual(total, 9100)
 
     def test_pays_inconnu(self):
-        for pays in ("DE", None):
+        for pays in ("AT", None):
             with self.subTest(pays=pays):
                 total, d = self.cout(pays=pays)
                 self.assertEqual(d["transport"], 1500)

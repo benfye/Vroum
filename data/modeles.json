@@ -7290,6 +7290,98 @@
    "verif_rapide": "rouille et état du moteur 4A-GE après arrêt"
   },
   {
+   "id": "toyota-mark-ii",
+   "nom": "Toyota Mark II X80 / X90 (1988-1996)",
+   "motifs": [
+    "toyota.{0,20}\\bmark ?(ii|2)\\b",
+    "\\b(gx81|jzx81|mx83|jzx90|gx90)\\b"
+   ],
+   "annees": [
+    1988,
+    1996
+   ],
+   "generations": "X80 (1988-1995 ; GX81 1G-FE ou 1G-GTE, JZX81 1JZ-GE ou 1JZ-GTE à partir d'août 1990, MX83 7M-GE), X90 (octobre 1992 à septembre 1996 ; JZX90 Tourer S 1JZ-GE, Tourer V 1JZ-GTE bi-turbo 280 ch, Grande G 2JZ-GE). Berline propulsion du marché japonais, volant à droite, jamais vendue en France",
+   "versions": [
+    {
+     "cle": "turbo",
+     "motif": "tourer ?v|1jz-?gte|1g-?gte|twin ?turbo|bi-?turbo|gt ?tt",
+     "bonus": 0.4,
+     "nom": "Turbo (Tourer V, GT Twin Turbo)"
+    }
+   ],
+   "demande": 2,
+   "provision_eur": 2500,
+   "prix_repere": null,
+   "problemes": [
+    {
+     "gravite": "important",
+     "texte": "Code moteur : le code châssis ne suffit pas (JZX81 et JZX90 existent en 1JZ-GE atmosphérique et en 1JZ-GTE turbo). Vérifier le moteur réel et la concordance entre plaque de châssis, documents d'export et moteur."
+    },
+    {
+     "gravite": "important",
+     "texte": "Ancienne voiture de drift : longerons pliés ou ressoudés, traverse avant écrasée, tours d'amortisseurs fissurés. Une Mark II turbo à boîte manuelle est souvent passée par là."
+    },
+    {
+     "gravite": "important",
+     "texte": "Rouille : longerons, bas de caisse et bas de portes, planchers et puits de roue de secours, sous-châssis arrière ; le revêtement sous caisse peut la cacher."
+    },
+    {
+     "gravite": "important",
+     "texte": "Courroie de distribution et pompe à eau : preuve du remplacement exigée ; bruit de galet ou huile sur le cache = à refaire."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Turbo 1JZ-GTE : jeu de l'axe, fumée bleue, montée en pression molle, sifflement de fuite de suralimentation."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Boîte automatique : passages durs entre 2e et 3e ou huile brûlée ; boîte manuelle : craquement en 2e, embrayage qui patine."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Train avant et arrière : rotules inférieures (rappel japonais de 1999 cité par le guide), bras et silentblocs de sous-châssis usés."
+    },
+    {
+     "gravite": "mineur",
+     "texte": "Faisceaux électriques à l'isolant usé par l'âge : pannes électriques intermittentes ; amortisseurs souvent fatigués."
+    }
+   ],
+   "rouille": [
+    "longerons de châssis",
+    "bas de caisse",
+    "bas de portes",
+    "tours d'amortisseurs",
+    "planchers sous les tapis",
+    "fond de coffre et puits de roue de secours",
+    "sous-châssis arrière",
+    "traverse avant"
+   ],
+   "a_verifier": [
+    "Fiche d'inspection de l'enchère : note, schéma des défauts, mention de réparation (R ou RA)",
+    "Code moteur réel face au code châssis (1JZ-GE ou 1JZ-GTE)",
+    "Longerons, traverse avant et tours d'amortisseurs sans pli ni soudure (passé de drift)",
+    "Facture de courroie de distribution et pompe à eau",
+    "Dessous de caisse photographié, revêtement compris"
+   ],
+   "sources": [
+    "https://www.jdmbuysell.com/learn/toyota/mark-2/",
+    "https://www.jdmbuysell.com/learn/toyota/mark-2/x90/",
+    "https://www.zr.ru/content/articles/200002711-yaponskaya-legenda-mark-ii-na-ch/"
+   ],
+   "recherche": "toyota mark ii (gx81,jzx81,jzx90)",
+   "nom_court": "Toyota Mark II",
+   "repere_fr": {
+    "valeur": 10000,
+    "note": "estimation prudente : aucune vente française chiffrée ; Chaser de même plateforme affichées 15 900 à 27 900 € en Europe de l'Ouest (theparking.eu, 12/12/2026), prix demandés ; une Mark II atmosphérique vaut moins"
+   },
+   "reserve": [
+    "rouille des longerons et du sous-châssis",
+    "courroie de distribution et pompe à eau",
+    "silentblocs et rotules de train avant"
+   ],
+   "verif_rapide": "châssis sans trace de drift et moteur conforme au code"
+  },
+  {
    "id": "toyota-corolla-ke70",
    "nom": "Toyota Corolla E70 (KE70, 1979-1987)",
    "motifs": [

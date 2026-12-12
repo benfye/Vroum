@@ -47,7 +47,7 @@ def options(pays, transport_camion, valeur, marche="FR"):
     """Liste des façons de ramener la voiture, dans l'ordre du conseil (la conseillée en premier).
 
     Chaque option : dict(nom, texte, cout, risque, conseil). `valeur` = ce que vaut la voiture en France."""
-    if pays == "KR":  # pas de route : bateau seulement, le transport compté est le roulier (config transport_eur)
+    if pays in ("KR", "JP"):  # pas de route : bateau seulement, le transport compté est le roulier (config transport_eur)
         modes = [("Bateau roulier", "Voiture roulée dans le navire jusqu'à Anvers ou Bremerhaven, puis camion.", transport_camion, "moyen"),
                  ("Conteneur", "Voiture calée dans un conteneur, à l'abri, souvent partagé avec d'autres.", transport_camion + CONTENEUR_EN_PLUS_EUR, "faible"),
                  ("Agent d'import", "Il gère radiation, bateau, douane et papiers à ta place.", transport_camion + AGENT_HONORAIRES_EUR, "très faible")]

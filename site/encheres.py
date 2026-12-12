@@ -89,7 +89,15 @@ def carte(o):
 </article>"""
 
 
-def rendre(lots, conf, gabarit, aujourdhui=None):
+def bloc_hors_budget(hors, plafond):
+    """Lots au-dessus du budget (Supra MK4, Skyline, RX-7… demande de jérém, 12/12/2026) : à part, pour suivre la cote."""
+    if not hors:
+        return ""
+    return (f'<h2>Hors budget</h2><p class="h2aide">{len(hors)} lot{"s" if len(hors) > 1 else ""} au-dessus de {e(plafond)} € : '
+            f'à suivre pour la cote, pas à enchérir.</p><div class="liste" id="hors-budget">{"".join(carte(o) for o in hors)}</div>')
+
+
+def rendre(lots, conf, gabarit, aujourdhui=None, hors=()):
     aujourdhui = aujourdhui or date.today()
     ventes = sorted({(o["date"], o.get("maison") or "") for o in lots})
     rentables = sum(1 for o in lots if o["plafond"])
@@ -105,8 +113,9 @@ def rendre(lots, conf, gabarit, aujourdhui=None):
         theme = f.read()
     with open(os.path.join(ICI, "menu.js"), encoding="utf-8") as f:
         menu = f.read()
-    valeurs = {"THEME": theme, "MENU": menu, "TUILES": tuiles, "LOTS": corps,
-               "PLAFOND": f"{preferences.de_conf(conf)['budget_max_eur']:,}".replace(",", " "),
+    plafond = f"{preferences.de_conf(conf)['budget_max_eur']:,}".replace(",", " ")
+    valeurs = {"THEME": theme, "MENU": menu, "TUILES": tuiles, "LOTS": corps, "HORS": bloc_hors_budget(hors, plafond),
+               "PLAFOND": plafond,
                "TAUX": f"{conf['taux_change']['GBP']:g}".replace(".", ","), "MAJ": e(offres.date_fr(aujourdhui.isoformat()))}
     return re.sub(r"__([A-Z]+)__", lambda m: valeurs.get(m.group(1), m.group(0)), gabarit)
 
@@ -120,14 +129,15 @@ def main(argv=None):
     if not args.hors_ligne:
         conf = maj_taux_bce(conf)
     budget = preferences.de_conf(conf)["budget_max_eur"]
-    lots, ecartes = encheres.evaluer_tous(charger_lots(), charger_fiches(conf), conf, budget)
+    hors = []
+    lots, ecartes = encheres.evaluer_tous(charger_lots(), charger_fiches(conf), conf, budget, hors_budget=hors)
     with open(os.path.join(ICI, "encheres_page.html"), encoding="utf-8") as f:
         gabarit = f.read()
     with open(os.path.join(ICI, "encheres.html"), "w", encoding="utf-8") as f:
-        f.write(rendre(lots, conf, gabarit))
+        f.write(rendre(lots, conf, gabarit, hors=hors))
     for o in lots:
         print(f"{o['date']} {o['plafond'] or '-':>6} {o['devise']} {o['revente']:>6} {o['titre'][:44]}")
-    print(f"{len(lots)} lots à venir")
+    print(f"{len(lots)} lots à venir, {len(hors)} hors budget")
     for titre, raison in ecartes:
         print(f"ÉCARTÉ : {titre} : {raison}", file=sys.stderr)
     return lots, ecartes
