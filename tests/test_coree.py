@@ -81,7 +81,7 @@ class TestCoree(unittest.TestCase):
 
     def test_pays_hors_liste_toujours_ecarte(self):
         with self.assertRaises(offres.AnnonceEcartee):
-            offres.valider({"id": "1", "url": "u", "titre": "t", "prix": 1, "devise": "JPY", "pays": "JP"})
+            offres.valider({"id": "1", "url": "u", "titre": "t", "prix": 1, "devise": "USD", "pays": "US"})
 
     def test_ramener_par_bateau(self):
         noms = [m["nom"] for m in rapatriement.options("KR", 3700, 10000)]

@@ -62,10 +62,11 @@ def evaluer_lot(lot, fiches, conf, aujourdhui=None):
     return o
 
 
-def evaluer_tous(lots, fiches, conf, budget, aujourdhui=None):
+def evaluer_tous(lots, fiches, conf, budget, aujourdhui=None, hors_budget=None):
     """(lots chiffrés triés par date puis bénéfice, lots écartés avec leur raison).
 
-    Un lot dont le prix chiffré (enchère ou estimation basse) dépasse `budget` € est écarté.
+    Un lot dont le prix chiffré (enchère ou estimation basse) dépasse `budget` € est écarté ; si une liste
+    `hors_budget` est donnée, il y est rangé (chiffré, trié comme les autres) au lieu d'être écarté.
     """
     out, ecartes, vus = [], [], set()
     for lot in lots:
@@ -83,8 +84,14 @@ def evaluer_tous(lots, fiches, conf, budget, aujourdhui=None):
             continue
         vus.add(o["id"])
         if o["base"] in ("enchere", "estimation") and o["prix_eur"] > budget:
-            ecartes.append((titre, f"{o['prix_eur']} € au-dessus du budget de {budget} €"))
+            if hors_budget is None:
+                ecartes.append((titre, f"{o['prix_eur']} € au-dessus du budget de {budget} €"))
+            else:
+                hors_budget.append(o)
             continue
         out.append(o)
-    out.sort(key=lambda o: (o["date"], -(o["plafond_eur"] or 0), -o["marge"]))
+    cle = lambda o: (o["date"], -(o["plafond_eur"] or 0), -o["marge"])
+    out.sort(key=cle)
+    if hors_budget is not None:
+        hors_budget.sort(key=cle)
     return out, ecartes

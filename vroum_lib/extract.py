@@ -46,6 +46,8 @@ def pays_depuis_url(url):
         return "FR"
     if host.endswith(".kr") or host.split(".")[-2:-1] in (["encar"], ["kcar"]) or "bobaedream" in host:
         return "KR"
+    if host.endswith(".jp"):
+        return "JP"
     for fin, pays in ((".de", "DE"), (".be", "BE"), (".nl", "NL"), (".it", "IT")):
         if host.endswith(fin):
             return pays
@@ -122,7 +124,8 @@ def parse_km(texte, pays=None):
 
 
 def parse_prix(texte):
-    """Renvoie (montant, devise) en cherchant €, £, EUR, GBP, et pour la Corée ₩, KRW ou 만원 (dix mille wons)."""
+    """Renvoie (montant, devise) en cherchant €, £, EUR, GBP, pour la Corée ₩, KRW ou 만원 (dix mille wons), et pour
+    le Japon ¥, JPY, 円 ou 万円 (dix mille yens)."""
     t = (texte or "").replace(" ", " ").replace(" ", " ")
     m = _MAN.search(t)
     if m and m.group(2) == "원":
@@ -131,6 +134,13 @@ def parse_prix(texte):
         v = float((m.group(1) or m.group(2)).replace(",", ""))
         if 1000000 <= v <= 5000000000:
             return v, "KRW"
+    m = re.search(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*万\s*円", t)
+    if m:
+        return float(round(float(m.group(1).replace(",", "")) * 10000)), "JPY"
+    for m in re.finditer(r"(?:¥|￥|JPY)\s*(\d{1,3}(?:,\d{3})+|\d+)|(\d{1,3}(?:,\d{3})+|\d+)\s*(?:¥|￥|JPY|円)", t):
+        v = float((m.group(1) or m.group(2)).replace(",", ""))
+        if 10000 <= v <= 500000000:
+            return v, "JPY"
     motifs = [
         (r"£\s*" + _NOMBRE, "GBP"), (_NOMBRE + r"\s*£", "GBP"), (r"GBP\s*" + _NOMBRE, "GBP"),
         (_NOMBRE + r"\s*€", "EUR"), (r"€\s*" + _NOMBRE, "EUR"), (_NOMBRE + r"\s*EUR\b", "EUR"),
@@ -149,7 +159,7 @@ def conduite(texte, pays):
         return "gauche"
     if re.search(r"\brhd\b|right[- ]hand[- ]drive|conduite a droite|volant a droite|volante a la derecha", t):
         return "droite"
-    return "droite" if pays == "GB" else "gauche"
+    return "droite" if pays in ("GB", "JP") else "gauche"
 
 
 def detecter_modele(texte, fiches):

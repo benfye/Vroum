@@ -260,6 +260,8 @@ def cout_rendu(a, fiche, conf):
                                     f"{' (origine préférentielle prouvée)' if pref else ''} + {pct(conf['tva_import_normale'])} de TVA")
             if pays == "KR" and not pref:
                 detail["note_taxes"] += " ; 0 % de droits possible pour une voiture fabriquée en Corée avec la déclaration d'origine de l'exportateur"
+            if pays == "JP" and not pref:
+                detail["note_taxes"] += " ; 0 % de droits possible pour une voiture fabriquée au Japon avec la preuve d'origine (accord UE-Japon)"
         if societe:
             detail["note_taxes"] += " ; société : TVA d'import déduite, non comptée"
     # Carte grise à refaire dans tous les cas (même achat en France) ; à l'import s'ajoute

@@ -128,7 +128,7 @@ HOSTILES = {
     "année texte illisible": annonce(annee="vers 1995"),
     "année absente du titre": annonce(titre="Honda Prelude S"),
     "modèle inconnu": annonce(titre="1991 Trabant 601"),
-    "pays hors Union européenne": annonce(pays="JP", devise="EUR"),
+    "pays hors Union européenne": annonce(pays="US", devise="EUR"),
     "année hors bornes": annonce(annee=9999),
     "ligne JSON illisible": {"titre": "listings.jsonl ligne 3", "_invalide": "JSON illisible"},
 }

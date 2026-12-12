@@ -10,19 +10,22 @@ DEFAUT = {
     "base": "vroum.db",
     "marche_revente": "FR",
     # KRW : taux de référence BCE du 10/12/2026 (1 EUR = 1 435,29 KRW, publié par la Banca d'Italia), mis à jour par maj_taux_bce.
-    "taux_change": {"EUR": 1.0, "GBP": 1.17, "KRW": 0.000697},
+    # JPY : taux de référence BCE du 11/12/2026 (1 EUR = 174,42 JPY), mis à jour par maj_taux_bce.
+    "taux_change": {"EUR": 1.0, "GBP": 1.17, "KRW": 0.000697, "JPY": 0.005733},
     "taux_auto_bce": True,
     # --- Coût rendu en France : chaque frais a sa source et sa date (vérifié le 10/12/2026) ---
     # Transport : devis de marché, pas de barème officiel. NON VÉRIFIÉ, à remplacer par tes devis.
     # Corée du Sud (KR) : bateau jusqu'à Anvers ou Bremerhaven puis camion, détail et sources dans docs/baremes-import.md.
-    "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "KR": 3700, "autre": 1500},
+    # Allemagne (DE) : camion 400 à 900 € entre l'Allemagne et la France (motorsactu.com, 12/05/2026), haut de fourchette.
+    "transport_eur": {"FR": 250, "ES": 900, "GB": 1200, "KR": 3700, "JP": 3000, "DE": 900, "autre": 1500},
     # Pays hors Union européenne : douane, 846 A et contrôle technique français. Tout autre pays non UE est écarté.
-    "pays_tiers": ["GB", "KR"],
+    # Japon (JP) : enchères via un exportateur, bateau jusqu'à Anvers, Bremerhaven ou Le Havre (docs/baremes-import.md).
+    "pays_tiers": ["GB", "KR", "JP"],
     # Corée du Sud, voiture de moins de 30 ans : un modèle du marché coréen n'a pas de certificat de conformité
     # européen, il faut une réception à titre isolé (Dreal, service-public F20992, 30/09/2026). Prix : NON VÉRIFIÉ
     # (essais de pollution et de bruit, rapport de laboratoire), ordre de grandeur pris prudent.
     "frais_reception_isolee_eur": 3000,
-    "pays_sans_coc": ["KR"],
+    "pays_sans_coc": ["KR", "JP"],
     # Accord UE-Corée (2011) : droits nuls sur une voiture fabriquée en Corée SI l'exportateur signe une déclaration
     # d'origine (tout exportateur jusqu'à 6 000 EUR, au-delà exportateur agréé : trade.ec.europa.eu, Access2Markets,
     # lu le 12/12/2026). Sans cette preuve, 10 % : c'est le défaut, par prudence. Champ « origine_preferentielle » de l'annonce.
@@ -62,7 +65,7 @@ DEFAUT = {
     # Exigé pour la carte grise collection des voitures de 1960 ou après (service-public F1925, 19/06/2026).
     # Prix libre : 80 EUR est un ordre de grandeur NON VÉRIFIÉ. Le délai « moins de 6 mois » n'a pas pu être confirmé.
     "frais_controle_technique_eur": 80,
-    "pays_ct_a_refaire": ["GB", "KR"],
+    "pays_ct_a_refaire": ["GB", "KR", "JP"],
     # Volant à droite : l'immatriculation ne peut pas être refusée (réponse ministérielle, JO du 06/02/2007, QE 112864).
     # Aucun barème : 300 EUR (phares pour la circulation à droite) est un devis NON VÉRIFIÉ.
     "adaptation_conduite_droite_eur": 300,
@@ -171,13 +174,13 @@ def charger_fiches(conf=None):
 
 
 def maj_taux_bce(conf):
-    """Taux GBP et KRW du jour depuis la BCE (source officielle, gratuite). Silencieux si hors ligne."""
+    """Taux GBP, KRW et JPY du jour depuis la BCE (source officielle, gratuite). Silencieux si hors ligne."""
     if not conf.get("taux_auto_bce"):
         return conf
     try:
         with urllib.request.urlopen("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", timeout=10) as r:
             xml = r.read().decode()
-        for devise, chiffres in (("GBP", 4), ("KRW", 7)):
+        for devise, chiffres in (("GBP", 4), ("KRW", 7), ("JPY", 6)):
             m = re.search(r"currency='" + devise + r"' rate='([\d.]+)'", xml)
             if m:
                 conf["taux_change"][devise] = round(1 / float(m.group(1)), chiffres)  # 1 unité = x EUR

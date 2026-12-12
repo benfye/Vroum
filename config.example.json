@@ -4,7 +4,8 @@
   "taux_change": {
     "EUR": 1.0,
     "GBP": 1.17,
-    "KRW": 0.000697
+    "KRW": 0.000697,
+    "JPY": 0.005733
   },
   "taux_auto_bce": true,
   "transport_eur": {
@@ -12,15 +13,19 @@
     "ES": 900,
     "GB": 1200,
     "KR": 3700,
+    "JP": 3000,
+    "DE": 900,
     "autre": 1500
   },
   "pays_tiers": [
     "GB",
-    "KR"
+    "KR",
+    "JP"
   ],
   "frais_reception_isolee_eur": 3000,
   "pays_sans_coc": [
-    "KR"
+    "KR",
+    "JP"
   ],
   "droits_douane_preferentiel": 0.0,
   "espagne": {
@@ -47,7 +52,8 @@
   "frais_controle_technique_eur": 80,
   "pays_ct_a_refaire": [
     "GB",
-    "KR"
+    "KR",
+    "JP"
   ],
   "frais_homologation_eur": 250,
   "adaptation_conduite_droite_eur": 300,

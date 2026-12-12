@@ -30,7 +30,7 @@ Vroum retire cette TVA de la marge et l'écrit dans le détail. Limites : seul l
 | Malus CO2 | 0 € | Vérifié | Nul pour une 1re immatriculation avant le 01/01/2015, décote de 100 % à partir de 181 mois : [fiche service-public F35947, lue sur sa copie justice.fr](https://www.justice.fr/fiche/taxe-emissions-co2-vehicules-tourisme-malus-co2), 21/02/2026. Malus au poids : non vérifié. |
 | Contrôle technique, Royaume-Uni | 80 € (absent avant) | Règle vérifiée, prix non vérifié | À faire en France sauf contrôle fait dans l'UE : [fiche service-public, lue sur sa copie justice.fr](https://www.justice.fr/fiche/on-faire-controle-technique-etranger), 29/04/2026. Exigé pour la carte grise collection (voitures de 1960 ou après) : F1925. Prix libre. Délai « moins de 6 mois » non confirmé. |
 | Adaptation volant à droite | 300 € | Non vérifié | Aucun barème. L'immatriculation d'un volant à droite ne peut pas être refusée : [réponse ministérielle QE 112864](https://questions.assemblee-nationale.fr/dyn/12/questions/QANR5L12QE112864.pdf), JO du 06/02/2007. |
-| Transport | Royaume-Uni 1 200 €, Espagne 900 € | Non vérifié | Pas de barème officiel : devis à fournir (voir la tâche logistique). |
+| Transport | Royaume-Uni 1 200 €, Espagne 900 €, Allemagne 900 € | Non vérifié | Pas de barème officiel : devis à fournir (voir la tâche logistique). Allemagne : haut de la fourchette camion 400 à 900 € de [motorsactu.com](https://motorsactu.com/importer-voiture-allemagne-vers-france-demarches-couts/), 12/05/2026. |
 | Homologation hors collection | 250 € (certificat de conformité) | Non vérifié | Prix fixé par chaque constructeur. Sans certificat, il faut une réception à titre isolé à la Dreal ([service-public F20992](https://www.service-public.gouv.fr/particuliers/vosdroits/F20992), 30/09/2026), nettement plus chère : non chiffrée ici. |
 | Voiture modifiée | 10 % + 20 %, pas d'attestation FFVE | Vérifié | La collection exige les caractéristiques d'origine (QE 27094 et F1925 ci-dessus). |
 | 30 ans tout juste | alerte affichée | Hypothèse | Vroum compte par année ; la douane regarde la date de 1re immatriculation. Écart possible entre 5,5 % et 32 %. |
@@ -62,6 +62,22 @@ Pays tiers comme le Royaume-Uni : douane, certificat 846 A, contrôle technique 
 | KB Chachacha | site auto d'une banque | pas de robots.txt lisible le 12/12 ; voitures récentes de pros | Non utilisé |
 
 **Sondage Bobaedream du 12/12/2026** (rubrique 수입차, voitures importées d'avant 2000, change 1 435,29 KRW) : 48 annonces en tout, dont 16 Mercedes, 4 BMW, 5 Porsche, 2 Skyline GT-R (R33, R34). La moitié est « prix sur demande » (상담). Prix affichés des cibles : W124 E220 de 1995, 1 800 만원 (12 541 €) ; W126 300 SEL de 1989, 3 000 만원 (20 902 €) ; 190 E 2.6, 2 890 만원 (20 135 €). Seule annonce sous 9 000 € : une W210 E280 de 06/1997 à 990 만원 (6 898 €), pas encore 30 ans et sans fiche dans Vroum. Les vieilles allemandes se vendent en Corée comme pièces de collection : **aucune annonce dans le budget**, la Corée ne vaut que pour une affaire ponctuelle repérée à la main.
+
+## Japon (ajout du 12/12/2026, issue #193)
+
+Pays tiers comme le Royaume-Uni et la Corée : douane, certificat 846 A, contrôle technique français. Volant à droite (décote de revente comptée). Les valeurs vivent dans `DEFAUT` (`vroum_lib/config.py`).
+
+| Frais | Valeur dans Vroum | Statut | Source et date |
+|---|---|---|---|
+| Plus de 30 ans, d'origine | 5,5 % de TVA, droits exonérés, attestation FFVE | Vérifié | Mêmes textes que pour le Royaume-Uni (position 9705, CGI art. 278-0 bis). En 2026 : construite en 1996 ou avant. |
+| Moins de 30 ans : droits | 10 % ; 0 % possible pour une voiture fabriquée au Japon avec la preuve d'origine (champ `origine_preferentielle`) | Règle vérifiée, 0 % non appliqué par défaut | Accord UE-Japon : déclaration d'origine de l'exportateur ou « connaissance de l'importateur » ([Access2Markets](https://trade.ec.europa.eu/access-to-markets/en/content/eu-japan-economic-partnership-agreement), lu le 12/12/2026). L'accord prévoit la fin progressive du droit de 10 % sur les voitures japonaises ; calendrier non vérifié, et une preuve d'origine est rare pour une voiture d'occasion : 10 % par prudence. |
+| Moins de 30 ans : homologation | 3 000 € (réception à titre isolé) | Non vérifié | Version du marché japonais sans certificat de conformité européen : réception à titre isolé à la Dreal ([service-public F20992](https://www.service-public.gouv.fr/particuliers/vosdroits/F20992), 30/09/2026). |
+| Transport | 3 000 € | Non vérifié | Fret roulier environ 1 200 $ (Nagoya-Le Havre) et 1 100 à 3 500 $ tout compris selon le mode, 43 à 52 jours de mer ([courtage-expertise-auto.fr](https://www.courtage-expertise-auto.fr/combien-coute-le-transport-d-une-voiture-du-japon-en-france/), lu le 12/12/2026) ; soit environ 1 200 € de bateau, plus les frais de l'exportateur (enchère, radiation, camion jusqu'au port), le transitaire au port d'arrivée et le camion vers la France : environ 1 800 €, estimation. Total 3 000 €. À remplacer par un devis d'exportateur. |
+| Change | 1 € = 174,42 JPY au 11/12/2026, mis à jour chaque jour par la BCE | Vérifié | [Taux de référence BCE](https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml). |
+
+**Ce qu'on y trouve** : le seul vrai réservoir de JDM. Les JDM cotées sont déjà chères chez les marchands japonais (Eunos Roadster 1990 vers 16 000 $, Mark II GX81 vers 13 000 $, [jdmbuysell.com](https://www.jdmbuysell.com/ad/goo-net-1990-eunos-goonetexchange-0504203a30241020w001/), 2026). Aux enchères, les modèles moins courus restent bas : Celica 1995-1999 adjugées 200 000 à 730 000 ¥ ([drom.ru, statistiques d'enchères](https://www.drom.ru/world/japan/toyota/celica/), lu le 12/12/2026). Avec 9 000 € rendus, l'adjudication doit rester vers 5 000 € : Celica, MR2 AW11, Mark II atmosphérique. Supra MK4, Skyline et RX-7 dépassent : section « Hors budget » de l'onglet Enchères.
+
+**Lots** : ajout à la main seulement (`site/encheres.jsonl`, `pays` « JP », `devise` « JPY », prix en yens). Les prix des enchères USS ne se lisent qu'avec un compte d'exportateur ; aucune collecte automatique.
 
 ## Frais non comptés (à ajouter toi-même si tu les paies)
 
