@@ -162,35 +162,39 @@ jobs:
 
   # Copie protégée du même _site/ sur Cloudflare Pages, derrière Cloudflare Access (issue #173,
   # plan plans/acces-protege.md). Gratuit ; seules les adresses mail autorisées dans Access entrent.
-  # Sautée tant que les secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID et la variable
-  # CLOUDFLARE_ADRESSE (ex. https://vroum.pages.dev) n'existent pas.
-  # Sécurité : rien n'est envoyé si l'adresse ne renvoie pas d'abord vers la connexion Access.
+  # Sautée tant que les secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID manquent ou que le projet
+  # Pages n'existe pas (workflow « Mise en route Cloudflare »).
+  # Sécurité : l'adresse contrôlée est lue chez Cloudflare pour CE projet, et rien n'est envoyé
+  # si elle ne renvoie pas d'abord vers la connexion Access.
   cloudflare:
     needs: construire
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJET: ${{ vars.CLOUDFLARE_PROJET || 'vroum' }}
     steps:
-      - name: Réglages Cloudflare présents ?
+      - name: Projet Cloudflare présent et fermé par Access ?
         id: reglages
-        env:
-          JETON: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          COMPTE: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ADRESSE: ${{ vars.CLOUDFLARE_ADRESSE }}
         run: |
-          if [ -n "$JETON" ] && [ -n "$COMPTE" ] && [ -n "$ADRESSE" ]; then echo "pret=1" >> "$GITHUB_OUTPUT"
-          else echo "Cloudflare pas encore configuré : copie protégée sautée." | tee -a "$GITHUB_STEP_SUMMARY"; fi
-      - name: Vérifier que l'adresse est fermée par Access
-        if: steps.reglages.outputs.pret == '1'
-        env:
-          ADRESSE: ${{ vars.CLOUDFLARE_ADRESSE }}
-        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Cloudflare pas encore configuré : copie protégée sautée." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          r=$(curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJET" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          domaine=$(jq -r 'if .success then .result.subdomain else empty end' <<<"$r")
+          if [ -z "$domaine" ]; then
+            echo "Projet Pages « $PROJET » introuvable : lancer « Mise en route Cloudflare ». Copie sautée." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           # Sans session, Access répond par une redirection vers <équipe>.cloudflareaccess.com.
-          reponse=$(curl -s -o /dev/null --max-time 20 -w "%{http_code} %{redirect_url}" "$ADRESSE")
-          echo "Réponse sans connexion : $reponse"
+          reponse=$(curl -s -o /dev/null --max-time 20 -w "%{http_code} %{redirect_url}" "https://$domaine")
+          echo "https://$domaine sans connexion : $reponse"
           case "$reponse" in
-            30[1-8]\ *cloudflareaccess.com*) echo "Adresse protégée par Access." ;;
-            *) echo "L'adresse $ADRESSE n'est pas derrière Cloudflare Access : envoi refusé." >&2; exit 1 ;;
+            30[1-8]\ *cloudflareaccess.com*) echo "pret=1" >> "$GITHUB_OUTPUT"; echo "Adresse protégée : https://$domaine" | tee -a "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "https://$domaine n'est pas derrière Cloudflare Access : envoi refusé." >&2; exit 1 ;;
           esac
+      - uses: actions/checkout@v6
+        if: steps.reglages.outputs.pret == '1'
       - name: Récupérer le site construit
         if: steps.reglages.outputs.pret == '1'
         uses: actions/download-artifact@v4
@@ -199,10 +203,7 @@ jobs:
           path: artefact
       - name: Envoyer sur Cloudflare Pages
         if: steps.reglages.outputs.pret == '1'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJET: ${{ vars.CLOUDFLARE_PROJET || 'vroum' }}
         run: |
           mkdir _site && tar -xf artefact/artifact.tar -C _site
-          npx --yes wrangler@3 pages deploy _site --project-name "$PROJET" --branch main --commit-dirty=true
+          # Lancé depuis cloudflare/ pour que wrangler envoie aussi les fonctions (cloudflare/functions : /api/suivi).
+          cd cloudflare && npx --yes wrangler@3 pages deploy ../_site --project-name "$PROJET" --branch main --commit-dirty=true

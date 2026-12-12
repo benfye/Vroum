@@ -1,0 +1,88 @@
+# Mise en route Cloudflare en un clic (issue #173, plans/acces-protege.md).
+# À lancer une fois, à la main (Actions > « Mise en route Cloudflare » > Run workflow), après avoir mis
+# dans les secrets du dépôt CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID.
+# Crée ce qui manque, sans rien supprimer (relançable) :
+#   1. le projet Cloudflare Pages, 2. la base D1 « vroum-suivi » et ses tables, liée au projet sous le nom SUIVI,
+#   3. la connexion par code mail (one-time PIN), 4. l'application Access qui ferme l'adresse aux seules adresses données.
+# Les adresses mail sont saisies au lancement : elles ne sont jamais écrites dans le dépôt.
+name: Mise en route Cloudflare
+
+on:
+  workflow_dispatch:
+    inputs:
+      courriels:
+        description: "Adresses autorisées, séparées par des virgules"
+        required: true
+      projet:
+        description: "Nom du projet Pages"
+        default: "vroum"
+
+permissions:
+  contents: read
+
+jobs:
+  mise-en-route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JETON: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      COMPTE: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJET: ${{ inputs.projet }}
+      COURRIELS: ${{ inputs.courriels }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Créer ce qui manque chez Cloudflare
+        run: |
+          set -euo pipefail
+          [ -n "$JETON" ] && [ -n "$COMPTE" ] || { echo "Secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID manquants." >&2; exit 1; }
+          echo "::add-mask::$COURRIELS"
+          API="https://api.cloudflare.com/client/v4/accounts/$COMPTE"
+          cf() { # cf MÉTHODE CHEMIN [CORPS] : appelle l'API, s'arrête avec le message de Cloudflare si refus
+            local r; r=$(curl -sS -X "$1" "$API$2" -H "Authorization: Bearer $JETON" -H "Content-Type: application/json" ${3:+--data "$3"})
+            if [ "$(jq -r .success <<<"$r")" != "true" ]; then echo "Refus de Cloudflare sur $1 $2 : $(jq -c .errors <<<"$r")" >&2; exit 1; fi
+            echo "$r"
+          }
+
+          # 1. Projet Pages
+          if ! p=$(cf GET "/pages/projects/$PROJET" 2>/dev/null); then
+            p=$(cf POST /pages/projects "$(jq -n --arg n "$PROJET" '{name:$n, production_branch:"main"}')")
+            echo "Projet Pages créé."
+          fi
+          DOMAINE=$(jq -r .result.subdomain <<<"$p")
+          echo "Adresse : https://$DOMAINE"
+
+          # 2. Base D1 + tables + liaison SUIVI
+          ID=$(cf GET "/d1/database?name=vroum-suivi" | jq -r '.result[] | select(.name=="vroum-suivi") | .uuid' | head -1)
+          if [ -z "$ID" ]; then ID=$(cf POST /d1/database '{"name":"vroum-suivi"}' | jq -r .result.uuid); echo "Base D1 créée."; fi
+          CLOUDFLARE_API_TOKEN="$JETON" CLOUDFLARE_ACCOUNT_ID="$COMPTE" npx --yes wrangler@3 d1 execute vroum-suivi --remote --yes --file cloudflare/schema.sql
+          cf PATCH "/pages/projects/$PROJET" "$(jq -n --arg id "$ID" '{deployment_configs:{production:{d1_databases:{SUIVI:{id:$id}}}, preview:{d1_databases:{SUIVI:{id:$id}}}}}')" > /dev/null
+          echo "Base D1 prête et liée (SUIVI)."
+
+          # 3. Connexion par code mail
+          IDP=$(cf GET /access/identity_providers | jq -r '.result[] | select(.type=="onetimepin") | .id' | head -1)
+          if [ -z "$IDP" ]; then IDP=$(cf POST /access/identity_providers '{"name":"Code par mail","type":"onetimepin","config":{}}' | jq -r .result.id); echo "Connexion par code mail activée."; fi
+
+          # 4. Application Access sur l'adresse et ses aperçus
+          INCLURE=$(jq -nc --arg c "$COURRIELS" '[$c | split(",")[] | gsub("^\\s+|\\s+$"; "") | select(length > 0) | {email:{email:.}}]')
+          [ "$(jq length <<<"$INCLURE")" -gt 0 ] || { echo "Aucune adresse donnée." >&2; exit 1; }
+          CORPS=$(jq -n --arg d "$DOMAINE" --arg idp "$IDP" --argjson inc "$INCLURE" '{
+            name:"Vroum", type:"self_hosted", domain:$d, self_hosted_domains:[$d, ("*." + $d)],
+            session_duration:"720h", allowed_idps:[$idp], auto_redirect_to_identity:true, app_launcher_visible:false,
+            policies:[{name:"fye et jérém", decision:"allow", include:$inc}]}')
+          APP=$(cf GET /access/apps | jq -r --arg d "$DOMAINE" '.result[] | select(.domain==$d) | .id' | head -1)
+          if [ -z "$APP" ]; then cf POST /access/apps "$CORPS" > /dev/null; echo "Application Access créée."
+          else cf PUT "/access/apps/$APP" "$CORPS" > /dev/null; echo "Application Access mise à jour."; fi
+
+          # Contrôle : sans connexion, l'adresse doit renvoyer vers la page de connexion Access.
+          sleep 20
+          reponse=$(curl -s -o /dev/null --max-time 20 -w "%{http_code} %{redirect_url}" "https://$DOMAINE")
+          echo "Sans connexion : $reponse"
+          case "$reponse" in
+            30[1-8]\ *cloudflareaccess.com*) ;;
+            *) echo "L'adresse https://$DOMAINE ne demande pas la connexion Access : vérifier Zero Trust > Access > Applications." >&2; exit 1 ;;
+          esac
+          {
+            echo "### Mise en route Cloudflare : terminée"
+            echo "- Adresse protégée : https://$DOMAINE (le site y part au prochain « Publier le site »)"
+            [ "$PROJET" = "vroum" ] || echo "- Ajouter la variable de dépôt CLOUDFLARE_PROJET = $PROJET"
+          } >> "$GITHUB_STEP_SUMMARY"
