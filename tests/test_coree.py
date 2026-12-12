@@ -22,6 +22,9 @@ class TestCoree(unittest.TestCase):
         self.assertEqual(extract.parse_prix("가격 1,250만원"), (12500000.0, "KRW"))
         self.assertEqual(extract.parse_prix("₩12,500,000"), (12500000.0, "KRW"))
         self.assertEqual(extract.parse_prix("£4,500"), (4500.0, "GBP"))
+        self.assertEqual(extract.parse_prix("3,500만원"), (35000000.0, "KRW"))
+        self.assertEqual(extract.parse_prix("1.5만원"), (15000.0, "KRW"))  # point décimal à la coréenne
+        self.assertEqual(extract.parse_km("12.3만km"), (123000, "km"))
 
     def test_pays_depuis_url(self):
         for url in ("https://fem.encar.com/cars/detail/1", "https://www.kcar.com/bc/detail/x", "https://www.bobaedream.co.kr/x"):
@@ -52,6 +55,12 @@ class TestCoree(unittest.TestCase):
         # Voiture fabriquée en Corée, déclaration d'origine signée : plus de droits, la TVA reste.
         _, p = score.cout_rendu({"prix_eur": 6000, "pays": "KR", "annee": 2005, "origine_preferentielle": True}, FICHE, c)
         self.assertEqual(p["taxes_import"], round(assiette * 0.20))
+
+    def test_reception_isolee_meme_si_ffve_au_meme_prix(self):
+        c = conf()
+        c["frais_homologation_eur"] = c["frais_ffve_eur"]
+        _, d = score.cout_rendu({"prix_eur": 6000, "pays": "KR", "annee": 2005}, FICHE, c)
+        self.assertEqual(d["homologation"], c["frais_reception_isolee_eur"])
 
     def test_royaume_uni_inchange(self):
         c = conf()

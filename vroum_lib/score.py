@@ -274,7 +274,7 @@ def cout_rendu(a, fiche, conf):
     if pays != conf["marche_revente"]:
         # Voiture modifiée : pas d'attestation FFVE (elle exige l'état d'origine), donc homologation classique.
         detail["homologation"] = conf["frais_ffve_eur"] if collection and not modifiee else conf["frais_homologation_eur"]
-        if detail["homologation"] != conf["frais_ffve_eur"] and pays in conf.get("pays_sans_coc", []):
+        if not (collection and not modifiee) and pays in conf.get("pays_sans_coc", []):
             detail["homologation"] = conf["frais_reception_isolee_eur"]
             detail["note_homologation"] = "modèle du marché local sans certificat de conformité européen : réception à titre isolé à la Dreal"
         if pays in conf["pays_ct_a_refaire"]:

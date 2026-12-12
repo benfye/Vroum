@@ -9,10 +9,18 @@ MILES_KM = 1.609344
 # NFKD, qui casse les syllabes coréennes en lettres.
 COREEN = {"벤츠": " mercedes ", "메르세데스": " mercedes ", "클래스": " class ", "시리즈": " series ", "포르쉐": " porsche ",
           "재규어": " jaguar ", "볼보": " volvo ", "사브": " saab ", "아우디": " audi ", "폭스바겐": " volkswagen ",
-          "만원": "0000 krw", "만 원": "0000 krw", "만km": "0000 km", "만 km": "0000 km", "년식": " "}
+          "년식": " "}
+# « 1,250만원 », « 12.3만km » : 만 = dix mille. Point décimal à la coréenne, virgule des milliers.
+_MAN = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*만\s*(원|km)")
+
+
+def _man(m):
+    n = round(float(m.group(1).replace(",", "")) * 10000)
+    return f"{n} " + ("krw" if m.group(2) == "원" else "km")
 
 
 def _coreen(texte):
+    texte = _MAN.sub(_man, texte)
     for mot, fr in COREEN.items():
         texte = texte.replace(mot, fr)
     return texte
@@ -116,9 +124,9 @@ def parse_km(texte, pays=None):
 def parse_prix(texte):
     """Renvoie (montant, devise) en cherchant €, £, EUR, GBP, et pour la Corée ₩, KRW ou 만원 (dix mille wons)."""
     t = (texte or "").replace(" ", " ").replace(" ", " ")
-    m = re.search(r"(\d{1,3}(?:,\d{3})+|\d+)\s*만\s*원", t)
-    if m:
-        return float(m.group(1).replace(",", "")) * 10000, "KRW"
+    m = _MAN.search(t)
+    if m and m.group(2) == "원":
+        return float(round(float(m.group(1).replace(",", "")) * 10000)), "KRW"
     for m in re.finditer(r"(?:₩|KRW)\s*(\d{1,3}(?:,\d{3})+|\d+)|(\d{1,3}(?:,\d{3})+|\d+)\s*(?:₩|KRW|원)", t):
         v = float((m.group(1) or m.group(2)).replace(",", ""))
         if 1000000 <= v <= 5000000000:
