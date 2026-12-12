@@ -66,7 +66,7 @@ Onglet `http://127.0.0.1:8765/dossier` du serveur local (`python vroum.py serve`
 ## Les règles de calcul (à ajuster dans config.json)
 | Réglage | Défaut | Commentaire |
 |---|---|---|
-| transport_eur | FR 250, ES 900, GB 1 200, DE 900, KR 3 700, JP 3 000, autre 1 500 | Remplace par tes devis réels. |
+| transport_eur | FR 250, ES 900, GB 1 200, DE 900, BE 600, NL 800, IT 1 100, KR 3 700, JP 3 000, autre 1 500 | Remplace par tes devis réels. |
 | espagne.transport_zone_eur | nord-est 775, nord 775, centre 875, sud 1 075, nord-ouest 1 075, Baléares 1 375, Canaries 2 475 | Milieux de fourchettes publiées par des transporteurs (2025-2026), non officiel. Sud, nord et nord-ouest : sans devis publié, non vérifié. Province inconnue : forfait `transport_eur.ES`. |
 | espagne.controle_technique_fr_eur | 80 | Compté sauf si l'annonce prouve une ITV de 4 mois ou moins (un contrôle fait dans l'UE est accepté s'il a moins de 6 mois au dépôt de la carte grise : service-public.gouv.fr F16539 et F34300). Prix : médiane prix-ct.com, non officiel. |
 | espagne.informe_dgt_eur | 8,67 | Rapport complet DGT, taxe 4.1 de 2026 (sede.dgt.gob.es). La radiation pour export (baja) est gratuite après 15 ans d'immatriculation espagnole. |

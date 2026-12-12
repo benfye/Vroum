@@ -28,6 +28,18 @@ class TestAllemagne(unittest.TestCase):
         self.assertIn("DE", preferences.DEFAUT["pays"])
         self.assertEqual(extract.pays_depuis_url("https://www.ebay.de/itm/1"), "DE")
 
+    def test_belgique_pays_bas_italie(self):
+        c = conf()
+        for pays, transport in (("BE", 600), ("NL", 800), ("IT", 1100)):
+            with self.subTest(pays=pays):
+                _, d = score.cout_rendu({"prix_eur": 5000, "pays": pays, "annee": 1992},
+                                        {"id": "x", "provision_eur": 2000, "cv": 9}, c)
+                self.assertEqual(d["transport"], transport)
+                self.assertNotIn("taxes_import", d)
+                self.assertIn(pays, preferences.DEFAUT["pays"])
+                self.assertIn(pays, preferences.charger()["pays"])
+        self.assertEqual(extract.pays_depuis_url("https://www.ebay.it/itm/1"), "IT")
+
 
 if __name__ == "__main__":
     unittest.main()
