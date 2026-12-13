@@ -136,11 +136,11 @@ async function ouvrir(id){const a=await fetch("/api/annonce/"+id).then(r=>r.json
   <h3>À vérifier avant d'acheter</h3><ul class="al">${crit.map(x=>`<li class="fort">${esc(x.message.replace("À vérifier (point critique du modèle) : ",""))}</li>`).join("")}${(f.a_verifier||[]).map(x=>`<li>${esc(x)}</li>`).join("")}
    ${(f.rouille||[]).length?`<li>Rouille à inspecter : ${esc(f.rouille.join(", "))}</li>`:""}</ul>
   <h3>Vérifier l'historique officiel</h3><ul class="al">${liensVerif(a)}</ul>
-  ${a.pays==="GB"?`<p><input id="p-immat" placeholder="Immatriculation UK" value="${esc(a.immat||"")}"> <button class="btn" id="p-mot">Vérifier le MOT</button></p><div id="p-motres"></div>`:""}
+  ${a.pays==="GB"?`<p><label>Immatriculation UK <input id="p-immat" placeholder="AB12 CDE" value="${esc(a.immat||"")}"></label> <button class="btn" id="p-mot">Vérifier le MOT</button></p><div id="p-motres"></div>`:""}
   ${(a.verifications||[]).map(v=>{const r=JSON.parse(v.resultat||"{}");return `<div class="carte"><b>MOT du ${esc(v.date.slice(0,10))}</b><br>${(r.resume||[]).map(esc).join("<br>")}</div>`}).join("")}
   ${(a.historique_prix||[]).length>1?`<h3>Historique de prix</h3>${a.historique_prix.map(h=>`${esc(h.date.slice(0,10))} : ${h.prix} ${esc(h.devise||"")}`).join("<br>")}`:""}
   <h3>Suivi</h3><p><select id="p-statut">${["nouvelle","suivie","contactee","achetee","ecartee"].map(s=>`<option ${a.statut===s?"selected":""}>${s}</option>`).join("")}</select></p>
-  <textarea id="p-notes" rows="3" style="width:100%" placeholder="Notes (réponses du vendeur, visite…)">${esc(a.notes||"")}</textarea>
+  <label for="p-notes">Notes</label><textarea id="p-notes" rows="3" style="width:100%" placeholder="Réponses du vendeur, visite…">${esc(a.notes||"")}</textarea>
   <p><button class="btn" id="p-save">Enregistrer</button></p>
   <h3>Texte de l'annonce</h3><p class="doux" style="white-space:pre-wrap">${esc((a.description||"").slice(0,3000))}</p>`;
   $("#panneau").style.display="block";

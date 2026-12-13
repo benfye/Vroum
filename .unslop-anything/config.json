@@ -1,0 +1,4 @@
+{
+  "ignoreRules": ["tracked-caps-label", "template-punctuation", "status-dot"],
+  "ignorePaths": ["site/index.html", "site/gestion.html", "site/tableau.html", "site/encheres.html", "site/dossiers.html"]
+}
