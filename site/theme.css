@@ -322,3 +322,17 @@ body.salut-visible .fab{opacity:0;pointer-events:none;transform:translateY(12px)
  nav.onglets.ouvert>a,nav.onglets.ouvert [role=tab]:not([hidden]){display:block;text-align:left;border-bottom:1px solid var(--trait);margin:0}
  nav.onglets.ouvert .menu-b{order:-1;align-self:flex-end;margin:8px 0}
 }
+/* Mouvement (#185) : même dessin, seul le mouvement change. Posé par site/mouvement.js (classe html.mouvement : animations permises).
+   --ressort : courbe de ressort calculée (léger rebond) ; repli cubic-bezier si le navigateur ne lit pas linear(). */
+html.mouvement :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button,.rapide,.segments button,.taches button,.voiture,.carte,.tuile,.etape){transition:transform var(--ressort-duree,.5s) var(--ressort,cubic-bezier(.34,1.56,.64,1)),box-shadow var(--ressort-duree,.5s) var(--ressort,cubic-bezier(.34,1.56,.64,1)),background-color .15s,color .2s}
+html.mouvement :is(.btn,.plein,.puce,.fait,.suivre,.fab,.toast button,.rapide,.segments button,.taches button,.voiture):not(.souleve):active{transition-duration:.06s;transition-timing-function:ease-out}
+html.mouvement :is(.segments button,.taches button,.voiture,.rapide):not(.souleve):active{transform:scale(.96)}
+html.mouvement .segments{position:relative;isolation:isolate}
+html.mouvement .segments button{transition:transform var(--ressort-duree,.5s) var(--ressort,cubic-bezier(.34,1.56,.64,1)),color .2s ease .12s}
+.glisse{position:absolute;left:0;top:0;width:var(--gw,0);height:var(--gh,0);transform:translate(var(--gx,0),var(--gy,0));pointer-events:none;z-index:-1}
+.glisse.pret{transition:transform var(--ressort-duree,.5s) var(--ressort,cubic-bezier(.34,1.56,.64,1)),width var(--ressort-duree,.5s) var(--ressort,cubic-bezier(.34,1.56,.64,1)),opacity .2s}
+.segments>.glisse{background:var(--encre)}
+.sommaire>.glisse{top:auto;bottom:-2px;height:4px;transform:translateX(var(--gx,0));background:var(--rouge-mag);z-index:0}
+html.mouvement dialog.depuis[open]{animation:none}
+@media(prefers-reduced-motion:no-preference){html.mouvement .segments button[aria-pressed=true]{background:none}html.mouvement .sommaire a.ici{border-color:transparent}html.mouvement .sommaire a:hover:not(.ici){border-color:var(--trait)}}
+@media(prefers-reduced-motion:reduce){.glisse{display:none}}

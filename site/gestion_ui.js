@@ -146,7 +146,7 @@
     ["Achat et remise", "var(--rouge-mag)", ["achetee", "transport", "papiers", "travaux"]],
     ["Vente", "var(--encre)", ["en-vente"]], ["Vendue", "var(--vert)", ["vendue"]], ["Abandonnée", "var(--gris)", ["abandonnee"]]];
   const TEINTE = Object.fromEntries(PHASES.flatMap(([, c, L]) => L.map(k => [k, c])));
-  let periode = 6, anime = !calme();
+  let periode = 6;
 
   function rendreSalut() {
     const L = etat.voitures, jour = aujourdhui(), T = Gestion.aFaire(L, jour);
@@ -237,19 +237,7 @@
   }
 
   // Chiffres qui montent jusqu'à leur valeur au premier affichage (désactivé si l'appareil demande moins d'animation).
-  function compter(racine) {
-    if (!anime) return;
-    for (const el of racine.querySelectorAll("[data-compte]")) {
-      const fin = el.textContent, m = fin.match(/^(\D*)(\d[\d\s\u202f\u00a0]*\d|\d)(\D*)$/);
-      const cible = m ? parseInt(m[2].replace(/\D/g, ""), 10) : 0;
-      if (!(cible > 0)) continue;
-      const t0 = performance.now(), duree = 700;
-      const pas = t => { const k = Math.min(1, (t - t0) / duree), v = Math.round(cible * (1 - Math.pow(1 - k, 3)));
-        el.textContent = k < 1 ? m[1] + Gestion.nombre(v) + m[3] : fin;
-        if (k < 1) requestAnimationFrame(pas); };
-      requestAnimationFrame(pas);
-    }
-  }
+  // Chiffres qui comptent : site/mouvement.js (attribut data-compte), aussi quand un chiffre change.
 
   // --- Praticité (#114) : vue filtrée (gardée dans ce navigateur, jamais exportée), message bref avec « Annuler ».
   const CLE_VUE = "vroum-gestion-vue";
@@ -290,7 +278,6 @@
       ["courbe", sig(marge), "bénéfice réalisé", `${Gestion.pluriel(L.filter(Gestion.vendue).length, "voiture vendue", "voitures vendues")}, tous frais et travaux déduits`, marge ? cls(marge) : "", mvt(Mv.ventes, `${sig(Mv.benefice)}, ${pl(Mv.ventes, "vente")}`, Mv.benefice < 0 ? "neg" : "pos")],
       ["alerte", retards, "actions en retard", `${T.filter(t => t.type !== "sans-action").length} à faire en tout`, retards ? "neg" : "", `<em class="mvt ${retards ? "neg" : "calme"}">${retards ? `<span aria-hidden="true">▼</span> à rattraper d'abord` : "tout est à l'heure"}</em>`]]
       .map(([p, n, t, d, c, m], i) => `<a class="tuile${c === "neg" && i === 3 ? " chaud" : ""}" href="#${CIBLES_TUILES[i]}"><span class="ico">${picto(p)}</span><b class="${c}" data-compte>${n}</b><span>${esc(t)}</span><small>${esc(d)}</small>${m}</a>`).join("");
-    compter($("#tuiles")); anime = false;
     rendreSalut(); rendreTresorerie(); rendreActivite();
     $("#info").innerHTML = (stockage ? "" : `<p class="alerte">Ce navigateur refuse d'enregistrer : tes saisies seront perdues à la fermeture. Exporte-les avant de quitter.</p>`) + (message ? `<p class="${erreur ? "alerte" : "ok"}" role="status">${esc(message)}</p>` : "");
     const aSauver = etat.voitures.length && etat.modifie > (etat.exporte || "");
@@ -399,6 +386,7 @@
     const v = trouver(ouverte), d = $("#fiche");
     if (!v) { if (d.open) d.close(); return; }
     const haut = d.open ? d.scrollTop : 0, suite = Gestion.etapeSuivante(v.etape);
+    d.dataset.voiture = v.id;   // mouvement.js : les chiffres d'une autre voiture repartent de 0
     if (d.contains(TOAST)) document.body.appendChild(TOAST);   // le message survit au redessin de la fiche
     const champ = (lib, nom, val, type, extra) => `<label>${lib}<input type="${type || "text"}" data-champ="${nom}" value="${esc(val || (type === "number" ? "" : ""))}" ${extra || ""}></label>`;
     const nb = (lib, nom, val) => champ(lib, nom, val || "", "number", 'min="0" step="1" inputmode="decimal"');

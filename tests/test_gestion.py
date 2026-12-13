@@ -27,6 +27,11 @@ class Calculs(unittest.TestCase):
         r = subprocess.run(["node", os.path.join(RACINE, "tests", "gestion_test.js")], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
+    @unittest.skipUnless(shutil.which("node"), "node absent : micro-animations non testées ici")
+    def test_calculs_de_mouvement(self):
+        r = subprocess.run(["node", os.path.join(RACINE, "tests", "mouvement_test.js")], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
 
 class Page(unittest.TestCase):
     @classmethod
